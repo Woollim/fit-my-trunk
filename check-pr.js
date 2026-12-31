@@ -7,6 +7,7 @@ const section = (body, name) => ((String(body).replace(/<!--[\s\S]*?-->/g, '').s
 const squash = s => String(s).toLowerCase().replace(/[x*]/g, '×').replace(/[\s,]|mm/g, '');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+const PERMIT = '사진 이용 허락: 제가 직접 찍은 사진이에요. 내차에실릴까가 치수 확인과 안내를 위해 이 사진을 무료로 저장, 공개, 편집하는 것을 허락해요. 사진이 누구에게나 공개된다는 것을 알고 있어요.';
 const CRITERIA = ['출처', '대상', '측정 기준', '추정 표시', '개인정보와 권리'], RESULTS = ['확인함', '확인 못 함', '해당 없음'];
 // 제출한 AI가 다섯 기준마다 적은 결과: { 기준: 결과 }
 function claims(body) {
@@ -38,6 +39,11 @@ function checkBody(kind, old, rec, body) {
     for (const p of rec.parts) need(p.name || '전체', `${p.w}×${p.d}×${p.h}`, rec.url, 2, 4);
   }
   if (!car && !section(body, '가구').includes(rec.model)) e.push('"가구"의 정확한 모델명이 파일의 model과 다름');
+  const shown = [...section(body, car ? '사진' : '이미지').matchAll(/!\[[^\]]*\]\(\s*<?([^\s)>]*)|<img\b[^>]*?src=["']?([^\s"'>]+)/gi)].map(m => m[1] || m[2]);
+  const all = [...String(body).replace(/<!--[\s\S]*?-->/g, '').matchAll(/!\[[^\]]*\](?:\(\s*<?([^\s)>]*)|\[)|<img\b[^>]*?src=["']?([^\s"'>]+)/gi)].map(m => m[1] || m[2] || '');
+  const mine = u => /^https:\/\/(github\.com\/user-attachments\/assets\/|user-images\.githubusercontent\.com\/)/.test(u);
+  if (all.some(u => !car || !mine(u))) e.push('남의 이미지를 띄우지 말고 주소만 글자로 적을 것');
+  if (car && shown.some(mine) && !section(body, '사진').includes(PERMIT)) e.push('사진을 올렸으면 "사진"에 템플릿의 "사진 이용 허락" 문장을 그대로 적을 것 (찍은 사람이 동의했을 때만)');
   const said = claims(body);
   for (const c of CRITERIA) {
     if (!said[c] || !RESULTS.includes(said[c].result)) e.push(`"제출한 AI의 확인"에서 ${c}의 결과를 ${RESULTS.join(', ')} 중 하나로 적을 것`);
@@ -53,7 +59,7 @@ function checkFiles(files) {
   if (data.length < files.length) e.push('차나 가구 PR에는 데이터 파일만 담을 것. 코드와 문서는 다른 PR로 올릴 것');
   return e;
 }
-module.exports = { checkBody, checkFiles, claims, section, CRITERIA };
+module.exports = { checkBody, checkFiles, claims, section, CRITERIA, PERMIT };
 
 if (require.main === module) {
   const git = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });

@@ -54,7 +54,7 @@ export function describe(kind, old, rec, proof) {
   }
   const said = [['출처', '페이지를 열어 새 값이 적힌 것을 봤다', 'source'], ['대상', car ? '자료의 제조사, 모델, 세대가 이 차와 같다' : '자료의 브랜드와 모델명이 위와 같다', 'target'],
     ['측정 기준', car ? '트렁크를 잰 값이고, RiDC의 입구 높이는 턱 높이를 뺐다' : '포장이 아니라 조립한 바깥 치수이고 가로, 세로, 높이가 맞다', 'method'],
-    ['추정 표시', car ? '어림한 값을 넣지 않고 못 찾은 항목에 적었다' : '어림한 값이 없다', 'estimate'], ['개인정보와 권리', car ? '번호판, 얼굴, 주소, 남의 이미지가 없다' : '판매자, 연락처, 중고 거래 글, 남의 이미지가 없다', 'privacy']];
+    ['추정 표시', car ? '어림한 값을 넣지 않고 못 찾은 항목에 적었다' : '어림한 값이 없다', 'estimate'], ['개인정보와 권리', car ? '번호판, 얼굴, 주소가 없다. 남의 이미지와 표 전체를 옮기지 않았고, 로그인이 필요한 자료나 무단으로 올린 사본을 출처로 쓰지 않았다' : '판매자, 연락처, 중고 거래 글이 없다. 남의 이미지와 표 전체를 옮기지 않았고, 로그인이 필요한 자료나 무단으로 올린 사본을 출처로 쓰지 않았다', 'privacy']];
   const own = `## 제출한 AI의 확인\n\n- 제출한 AI: ${proof.by ? code(proof.by) : '알 수 없음'} (연결 서버)\n\n${table(['기준', '확인할 것', '결과', '근거'], said.map(([n, w, k]) => [n, w, proof.checks[k].result, code(proof.checks[k].why)]))}`;
   const body = `${head}\n\n## 치수와 증적\n\n${dims}\n\n${extra}\n\n${own}\n\n## AI 검증\n`;
   const comment = `같은 항목이 한 번 더 제출됐어요.\n\n${dims}\n\n${extra}\n\n${own}\n\n<details><summary>기록 전체</summary>\n\n\`\`\`json\n${JSON.stringify(rec, null, 2)}\n\`\`\`\n\n</details>`;

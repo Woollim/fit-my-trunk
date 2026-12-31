@@ -54,6 +54,7 @@ test('AI가 통과라고 해도 프로그램이 본 사실은 뒤집지 못한�
   assert.equal(await f({ record: mine, pr: { ...pr, body: b } }, good, ai({ items: [...ai().items, { label: '입구 기울기', found: 'x', ok: true }] })), 'check');
   assert.equal(await f({ pr: { ...pr, body: body.replace('확인함', '확인 못 함') } }), 'check');
   assert.equal(await f({}, good, ai({ items: [] })), 'check'); assert.equal(await f({}, good, ai({ target: V('reject') })), 'reject');
+  const many = n => Array.from({ length: n }, (_, i) => ({ ...record, id: 'x' + i, model: 'm' + i })); assert.equal(await f({ others: many(30) }), 'check'); assert.equal(await f({ others: many(29) }), 'pass');
   for (const bad of [null, { error: true }, {}, ai({ source: { verdict: '통과' } }), ai({ privacy: undefined })]) assert.equal(await f({}, good, bad), 'check');
 });
 test('규칙에 걸리면 증적을 열지 않고 반려한다', async () => {

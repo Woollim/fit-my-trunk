@@ -6,6 +6,7 @@
   "bodyType": "suv",
   "foldType": "full",
   "aliases": [],
+  "note": "접은 길이는 앞좌석을 앞으로 밀지 않고 잰 값이에요. 앞으로 밀면 더 길어집니다.",
   "dims": {
     "floorWidth": {
       "value": 1050,
@@ -24,6 +25,18 @@
       "tol": 15,
       "source": "measured",
       "url": "https://rartez.co.kr/1849"
+    },
+    "lengthFolded": {
+      "value": 1400,
+      "tol": 100,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/eautos/kofferraum-test-kia-ev3-2025-bis/"
+    },
+    "sillAboveGround": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6480-kia-ev3-583-kwh-earth/kia-ev3-583-kwh-earth.pdf"
     }
   },
   "body": {

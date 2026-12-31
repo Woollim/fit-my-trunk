@@ -8,22 +8,28 @@
   "aliases": [],
   "dims": {
     "floorWidth": {
-      "value": 1100,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://www.km77.com/coches/volvo/xc60/2017/estandar/mediciones-propias/detalle"
+      "value": 1102,
+      "tol": 50,
+      "source": "official",
+      "url": "https://www.volvocars.com/en-kw/cars/xc60/specifications/"
     },
     "ceilingHeight": {
-      "value": 760,
+      "value": 776,
       "tol": 20,
-      "source": "measured",
-      "url": "https://www.km77.com/coches/volvo/xc60/2017/estandar/mediciones-propias/detalle"
+      "source": "official",
+      "url": "https://www.volvocars.com/lb/support/car/xc60/20w46/article/766ee075f0e03896c0a8015109ee0749/"
     },
     "lengthUp": {
       "value": 960,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://www.km77.com/coches/volvo/xc60/2017/estandar/mediciones-propias/detalle"
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.volvocars.com/lb/support/car/xc60/20w46/article/766ee075f0e03896c0a8015109ee0749/"
+    },
+    "lengthFolded": {
+      "value": 1746,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.volvocars.com/lb/support/car/xc60/20w46/article/766ee075f0e03896c0a8015109ee0749/"
     }
   },
   "body": {

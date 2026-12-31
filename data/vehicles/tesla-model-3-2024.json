@@ -12,10 +12,10 @@
   ],
   "dims": {
     "floorWidth": {
-      "value": 945,
+      "value": 940,
       "tol": 15,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-3-5dr-hatch-2024"
+      "url": "https://teslanorth.com/2023/09/16/new-tesla-model-3-dimensions-vs-original-model-3/"
     },
     "ceilingHeight": {
       "value": 500,
@@ -35,7 +35,7 @@
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6647-tesla-model-3/tesla-model-3.pdf"
     },
     "sillAboveFloor": {
-      "value": 125,
+      "value": 110,
       "tol": 15,
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6647-tesla-model-3/tesla-model-3.pdf"
@@ -44,7 +44,7 @@
       "value": 670,
       "tol": 10,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-3-5dr-hatch-2024"
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6647-tesla-model-3/tesla-model-3.pdf"
     },
     "rake": {
       "value": 250,
@@ -52,16 +52,16 @@
       "source": "estimated"
     },
     "lengthUp": {
-      "value": 1065,
+      "value": 1070,
       "tol": 15,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-3-5dr-hatch-2024"
+      "url": "https://teslanorth.com/2023/09/16/new-tesla-model-3-dimensions-vs-original-model-3/"
     },
     "lengthFolded": {
-      "value": 1865,
-      "tol": 15,
+      "value": 1870,
+      "tol": 25,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-3-5dr-hatch-2024"
+      "url": "https://teslanorth.com/2023/09/16/new-tesla-model-3-dimensions-vs-original-model-3/"
     },
     "stepHeight": {
       "value": 70,

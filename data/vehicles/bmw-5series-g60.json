@@ -24,6 +24,18 @@
       "tol": 15,
       "source": "measured",
       "url": "https://www.km77.com/coches/bmw/serie-5/2024/berlina/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 690,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6555-bmw-520i-m-sportpaket-steptronic/bmw-520i-m-sportpaket-steptronic.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 140,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6555-bmw-520i-m-sportpaket-steptronic/bmw-520i-m-sportpaket-steptronic.pdf"
     }
   },
   "body": {

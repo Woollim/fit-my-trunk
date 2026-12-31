@@ -39,3 +39,20 @@ test('복사하는 요청문에 채우지 못한 자리가 남지 않고, 형식
   for (const [k, t] of Object.entries(all)) { assert.ok(!/\$\{|undefined|\[object|NaN|\bfalse\b(?!,"|\})/.test(t.replace(/"(official|keepUpright)":false/g, '')), k + ': ' + t); form(t); }
   assert.deepEqual(Object.keys(form(all.furn).furniture.items[0].apart), ['source', 'url', 'tools', 'parts']); assert.deepEqual(Object.keys(form(all.both)), ['car', 'furniture']);
 });
+
+test('포갠 덩어리 속 부품은 덩어리 안에 있고 서로 겹치지 않는다', () => {
+  const parts = [part({ name: '다리', w: 60, d: 680, h: 690, count: 2 }), part({ name: '상판', w: 1200, d: 700, h: 30 }), part({ name: '가로대', w: 40, d: 40, h: 600, count: 5 })];
+  const { box, pieces } = Fit.pile(parts), lo = (q, i) => q.at[i] - q.size[i] / 2, hi = (q, i) => q.at[i] + q.size[i] / 2;
+  assert.equal(pieces.length, 8); assert.equal(pieces[0].part, 1); // 가장 넓은 상판이 바닥
+  for (const q of pieces) {
+    const p = parts[q.part]; assert.deepEqual(q.size, q.axes.map(i => [p.w, p.d, p.h][i])); assert.equal(new Set(q.axes).size, 3);
+    for (const i of [0, 1, 2]) assert.ok(lo(q, i) >= -box[i] / 2 - 1e-6 && hi(q, i) <= box[i] / 2 + 1e-6);
+  }
+  pieces.forEach((a, n) => pieces.slice(n + 1).forEach(b => assert.ok([0, 1, 2].some(i => hi(a, i) <= lo(b, i) + 1e-6 || hi(b, i) <= lo(a, i) + 1e-6))));
+});
+
+test('작은 부품은 한 층에 나란히 놓아 덩어리 높이를 잰다', () => {
+  const parts = [part({ name: '상판', w: 920, d: 859, h: 44 }), part({ name: '다리', w: 89, d: 62, h: 648, count: 4 })];
+  assert.deepEqual(Fit.pile(parts).box, [859, 920, 44 + 62]);
+  assert.deepEqual(Fit.pile([part({ name: '다리', w: 60, d: 680, h: 690, count: 2 }), part({ name: '상판', w: 1200, d: 700, h: 30 })]).box, [700, 1200, 150]); // 나란히 놓을 자리가 없으면 겹친다
+});

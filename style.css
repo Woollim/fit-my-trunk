@@ -115,3 +115,4 @@ header b{font:400 26px/1.2 var(--display)}header>span{font-size:15px}
   .m{grid-template-columns:8.4em minmax(0,1fr) 6.6em}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:3s!important;transition:none!important}}
+#legend{font-size:15px;margin:6px 0}#legend p{margin:0}#legend ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}#legend li{display:flex;align-items:center;gap:6px}#legend i{width:14px;height:14px;border-radius:3px;border:1px solid #0004;flex:none}#legend ul+p{margin-top:6px}.flat #legend{display:none}

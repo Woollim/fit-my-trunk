@@ -26,7 +26,7 @@ function run(now) { clearTimeout(timer); save(); timer = setTimeout(compute, now
 const filled = p => p.w > 0 && p.d > 0 && p.h > 0;
 function compute() {
   const v = vehicle(), modes = ['up', 'folded']; $('stage').classList.remove('busy');
-  if (!st.parts.every(filled) || (st.form === 'apart' && !list().every(filled))) { forms = null; $('title').textContent = '치수를 넣어 주세요'; $('why').textContent = '가로, 세로, 높이가 모두 있어야 계산할 수 있습니다.'; blank(); $('forms').innerHTML = $('modes').innerHTML = ''; stop(); return; }
+  if (!st.parts.every(filled) || (st.form === 'apart' && !list().every(filled))) { forms = null; $('title').textContent = '치수를 넣어 주세요'; $('why').textContent = '가로, 세로, 높이가 모두 있어야 계산할 수 있습니다.'; blank(); $('forms').innerHTML = $('modes').innerHTML = ''; if (st.form === 'apart' && !list().every(filled)) legend(); stop(); return; }
   $('demo').hidden = !st.demo; $('pair').textContent = `${label(v)}${v.generation ? ' ' + v.generation : ''}에 ${furnName()}`;
   const opt = { upright: st.upright, soft: st.soft }, each = f => Object.fromEntries(modes.map(m => [m, f(m)]));
   forms = { whole: each(m => { const items = st.parts.map(p => Fit.judge(v, [p.w, p.d, p.h], m, opt)); return { items, status: items.map(r => r.status).reduce((a, b) => RANK[b] > RANK[a] ? b : a) }; }) };
@@ -53,7 +53,7 @@ function lay(o) {
 const turn = o => o.pose ? (o.pose.roll ? ' 한쪽을 들고' : o.pose.yaw ? ' 비스듬히 틀어' : '') : '';
 const posture = o => `${lay(o)}${turn(o)} ${cm(o.l)}cm 방향으로`;
 const short = s => s.replace(/\(.*\)/, '').trim();
-function blank() { for (const id of ['facts', 'warns', 'out', 'gaps', 'ways', 'gapSum', 'waySum', 'partPick', 'cap']) $(id).innerHTML = ''; $('stage').dataset.s = ''; $('gapsBox').hidden = $('waysBox').hidden = true; }
+function blank() { for (const id of ['facts', 'warns', 'out', 'gaps', 'ways', 'gapSum', 'waySum', 'partPick', 'cap', 'legend']) $(id).innerHTML = ''; $('stage').dataset.s = ''; $('gapsBox').hidden = $('waysBox').hidden = true; }
 function draw(reset) {
   const v = vehicle(), a = overall('up'), b = overall('folded');
   if (reset && !st.pick) st.mode = '';
@@ -104,9 +104,11 @@ function draw(reset) {
   $('warns').innerHTML = warn.map(t => `<p>${t}</p>`).join('');
 
   $('play').disabled = $('time').disabled = !ok;
-  $('cap').textContent = ok ? '노란 테두리가 트렁크 입구예요. 끌어서 돌려 볼 수 있어요.' : '들어가지 않아 입구 앞에 세워 두었어요.';
+  const parts = off ? drawn(pile) : { part: list()[st.part] };
+  $('cap').textContent = (ok ? `노란 테두리가 트렁크 입구예요. ${pile ? '재생하면 먼저 넣을 것부터 하나씩 실어요.' : '끌어서 돌려 볼 수 있어요.'}` : '들어가지 않아 입구 앞에 세워 두었어요.') + (parts && parts.rest && parts.rest.length ? ' 나머지 부품은 옆 바닥에 두었어요.' : '');
+  legend();
   if (view) {
-    view.show(v, sp, o, o.pose);
+    view.show(v, sp, o, o.pose, parts);
     const where = { openW: [0, sp.sill, sp.openW / 2], floorW: [sp.L0 / 2, 0, sp.floorW / 2], passW: [sp.L0, sp.step, sp.floorW / 2], openH: [sp.rake, sp.sill + sp.oh, 0], height: [sp.folded ? sp.L0 : sp.L0 * .6, sp.folded ? sp.step + sp.passH : sp.H, 0], length: [sp.L, sp.step + 250, 0] };
     view.tag(0, vague ? '' : `${short(show.label)} ${amount(show.gap)}`, where[show.id], show.gap < 30); view.tag(1, '');
   }
@@ -135,13 +137,40 @@ function draw(reset) {
 }
 function josa(s, topic) { const c = (s.replace(/\(.*\)/, '').charCodeAt(s.replace(/\(.*\)/, '').length - 1) - 0xac00) % 28; return s + (topic ? (c ? '으로' : '로') : (c ? '이' : '가')); }
 
+// ---- 분해한 부품 그리기
+const COLORS = ['#ffb800', '#3fbf7f', '#a987ff', '#ff86c0', '#58d0f5', '#ff8a3d', '#d9e36a', '#c98f5a', '#f4f1e6', '#8fa3b8', '#0f9d9d', '#c2508f'];
+const paint = (r, L) => r.pieces.map(q => ({ ...q, source: L[q.part], color: COLORS[(L[q.part].id === undefined ? q.part : L[q.part].id) % 12] }));
+function drawn(pile) {
+  const L = list(); if (pile) return { pieces: paint(Fit.pile(L), L) };
+  const rest = L.map((p, id) => ({ ...p, id, count: (p.count || 1) - (id === st.part) })).filter(p => p.count > 0 && filled(p));
+  return { part: L[st.part], color: COLORS[st.part % 12], rest: heaps(rest).map(r => ({ box: r.box, pieces: paint(r, rest) })) };
+}
+function heaps(L) { // 바닥에 둘 부품을 무더기로 나눈다. 세워서만 실어야 하면 하나씩 세워 둔다
+  if (!L.length) return [];
+  if (st.upright) return L.flatMap((p, part) => Array.from({ length: p.count }, (_, index) => ({ box: [p.w, p.d, p.h], pieces: [{ part, index, axes: [0, 1, 2], size: [p.w, p.d, p.h], at: [0, 0, 0] }] })));
+  const { box, pieces } = Fit.pile(L), max = Math.max(500, box[2] / 6), out = []; let base = 0, top = 0, cur = [];
+  const end = () => out.push({ box: [box[0], box[1], top - base], pieces: cur.map(q => ({ ...q, at: [q.at[0], q.at[1], q.at[2] - (top + base) / 2] })) });
+  for (let n = 0, i = 0; i < pieces.length; n++) {
+    const y = []; while (i < pieces.length && pieces[i].layer === n) y.push(pieces[i++]);
+    const lo = Math.min(...y.map(q => q.at[2] - q.size[2] / 2)), hi = Math.max(...y.map(q => q.at[2] + q.size[2] / 2));
+    if (cur.length && hi - base > max) { end(); cur = []; } if (!cur.length) base = lo; cur.push(...y); top = hi;
+  }
+  end(); return out;
+}
+function legend() { // 부품 색 이름표. 그릴 수 없으면 이유를 적는다
+  const a = st.apart, off = st.form === 'apart';
+  $('legend').innerHTML = off && forms && forms.apart ? `<ul>${list().map((p, i) => `<li><i style="background:${COLORS[i % 12]}"></i>${esc(partName(i))} ${[p.w, p.d, p.h].map(cm).join('×')}cm${p.count > 1 ? ` ${p.count}개` : ''}</li>`).join('')}</ul>${packed() ? '<p>부품마다의 치수는 공개되지 않아 새 제품 포장 묶음으로 그렸어요. 부품을 재서 넣으면 하나하나 그려요.</p>' : ''}`
+    : forms && forms.apart ? '' : `<p>분해한 모습은 아직 그릴 수 없어요. ${!a ? '분해할 수 있는지와 부품 치수를 몰라요.' : a.parts.length ? '치수를 다 넣지 않은 부품이 있어요.' : '분해할 수 있지만 부품 치수를 몰라요.'}</p>`;
+}
+
 // ---- 재생
 function setTime(x) { $('time').value = Math.round(x * 1000); if (view) view.time(x); }
 function stop() { cancelAnimationFrame(playing); playing = 0; $('play').textContent = '재생'; }
 function play() {
   if (playing) return stop();
   let t = +$('time').value / 1000, last = 0; if (t > .99) t = 0; $('play').textContent = '멈춤';
-  const step = n => { if (last) t += (n - last) / 4500; last = n; setTime(Math.min(1, t)); if (t >= 1) return stop(); playing = requestAnimationFrame(step); }; playing = requestAnimationFrame(step);
+  const span = st.part < 0 ? Math.min(16000, 2500 + 1500 * list().reduce((n, p) => n + (p.count || 1), 0)) : 4500; // 부품이 많으면 천천히
+  const step = n => { if (last) t += (n - last) / span; last = n; setTime(Math.min(1, t)); if (t >= 1) return stop(); playing = requestAnimationFrame(step); }; playing = requestAnimationFrame(step);
 }
 
 // ---- 입력
@@ -288,7 +317,7 @@ $('carList').onclick = e => { const b = e.target.closest('[data-id]'); if (b) pi
 $('carAdd').addEventListener('click', e => { const q = $('carQ').value.trim(); if (e.target.id === 'carFind') find(e.target, $('carMsg'), Finder.carPrompt(q), carDone); if (e.target.id === 'carOther') manual($('carMsg'), Finder.carPrompt(q), carDone); });
 $('carAdd').addEventListener('change', e => { if (e.target.id === 'carType' && e.target.value) addCar({ rec: { id: 'car-' + Date.now().toString(36), maker: '', model: $('carQ').value.trim().slice(0, 40), generation: '', bodyType: e.target.value, foldType: 'full', aliases: [], origin: 'user', dims: {} } }); });
 for (const [id, k] of [['inW', 'w'], ['inD', 'd'], ['inH', 'h']]) $(id).oninput = e => { if (st.part < 0) return; list()[st.part][k] = Math.round(parseFloat(e.target.value) * 10) || 0; edited(k); };
-$('inName').oninput = e => { if (st.form !== 'apart' || st.part < 0) return; list()[st.part].name = e.target.value.slice(0, 20); furnUI(); save(); };
+$('inName').oninput = e => { if (st.form !== 'apart' || st.part < 0) return; list()[st.part].name = e.target.value.slice(0, 20); furnUI(); save(); if (forms) legend(); };
 $('inName').onchange = () => fillForm();
 $('inCount').oninput = e => { if (st.form !== 'apart' || st.part < 0) return; const n = Math.max(1, Math.min(20, Math.round(+e.target.value) || 1)), p = list()[st.part]; if (n > 1) p.count = n; else delete p.count; edited(); };
 $('upright').onchange = e => { st.upright = e.target.checked; st.opt = ''; st.pick = false; run(true); };

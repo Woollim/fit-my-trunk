@@ -22,7 +22,7 @@ async function call(path, body, ms = 120000) {
 const access = async () => { try { return (await navigator.permissions.query({ name: 'loopback-network' })).state; } catch (e) { return ''; } };
 async function act(f) { if (busy) return; busy = true; msg = '확인하고 있어요.'; Connect.paint(); try { msg = await f() || ''; } catch (e) { msg = e.message; } busy = false; Connect.paint(); }
 const found = o => { ai = o.ai || {}; return ai.claude || ai.codex ? '' : '연결됐지만 구독으로 로그인된 AI가 없어요. 터미널에서 claude나 codex를 열어 로그인해 주세요.'; };
-const pair = () => act(async () => { try { localStorage.setItem(KEY + '.t', '1'); localStorage.removeItem(KEY + '.t'); } catch (e) { throw new Error('이 브라우저가 저장을 막고 있어 연결할 수 없어요.'); } const o = await call('/pair', { code }); localStorage.setItem(KEY, o.key); code = ''; const m = found(o); if (ai.claude || ai.codex) localStorage.setItem('fit.ai.pick', JSON.stringify(ai.claude ? 'local-claude' : 'local-codex')); return m || '연결했어요.'; });
+const pair = () => act(async () => { try { localStorage.setItem(KEY + '.t', '1'); localStorage.removeItem(KEY + '.t'); } catch (e) { throw new Error('이 브라우저가 저장을 막고 있어 연결할 수 없어요.'); } const o = await call('/pair', { code }); localStorage.setItem(KEY, o.key); code = ''; const m = found(o); if (ai.claude || ai.codex) localStorage.setItem('fit.ai.pick', JSON.stringify(ai.claude ? 'local-claude' : 'local-codex')); if (!m) document.getElementById('ai').open = false; return m || '연결했어요.'; }); // 연결되면 창을 닫아 입력칸을 가리지 않게 한다
 const check = () => act(async () => found(await call('/status')));
 const forget = () => act(async () => { await call('/forget').catch(() => {}); drop(); ai = {}; return '연결을 끊었어요.'; });
 

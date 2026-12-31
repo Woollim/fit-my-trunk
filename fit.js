@@ -204,7 +204,7 @@ function stackOf(parts) {
   return [Math.max(...s.map(x => x.d[1])), Math.max(...s.map(x => x.d[2])), s.reduce((t, x) => t + x.d[0] * x.n, 0)];
 }
 function judgeParts(v, parts, modeId, opt) {
-  const items = parts.map(p => judge(v, [p.w, p.d, p.h], modeId, opt)), one = parts.length === 1 && !(parts[0].count > 1), worst = ['ok', 'tight', 'unknown', 'no', 'nofold'], estimated = parts.some(p => p.source === 'estimated');
+  const items = parts.map(p => judge(v, [p.w, p.d, p.h], modeId, opt)), one = parts.length === 1 && !(parts[0].count > 1), worst = ['ok', 'tight', 'unknown', 'no', 'nofold'], estimated = !!(opt && opt.estimated) || parts.some(p => p.source === 'estimated'); // opt.estimated: 분해할 수 있다는 것부터 짐작일 때
   const box = one || (opt && opt.upright) ? null : stackOf(parts), stack = box && judge(v, box, modeId, {});
   let status = items.map(r => r.status).reduce((a, b) => worst.indexOf(b) > worst.indexOf(a) ? b : a);
   if (!one && (status === 'ok' || status === 'tight')) status = stack && (stack.status === 'ok' || stack.status === 'tight') ? stack.status : 'each';

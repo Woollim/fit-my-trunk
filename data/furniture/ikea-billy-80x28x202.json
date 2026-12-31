@@ -11,7 +11,7 @@
   "url": "https://www.ikea.com/kr/en/p/billy-bookcase-white-00522047/",
   "source": "official",
   "keepUpright": false,
-  "detachable": false,
+  "detachable": true,
   "parts": [
     {
       "name": "",
@@ -19,5 +19,18 @@
       "d": 280,
       "h": 2020
     }
-  ]
+  ],
+  "apart": {
+    "source": "official",
+    "url": "https://www.ikea.com/kr/en/p/billy-bookcase-white-00522047/",
+    "parts": [
+      {
+        "name": "판재 묶음(포장 크기)",
+        "w": 290,
+        "d": 2060,
+        "h": 130,
+        "source": "official"
+      }
+    ]
+  }
 }

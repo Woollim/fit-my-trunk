@@ -1,0 +1,12 @@
+{
+  "id": "ikea-lack-side-55",
+  "name": "라크 보조테이블 55×55",
+  "brand": "IKEA",
+  "model": "LACK 104.499.09",
+  "aliases": ["라크 보조테이블", "라크 55x55", "lack 55x55", "lack side table 55"],
+  "url": "https://www.ikea.com/kr/ko/p/lack-side-table-white-10449909/",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [{ "name": "", "w": 550, "d": 550, "h": 450 }]
+}

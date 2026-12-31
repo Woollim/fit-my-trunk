@@ -12,8 +12,15 @@ test('종류 이름과 띄어쓰기가 달라도 찾는다', () => {
     ['빌리책장 80×202', 'ikea-billy-80x28x202'], ['칼락스 책장 2x4', 'ikea-kallax-2x4'], ['칼락스선반 8칸', 'ikea-kallax-2x4'], ['라크 사이드테이블', 'ikea-lack-side-55'], ['라크 티비장 160', 'ikea-lack-tv-160'], ['미케책상 105', 'ikea-micke-desk-105'], ['포엥의자', 'ikea-poang-armchair'],
     ['EV6에 헴네스 tv장 1개 3만원', 'ikea-hemnes-tv-148'], ['쏘렌토 2022년식에 헴네스 tv장', 'ikea-hemnes-tv-148'], ['씨라이언7에 말름 6칸 서랍장', 'ikea-malm-chest-6'], ['데스커 DSAD112M 책상', 'desker-dsad112m']]) assert.equal(find(q), id, q);
 });
+test('차 이름의 수, 가격, 딸린 물건은 크기나 종류로 보지 않는다', () => {
+  for (const x of ['카니발 9인승에', '쏘렌토 5인승', '카니발 4세대에', '그랜저 2.5', 'k5 1.6 터보', '쏘렌토 22', '캐스퍼 1세대', 'bmw 520d에', 'bmw 320i', '벤츠 e 220', '렉서스 rx 350에', '푸조 3008에', '아이오닉 7에', '폴스타 4에', '르노 5에', '포터 1톤', '50,000원', '50000', '24.5.1 구입']) for (const q of [x + ' 말름 6칸 서랍장', '말름 6칸 서랍장 ' + x]) assert.equal(find(q), 'ikea-malm-chest-6', q);
+  for (const [q, id] of [['헴네스 tv 65인치', 'ikea-hemnes-tv-148'], ['라크 tv 160 55인치', 'ikea-lack-tv-160'], ['데스커 책상 dsad112m 6인용', 'desker-dsad112m'], ['미케 책상 105 서랍 포함', 'ikea-micke-desk-105'], ['칼락스 2x4 서랍 2개', 'ikea-kallax-2x4'], ['포엥 의자 발받침 포함', 'ikea-poang-armchair'], ['빌리 책장 80x202 5단', 'ikea-billy-80x28x202'], ['헴네스 tv 선반', 'ikea-hemnes-tv-148'], ['hemnes tv bench', 'ikea-hemnes-tv-148']]) assert.equal(find(q), id, q);
+  const mine = [{ id: 'a', name: 'T50', brand: '시디즈', model: 'T50', aliases: ['시디즈 t50'], parts: [{ w: 650, d: 600, h: 1100 }] }, { id: 'b', name: '21kg 드럼', brand: 'LG', model: 'F21', aliases: ['lg 세탁기'], parts: [{ w: 600, d: 700, h: 850 }] }];
+  assert.equal(find('시디즈 t50 의자', mine), 'a'); assert.equal(find('lg 세탁기 21kg', mine), 'b');
+});
+test('어느 차 이름과 함께 적어도 가구를 찾는다', () => { for (const f of furniture) for (const c of cars) for (const n of [c.model, c.model + ' ' + c.generation]) for (const q of [n + '에 ' + f.aliases[0], f.aliases[0] + ' ' + n]) assert.equal(find(q), f.id, q); });
 test('크기나 종류가 다르면 목록의 가구로 대신하지 않는다', () => {
-  for (const q of ['헴네스 tv장 183', '헴네스183 tv장', '헴네스 tv장183', '헴네스 tv 183cm', '헴네스 서랍장', '헴네스 책장', '헴네스', '빌리 책장', '빌리 책장 40', '칼락스 책장', '칼락스 2x2', '말름 6칸 서랍장 160', '말름 서랍장', '말름 침대', '말름 3칸 서랍장', '라크 테이블', '라크 tv장', '라크 티비장 90', '포엥 흔들의자', '포엥 발받침', '미케 책상 73', '한샘 tv장', 'tv장', '6칸 서랍장', '한샘 6칸 서랍장', '헴네스 유리장식장']) assert.equal(find(q), null, q);
+  for (const q of ['헴네스 tv장 183', '헴네스183 tv장', '헴네스 tv장183', '헴네스 tv 183cm', '헴네스 서랍장', '헴네스 책장', '헴네스', '빌리 책장', '빌리 책장 40', '칼락스 책장', '칼락스 2x2', '말름 6칸 서랍장 160', '말름 서랍장', '말름 침대', '말름 3칸 서랍장', '라크 테이블', '라크 tv장', '라크 티비장 90', '포엥 흔들의자', '포엥 발받침', '미케 책상 73', '한샘 tv장', 'tv장', '6칸 서랍장', '한샘 6칸 서랍장', '헴네스 유리장식장', '포엥 흔들 의자', '포엥 어린이 의자', '포엥 유아용 의자', '미케 코너 책상 105', '말름 와이드 6칸 서랍장', '말름 긴 서랍장 6칸', '헴네스 벽 tv장', '말름 4칸 침대', '말름 6칸 160x48x78', 'hemnes tv unit 183']) assert.equal(find(q), null, q);
 });
 test('AI가 찾아 둔 넓은 별칭도 다른 크기에는 쓰지 않는다', () => {
   const mine = [{ ...furniture.find(f => f.id === 'ikea-billy-80x28x202'), aliases: ['이케아 빌리 책장', '빌리 책장'] }];

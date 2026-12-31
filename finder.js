@@ -51,7 +51,7 @@ ${APART}
 {"apart":${APART_FORM}}`;
 
 // ---- 이름 알아보기: 목록에 있는 것은 AI 없이 바로 찾는다
-const low = s => String(s || '').toLowerCase().replace(/(\d)\s*[×*x]\s*(?=\d)/g, '$1x');
+const low = s => String(s || '').toLowerCase().replace(/(\d)(?:\s*[×*]\s*|x\s*|\s+x\s+)(?=\d)/g, '$1x');
 const flat = s => low(s).replace(/[\s·\-()]/g, '');
 const TAIL = /^(에다가|에다|에|으로|로|의|이랑|랑|하고|과|와|을|를|은|는|이|가|도|차)?$/;
 // 낱말의 처음에서 시작해 조사까지만 남고 끝나는 이름을 찾는다. [시작 낱말, 끝 낱말] 또는 null
@@ -65,7 +65,7 @@ const FILL = /^(실을|실어|싣|실리|실릴|들어가|들어갈|넣|넣을|�
 const KIND = { tv: 'tv장식장|tv거실장|tv받침대|tv스탠드|tv선반|tv테이블|tv다이|tv대|tv장|tv|거실장|장식장', drawer: '서랍장|서랍', shelf: '책장|책꽂이|선반유닛|선반장|선반|수납장', side: '보조테이블|사이드테이블|협탁', table: '커피테이블|소파테이블|테이블|식탁|탁자', desk: '컴퓨터책상|책상|데스크', chair: '암체어|안락의자|의자', sofa: '소파|쇼파', bed: '침대|매트리스', closet: '옷장|장롱|행거', bench: '벤치|발받침|스툴', vanity: '화장대|거울' };
 const EN = { tv: 'tv', drawer: 'drawer', drawers: 'drawer', chest: 'drawer', bookcase: 'shelf', shelf: 'shelf', shelving: 'shelf', side: 'side', table: 'table', desk: 'desk', armchair: 'chair', chair: 'chair', sofa: 'sofa', bed: 'bed', wardrobe: 'closet', bench: 'bench', footstool: 'bench' };
 const KINDS = Object.entries(KIND).flatMap(([k, v]) => v.split('|').map(w => [w, k])).sort((a, b) => b[0].length - a[0].length);
-const COUNT = /^\d+(?:\.\d+)?(?:개|열|층|천|만|원|년|월|일|시|분|번|명|대|km)/; // 크기나 칸 수가 아닌 수
+const COUNT = /^\d+(?:\.\d+)?(?:개|열|층|천|만|원|년|월|일|시|분|번|명|대|km|kg|키로|인승|인용|인치|세대|톤|도어|리터|단계)|^\d+\.\d+\.\d+/; // 크기나 칸 수가 아닌 수
 // 낱말 하나를 종류(#tv), 수(80x202, 6칸), 이름으로 쪼갠다. odd는 "흔들의자"처럼 종류 앞에 다른 말이 붙은 것
 function lex(word) {
   let s = flat(word).replace(/티비|텔레비전/g, 'tv'); const out = [];
@@ -82,26 +82,38 @@ function lex(word) {
 }
 const bare = t => t.replace(/(에다가|에다|에|으로|로|이랑|랑|하고|과|와|을|를|은|는)$/, '') || t; // 이름 뒤의 조사
 const nums = t => /^\d/.test(t) && !/[칸단]$/.test(t) ? t.split('x').map(Number) : [];
-function clash(words, f) { // 적은 글에 이 가구와 맞지 않는 크기, 칸 수, 종류가 있는가
-  const mine = [f.name, f.model, ...(f.aliases || [])].flatMap(n => low(n).split(/\s+/)).flatMap(lex), kinds = new Set(mine.filter(t => t[0] === '#')), size = f.parts.flatMap(p => [p.w, p.d, p.h]);
-  if (kinds.has('#side')) kinds.add('#table'); if (f.shape && f.shape.kind) kinds.add('#' + f.shape.kind);
+const OK = /^(이케아|화이트|흰|하얀|블랙|검정|검은|갈색|브라운|오크|참나무|원목|중고|새|미개봉|급처|정품|깨끗|상태)/; // 제품을 바꾸지 않는 말
+const kindsOf = f => { const m = [f.name, f.model, ...(f.aliases || [])].flatMap(n => low(n).split(/\s+/)).flatMap(lex), k = new Set(m.filter(t => t[0] === '#')); if (k.has('#side')) k.add('#table'); if (f.shape && f.shape.kind) k.add('#' + f.shape.kind); return [m, k]; };
+// 적은 글에 이 가구와 맞지 않는 크기, 칸 수, 종류가 있는가. car(i)는 차 이름에 쓴 낱말
+function clash(words, f, car) {
+  const [mine, kinds] = kindsOf(f), size = f.parts.flatMap(p => [p.w, p.d, p.h]), T = words.map(w => lex(w));
   const known = n => mine.some(t => nums(t).includes(n)) || size.some(v => Math.abs(v - n * 10) <= 10 || Math.abs(v - n) <= 10);
-  return words.some(w => { const T = lex(w), i = T.findIndex(t => t[0] === '#'), sized = /^\d/.test(w) || T.some(t => t[0] === '#' || (!/^\d/.test(t) && mine.includes(t))); /* 씨라이언7처럼 다른 이름에 붙은 수는 크기가 아니다 */ return T.some(t => t[0] === '#' ? !kinds.has(t) : /^\d.*[칸단]$/.test(t) ? !mine.includes(t) : sized && nums(t).some(n => !known(n))) || (i > 0 && T.slice(0, i).some(t => /^[가-힣]/.test(t) && !mine.includes(t) && !/^(이케아|화이트|흰|블랙|검정|갈색|오크|원목|중고)/.test(t) && !flat(t).startsWith(flat(f.brand)))); });
+  const own = i => i >= 0 && !car(i) && (T[i].some(t => t[0] === '#' || (!/^\d/.test(t) && (mine.includes(t) || mine.includes(bare(t))))) || (/^\d/.test(words[i]) && T[i].length > 0 && own(i - 1)) || ((COLOR.test(words[i]) || words[i] === 'unit') && own(i - 1)));
+  return words.some((w, i) => !car(i) && T[i].some((t, k) => {
+    if (t[0] === '#') { const next = words[i + 1] || ''; return kinds.size > 0 && !kinds.has(t) && !(kinds.has('#tv') && (T[i][k - 1] || (T[i - 1] || []).at(-1)) === '#tv') && !/포함|있|없|세트/.test(w + next) && !/^\d+개/.test(next); }
+    if (/^\d.*[칸단]$/.test(t)) return mine.some(x => /^\d/.test(x) && x.endsWith(t.slice(-1))) && !mine.includes(t);
+    // 그냥 적은 수는 가구 이름 바로 뒤에 있을 때만 크기로 본다. 차 이름이나 가격의 수와 섞이지 않게 한다
+    const n = nums(t); return n.length > 0 && (n.length > 1 || /^\d[\d.]*(cm|mm)/.test(w) || own(i)) && n.some(v => v <= 3000 && !known(v));
+  }));
 }
 function findFurn(words, furniture) { // 별칭의 낱말이 순서와 띄어쓰기에 상관없이 모두 있는 가구. [가구, 쓴 낱말들] 또는 null
   const T = words.map(w => lex(w)), all = T.flat(), has = t => all.includes(t) || all.some(x => bare(x) === t); let hit = [], len = 0;
   for (const f of furniture) for (const a of f.aliases || []) { const need = low(a).split(/\s+/).flatMap(lex), n = need.join('').length; if (!need.some(t => t[0] !== '#' && !nums(t).length) || need.length < 2 || !need.every(has)) continue; if (n > len) { hit = [f]; len = n; } else if (n === len && !hit.includes(f)) hit.push(f); hit.need = n === len ? need : hit.need; }
-  return hit.length === 1 ? [hit[0], words.filter((w, i) => T[i].some(t => hit.need.includes(t) || hit.need.includes(bare(t))))] : null;
+  if (hit.length !== 1) return null;
+  const used = T.map(t => t.some(x => hit.need.includes(x) || hit.need.includes(bare(x)))), from = used.indexOf(true), to = used.lastIndexOf(true), [mine, kinds] = kindsOf(hit[0]), fine = t => t[0] === '#' ? kinds.has(t) : /^\d/.test(t) || mine.includes(t) || mine.includes(bare(t)) || OK.test(t) || flat(t).startsWith(flat(hit[0].brand));
+  // "포엥 흔들 의자"처럼 가구 이름 사이에 모르는 말이 끼면 다른 제품일 수 있다
+  if (words.some((w, i) => i >= from && i <= to && !FILL.test(w) && !(used[i] ? T[i].every((t, k) => fine(t) || k === T[i].length - 1 && k > 0) : T[i].every(fine)))) return null;
+  return [hit[0], words.filter((w, i) => used[i])];
 }
 function split(q, cars, furniture) {
-  let words = low(q).replace(/[,?!+/]/g, ' ').split(/\s+/).filter(Boolean); const out = { cars: [], furn: null, dims: null, rest: '' };
+  let words = low(q).replace(/(\d),(?=\d{3})/g, '$1').replace(/[,?!+/]/g, ' ').split(/\s+/).filter(Boolean); const out = { cars: [], furn: null, dims: null, rest: '' };
   const best = (list, names) => { let hit = [], len = 0; for (const o of list) for (const n of names(o)) { const r = spot(words, n), l = flat(n).length; if (!r) continue; if (l > len) { hit = [o]; len = l; hit.at = r; } else if (l === len && !hit.includes(o)) hit.push(o); } return hit; };
   // 가로x세로x높이를 그대로 적은 경우. 단위가 없으면 400이 넘는 수가 있을 때 mm로 본다
   const line = words.join(' '), m = line.match(/(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)\s*(mm|cm)?/);
-  const names = c => [c.model, c.maker + c.model, ...String(c.model).split('·'), ...(c.aliases || [])], at = best(cars, names).at, left = words.filter((w, i) => !(at && i >= at[0] && i <= at[1]) && !(at && /^(20)?\d\d년?(식|형)?$/.test(w) && /^20\d\d|년|식|형/.test(w)));
-  const furn = best(furniture, f => f.aliases || []), loose = furn.length === 1 ? null : findFurn(left, furniture);
-  if (furn.length === 1 && !clash(left, furn[0])) { out.furn = furn[0]; words.splice(furn.at[0], furn.at[1] - furn.at[0] + 1); }
-  else if (loose && !clash(left, loose[0])) { out.furn = loose[0]; words = words.filter(w => !loose[1].includes(w)); }
+  const names = c => [c.model, c.maker + c.model, ...String(c.model).split('·'), ...(c.aliases || [])], at = best(cars, names).at, isCar = i => !!at && i >= at[0] && i <= at[1], all = words;
+  const furn = best(furniture, f => f.aliases || []), loose = furn.length === 1 ? null : findFurn(words.filter((w, i) => !isCar(i)), furniture);
+  if (furn.length === 1 && !clash(all, furn[0], isCar)) { out.furn = furn[0]; words.splice(furn.at[0], furn.at[1] - furn.at[0] + 1); }
+  else if (loose && !clash(all, loose[0], isCar)) { out.furn = loose[0]; words = words.filter(w => !loose[1].includes(w)); }
   else if (m) { const v = m.slice(1, 4).map(Number), k = m[4] === 'mm' || (!m[4] && Math.max(...v) > 400) ? 1 : 10; out.dims = v.map(x => Math.round(x * k)); }
   const car = best(cars, names);
   if (car.length) {

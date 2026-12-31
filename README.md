@@ -12,7 +12,7 @@ python3 -m http.server 8000 # http://localhost:8000
 ## 파일
 
 - `index.html`, `style.css`, `app.js`: 화면. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`
-- `fit.js`: 판정(화면과 무관), `view.js`: 3D, `carmodel.js`: 차급 기본값과 검사, `finder.js`: AI로 치수 찾기
+- `fit.js`: 판정(화면과 무관), `view.js`: 3D 화면과 실내, `carbody.js`: 차체 모형(외부 모델이나 이미지 없이 치수로 만든다), `carmodel.js`: 차급 기본값과 검사, `finder.js`: 입력한 글에서 차와 가구 알아보기, AI 요청문과 답 검사
 - `items.js`: 데이터 한 건의 중복, 출처, 개인정보 검사
 - `worker/`: ChatGPT, Codex, Claude가 붙는 연결 서버(MCP). 새 차와 가구를 PR로 올린다
 - `check-pr.js`: 데이터 PR의 규칙 검사, `verify/`: 데이터 PR의 AI 검증과 자동 합치기
@@ -22,6 +22,6 @@ python3 -m http.server 8000 # http://localhost:8000
 
 쓰던 AI로 추가하는 방법은 [docs/ai-connect.md](docs/ai-connect.md), 기록 형식은 [add-vehicle](.agents/skills/add-vehicle/SKILL.md), [add-furniture](.agents/skills/add-furniture/SKILL.md) 스킬에 있다.
 
-기록에는 출처가 있는 값만 넣는다. 빠진 값은 `carmodel.js`가 추정으로 채운다.
+기록에는 출처가 있는 값만 넣는다. 빠진 값은 `carmodel.js`가 추정으로 채운다. 차 파일의 `body`(차체 크기)와 `look`(램프, 그릴, 지붕 모양)은 3D 모양에만 쓰고 판정에는 쓰지 않으며, `body` 값은 대부분 추정이다.
 
 차 치수 대부분은 공개 모음([Listen-drim/trunk-fit](https://github.com/Listen-drim/trunk-fit))이 정리한 실측값이고, 원 출처 주소를 옮겨 적었다. RiDC는 동의 없는 복제를 [약관](https://www.ridc.org.uk/terms-and-conditions)으로 금지하므로, 동의를 받거나 그 값을 빼기 전에는 저장소를 공개하지 않는다. km77 등 다른 출처의 조건도 확인해야 한다.

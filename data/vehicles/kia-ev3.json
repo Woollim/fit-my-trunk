@@ -25,5 +25,32 @@
       "source": "measured",
       "url": "https://rartez.co.kr/1849"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4300,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1850,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1560,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2680,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "vertical",
+    "grille": "none",
+    "rear": "tall"
   }
 }

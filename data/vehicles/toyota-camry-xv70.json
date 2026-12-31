@@ -33,5 +33,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/toyota/camry/2019/estandar/mediciones-propias/detalle"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4885,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1840,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1445,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2825,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "wide"
   }
 }

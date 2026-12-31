@@ -69,7 +69,7 @@ export function createServer(env) {
   }, async ({ kind, query }) => {
     const hit = Items.find(kind === 'vehicles' ? vehicles : furniture, query);
     if (!hit.length) return text('목록에 없어요. 다른 이름(영문명, 세대명)으로도 찾아보고, 그래도 없으면 get_guide를 읽고 치수를 찾아 주세요.');
-    return text({ count: hit.length, items: hit.slice(0, 8).map(o => kind === 'vehicles' ? { ...o, missingDims: DIM_KEYS.filter(k => !o.dims[k]) } : o) });
+    return text({ count: hit.length, items: hit.slice(0, 8).map(({ body, look, ...o }) => kind === 'vehicles' ? { ...o, missingDims: DIM_KEYS.filter(k => !o.dims[k]) } : o) });
   });
 
   s.registerTool('check_fit', {

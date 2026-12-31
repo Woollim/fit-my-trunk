@@ -27,5 +27,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/volkswagen/tiguan/2016/estandar/mediciones-propias/detalle"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4486,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1839,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1643,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2681,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "wide"
   }
 }

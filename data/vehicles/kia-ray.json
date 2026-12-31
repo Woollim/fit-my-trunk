@@ -49,5 +49,33 @@
       "tol": 150,
       "source": "estimated"
     }
+  },
+  "body": {
+    "length": {
+      "value": 3595,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1595,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1700,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2520,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "round",
+    "grille": "slot",
+    "rear": "tall",
+    "box": true
   }
 }

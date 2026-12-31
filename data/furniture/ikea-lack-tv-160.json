@@ -1,0 +1,23 @@
+{
+  "id": "ikea-lack-tv-160",
+  "name": "라크 TV 장식장 160×35×36",
+  "brand": "IKEA",
+  "model": "LACK 804.989.15",
+  "aliases": [
+    "라크 tv 160",
+    "라크 160x35",
+    "lack tv 160"
+  ],
+  "url": "https://www.ikea.com/kr/en/p/lack-tv-bench-black-brown-80498915/",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1600,
+      "d": 350,
+      "h": 360
+    }
+  ]
+}

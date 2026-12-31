@@ -27,5 +27,32 @@
       "source": "measured",
       "url": "https://m.blog.naver.com/chjh19802002/80211981326"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4930,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1920,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1790,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2895,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "vertical",
+    "grille": "wide",
+    "rear": "bar"
   }
 }

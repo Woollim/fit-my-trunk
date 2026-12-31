@@ -25,5 +25,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/hyundai/i30/2015/5-puertas/mediciones-propias/detalle"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4300,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1780,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1470,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2650,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
   }
 }

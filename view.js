@@ -1,101 +1,125 @@
-// 3D 화면. 판정 결과(space, pose)를 그대로 그린다. 1 단위 = 1m, x 앞쪽, y 위, z 가까운 쪽
+// 3D 화면. 판정 결과(space, pose)를 그대로 그린다. 1 단위 = 1m, x 앞쪽, y 위, z 가까운 쪽. 원점은 트렁크 턱과 바닥
 (function (g) {
 const M = .001;
 g.View = function (host) {
   if (!g.THREE) return null;
   const T = g.THREE; let ren;
   try { ren = new T.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return null; }
-  ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); host.appendChild(ren.domElement);
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60);
-  scene.add(new T.HemisphereLight(0xffffff, 0x8aa4e8, .85)); const sun = new T.DirectionalLight(0xffffff, .55); sun.position.set(-2, 5, 4); scene.add(sun);
+  const phone = Math.min(screen.width, screen.height) < 600;
+  ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = .80;
+  ren.localClippingEnabled = true; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; host.appendChild(ren.domElement);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 80);
+  // 스튜디오 조명: 큰 확산판 몇 장을 비춰 도장면에 반사를 만든다
+  const studio = new T.Scene(), panel = (w, h, x, y, z, c, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); };
+  studio.add(new T.Mesh(new T.SphereGeometry(20, 24, 16), new T.MeshBasicMaterial({ color: 0x3d528c, side: T.BackSide }))); panel(14, 5, 0, 9, 0, 0xffffff, 3.6); panel(12, 1.6, 0, 3.6, 10, 0xffffff, 2.2); panel(12, 1.6, 0, 3.6, -10, 0xffffff, 1.8); panel(4, 4, -12, 4, 2, 0xe8efff, 1.8); panel(4, 4, 12, 4, -2, 0xffffff, 2.4); { const f = new T.Mesh(new T.CircleGeometry(18, 24), new T.MeshBasicMaterial({ color: 0x1f3f96 })); f.rotation.x = -Math.PI / 2; f.position.y = -2; studio.add(f); }
+  const pm = new T.PMREMGenerator(ren); scene.environment = pm.fromScene(studio, .03).texture; pm.dispose();
+  scene.add(new T.HemisphereLight(0xffffff, 0x7f93c8, .16)); const sun = new T.DirectionalLight(0xffffff, 1.35); sun.position.set(-.6, 6.5, 3.4); sun.target.position.set(1.6, 0, 0); sun.castShadow = true; sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -4.2, right: 4.2, top: 3.2, bottom: -3.2, near: .5, far: 14 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .012; sun.shadow.radius = 4; scene.add(sun, sun.target);
   const tags = [0, 1].map(() => { const e = document.createElement('div'); e.className = 'tag'; e.hidden = true; host.appendChild(e); return { e, p: new T.Vector3() }; });
-  let car = null, box = null, S = null, pose = null, opt = null, t = 1, az = -.62, el = .42, zoom = 1, preset = 'iso', dirty = false;
-  const mat = (c, o) => new T.MeshLambertMaterial({ color: c, transparent: o < 1, opacity: o == null ? 1 : o, side: T.DoubleSide, depthWrite: o == null || o >= 1 });
-  const slab = (grp, x0, x1, y0, y1, z0, z1, m) => { const b = new T.Mesh(new T.BoxGeometry((x1 - x0) * M, (y1 - y0) * M, (z1 - z0) * M), m); b.position.set((x0 + x1) / 2 * M, (y0 + y1) / 2 * M, (z0 + z1) / 2 * M); grp.add(b); return b; };
-  const rod = (grp, a, b, r, m) => { const A = new T.Vector3(...a).multiplyScalar(M), B = new T.Vector3(...b).multiplyScalar(M), d = B.clone().sub(A), c = new T.Mesh(new T.CylinderGeometry(r * M, r * M, d.length(), 8), m); c.position.copy(A).add(B).multiplyScalar(.5); c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); grp.add(c); return c; };
-  function rounded(pts, r) { // 모서리를 둥글린 다각형
-    const s = new T.Shape(), n = pts.length, v = pts.map(p => new T.Vector2(p[0] * M, p[1] * M));
-    for (let i = 0; i < n; i++) {
-      const p = v[(i + n - 1) % n], c = v[i], q = v[(i + 1) % n], k = (pts[i][2] == null ? r : pts[i][2]) * M;
-      const a = c.clone().add(p.clone().sub(c).setLength(Math.min(k, p.distanceTo(c) / 2.05))), b = c.clone().add(q.clone().sub(c).setLength(Math.min(k, q.distanceTo(c) / 2.05)));
-      i ? s.lineTo(a.x, a.y) : s.moveTo(a.x, a.y); s.quadraticCurveTo(c.x, c.y, b.x, b.y);
+  let car = null, cabin = null, key = '', box = null, S = null, V = null, pose = null, opt = null, t = 1, az = -.62, el = .42, zoom = 1, preset = 'iso', dirty = false;
+
+  const std = (c, o) => car.M(Object.assign({ color: c, roughness: .9, envMapIntensity: .6, clippingPlanes: [] }, o), T.MeshStandardMaterial);
+  // 둥근 모서리 상자
+  function pad(w, h, d, r) { r = Math.min(r, w / 2.05, h / 2.05, d / 2.05); const s = new T.Shape(), a = w / 2 - r, b = h / 2 - r; s.absarc(a, b, r * .98, 0, Math.PI / 2); s.absarc(-a, b, r * .98, Math.PI / 2, Math.PI); s.absarc(-a, -b, r * .98, Math.PI, Math.PI * 1.5); s.absarc(a, -b, r * .98, Math.PI * 1.5, Math.PI * 2); const q = new T.ExtrudeGeometry(s, { depth: d - r * 2, bevelEnabled: true, bevelThickness: r, bevelSize: 0.0001 + r * .02, bevelSegments: 1, curveSegments: 5 }); q.translate(0, 0, -(d - r * 2) / 2); return q; }
+  // 옆모습을 좌우로 밀어 만든 시트 부품. 모서리는 넉넉히 둥글린다
+  function slabSeat(pts, w, r) { const s = new T.Shape(), n = pts.length; for (let i = 0; i < n; i++) { const p = new T.Vector2(...pts[(i + n - 1) % n]), c = new T.Vector2(...pts[i]), q = new T.Vector2(...pts[(i + 1) % n]), a = c.clone().add(p.sub(c).setLength(Math.min(r, p.length() / 2.1))), b = c.clone().add(q.sub(c).setLength(Math.min(r, q.length() / 2.1))); i ? s.lineTo(a.x, a.y) : s.moveTo(a.x, a.y); s.quadraticCurveTo(c.x, c.y, b.x, b.y); } s.closePath(); const bv = Math.min(.035, w / 6), q = new T.ExtrudeGeometry(s, { depth: w - bv * 2, bevelEnabled: true, bevelThickness: bv, bevelSize: bv * .8, bevelOffset: -bv * .8, bevelSegments: 4, curveSegments: 6 }); q.translate(0, 0, -(w - bv * 2) / 2); return q; }
+  const put = (grp, geo, m, x, y, z, rz) => { const q = new T.Mesh(geo, m); q.position.set(x, y, z); if (rz) q.rotation.z = rz; q.castShadow = q.receiveShadow = true; grp.add(q); return q; };
+  const clampv = (x, a, b) => Math.max(a, Math.min(b, x)), LEAN = Math.atan(1 / 4.7);
+
+  function interior() {
+    const G = new T.Group(), p = car.plan, sf = car.surf, sp = S, L0 = sp.L0 * M, L = sp.L * M, W = sp.floorW * M, hw = W / 2, H = sp.H * M, sill = sp.sill * M, step = sp.step * M, oh = sp.oh * M, rake = sp.rake * M, ow = sp.openW * M / 2;
+    const xa = p.a - g.CarBody.LIP, L1 = V.seatModes[1].floorLength.value * M; // 뒤차축 위치
+    const carpet = std(0x4a505c, { roughness: 1 }), trim = std(0x6a717f), cloth = std(0xe9ebf0, { roughness: .62 }), cloth2 = std(0xd4d8e0, { roughness: .7 }), dark = std(0x22262e), rubber = std(0x15181d, { roughness: .8 }), plate = std(0xaeb5c1, { roughness: .4, metalness: .5 });
+    const inner = (x, y) => Math.max(hw + .02, sf.zAt(x + g.CarBody.LIP, y + p.G) - .085); // 차체 안쪽 벽
+    // 트렁크 바닥과 턱
+    { const s = new T.Shape(), n = 16, e = L0 - .005; s.moveTo(.02, -ow); for (let i = 0; i <= n; i++) { const x = .02 + (e - .02) * i / n; s.lineTo(x, -inner(x, .1)); } for (let i = n; i >= 0; i--) { const x = .02 + (e - .02) * i / n; s.lineTo(x, inner(x, .1)); } const f = new T.ExtrudeGeometry(s, { depth: .035, bevelEnabled: false }); f.rotateX(Math.PI / 2); put(G, f, carpet, 0, 0, 0); }
+    put(G, pad(.085, Math.max(.05, sill + .05), ow * 2, .02), plate, -.032, sill / 2 - .025, 0);
+    // 옆 내장재와 바퀴집
+    const R = p.R + .085, yW = p.R - p.G, wallTop = Math.min(H, p.cowl - p.G + .02), side = z => {
+      const n = 26, m = 7, P = [], I = []; for (let i = 0; i <= n; i++) for (let k = 0; k <= m; k++) { const x = lerp(.05, L0 + (sp.folded ? .02 : -.02), i / n), y = lerp(0, wallTop, k / m); P.push(x, y, z * inner(x, y)); if (i < n && k < m) { const a = i * (m + 1) + k; I.push(a, a + 1, a + m + 1, a + 1, a + m + 2, a + m + 1); } }
+      const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setIndex(I); q.computeVertexNormals(); return q; };
+    const arch = () => { const s = new T.Shape(), y0 = Math.max(-R + .001, -yW), h = Math.sqrt(R * R - y0 * y0); s.moveTo(-h, y0); const n = 22, a0 = Math.PI - Math.asin(y0 / R), a1 = Math.asin(y0 / R); for (let i = 0; i <= n; i++) { const q = lerp(a0, a1, i / n); s.lineTo(Math.cos(q) * R, Math.sin(q) * R); } s.closePath(); const wide = Math.max(.06, inner(xa, .1) - hw - .02); const q = new T.ExtrudeGeometry(s, { depth: wide, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelOffset: -.02, bevelSegments: 4, curveSegments: 20 }); return q; };
+    const clipT = { clippingPlanes: car.clip, clipIntersection: true };
+    for (const z of [-1, 1]) { const w = put(G, side(z), std(0x7d8492, clipT), 0, 0, 0); w.castShadow = false; if (yW + R > .03) { const q = put(G, arch(), std(0x666d7b, clipT), xa, yW, z < 0 ? -(hw + (inner(xa, .1) - hw)) : hw + .02); q.castShadow = false; } }
+    if (yW + R > .03 && Math.abs(yW) < R) { const wd = inner(xa, .1) - hw + .02, c = put(G, new T.BoxGeometry(Math.sqrt(R * R - yW * yW) * 2, .004, wd), std(0x8d95a4), xa, .012, hw + wd / 2 - .01); c.castShadow = false; } // 잘린 바퀴집 단면
+    // 입구 고무 테두리: 실제 판정에 쓰는 크기 그대로
+    { const pts = [], c = Math.min(.11, ow * .2, oh * .25), seg = 6, U = oh, fr = (u, z) => [rake * u / U, sill + u, z], corner = (u, z, a0) => { for (let i = 0; i <= seg; i++) { const a = a0 + i / seg * Math.PI / 2; pts.push(new T.Vector3(...fr(u + Math.sin(a) * c, z + Math.cos(a) * c))); } }; corner(U - c, ow - c, 0); corner(U - c, -ow + c, Math.PI / 2); corner(c, -ow + c, Math.PI); corner(c, ow - c, Math.PI * 1.5); const cv = new T.CatmullRomCurve3(pts, true, 'catmullrom', .1); put(G, new T.TubeGeometry(cv, 120, .012, 8, true), std(0xffd21f, { roughness: .5, emissive: 0x6b5200, emissiveIntensity: .5 }), 0, 0, 0).castShadow = false; }
+    // 뒷좌석
+    const seatW = Math.min(1.34, (sf.zAt(L0 + .3, p.G + .3) - .07) * 2), split = [[-seatW / 2, -seatW / 2 + seatW * .4], [-seatW / 2 + seatW * .4, seatW / 2]], bh = clampv(sf.yT(L0 + g.CarBody.LIP - .06) - p.G - .24, .38, .62);
+    const headrest = (grp, x, y, z) => { put(grp, slabSeat([[-.05, 0], [.045, 0], [.04, .17], [-.03, .18]], .25, .045), cloth, x, y + .05, z); for (const d of [-.05, .05]) put(grp, new T.CylinderGeometry(.006, .006, .09, 8), plate, x, y + .025, z + d); };
+    if (sp.folded) {
+      const len = Math.min(.66, L - L0 - .04);
+      split.forEach(([a, b]) => { put(G, slabSeat([[0, -.13], [len, -.13], [len, .0], [0, 0]], b - a - .012, .03), carpet, L0 + .01, step, (a + b) / 2); put(G, slabSeat([[0, -.12], [len - .03, -.12], [len - .03, .0], [0, 0]], b - a - .03, .03), cloth, L0 + .025, step - .035, (a + b) / 2); });
+      const x1 = L0 + len; if (L - x1 > .06) put(G, slabSeat([[0, -.15], [L - x1 - .02, -.15], [L - x1 - .02, 0], [0, 0]], seatW - .02, .05), cloth, x1 + .01, step - .02, 0);
+      if (p.sedan) { put(G, slabSeat([[0, 0], [.23, 0], [.20, .035], [.02, .045]], seatW + .06, .01), std(0x30353f, clipT), L0 - .15, step + sp.passH * M, 0).castShadow = false; }
+    } else {
+      split.forEach(([a, b]) => { const q = new T.Group(); q.position.set(L0, 0, (a + b) / 2); q.rotation.z = LEAN; put(q, slabSeat([[.0, -.02], [.17, -.02], [.13, bh * .55], [.105, bh], [0, bh]], b - a - .012, .05), cloth, 0, 0, 0); put(q, pad(.012, bh - .06, b - a - .05, .004), carpet, -.002, bh / 2, 0); headrest(q, .06, bh - .01, 0); G.add(q); });
+      put(G, slabSeat([[0, -.20], [.50, -.17], [.52, .02], [.44, .055], [0, -.02]], seatW, .06), cloth2, L0 + .07, .02, 0);
     }
-    s.closePath(); return s;
+    // 앞좌석: 등받이 뒷면이 판정에 쓰는 앞쪽 끝
+    const fx = sp.folded ? L : L1, fy = sp.folded ? step : .04, zc = Math.min(.38, W * .38 + .02), fh = clampv((p.H - .075 - p.G - (fy - .10)) / .93, .72, 1), front = z => { const q = new T.Group(); q.position.set(fx + .004, fy - .10, z); const back = new T.Group(); back.rotation.z = LEAN; back.scale.y = fh; put(back, slabSeat([[0, 0], [.17, .02], [.135, .34], [.10, .66], [.02, .67], [0, .5]], .47, .05), cloth, 0, 0, 0); put(back, slabSeat([[0, .10], [.012, .10], [.012, .58], [0, .58]], .36, .004), dark, -.006, 0, 0); headrest(back, .06, .66, 0); for (const s of [-1, 1]) put(back, slabSeat([[.10, .16], [.21, .16], [.17, .50], [.09, .52]], .07, .03), cloth2, 0, 0, s * .205); q.add(back); put(q, slabSeat([[.10, -.15], [.60, -.12], [.63, .04], [.54, .085], [.12, .0]], .47, .06), cloth, 0, 0, 0); for (const s of [-1, 1]) put(q, slabSeat([[.14, -.10], [.56, -.09], [.55, .10], [.16, .07]], .065, .03), cloth2, 0, 0, s * .215); put(q, pad(.40, .10, .38, .02), dark, .36, -.20, 0); G.add(q); };
+    front(-zc); front(zc);
+    // 실내 바닥, 가운데 수납함, 대시보드, 운전대
+    const xf = p.f - g.CarBody.LIP, fl = -(p.G - .27), zw = sf.zAt(p.a + 1, .5) - .08; if (xf - .55 > L0) put(G, new T.BoxGeometry(xf - .55 - L0, .03, zw * 2), dark, (xf - .55 + L0) / 2, fl, 0);
+    const dash = Math.max(fx + .98, xf - .48), dy = p.cowl - p.G - .13; put(G, slabSeat([[0, -.18], [.42, -.30], [.46, .10], [.10, .07]], zw * 1.86, .07), dark, dash, dy, 0); put(G, slabSeat([[0, 0], [dash - fx - .10, .0], [dash - fx - .10, .26], [0, .22]], .22, .05), dark, fx + .16, fl + .02, 0);
+    for (const z of [-1, 1]) { const a = Math.max(dash - .42, L0), b = dash + .42, h = p.cowl - p.G - .03 - fl; put(G, new T.BoxGeometry(b - a, h, .02), std(0x7d8492, clipT), (a + b) / 2, fl + h / 2, z * (zw - .02)).castShadow = false; } // 앞바퀴 안쪽 벽
+    put(G, new T.BoxGeometry(.03, dy - .06 - fl + .1, zw * 1.96), dark, dash + .40, (dy - .06 + fl) / 2, 0); // 엔진룸 격벽
+    if (V.look.roof === 'glass') put(G, pad(.02, .22, .36, .008), rubber, dash - .03, dy + .12, 0, -.12); else { put(G, pad(.02, .12, .30, .008), rubber, dash - .01, dy + .09, 0, -.15); }
+    { const w = put(G, new T.TorusGeometry(.175, .015, 10, 36), rubber, dash - .19, dy + .02, -zc); w.rotation.set(0, Math.PI / 2 - .0, 0); w.rotation.order = 'ZYX'; w.rotation.z = .42; const h = put(G, pad(.04, .09, .15, .02), rubber, dash - .18, dy + .02, -zc, .42); h.castShadow = false; }
+    return G;
   }
+  const lerp = (a, b, k) => a + (b - a) * k;
+  function shadowDisc(p) { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.filter = 'blur(9px)'; x.fillStyle = 'rgba(6,16,52,.62)'; x.fillRect(26, 26, 204, 76); const q = new T.Mesh(new T.PlaneGeometry(p.L * 1.24, p.W * 1.62), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); q.rotation.x = -Math.PI / 2; q.position.set(p.L / 2 - g.CarBody.LIP, -p.G + .004, 0); q.name = 'shadow'; return q; }
+  function free(o) { scene.remove(o); o.traverse(q => { if (q.geometry) q.geometry.dispose(); }); }
   function build(v, sp) {
-    if (car) { scene.remove(car); car.traverse(o => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); }); }
-    S = sp; car = new T.Group(); scene.add(car);
-    const G = -sp.ground, W = sp.floorW, hw = W / 2, type = v.bodyType, sedan = type === 'sedan';
-    const L1 = v.seatModes[1].floorLength.value, L0 = v.seatModes[0].floorLength.value, half = Math.max(hw, sp.openW / 2) + 150;
-    const F = L1 + { sedan: 2600, hatch: 1950, suv: 2350, wagon: 2500, van: 2300 }[type], top = sp.sill + sp.oh;
-    const roof = Math.max(G + { sedan: 1440, hatch: 1560, suv: 1680, wagon: 1480, van: 1800 }[type], top + (sedan ? 350 : 110));
-    const hood = G + (sedan ? 930 : type === 'van' ? 1080 : 1040);
-    const back = sedan ? [[-190, G + 560], [-200, sp.sill + 60], [-130, top + 40], [sp.rake + 150, top + 95, 200], [L0 + 520, roof, 700]] : [[-190, G + 480], [-170, sp.sill + 20], [-90, sp.sill + sp.oh * .55, 200], [sp.rake + 30, roof, 220]];
-    const body = rounded([[-160, G + 270], ...back, [L1 + 420, roof - 10, 600], [L1 + 1150, hood + 20, 250], [F - 230, hood - 160, 300], [F, G + 520, 150], [F - 60, G + 230]], 90);
-    const rw = [L0 * .42 + 120, G + 335], fw = [F - 880, G + 335];
-    for (const w of [rw, fw]) { const h = new T.Path(); h.absarc(w[0] * M, w[1] * M, .375, 0, Math.PI * 2, true); body.holes.push(h); }
-    const paint = mat(0x8fb2ff), far = new T.Mesh(new T.ExtrudeGeometry(body, { depth: .05, bevelEnabled: false, curveSegments: 10 }), paint); far.position.z = -(half + 50) * M; car.add(far);
-    const glassTop = roof - 90, belt = Math.max(hood + 40, sedan ? top + 60 : G + 1010);
-    const glass = new T.Mesh(new T.ShapeGeometry(rounded(sedan ? [[sp.rake + 560, belt], [L0 + 560, glassTop, 200], [L1 + 400, glassTop, 200], [L1 + 960, belt, 60]] : [[sp.rake + 120, belt], [sp.rake + 200, glassTop, 120], [L1 + 400, glassTop, 200], [L1 + 960, belt, 60]], 60)), mat(0x24439a)); glass.position.z = -(half - 6) * M; car.add(glass);
-    const edge = new T.LineLoop(new T.BufferGeometry().setFromPoints(body.getPoints(10)), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 })); edge.position.z = half * M; car.add(edge);
-    const tyre = mat(0x10183a), rim = mat(0xdfe8ff);
-    for (const w of [rw, fw]) for (const [r, d, m] of [[335, 200, tyre], [215, 212, rim]]) { const c = new T.Mesh(new T.CylinderGeometry(r * M, r * M, d * M, 32), m); c.rotation.x = Math.PI / 2; c.position.set(w[0] * M, w[1] * M, -(half - 60) * M); car.add(c); }
-    // 짐칸
-    const fl = mat(0x33457f), seat = mat(0xe8edfb), seatD = mat(0xc3cfee), wall = mat(0xffffff, .16);
-    slab(car, 0, L0, -40, 0, -hw, hw, fl); slab(car, -60, 0, -40, sp.sill, -sp.openW / 2, sp.openW / 2, mat(0xffffff));
-    slab(car, 0, L0, 0, sp.H, -hw - 12, -hw, wall);
-    const lean = (x, y, h, th, z0, z1, m) => { const b = new T.Group(); b.position.set(x * M, y * M, 0); b.rotation.z = Math.atan(1 / 4.7); slab(b, 0, th, 0, h, z0, z1, m); car.add(b); return b; };
-    if (sp.folded) { slab(car, L0, sp.L - 200, -90, sp.step, -hw, hw, seat); slab(car, sp.L - 200, sp.L, -90, sp.step - 25, -hw, hw, seatD); }
-    else { lean(sp.L, 0, Math.min(sp.H + 80, 620), 130, -hw - 40, hw + 40, seat); slab(car, sp.L + 60, sp.L + 560, -120, 60, -hw - 40, hw + 40, seatD); }
-    const fx = sp.folded ? sp.L : L1; for (const s of [-1, 1]) { const c = s * W * .27; const b = lean(fx, -60, 640, 120, c - 235, c + 235, seat); slab(b, 10, 100, 660, 840, c - 130, c + 130, seatD); slab(car, fx + 60, fx + 540, -150, 0, c - 235, c + 235, seatD); }
-    // 입구 테두리와 2열 위 보
-    const fr = mat(0xffffff), o = sp.openW / 2, a = [0, sp.sill], b = [sp.rake, top];
-    rod(car, [a[0], a[1], -o], [a[0], a[1], o], 14, fr); rod(car, [b[0], b[1], -o], [b[0], b[1], o], 14, fr); for (const s of [-o, o]) rod(car, [a[0], a[1], s], [b[0], b[1], s], 14, fr);
-    if (sp.folded && sedan) slab(car, L0 - 150, L0 + 80, sp.step + sp.passH, sp.step + sp.passH + 45, -hw, hw, mat(0xffffff, .5));
-    const sh = new T.Mesh(new T.PlaneGeometry((F + 900) * M, (half * 2 + 500) * M), mat(0x0a1f66, .28)); sh.rotation.x = -Math.PI / 2; sh.position.set((F - 200) / 2 * M, G * M - .002, 0); car.add(sh);
-    car.userData = { F, roof, G, half };
+    const k = v.id + '|' + ['openW', 'floorW', 'sill', 'oh', 'rake', 'ground'].map(n => sp[n]).join(); S = sp; V = v;
+    if (k !== key) { if (car) { free(car.root); car.dispose(); free(car.shadow); } key = k; car = g.CarBody.build(T, v, sp, { small: phone, aniso: Math.min(8, ren.capabilities.getMaxAnisotropy()) }); scene.add(car.root); car.shadow = shadowDisc(car.plan); scene.add(car.shadow); }
+    if (cabin) free(cabin); cabin = interior(); scene.add(cabin); cutaway();
+  }
+  function cutaway() { // 비스듬히/옆/위에서는 가까운 쪽을 잘라 짐칸을 보여 준다
+    if (!car) return; const p = car.plan, xB = Math.min((S.folded ? S.L : V.seatModes[1].floorLength.value) * M + g.CarBody.LIP + .30, p.f - .75), open = preset === 'back' || preset === 'car' || preset === 'front';
+    car.setCut(open ? null : xB, p.G + .015, preset === 'top'); ren.shadowMap.needsUpdate = true;
   }
   function setBox(o, p) {
-    if (box) { scene.remove(box); box.traverse(q => { q.geometry && q.geometry.dispose(); }); box = null; }
+    if (box) { free(box); box = null; }
     opt = o; pose = p; if (!o) return;
-    const geo = new T.BoxGeometry(o.l * M, o.h * M, o.w * M); box = new T.Group();
-    box.add(new T.Mesh(geo, new T.MeshLambertMaterial({ color: p ? 0xffd21f : 0xff7a5c, transparent: !p, opacity: p ? 1 : .85 })), new T.LineSegments(new T.EdgesGeometry(geo), new T.LineBasicMaterial({ color: 0x10183a })));
+    const geo = pad(o.l * M, o.h * M, o.w * M, Math.min(.012, o.h * M / 3, o.w * M / 3, o.l * M / 3)); box = new T.Group();
+    const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: p ? 0xffb800 : 0xff4a22, roughness: .55, envMapIntensity: .55 })); m.castShadow = m.receiveShadow = true;
+    box.add(m, new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(o.l * M, o.h * M, o.w * M)), new T.LineBasicMaterial({ color: 0x3a2c00, transparent: true, opacity: .7 })));
     scene.add(box);
   }
-  function place() {
+  function place() { // 앞 88%는 싣는 과정, 나머지는 트렁크 문 닫기
+    if (car) car.openGate(pose ? 1 - Math.max(0, (t - .90) / .10) : 1);
     if (!box) return;
-    if (!pose) { box.quaternion.identity(); box.position.set((-opt.l / 2 - 120) * M, (S.sill + opt.h / 2 + 10) * M, 0); return; }
-    const P = pose.path, f = t * (P.length - 1), i = Math.min(P.length - 1, Math.floor(f)), k = f - i, A = P[i], B = P[Math.min(P.length - 1, i + 1)], mix = q => A[q] + (B[q] - A[q]) * k;
+    if (!pose) { box.quaternion.identity(); box.position.set((-opt.l / 2 - 260) * M, (S.sill + opt.h / 2 + 10) * M, 0); return; }
+    const P = pose.path, f = Math.min(1, t / .88) * (P.length - 1), i = Math.min(P.length - 1, Math.floor(f)), k = f - i, A = P[i], B = P[Math.min(P.length - 1, i + 1)], mix = q => A[q] + (B[q] - A[q]) * k;
     const e = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), mix('a'));
     e.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), pose.roll)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), pose.yaw));
     box.quaternion.copy(e); box.position.set(mix('x') * M, mix('z') * M, 0);
   }
   function render() {
     dirty = false; const w = host.clientWidth, h = host.clientHeight; if (!w || !h || !car) return;
-    if (ren.domElement.width !== Math.round(w * ren.getPixelRatio()) || ren.domElement.height !== Math.round(h * ren.getPixelRatio())) ren.setSize(w, h, false);
-    place();
-    const u = car.userData, out = opt ? opt.l + 250 : 900, x0 = -Math.min(out, 2100) * .55, x1 = preset === 'side' ? u.F : S.L + 1250, asp = w / h, tan = Math.tan(cam.fov * Math.PI / 360);
-    const sx = (x1 - x0) * M, sy = (u.roof - u.G) * M, sz = u.half * 2 * M;
-    const wide = Math.abs(Math.cos(az)) * sx + Math.abs(Math.sin(az)) * sz, tall = Math.cos(el) * sy + Math.sin(el) * (Math.abs(Math.sin(az)) * sx + Math.abs(Math.cos(az)) * sz);
-    const dist = (Math.max(wide / asp, tall) / 2 / tan * .84 + (Math.abs(Math.sin(az)) * sx + Math.abs(Math.cos(az)) * sz) / 2 * Math.cos(el)) / zoom;
-    const c = new T.Vector3((x0 + x1) / 2 * M, (u.roof + u.G) / 2 * M, 0);
-    cam.aspect = asp; cam.up.set(0, 1, 0); cam.position.set(c.x + dist * Math.sin(az) * Math.cos(el), c.y + dist * Math.sin(el), dist * Math.cos(az) * Math.cos(el)); cam.lookAt(c); cam.updateProjectionMatrix();
+    if (ren.domElement.width !== Math.floor(w * ren.getPixelRatio()) || ren.domElement.height !== Math.floor(h * ren.getPixelRatio())) ren.setSize(w, h, false);
+    place(); ren.shadowMap.needsUpdate = true;
+    const p = car.plan, asp = w / h, tan = Math.tan(cam.fov * Math.PI / 360), out = opt ? Math.min(opt.l + 200, 2100) * M : .6, whole = preset === 'front' || preset === 'car' || preset === 'side';
+    const x0 = preset === 'back' ? -.4 : -Math.max(.75, out * (whole ? .8 : .62)), x1 = whole ? p.L - .1 : S.L * M + (preset === 'top' ? 1.1 : 1.35), y0 = -p.G, y1 = p.H - p.G + .06, c = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0), hz = p.W / 2;
+    const dir = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), up = new T.Vector3(0, 1, 0), right = new T.Vector3().crossVectors(up, dir).normalize(), u2 = new T.Vector3().crossVectors(dir, right);
+    let dist = 0; for (const X of [x0, x1]) for (const Y of [y0, y1]) for (const Z of [-hz, hz]) { const q = new T.Vector3(X, Y, Z).sub(c), dz = q.dot(dir); dist = Math.max(dist, Math.abs(q.dot(right)) / (tan * asp) + dz, Math.abs(q.dot(u2)) / tan + dz); }
+    dist = dist * (asp < 1.2 ? .92 : 1.0) / zoom; cam.aspect = asp; cam.position.copy(c).addScaledVector(dir, dist); cam.lookAt(c); cam.updateProjectionMatrix();
     ren.render(scene, cam);
-    for (const g of tags) if (!g.e.hidden) { const q = g.p.clone().project(cam), X = (q.x + 1) / 2 * w, Y = (1 - q.y) / 2 * h, bw = g.e.offsetWidth; g.e.style.transform = `translate(${Math.max(4, Math.min(w - bw - 4, X - bw / 2))}px,${Math.max(4, Math.min(h - 32, Y - 14))}px)`; }
+    for (const q of tags) if (!q.e.hidden) { const v = q.p.clone().project(cam), X = (v.x + 1) / 2 * w, Y = (1 - v.y) / 2 * h, bw = q.e.offsetWidth; q.e.style.transform = `translate(${Math.max(4, Math.min(w - bw - 4, X - bw / 2))}px,${Math.max(4, Math.min(h - 32, Y - 40))}px)`; }
   }
   const ask = () => { if (!dirty) { dirty = true; requestAnimationFrame(render); } };
-  let drag = null;
+  let drag = null; const api = {};
   host.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, az, el]; host.setPointerCapture(e.pointerId); });
-  host.addEventListener('pointermove', e => { if (!drag) return; az = drag[2] - (e.clientX - drag[0]) * .008; el = Math.max(.02, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * .006)); preset = ''; api.onturn && api.onturn(); ask(); });
+  host.addEventListener('pointermove', e => { if (!drag) return; az = drag[2] - (e.clientX - drag[0]) * .008; el = Math.max(.02, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * .006)); if (api.onturn) api.onturn(); ask(); });
   for (const n of ['pointerup', 'pointercancel']) host.addEventListener(n, () => { drag = null; });
   const seen = new ResizeObserver(ask); seen.observe(host);
-  const api = {
+  return Object.assign(api, {
     show(v, sp, o, p) { build(v, sp); setBox(o, p); ask(); },
     time(x) { t = x; ask(); },
-    zoom(k) { zoom = Math.max(.6, Math.min(3, zoom * k)); ask(); },
-    camera(n) { preset = n; [az, el] = { iso: [-.62, .42], side: [0, .04], back: [-Math.PI / 2 + .02, .16], top: [0, 1.5] }[n]; zoom = 1; ask(); },
-    tag(i, text, p, hot) { const g = tags[i]; g.e.hidden = !text; if (text) { g.e.textContent = text; g.e.className = 'tag' + (hot ? ' hot' : ''); g.p.set(p[0] * M, p[1] * M, p[2] * M); } ask(); },
-  };
-  return api;
+    zoom(k) { zoom = Math.max(.6, Math.min(4, zoom * k)); ask(); },
+    camera(n) { preset = n; [az, el] = { iso: [-.62, .40], car: [-.72, .24], side: [0, .05], front: [.80, .20], back: [-Math.PI / 2 + .20, .20], top: [0, 1.5] }[n]; zoom = 1; cutaway(); ask(); },
+    tag(i, text, p, hot) { const q = tags[i]; q.e.hidden = !text; if (text) { q.e.textContent = text; q.e.className = 'tag' + (hot ? ' hot' : ''); q.p.set(p[0] * M, p[1] * M, p[2] * M); } ask(); },
+  });
 };
 })(window);

@@ -25,5 +25,32 @@
       "source": "measured",
       "url": "https://willthisfitmycar.com/cars/lexus/es-2019/"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4975,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1865,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1445,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2870,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
   }
 }

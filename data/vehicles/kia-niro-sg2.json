@@ -51,5 +51,32 @@
       "source": "measured",
       "url": "https://ridc.org.uk/print/pdf/node/6797"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4420,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1825,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1545,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2720,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "slot",
+    "rear": "tall"
   }
 }

@@ -27,5 +27,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4600,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1855,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1685,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2690,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "wide"
   }
 }

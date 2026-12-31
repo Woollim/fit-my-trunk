@@ -25,5 +25,33 @@
       "source": "measured",
       "url": "https://carlist.tistory.com/entry/%EC%BA%90%EC%8A%A4%ED%8D%BC-EV-%ED%8A%B8%EB%A0%88%ED%81%AC-%EC%8B%A4%EC%B8%A1-%EB%B0%8F-%EB%A0%88%EC%9D%B4%EC%99%80-%ED%8A%B8%EB%A0%81%ED%81%AC-%EC%82%AC%EC%9D%B4%EC%A6%88-%EB%B9%84%EA%B5%90-%EC%B0%A8%EB%B0%95-%EA%B0%80%EB%8A%A5%ED%95%A0%EA%B9%8C"
     }
+  },
+  "body": {
+    "length": {
+      "value": 3825,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1610,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1575,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2580,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "round",
+    "grille": "slot",
+    "rear": "bar",
+    "clad": true
   }
 }

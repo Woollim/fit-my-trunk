@@ -45,5 +45,32 @@
       "source": "measured",
       "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4660,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1865,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1660,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2755,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "bar"
   }
 }

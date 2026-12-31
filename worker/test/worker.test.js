@@ -52,7 +52,7 @@ test('찾기와 판정', () => use(ENV, async call => {
   assert.match((await call('find_item', { kind: 'vehicles', query: '없는차' })).text, /목록에 없어요/);
   const r = JSON.parse((await call('check_fit', { vehicleId: 'tesla-model-3-2024', parts: [{ w: 1800, d: 850, h: 80 }] })).text).results[0];
   assert.equal(r['2열 세움'].status, 'no'); assert.equal(r['2열 접음'].status, 'ok');
-  assert.equal(JSON.parse((await call('check_fit', { vehicleId: 'tesla-model-3-2024', furnitureId: 'dining-top' })).text).results[0]['2열 접음'].status, 'ok');
+  assert.equal(JSON.parse((await call('check_fit', { vehicleId: 'tesla-model-3-2024', furnitureId: 'ikea-lack-tv-160' })).text).results[0]['2열 접음'].status, 'tight');
   assert.equal((await call('check_fit', { vehicle: car, parts: [{ w: 300, d: 300, h: 300 }] })).error, false);
 }));
 

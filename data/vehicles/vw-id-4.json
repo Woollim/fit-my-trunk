@@ -25,5 +25,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/volkswagen/id4/2021/estandar/mediciones-propias"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4584,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1852,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1640,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2766,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "bar",
+    "grille": "none",
+    "rear": "bar"
   }
 }

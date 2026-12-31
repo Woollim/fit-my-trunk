@@ -19,5 +19,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4709,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1827,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1435,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2851,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "kidney",
+    "rear": "wide"
   }
 }

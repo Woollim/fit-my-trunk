@@ -1,0 +1,24 @@
+{
+  "id": "ikea-malm-chest-6",
+  "name": "말름 6칸 서랍장 80×123",
+  "brand": "IKEA",
+  "model": "MALM 403.546.45",
+  "aliases": [
+    "말름 6칸",
+    "말름 서랍장 6칸",
+    "malm 6",
+    "말름 80x123"
+  ],
+  "url": "https://www.ikea.com/kr/en/p/malm-chest-of-6-drawers-white-40354645/",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 800,
+      "d": 480,
+      "h": 1230
+    }
+  ]
+}

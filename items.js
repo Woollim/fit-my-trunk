@@ -2,9 +2,11 @@
 // 치수의 범위와 형식은 carmodel.js가 맡고, 여기서는 중복, 출처, 개인정보, 모르는 항목을 본다.
 (function (g) {
 const FIELDS = {
-  vehicles: ['id', 'maker', 'model', 'generation', 'bodyType', 'foldType', 'aliases', 'note', 'dims'],
+  vehicles: ['id', 'maker', 'model', 'generation', 'bodyType', 'foldType', 'aliases', 'note', 'dims', 'body', 'look'],
   furniture: ['id', 'name', 'brand', 'model', 'aliases', 'url', 'source', 'keepUpright', 'detachable', 'parts'],
 };
+// 3D 모양에만 쓰는 값. 판정에는 쓰지 않는다. 숫자는 [최소, 최대]다
+const LOOK = { front: ['slim', 'bar', 'round', 'vertical'], grille: ['none', 'slot', 'wide', 'crest', 'kidney'], rear: ['wide', 'bar', 'c', 'tall'], roof: ['glass'], box: [true], clad: [true], fastback: [true], cowl: [0.8, 1.6], wheel: [0.25, 0.45] };
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
 // 괄호 안의 연식은 적는 사람마다 달라서 빼고 비교한다
 const nameKey = (kind, o) => kind === 'vehicles' ? [o.maker, o.model, String(o.generation || '').replace(/\(.*?\)/g, '')].map(norm).join('|') : [o.brand, o.model || o.name].map(norm).join('|');
@@ -36,6 +38,8 @@ function check(kind, o, others) {
       if (why) e.push(k + ' ' + why);
       if (d.source === 'official' && !d.url) e.push(k + ' 출처 주소');
     }
+    for (const k in o.body || {}) { const why = o.body[k] && o.body[k].url !== undefined ? badUrl(o.body[k].url) : ''; if (why) e.push(`body.${k} ${why}`); }
+    if (o.look !== undefined) { if (!o.look || typeof o.look !== 'object' || Array.isArray(o.look)) e.push('look'); else for (const k in o.look) { const l = LOOK[k], v = o.look[k]; if (!l || !(typeof l[0] === 'number' ? typeof v === 'number' && v >= l[0] && v <= l[1] : l.includes(v))) e.push('look.' + k); } }
     const v = k => dims[k] && dims[k].value;
     if (v('lengthFolded') < v('lengthUp') + 200) e.push('lengthFolded가 lengthUp보다 200mm 이상 길지 않음');
     if (v('openingHeight') > v('ceilingHeight') + 60) e.push('openingHeight가 ceilingHeight보다 큼 (RiDC 값이면 턱 높이를 뺐는지 확인)');
@@ -43,11 +47,7 @@ function check(kind, o, others) {
     text('name', 60); text('brand', 40);
     e.push(...CarModel.checkFurniture(o));
     if (Array.isArray(o.parts) && (o.parts.length > 8 || o.parts.some(p => !p || badText(p.name || '', 20)))) e.push('부품 이름이나 개수');
-    if (o.source !== 'example') { // 예시 가구 말고는 시판 제품만 받는다
-      if (!o.brand) e.push('브랜드');
-      if (!o.model) e.push('정확한 모델명(model)');
-      const why = badUrl(o.url || ''); if (why) e.push('url ' + why);
-    }
+    const why = badUrl(o.url || ''); if (why) e.push('url ' + why);
   }
   const twin = (others || []).find(x => x.id !== o.id && nameKey(kind, x) === nameKey(kind, o));
   if (twin) e.push(`이미 있음: ${twin.id} (이 id로 수정할 것)`);

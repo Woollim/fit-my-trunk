@@ -37,5 +37,33 @@
       "source": "measured",
       "url": "https://myride.tistory.com/2004"
     }
+  },
+  "body": {
+    "length": {
+      "value": 5010,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1980,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1755,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 3100,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "vertical",
+    "grille": "none",
+    "rear": "tall",
+    "box": true
   }
 }

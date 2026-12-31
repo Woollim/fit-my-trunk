@@ -1,0 +1,24 @@
+{
+  "id": "ikea-poang-armchair",
+  "name": "포엥 암체어",
+  "brand": "IKEA",
+  "model": "POÄNG 192.407.88",
+  "aliases": [
+    "포엥 암체어",
+    "포엥 의자",
+    "포앙 암체어",
+    "poang armchair"
+  ],
+  "url": "https://www.ikea.com/kr/ko/p/poaeng-armchair-birch-veneer-knisa-light-beige-s19240788/",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 680,
+      "d": 830,
+      "h": 1000
+    }
+  ]
+}

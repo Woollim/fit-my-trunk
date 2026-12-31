@@ -25,5 +25,33 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/mercedes/glb/2020/estandar/mediciones-propias"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4634,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1834,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1658,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2829,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide",
+    "box": true
   }
 }

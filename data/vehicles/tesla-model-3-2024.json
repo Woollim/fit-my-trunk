@@ -78,5 +78,33 @@
       "tol": 30,
       "source": "estimated"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4720,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1850,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1441,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2875,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "c",
+    "roof": "glass"
   }
 }

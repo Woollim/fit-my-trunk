@@ -27,5 +27,34 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/polestar/2/2020/estandar/mediciones-propias"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4606,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1859,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1479,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2735,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "bar",
+    "fastback": true,
+    "roof": "glass"
   }
 }

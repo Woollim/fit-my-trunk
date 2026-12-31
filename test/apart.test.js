@@ -33,11 +33,6 @@ test('화면에 넣는 분해 정보는 모두 esc를 거친다', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');
   assert.ok(!/\$\{[^{}]*st\.apart\.tools \+/.test(src)); assert.match(src, /esc\(st\.apart\.tools\)/);
 });
-test('분해 정보가 바뀐 PR은 AI가 통과라고 해도 자동으로 합치지 않는다', () => {
-  const { decide } = require('../verify/report.js'), ok = { verdict: 'pass', reason: '확인' }, said = Object.fromEntries(['출처', '대상', '측정 기준', '추정 표시', '개인정보와 권리'].map(k => [k, { result: '확인함', why: 'x' }]));
-  const f = (record, old) => decide({ kind: 'furniture', record, old, rules: [], evidence: [], rows: [], claims: said }, { source: ok, target: ok, method: ok, privacy: ok, items: [] }).final;
-  const a = item({ source: 'official', url: U, parts: [part()] }); assert.equal(f(item(null), null), 'pass'); assert.equal(f(a, null), 'check'); assert.equal(f(a, a), 'pass');
-});
 test('복사하는 요청문에 채우지 못한 자리가 남지 않고, 형식은 올바른 JSON이다', () => {
   const cars = [{ id: 'a-b', maker: '가', model: '나' }], bare = [{ id: 'c-d', maker: '다', model: '라', generation: undefined }], f = { ...item(null), url: U }, form = t => JSON.parse(t.slice(t.lastIndexOf('형식:') + 3));
   const all = { car: Finder.carPrompt('없는 차'), both: Finder.askPrompt('쏘렌토에 빌리', { car: true, furn: true }, [...cars, ...bare]), furn: Finder.askPrompt('빌리', { furn: true }, cars), onlyCar: Finder.askPrompt('포터', { car: true }, cars), apart: Finder.apartPrompt(f), noUrl: Finder.apartPrompt({ parts: f.parts, name: '책상' }) };

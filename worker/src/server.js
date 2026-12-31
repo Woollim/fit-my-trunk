@@ -30,6 +30,13 @@ const vehicle = z.object({
   dims: z.object(Object.fromEntries(DIM_KEYS.map(k => [k, dim.optional().describe(`${CarModel.DIMS[k][0]}. ${CarModel.DIMS[k][3]}`)]))).describe('자료에서 직접 본 값만. 못 찾은 항목은 뺀다'),
 }).describe('차 기록');
 const part = z.object({ name: z.string().optional(), w: z.number().positive().max(4999).describe('가로 mm'), d: z.number().positive().max(4999).describe('세로(깊이) mm'), h: z.number().positive().max(4999).describe('높이 mm') });
+const piece = part.extend({ name: z.string().trim().min(1).max(20).describe('다리, 상판처럼 부르는 이름. 판재 묶음의 포장 상자 치수면 "판재 묶음 1(포장 크기)"'), count: z.number().int().min(1).max(20).optional().describe('같은 부품의 개수') });
+const SEEN = z.enum(['official', 'measured']).describe('official 제조사, measured 제3자 실측. 추정은 넣지 않는다');
+const apart = z.object({
+  source: SEEN, url: z.string().describe('분해하거나 다시 조립할 수 있다는 내용이 있는 https 페이지'), quote: QUOTE.describe('증적. 그 페이지에 적힌 문구 그대로'),
+  tools: z.string().max(40).optional().describe('필요한 공구 이름만. 예: 육각렌치, 드라이버'),
+  parts: z.array(piece.extend({ source: SEEN, url: z.string().optional().describe('부품 치수가 다른 페이지에 있을 때만'), quote: QUOTE.describe('증적. 자료에 적힌 부품 치수 문구 그대로') })).max(12).describe('떼어 낸 뒤의 부품과 남는 몸통 전부. 하나라도 치수를 못 찾았으면 비운다'),
+}).describe('분해할 수 있다는 근거를 자료에서 봤을 때만 넣는다');
 const furn = z.object({
   id: z.string().describe('영문 소문자, 숫자, 하이픈. 브랜드-모델명'), name: z.string().describe('화면에 보일 제품명'), brand: z.string(),
   model: z.string().describe('치수가 하나로 정해지는 정확한 모델명이나 품번. 출처 페이지에 있는 그대로'),
@@ -37,8 +44,8 @@ const furn = z.object({
   url: z.string().describe('치수가 적힌 https 제품 페이지'),
   quote: QUOTE.describe('증적. 자료에 적힌 치수 문구를 단위까지 그대로. 예: W1200 x D600 x H720mm'),
   imageUrl: z.string().optional().describe('치수가 그림에만 있을 때 그 이미지의 https 주소'),
-  keepUpright: z.boolean().optional().describe('눕히면 안 되면 true'), detachable: z.boolean().optional(),
-  parts: z.array(part).min(1).max(8),
+  keepUpright: z.boolean().optional().describe('눕히면 안 되면 true'),
+  parts: z.array(part).min(1).max(8).describe('조립한 상태 그대로의 바깥 치수. 분해한 부품은 apart에 넣는다'), apart: apart.optional(),
 }).describe('시판 가구 기록');
 
 const claim = what => z.object({ result: z.enum(['확인함', '확인 못 함', '해당 없음']), why: z.string().trim().min(2).max(200).describe('무엇을 보고 그렇게 판단했는지') }).describe(what);
@@ -50,7 +57,7 @@ const checks = z.object({
   privacy: claim('개인정보와 권리: 번호판, 얼굴, 주소, 판매자 정보가 없다. 남의 이미지와 표 전체를 옮기지 않았고, 로그인이 필요한 자료나 무단으로 올린 사본을 출처로 쓰지 않았다'),
 }).describe('제출하는 AI가 스스로 확인한 결과. 실제로 해 보지 않은 것은 "확인 못 함"으로 적는다');
 
-const VERDICT = { ok: '들어가요', tight: '빠듯해요. 실제로 재 보세요', no: '안 들어가요', unknown: '넣는 방법을 못 찾았어요(불가능하다는 뜻은 아님)', nofold: '2열이 접히지 않는 차예요' };
+const VERDICT = { ok: '들어가요', tight: '빠듯해요. 실제로 재 보세요', no: '안 들어가요', unknown: '넣는 방법을 못 찾았어요(불가능하다는 뜻은 아님)', nofold: '2열이 접히지 않는 차예요', each: '부품을 하나씩 넣으면 들어가지만, 한꺼번에 실리는지는 확인하지 못했어요' };
 const WHY = { opening: '입구보다 커요', length: '차 안보다 길어요', space: '안에 놓을 자리가 없어요', path: '' };
 
 export function createServer(env) {
@@ -74,8 +81,8 @@ export function createServer(env) {
   });
 
   s.registerTool('check_fit', {
-    title: '실리는지 판정하기', description: '가구가 차에 실리는지 2열을 세웠을 때와 접었을 때로 나눠 판정한다. 목록에 있으면 vehicleId를, 방금 찾은 차면 vehicle을 넣는다. 가구는 목록에 있으면 furnitureId를, 없으면 parts를 넣는다. 부품이 여럿이면 하나씩 따로 판정하며, 한꺼번에 싣는 배치는 계산하지 않는다.', annotations: read,
-    inputSchema: z.object({ vehicleId: z.string().optional(), vehicle: vehicle.optional(), furnitureId: z.string().optional(), parts: z.array(part).min(1).max(8).optional(), keepUpright: z.boolean().optional() }),
+    title: '실리는지 판정하기', description: '가구가 차에 실리는지 2열을 세웠을 때와 접었을 때로 나눠 판정한다. 목록에 있으면 vehicleId를, 방금 찾은 차면 vehicle을 넣는다. 가구는 목록에 있으면 furnitureId를, 없으면 조립한 크기를 parts에 넣는다. 분해 부품의 치수가 있으면(apartParts나 목록의 기록) 분해한 상태도 판정한다. 이때는 부품을 하나씩, 그리고 포개서 한 덩어리로 넣는 경우만 본다.', annotations: read,
+    inputSchema: z.object({ vehicleId: z.string().optional(), vehicle: vehicle.optional(), furnitureId: z.string().optional(), parts: z.array(part).min(1).max(8).optional(), apartParts: z.array(piece.extend({ source: z.enum(['official', 'measured', 'user', 'estimated']) })).min(1).max(12).optional().describe('떼어 낸 뒤의 부품. 짐작한 치수는 source를 estimated로 적는다'), keepUpright: z.boolean().optional() }),
   }, async a => {
     const rec = a.vehicle ? toRecord('vehicles', a.vehicle) : vehicles.find(v => v.id === a.vehicleId);
     if (!rec) return fail('vehicleId를 찾지 못했어요. find_item으로 id를 확인해 주세요.');
@@ -92,7 +99,12 @@ export function createServer(env) {
       }
       return out;
     });
-    return text({ car: [rec.maker, rec.model, rec.generation].filter(Boolean).join(' '), results, estimatedDims: DIM_KEYS.filter(k => car.dims[k].source === 'estimated').map(k => CarModel.DIMS[k][0]), ...(rec.foldType === 'trim' ? { caution: '트림에 따라 2열이 안 접힐 수 있어요.' } : {}) });
+    const pieces = a.apartParts || (item && item.apart && item.apart.parts) || [];
+    const taken = pieces.length ? Object.fromEntries([['up', '2열 세움'], ['folded', '2열 접음']].map(([mode, label]) => {
+      const r = Fit.judgeParts(car, pieces, mode, { upright });
+      return [label, { status: r.status, verdict: VERDICT[r.status], ...(r.box ? { stackedMm: r.box } : {}), blocked: pieces.filter((p, i) => r.items[i].status === 'no').map(p => p.name) }];
+    })) : null;
+    return text({ car: [rec.maker, rec.model, rec.generation].filter(Boolean).join(' '), results, ...(taken ? { apart: { ...taken, estimatedParts: pieces.filter(p => p.source === 'estimated').map(p => p.name) } } : item && item.apart ? { apart: '분해할 수 있지만 부품 치수를 몰라 조립한 상태로만 판정했어요.' } : {}), estimatedDims: DIM_KEYS.filter(k => car.dims[k].source === 'estimated').map(k => CarModel.DIMS[k][0]), ...(rec.foldType === 'trim' ? { caution: '트림에 따라 2열이 안 접힐 수 있어요.' } : {}) });
   });
 
   s.registerTool('submit_item', {

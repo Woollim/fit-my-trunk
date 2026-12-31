@@ -122,9 +122,8 @@ function toAnswer(text, need, cars) {
   if (need.furn && o.furniture) { const raw = Array.isArray(o.furniture.items) ? o.furniture.items.slice(0, 5) : []; out.items = raw.map(furnRecord).filter(Boolean); if (!out.items.length) out.furnError = String(o.furniture.error || '').slice(0, 200) || (raw.length ? '모델명, 치수, 출처 주소 가운데 빠진 것이 있어 쓰지 않았어요.' : '가구 모델을 특정하지 못했어요.'); }
   return out;
 }
-async function ask(prompt, opt = {}) {
-  if (g.Connect && Connect.on()) return Connect.ask(prompt, opt);
-  const { signal } = opt;
+async function ask(prompt, signal) {
+  if (g.Connect && Connect.on()) return Connect.ask(prompt);
   const sample = g.claude && g.claude.use ? await Promise.race([g.claude.use('sample'), new Promise(r => setTimeout(r, 8000, null))]) : null;
   if (!sample) throw Object.assign(new Error('이 화면에서는 AI를 바로 부를 수 없어요.'), { manual: true });
   const lim = await sample.limits();
@@ -135,6 +134,5 @@ async function ask(prompt, opt = {}) {
     throw Object.assign(new Error('AI가 답을 끝내지 못했어요.'), { manual: true });
   }
 }
-const named = text => !!parse(text).furniture; // 글에 가구가 있었는가
-g.Finder = { named, carPrompt, askPrompt, apartPrompt, split, toCar, toAnswer, toApart, ask };
+g.Finder = { carPrompt, askPrompt, apartPrompt, split, toCar, toAnswer, toApart, ask };
 })(window);

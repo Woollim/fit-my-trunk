@@ -11,11 +11,13 @@ const JOSA = /([\w/=&-])(으로|에다가|에다|에서|에|로|이랑|랑|을|�
 const links = q => [...new Set((String(q).match(/https:\/\/[^\s<>"']+/g) || []).map(u => u.replace(/[),.\]]+$/, '').replace(JOSA, (m, c) => c === '/' ? m : c)))].filter(u => { try { return new URL(u).hostname.includes('.'); } catch (e) { return false; } }).slice(0, 2);
 // 상품 번호가 물음표 뒤에 있는 쇼핑몰이 많아 광고 추적 값만 빼고 비교한다
 const norm = u => { try { const x = new URL(u), p = [...x.searchParams].filter(([k]) => !/^(utm_|gclid|fbclid|gad_|srsltid|NaPm|n_)/i.test(k)).map(e => e.join('=')).sort().join('&'); return x.hostname.replace(/^(www|m)\./, '') + decodeURI(x.pathname).replace(/\/+$/, '') + (p && '?' + p); } catch (e) { return ''; } };
+// 쉼표는 한 가지로만 읽는다: 천 단위(899,000), 소수(80,5), 나열(1200,600,730)
+const numbers = m => { m = m.replace(/[.,]+$/, ''); return /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(m) ? [m.replace(/,/g, '')] : /^\d+,\d{1,2}$/.test(m) ? [m.replace(',', '.')] : m.split(','); };
 // 페이지에 그 길이가 적혀 있는가. mm, cm, m, 그리고 인치가 쓰인 페이지면 인치까지 본다
 function has(content, mm) {
   const t = String(content), inch = /\d\s*(?:"|″|”|in\b|inch|인치)/i.test(t), near = (n, k, gap = 1) => Math.abs(n * k - mm) < gap;
   if (inch) for (const m of t.matchAll(/(\d+)[\s-]+(\d+)\s*[/⁄]\s*(\d+)/g)) if (near(+m[1] + m[2] / m[3], 25.4, 1.5)) return true;
-  for (const m of t.match(/\d[\d.,]*/g) || []) for (const s of new Set([m.replace(/,(?=\d{3}(?!\d))/g, ''), m.replace(',', '.'), ...(/^\d{4,}(,\d+)+$|^\d+(,\d{1,2}){2,}$/.test(m) ? m.split(',') : [])])) {
+  for (const m of t.match(/\d[\d.,]*/g) || []) for (const s of numbers(m)) {
     const n = parseFloat(s); if (near(n, 1) || near(n, 10) || (/\./.test(s) && near(n, 1000)) || (inch && near(n, 25.4, 1.5))) return true;
   }
   return false;

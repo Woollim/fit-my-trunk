@@ -190,9 +190,10 @@ async function lookup() {
   };
   // 연결한 AI로는 출처를 먼저 고른다. 요금이 드는 검색은 여기서 버튼을 눌러야만 한다
   const pickSource = (title, prompt, use) => { const w = line('', 'ask'), done = t => { use(t); w.remove(); }; Connect.choose(w, title, async o => { const t = await Finder.ask(prompt, o); if (me === asked) done(t); }, () => { w.className = ''; manual(w, prompt, done); }); };
-  const later = Connect.picks() && need.furn && !urls.length, askFurn = why => { const only = { car: false, furn: true }; pickSource(`${why || '목록에 없는 가구예요.'} 치수를 어디서 찾을까요?`, Finder.askPrompt(q, only, cars), t => { const a = Finder.toAnswer(t, only, cars); if (!a.items.length) throw new Error(a.furnError || '가구 모델을 특정하지 못했어요.'); useItems(a.items); }); };
+  const request = n => Finder.askPrompt(q || '아래 주소의 제품', n, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : '');
+  const later = Connect.picks() && need.furn && !urls.length, askFurn = why => { const only = { car: false, furn: true }; pickSource(`${why || '목록에 없는 가구예요.'} 치수를 어디서 찾을까요?`, request(only), t => { const a = Finder.toAnswer(t, only, cars); if (!a.items.length) throw new Error(a.furnError || '가구 모델을 특정하지 못했어요.'); useItems(a.items); }); };
   if (later && !need.car) return askFurn();
-  const prompt = Finder.askPrompt(q || '아래 주소의 제품', need, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : ''), other = (w, m) => { w.className = ''; manual(w, prompt, finish2(w), m); }, finish2 = w => t => { Finder.toAnswer(t, need, cars); w.remove(); finish(t, need); };
+  const prompt = request(need), other = (w, m) => { w.className = ''; manual(w, prompt, finish2(w), m); }, finish2 = w => t => { Finder.toAnswer(t, need, cars); w.remove(); finish(t, need); };
   const what = need.car && need.furn ? '차와 가구' : need.car ? '차' : '가구', w = line(`<p>AI가 정확한 ${what} 모델을 찾고 있어요. ${Connect.note()} 1분 안팎 걸립니다. 화면의 결과는 아직 이전 것입니다.</p>`, 'wait');
   go.disabled = true; let text;
   try { text = await Finder.ask(prompt, { urls: need.furn ? urls : [] }); } catch (e) { if (me === asked) { go.disabled = false; other(w, e.message); if (later) askFurn(); } return; }

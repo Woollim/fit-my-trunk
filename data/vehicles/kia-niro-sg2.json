@@ -13,43 +13,19 @@
       "value": 1050,
       "tol": 15,
       "source": "measured",
-      "url": "https://ridc.org.uk/print/pdf/node/6797"
-    },
-    "openingWidth": {
-      "value": 1053,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://ridc.org.uk/print/pdf/node/6797"
-    },
-    "openingHeight": {
-      "value": 660,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://ridc.org.uk/print/pdf/node/6797"
-    },
-    "sillAboveFloor": {
-      "value": 148,
-      "tol": 10,
-      "source": "measured",
-      "url": "https://ridc.org.uk/print/pdf/node/6797"
+      "url": "https://www.km77.com/coches/kia/niro/2022/mediciones-propias/detalle"
     },
     "sillAboveGround": {
-      "value": 735,
-      "tol": 15,
+      "value": 770,
+      "tol": 35,
       "source": "measured",
-      "url": "https://ridc.org.uk/print/pdf/node/6797"
+      "url": "https://www.km77.com/coches/kia/niro/2022/mediciones-propias/detalle"
     },
     "lengthUp": {
-      "value": 825,
-      "tol": 15,
+      "value": 850,
+      "tol": 25,
       "source": "measured",
-      "url": "https://ridc.org.uk/print/pdf/node/6797"
-    },
-    "lengthFolded": {
-      "value": 1660,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://ridc.org.uk/print/pdf/node/6797"
+      "url": "https://www.km77.com/coches/kia/niro/2022/mediciones-propias/detalle"
     }
   },
   "body": {

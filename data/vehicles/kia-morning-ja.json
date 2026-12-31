@@ -11,10 +11,10 @@
   ],
   "dims": {
     "floorWidth": {
-      "value": 990,
-      "tol": 15,
+      "value": 980,
+      "tol": 20,
       "source": "measured",
-      "url": "https://myride.tistory.com/855"
+      "url": "https://kofferraum-check.de/kofferraum-check/der-kofferraum-check-kia-picanto-2025-bis/"
     },
     "ceilingHeight": {
       "value": 690,
@@ -23,10 +23,22 @@
       "url": "https://myride.tistory.com/855"
     },
     "lengthUp": {
-      "value": 460,
+      "value": 480,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/der-kofferraum-check-kia-picanto-2025-bis/"
+    },
+    "sillAboveGround": {
+      "value": 730,
       "tol": 15,
       "source": "measured",
-      "url": "https://myride.tistory.com/855"
+      "url": "https://kofferraum-check.de/kofferraum-check/der-kofferraum-check-kia-picanto-2025-bis/"
+    },
+    "sillAboveFloor": {
+      "value": 240,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/der-kofferraum-check-kia-picanto-2025-bis/"
     }
   },
   "body": {

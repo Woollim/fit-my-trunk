@@ -13,24 +13,37 @@
       "value": 1040,
       "tol": 15,
       "source": "measured",
-      "url": "https://myride.tistory.com/2011"
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
     },
     "openingWidth": {
       "value": 980,
       "tol": 15,
       "source": "measured",
-      "url": "https://myride.tistory.com/2011"
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
     },
     "openingHeight": {
-      "value": 630,
-      "tol": 50,
-      "source": "estimated"
+      "value": 660,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
     },
     "lengthUp": {
       "value": 870,
       "tol": 15,
       "source": "measured",
-      "url": "https://myride.tistory.com/2011"
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
+    },
+    "ceilingHeight": {
+      "value": 760,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
+    },
+    "lengthFolded": {
+      "value": 1460,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
     }
   },
   "body": {

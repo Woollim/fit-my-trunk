@@ -13,49 +13,43 @@
       "value": 1040,
       "tol": 15,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/tucson-16-t-gdi-plug-hybrid-5dr-saloon-2025"
+      "url": "https://willthisfitmycar.com/cars/hyundai/tucson-nx4/"
     },
     "ceilingHeight": {
       "value": 830,
       "tol": 20,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/tucson-16-t-gdi-plug-hybrid-5dr-saloon-2025"
+      "url": "https://willthisfitmycar.com/cars/hyundai/tucson-nx4/"
     },
     "openingWidth": {
-      "value": 1020,
+      "value": 1040,
       "tol": 20,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/tucson-16-t-gdi-plug-hybrid-5dr-saloon-2025"
+      "url": "https://willthisfitmycar.com/cars/hyundai/tucson-nx4/"
     },
     "openingHeight": {
-      "value": 690,
-      "tol": 35,
+      "value": 660,
+      "tol": 30,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/tucson-16-t-gdi-plug-hybrid-5dr-saloon-2025"
-    },
-    "sillAboveFloor": {
-      "value": 0,
-      "tol": 10,
-      "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/tucson-16-t-gdi-plug-hybrid-5dr-saloon-2025"
+      "url": "https://willthisfitmycar.com/cars/hyundai/tucson-nx4/"
     },
     "sillAboveGround": {
       "value": 730,
       "tol": 15,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/tucson-16-t-gdi-plug-hybrid-5dr-saloon-2025"
+      "url": "https://willthisfitmycar.com/cars/hyundai/tucson-nx4/"
     },
     "lengthUp": {
       "value": 910,
       "tol": 15,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/tucson-16-t-gdi-plug-hybrid-5dr-saloon-2025"
+      "url": "https://willthisfitmycar.com/cars/hyundai/tucson-nx4/"
     },
     "lengthFolded": {
       "value": 1725,
       "tol": 15,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/tucson-16-t-gdi-plug-hybrid-5dr-saloon-2025"
+      "url": "https://willthisfitmycar.com/cars/hyundai/tucson-nx4/"
     }
   },
   "body": {

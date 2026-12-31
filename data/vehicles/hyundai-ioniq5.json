@@ -38,6 +38,24 @@
       "tol": 15,
       "source": "measured",
       "url": "https://myride.tistory.com/1138"
+    },
+    "openingWidth": {
+      "value": 985,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6502-hyundai-ioniq-5-84-kwh-uniq-2wd/hyundai-ioniq-5-84-kwh-uniq-2wd.pdf"
+    },
+    "openingHeight": {
+      "value": 610,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6502-hyundai-ioniq-5-84-kwh-uniq-2wd/hyundai-ioniq-5-84-kwh-uniq-2wd.pdf"
+    },
+    "lengthFolded": {
+      "value": 1825,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6502-hyundai-ioniq-5-84-kwh-uniq-2wd/hyundai-ioniq-5-84-kwh-uniq-2wd.pdf"
     }
   },
   "body": {

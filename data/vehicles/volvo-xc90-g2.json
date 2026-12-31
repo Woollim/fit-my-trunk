@@ -6,6 +6,7 @@
   "bodyType": "suv",
   "foldType": "full",
   "aliases": [],
+  "note": "7인승에서 3열을 접은 상태의 길이예요.",
   "dims": {
     "floorWidth": {
       "value": 1130,
@@ -14,16 +15,22 @@
       "url": "https://www.km77.com/coches/volvo/xc90/2015/estandar/mediciones-propias/detalle"
     },
     "ceilingHeight": {
-      "value": 801,
+      "value": 816,
       "tol": 20,
-      "source": "measured",
-      "url": "https://www.km77.com/coches/volvo/xc90/2015/estandar/mediciones-propias/detalle"
+      "source": "official",
+      "url": "https://www.volvocars.com/us/support/car/xc90/19w46/article/b0804d54c7fc096bc0a81f6f065ad63e/0362eef4c7fc436fc0a81f6f7c27a289/766ee075f0e03896c0a8015109ee0749/"
     },
     "lengthUp": {
-      "value": 1270,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://www.km77.com/coches/volvo/xc90/2015/estandar/mediciones-propias/detalle"
+      "value": 1260,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.volvocars.com/us/support/car/xc90/19w46/article/b0804d54c7fc096bc0a81f6f065ad63e/0362eef4c7fc436fc0a81f6f7c27a289/766ee075f0e03896c0a8015109ee0749/"
+    },
+    "lengthFolded": {
+      "value": 2040,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.volvocars.com/us/support/car/xc90/19w46/article/b0804d54c7fc096bc0a81f6f065ad63e/0362eef4c7fc436fc0a81f6f7c27a289/766ee075f0e03896c0a8015109ee0749/"
     }
   },
   "body": {

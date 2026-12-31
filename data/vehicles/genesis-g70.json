@@ -8,10 +8,10 @@
   "aliases": [],
   "dims": {
     "floorWidth": {
-      "value": 988,
-      "tol": 15,
+      "value": 970,
+      "tol": 20,
       "source": "measured",
-      "url": "https://myride.tistory.com/1039"
+      "url": "https://kofferraum-check.de/kofferraum-check/genesis-g70-limousine-kofferraum-test/"
     },
     "ceilingHeight": {
       "value": 423,
@@ -32,10 +32,16 @@
       "url": "https://myride.tistory.com/1039"
     },
     "lengthUp": {
-      "value": 994,
+      "value": 1000,
       "tol": 15,
       "source": "measured",
-      "url": "https://myride.tistory.com/1039"
+      "url": "https://kofferraum-check.de/kofferraum-check/genesis-g70-limousine-kofferraum-test/"
+    },
+    "sillAboveGround": {
+      "value": 710,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/genesis-g70-limousine-kofferraum-test/"
     }
   },
   "body": {

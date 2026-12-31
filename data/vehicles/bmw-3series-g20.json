@@ -8,16 +8,22 @@
   "aliases": [],
   "dims": {
     "floorWidth": {
-      "value": 990,
+      "value": 980,
       "tol": 15,
       "source": "measured",
-      "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
+      "url": "https://kofferraum-check.de/reviews/kofferraum-bmw-3er-limousine-g20/"
     },
     "lengthUp": {
       "value": 960,
       "tol": 15,
       "source": "measured",
       "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 680,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/reviews/kofferraum-bmw-3er-limousine-g20/"
     }
   },
   "body": {

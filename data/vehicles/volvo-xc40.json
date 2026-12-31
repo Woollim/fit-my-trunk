@@ -14,16 +14,22 @@
       "url": "https://www.km77.com/coches/volvo/xc40/2018/estandar/mediciones-propias/detalle"
     },
     "ceilingHeight": {
-      "value": 720,
+      "value": 733,
       "tol": 20,
-      "source": "measured",
-      "url": "https://www.km77.com/coches/volvo/xc40/2018/estandar/mediciones-propias/detalle"
+      "source": "official",
+      "url": "https://www.volvocars.com/mt/support/car/xc40/article/766ee075f0e03896c0a8015109ee0749/"
     },
     "lengthUp": {
-      "value": 910,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://www.km77.com/coches/volvo/xc40/2018/estandar/mediciones-propias/detalle"
+      "value": 887,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.volvocars.com/mt/support/car/xc40/article/766ee075f0e03896c0a8015109ee0749/"
+    },
+    "lengthFolded": {
+      "value": 1670,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.volvocars.com/mt/support/car/xc40/article/766ee075f0e03896c0a8015109ee0749/"
     }
   },
   "body": {

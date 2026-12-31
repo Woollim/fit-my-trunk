@@ -48,6 +48,7 @@ if (require.main === module) (async () => {
   if (merge) { // sha를 넘겨 검증한 커밋이 아니면 GitHub가 거절하게 한다
     const r = await api(`${repo}/pulls/${n}/merge`, 'PUT', { sha: input.sha, merge_method: 'squash' }, [405, 409]);
     if (r.status !== 200) await api(`${repo}/issues/${n}/comments`, 'POST', { body: '자동으로 합치지 못했어요. 충돌이 있거나 검증 뒤에 커밋이 바뀌었을 수 있어요. 직접 확인해 주세요.' });
+    else if (pr.head.repo && pr.head.repo.full_name === pr.base.repo.full_name && pr.head.ref !== pr.base.ref) await api(`${repo}/git/refs/heads/${pr.head.ref.split('/').map(encodeURIComponent).join('/')}`, 'DELETE', null, [404, 422]); // 봇이 합치면 저장소의 브랜치 자동 삭제가 돌지 않을 수 있다
   }
   console.log(d.final, merge ? '합침' : '합치지 않음');
 })().catch(e => { console.error(e); process.exit(1); });

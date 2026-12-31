@@ -37,7 +37,7 @@ function View(host) {
     const carpet = std(0x4a505c, { roughness: 1 }), trim = std(0x6a717f), cloth = std(0xe9ebf0, { roughness: .62 }), cloth2 = std(0xd4d8e0, { roughness: .7 }), dark = std(0x22262e), rubber = std(0x15181d, { roughness: .8 }), plate = std(0xaeb5c1, { roughness: .4, metalness: .5 });
     const inner = (x, y) => Math.max(hw + .02, sf.zAt(x + g.CarBody.LIP, y + p.G) - .085); // 차체 안쪽 벽
     // 트렁크 바닥과 턱
-    { const s = new T.Shape(), n = 40, e = L0 - .005, r = p.R + .09, half = Math.sqrt(Math.max(0, r * r - (p.R - p.G) ** 2)), edge = x => Math.abs(x - xa) < half ? hw + .02 : inner(x, .1); /* 바퀴집 자리는 비운다 */ s.moveTo(.02, -ow); for (let i = 0; i <= n; i++) { const x = .02 + (e - .02) * i / n; s.lineTo(x, -edge(x)); } for (let i = n; i >= 0; i--) { const x = .02 + (e - .02) * i / n; s.lineTo(x, edge(x)); } const f = new T.ExtrudeGeometry(s, { depth: .035, bevelEnabled: false }); f.rotateX(Math.PI / 2); put(G, f, carpet, 0, 0, 0); }
+    { const s = new T.Shape(), n = 40, e = L0 - .005, r = p.R + .09, half = 2 * p.R + .085 - p.G > .03 ? Math.sqrt(Math.max(0, r * r - (p.R - p.G) ** 2)) : 0, edge = x => Math.abs(x - xa) < half ? hw + .02 : inner(x, .1); /* 바퀴집 자리는 비운다 */ s.moveTo(.02, -ow); for (let i = 0; i <= n; i++) { const x = .02 + (e - .02) * i / n; s.lineTo(x, -edge(x)); } for (let i = n; i >= 0; i--) { const x = .02 + (e - .02) * i / n; s.lineTo(x, edge(x)); } const f = new T.ExtrudeGeometry(s, { depth: .035, bevelEnabled: false }); f.rotateX(Math.PI / 2); put(G, f, carpet, 0, 0, 0); }
     put(G, pad(.06, Math.max(.05, sill + .05), ow * 2 - .12, .02), plate, -.018, sill / 2 - .025, 0);
     // 옆 내장재와 바퀴집. 차체가 바깥 바퀴집을 따로 가지면(surf.well) 그 안쪽까지만 만든다
     const well = Math.min(sf.well || 9, inner(xa, .1) + .02);
@@ -76,7 +76,7 @@ function View(host) {
   }
   const lerp = (a, b, k) => a + (b - a) * k;
   function shadowDisc(p) { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.filter = 'blur(9px)'; x.fillStyle = 'rgba(6,16,52,.62)'; x.fillRect(26, 26, 204, 76); const q = new T.Mesh(new T.PlaneGeometry(p.L * 1.24, p.W * 1.62), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); q.rotation.x = -Math.PI / 2; q.position.set(p.L / 2 - g.CarBody.LIP, -p.G + .004, 0); q.name = 'shadow'; return q; }
-  function free(o) { scene.remove(o); o.traverse(q => { if (q.geometry) q.geometry.dispose(); }); }
+  function free(o) { scene.remove(o); o.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.name === 'shadow') { q.material.map.dispose(); q.material.dispose(); } }); }
   function build(v, sp) {
     const k = v.id + '|' + ['openW', 'floorW', 'sill', 'oh', 'rake', 'ground'].map(n => sp[n]).join(); S = sp; V = v;
     if (k !== key) { if (car) { free(car.root); car.dispose(); free(car.shadow); } key = k; car = g.CarBody.build(T, v, sp, { small: phone, paint, aniso: Math.min(8, ren.capabilities.getMaxAnisotropy()) }); scene.add(car.root); car.shadow = shadowDisc(car.plan); scene.add(car.shadow); }

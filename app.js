@@ -299,7 +299,7 @@ async function start(old) {
   const legacy = f => f && f.detachable && !f.apart ? { ...f, detachable: false } : f; // 분해 정보가 생기기 전에 저장한 가구
   const prev = (old && old.parts) ? old : store.get('state2', null); furniture.push(...store.get('furniture', []).map(legacy).filter(f => !CarModel.checkFurniture(f).length && !furniture.some(x => x.id === f.id)));
   if (prev && prev.v === 2 && Array.isArray(prev.parts) && prev.parts.length) Object.assign(st, prev);
-  if (!cars.some(c => c.id === st.car)) st.car = 'tesla-model-3-2024'; if (!st.parts.length) { const f = furniture.find(x => x.id === FIRST) || furniture[0]; st.parts = f.parts.map(p => ({ ...p })); st.furn = { ...f, parts: undefined, apart: undefined }; st.apart = f.apart || null; } if (prev && prev.apart === undefined && st.furn) { const f = furniture.find(x => x.id === st.furn.id); st.apart = f && f.apart ? JSON.parse(JSON.stringify(f.apart)) : null; }
+  if (!cars.some(c => c.id === st.car)) st.car = 'tesla-model-3-2024'; if (!st.parts.length) { const f = furniture.find(x => x.id === FIRST) || furniture[0]; st.parts = f.parts.map(p => ({ ...p })); st.furn = { ...f, parts: undefined, apart: undefined }; st.apart = f.apart ? JSON.parse(JSON.stringify(f.apart)) : null; } if (prev && !prev.apart && st.furn) { const f = furniture.find(x => x.id === st.furn.id); st.apart = f && f.apart ? JSON.parse(JSON.stringify(f.apart)) : null; }
   if (st.apart) st.apart.parts = st.apart.parts.filter(filled); if (st.form === 'apart' && !(st.apart && st.apart.parts.length)) st.form = 'whole'; if (!(st.part >= 0 && list()[st.part])) st.part = 0;
   fillForm(); carUI(); run(true); openDb().catch(() => {});
 }

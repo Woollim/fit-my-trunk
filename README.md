@@ -13,7 +13,13 @@ python3 -m http.server 8000 # http://localhost:8000
 
 - `index.html`, `style.css`, `app.js`: 화면. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`
 - `fit.js`: 판정(화면과 무관), `view.js`: 3D, `carmodel.js`: 차급 기본값과 검사, `finder.js`: AI로 치수 찾기
+- `items.js`: 데이터 한 건의 중복, 출처, 개인정보 검사
+- `worker/`: ChatGPT, Codex, Claude가 붙는 연결 서버(MCP). 새 차와 가구를 PR로 올린다
 - `data/vehicles/*.json`, `data/furniture/*.json`: 한 건에 파일 하나. 단위는 mm
+
+## 차나 가구 추가
+
+쓰던 AI로 추가하는 방법은 [docs/ai-connect.md](docs/ai-connect.md), 기록 형식은 [add-item 스킬](.agents/skills/add-item/SKILL.md)에 있다.
 
 기록에는 출처가 있는 값만 넣는다. 빠진 값은 `carmodel.js`가 추정으로 채운다.
 

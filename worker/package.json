@@ -1,0 +1,18 @@
+{
+  "name": "fit-my-trunk-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../build-data.js",
+    "test": "node ../build-data.js && node --test test/worker.test.js",
+    "dev": "npx wrangler@4 dev",
+    "deploy": "npx wrangler@4 deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0"
+  }
+}

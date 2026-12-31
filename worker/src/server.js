@@ -1,0 +1,103 @@
+import { McpServer } from '@modelcontextprotocol/server';
+import { z } from 'zod';
+import '../../carmodel.js';
+import '../../fit.js';
+import '../../items.js';
+import { vehicles, furniture, guide } from './generated.js';
+import { toRecord, merge, sameItem, describe } from './record.js';
+import { configured, openItemPr, UserError } from './github.js';
+const { CarModel, Fit, Items } = globalThis;
+
+const text = o => ({ content: [{ type: 'text', text: typeof o === 'string' ? o : JSON.stringify(o, null, 2) }] });
+const fail = m => ({ ...text(m), isError: true });
+const DIM_KEYS = Object.keys(CarModel.DIMS);
+
+const dim = z.object({
+  value: z.number().describe('mm'),
+  tol: z.number().min(0).max(300).optional().describe('오차 ±mm. 비우면 20'),
+  source: z.enum(['official', 'measured', 'user']).describe('official 제조사, measured 제3자 실측, user 사용자가 직접 잰 값. 추정값은 넣지 않는다'),
+  url: z.string().optional().describe('그 숫자가 있는 https 페이지. official과 measured는 필수'),
+});
+const vehicle = z.object({
+  id: z.string().describe('영문 소문자, 숫자, 하이픈. 제조사-모델-세대. 예: kia-sorento-mq4'),
+  maker: z.string(), model: z.string(), generation: z.string().optional(),
+  bodyType: z.enum(Object.keys(CarModel.BODY)),
+  foldType: z.enum(['full', 'trim', 'ski', 'none']).describe('2열이 접힘, 트림에 따라 다름, 가운데 구멍만, 안 접힘'),
+  aliases: z.array(z.string()).optional(), note: z.string().optional(),
+  dims: z.object(Object.fromEntries(DIM_KEYS.map(k => [k, dim.optional().describe(`${CarModel.DIMS[k][0]}. ${CarModel.DIMS[k][3]}`)]))).describe('자료에서 직접 본 값만. 못 찾은 항목은 뺀다'),
+}).describe('차 기록');
+const part = z.object({ name: z.string().optional(), w: z.number().positive().max(4999).describe('가로 mm'), d: z.number().positive().max(4999).describe('세로(깊이) mm'), h: z.number().positive().max(4999).describe('높이 mm') });
+const furn = z.object({
+  id: z.string().describe('영문 소문자, 숫자, 하이픈. 브랜드-제품'), name: z.string(), brand: z.string(),
+  url: z.string().describe('치수가 적힌 https 제품 페이지'),
+  keepUpright: z.boolean().optional().describe('눕히면 안 되면 true'), detachable: z.boolean().optional(),
+  parts: z.array(part).min(1).max(8),
+}).describe('시판 가구 기록');
+
+const VERDICT = { ok: '들어가요', tight: '빠듯해요. 실제로 재 보세요', no: '안 들어가요', unknown: '넣는 방법을 못 찾았어요(불가능하다는 뜻은 아님)', nofold: '2열이 접히지 않는 차예요' };
+const WHY = { opening: '입구보다 커요', length: '차 안보다 길어요', space: '안에 놓을 자리가 없어요', path: '' };
+
+export function createServer(env) {
+  const s = new McpServer({ name: 'fit-my-trunk', title: '내차에실릴까', version: '1.0.0' }, {
+    instructions: '내차에실릴까: 가구가 차 트렁크에 실리는지 판정하고, 없는 차와 시판 가구를 추가한다. 길이는 모두 mm. 먼저 find_item으로 찾고, 있으면 check_fit으로 판정한다. 없으면 get_guide의 순서대로 웹에서 치수를 찾는다. 자료에서 직접 본 숫자만 쓰고 못 찾은 항목은 비운다. submit_item은 치수 표를 보여 주고 사용자가 등록에 동의한 뒤에만 부른다.',
+  });
+  const read = { readOnlyHint: true, openWorldHint: false };
+
+  s.registerTool('get_guide', { title: '추가 방법 보기', description: '없는 차나 가구의 치수를 찾아 추가하는 순서와 기록 형식. 치수를 찾기 전에 읽는다.', annotations: read }, async () => text(guide));
+
+  s.registerTool('find_item', {
+    title: '차나 가구 찾기', description: '이미 있는 차나 가구를 이름으로 찾는다. 차는 아직 비어 있는 치수 항목도 알려 준다.', annotations: read,
+    inputSchema: z.object({ kind: z.enum(['vehicles', 'furniture']), query: z.string().max(80).describe('예: 쏘렌토, 모델 Y') }),
+  }, async ({ kind, query }) => {
+    const hit = Items.find(kind === 'vehicles' ? vehicles : furniture, query);
+    if (!hit.length) return text('목록에 없어요. 다른 이름(영문명, 세대명)으로도 찾아보고, 그래도 없으면 get_guide를 읽고 치수를 찾아 주세요.');
+    return text({ count: hit.length, items: hit.slice(0, 8).map(o => kind === 'vehicles' ? { ...o, missingDims: DIM_KEYS.filter(k => !o.dims[k]) } : o) });
+  });
+
+  s.registerTool('check_fit', {
+    title: '실리는지 판정하기', description: '가구가 차에 실리는지 2열을 세웠을 때와 접었을 때로 나눠 판정한다. 목록에 있으면 vehicleId를, 방금 찾은 차면 vehicle을 넣는다. 부품이 여럿이면 하나씩 따로 판정하며, 한꺼번에 싣는 배치는 계산하지 않는다.', annotations: read,
+    inputSchema: z.object({ vehicleId: z.string().optional(), vehicle: vehicle.optional(), parts: z.array(part).min(1).max(4), keepUpright: z.boolean().optional() }),
+  }, async a => {
+    const rec = a.vehicle ? toRecord('vehicles', a.vehicle) : vehicles.find(v => v.id === a.vehicleId);
+    if (!rec) return fail('vehicleId를 찾지 못했어요. find_item으로 id를 확인해 주세요.');
+    const errors = a.vehicle ? Items.check('vehicles', rec, []) : []; if (errors.length) return fail('차 치수를 고쳐 주세요: ' + errors.join(', '));
+    const car = CarModel.complete(rec);
+    const results = a.parts.map(p => {
+      const out = { part: p.name || '전체' };
+      for (const [mode, label] of [['up', '2열 세움'], ['folded', '2열 접음']]) {
+        const r = Fit.judge(car, [p.w, p.d, p.h], mode, { upright: !!a.keepUpright }), o = r.options[0], ok = o && o.pose;
+        out[label] = { status: r.status, verdict: [VERDICT[r.status], WHY[r.reason]].filter(Boolean).join('. '), ...(ok ? { pose: `차 폭 방향에 가구 ${Fit.NAMES[o.axes[0]]}, 길이 방향에 ${Fit.NAMES[o.axes[1]]}, 위로 ${Fit.NAMES[o.axes[2]]}` } : {}) };
+      }
+      return out;
+    });
+    return text({ car: [rec.maker, rec.model, rec.generation].filter(Boolean).join(' '), results, estimatedDims: DIM_KEYS.filter(k => car.dims[k].source === 'estimated').map(k => CarModel.DIMS[k][0]), ...(rec.foldType === 'trim' ? { caution: '트림에 따라 2열이 안 접힐 수 있어요.' } : {}) });
+  });
+
+  s.registerTool('submit_item', {
+    title: '새 차나 가구 등록 신청', description: '차나 시판 가구 한 건을 GitHub PR로 올린다. 이미 있는 id면 넣은 값만 고치는 PR이 된다. 치수 표를 보여 주고 다른 사람에게 공개될 수 있다고 알린 뒤, 사용자가 동의했을 때만 부른다. 판매자 정보나 중고 거래 글 주소는 넣지 않는다.',
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    inputSchema: z.object({ kind: z.enum(['vehicles', 'furniture']), vehicle: vehicle.optional(), furniture: furn.optional(), userApproved: z.literal(true).describe('사용자가 이 내용의 등록에 동의했을 때만 true') }),
+  }, async ({ kind, ...a }) => {
+    const input = kind === 'vehicles' ? a.vehicle : a.furniture;
+    if (!input) return fail(kind === 'vehicles' ? 'vehicle에 차 기록을 넣어 주세요.' : 'furniture에 가구 기록을 넣어 주세요.');
+    const next = toRecord(kind, input), errors = Items.check(kind, next, kind === 'vehicles' ? vehicles : furniture);
+    if (errors.length) return fail('등록하지 않았어요. 고칠 점: ' + errors.join(', ') + '. 숫자를 짐작해서 맞추지 말고 출처를 다시 확인해 주세요. 범위를 벗어났다면 단위가 mm인지 보세요.');
+    if (!configured(env)) return fail('등록 기능이 아직 켜지지 않았어요. 등록되지 않았다고 사용자에게 알려 주세요.');
+    if (env.SUBMIT_LIMIT && !(await env.SUBMIT_LIMIT.limit({ key: 'submit' })).success) return fail('제출이 몰려 있어요. 1분 뒤에 다시 해 주세요.');
+    try {
+      const r = await openItemPr(env, kind, next.id, old => {
+        if (old && !sameItem(kind, old, next)) throw new UserError(`${next.id}는 이미 다른 항목이 쓰고 있어요. 세대나 제품명을 넣어 id를 바꿔 주세요.`);
+        const rec = merge(kind, old, next), bad = Items.check(kind, rec, []);
+        if (bad.length) throw new UserError('기존 값과 합치면 맞지 않아요: ' + bad.join(', '));
+        return old && JSON.stringify(old) === JSON.stringify(rec) ? null : describe(kind, old, rec);
+      });
+      if (r.same) return text('이미 같은 값이 등록돼 있어서 PR을 만들지 않았어요.');
+      return text(r.commented ? `같은 항목의 PR이 열려 있어 거기에 의견으로 남겼어요: ${r.url}` : `PR을 올렸어요. 저장소 주인이 확인하고 합치면 목록에 나타나요: ${r.url}`);
+    } catch (e) {
+      if (e instanceof UserError) return fail('등록하지 않았어요. ' + e.message);
+      console.error(e);
+      return fail('GitHub에 올리지 못했어요. 등록됐는지 알 수 없으니 잠시 뒤에 다시 해 주세요.');
+    }
+  });
+  return s;
+}

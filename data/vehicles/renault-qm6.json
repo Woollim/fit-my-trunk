@@ -1,0 +1,29 @@
+{
+  "id": "renault-qm6",
+  "maker": "르노코리아",
+  "model": "QM6",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1724"
+    },
+    "ceilingHeight": {
+      "value": 760,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1724"
+    },
+    "lengthUp": {
+      "value": 820,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1724"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "fridge-small",
+  "name": "소형 냉장고",
+  "source": "example",
+  "keepUpright": true,
+  "parts": [
+    {
+      "name": "",
+      "w": 480,
+      "d": 500,
+      "h": 850
+    }
+  ]
+}

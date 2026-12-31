@@ -1,0 +1,29 @@
+{
+  "id": "genesis-gv70",
+  "maker": "제네시스",
+  "model": "GV70",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1016,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1047"
+    },
+    "ceilingHeight": {
+      "value": 699,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1047"
+    },
+    "lengthUp": {
+      "value": 952,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1047"
+    }
+  }
+}

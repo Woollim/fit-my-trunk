@@ -1,0 +1,32 @@
+{
+  "id": "kgm-torres",
+  "maker": "KGM",
+  "model": "토레스",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "torres",
+    "쌍용"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1065,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    },
+    "ceilingHeight": {
+      "value": 803,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    },
+    "lengthUp": {
+      "value": 962,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    }
+  }
+}

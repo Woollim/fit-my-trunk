@@ -1,0 +1,14 @@
+{
+  "id": "dining-top",
+  "name": "식탁 상판만 (4~6인)",
+  "source": "example",
+  "keepUpright": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1800,
+      "d": 850,
+      "h": 80
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "bmw-x1-u11",
+  "maker": "BMW",
+  "model": "X1",
+  "generation": "U11 (2022~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1005,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "ceilingHeight": {
+      "value": 800,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "openingWidth": {
+      "value": 860,
+      "tol": 30,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "openingHeight": {
+      "value": 655,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "lengthUp": {
+      "value": 900,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "lengthFolded": {
+      "value": 1625,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    }
+  }
+}

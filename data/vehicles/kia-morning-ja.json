@@ -1,0 +1,32 @@
+{
+  "id": "kia-morning-ja",
+  "maker": "기아",
+  "model": "모닝",
+  "generation": "JA",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "morning",
+    "picanto"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 990,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/855"
+    },
+    "ceilingHeight": {
+      "value": 690,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/855"
+    },
+    "lengthUp": {
+      "value": 460,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/855"
+    }
+  }
+}

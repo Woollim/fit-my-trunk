@@ -1,0 +1,14 @@
+{
+  "id": "desk",
+  "name": "책상",
+  "source": "example",
+  "keepUpright": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1200,
+      "d": 600,
+      "h": 720
+    }
+  ]
+}

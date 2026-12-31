@@ -1,0 +1,14 @@
+{
+  "id": "washer",
+  "name": "드럼세탁기",
+  "source": "example",
+  "keepUpright": true,
+  "parts": [
+    {
+      "name": "",
+      "w": 600,
+      "d": 650,
+      "h": 850
+    }
+  ]
+}

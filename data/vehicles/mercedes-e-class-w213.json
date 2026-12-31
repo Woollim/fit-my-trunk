@@ -1,0 +1,23 @@
+{
+  "id": "mercedes-e-class-w213",
+  "maker": "벤츠",
+  "model": "E클래스",
+  "generation": "W213",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2016/berlina/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2016/berlina/mediciones-propias/detalle"
+    }
+  }
+}

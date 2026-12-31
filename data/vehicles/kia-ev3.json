@@ -1,0 +1,29 @@
+{
+  "id": "kia-ev3",
+  "maker": "기아",
+  "model": "EV3",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    },
+    "ceilingHeight": {
+      "value": 824,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    },
+    "lengthUp": {
+      "value": 780,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    }
+  }
+}

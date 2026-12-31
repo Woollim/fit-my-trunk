@@ -1,0 +1,29 @@
+{
+  "id": "kia-ev5",
+  "maker": "기아",
+  "model": "EV5",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/carpience/224025493562"
+    },
+    "ceilingHeight": {
+      "value": 800,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/carpience/224025493562"
+    },
+    "lengthUp": {
+      "value": 880,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/carpience/224025493562"
+    }
+  }
+}

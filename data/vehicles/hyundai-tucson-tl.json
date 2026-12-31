@@ -1,0 +1,47 @@
+{
+  "id": "hyundai-tucson-tl",
+  "maker": "현대",
+  "model": "투싼",
+  "generation": "TL (2015~2020)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1030,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "ceilingHeight": {
+      "value": 760,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "openingWidth": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "openingHeight": {
+      "value": 760,
+      "tol": 60,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "lengthUp": {
+      "value": 835,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "lengthFolded": {
+      "value": 1470,
+      "tol": 60,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    }
+  }
+}

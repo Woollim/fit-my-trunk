@@ -1,0 +1,32 @@
+name: 검사
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    name: 데이터와 연결 서버
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: 차와 가구 데이터 검사
+        run: node build-data.js
+      - name: PR 한 건과 증적 검사
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BULK: ${{ contains(github.event.pull_request.labels.*.name, '데이터 일괄 수정') }}
+        run: node check-pr.js
+      - name: 연결 서버 테스트
+        working-directory: worker
+        run: npm ci --ignore-scripts && npm test

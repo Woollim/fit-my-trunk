@@ -1,0 +1,49 @@
+{
+  "id": "kia-sportage-nq5",
+  "maker": "기아",
+  "model": "스포티지",
+  "generation": "NQ5 (2021~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "sportage"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1035,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    },
+    "ceilingHeight": {
+      "value": 830,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    },
+    "openingWidth": {
+      "value": 920,
+      "tol": 30,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    },
+    "openingHeight": {
+      "value": 690,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    },
+    "lengthUp": {
+      "value": 900,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    },
+    "lengthFolded": {
+      "value": 1685,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    }
+  }
+}

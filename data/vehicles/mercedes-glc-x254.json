@@ -1,0 +1,29 @@
+{
+  "id": "mercedes-glc-x254",
+  "maker": "벤츠",
+  "model": "GLC",
+  "generation": "X254",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-glc/2023/estandar/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 660,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-glc/2023/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-glc/2023/estandar/mediciones-propias"
+    }
+  }
+}

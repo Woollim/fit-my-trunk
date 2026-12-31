@@ -1,0 +1,201 @@
+// 적재 판정. 단위 mm. 화면과 무관한 순수 계산.
+// 좌표: x = 트렁크 턱에서 앞쪽으로, z = 트렁크 바닥에서 위로.
+// 옆에서 본 단면에서 상자를 밀고 기울이며(x, 각도) 넣는 길을 찾고, 좌우 폭은 따로 비교한다.
+(function (g) {
+const DX = 15, DA = 1.5 * Math.PI / 180, NA = 28, INF = 1e6, LEAN = 4.7; // 등받이 약 12도
+const val = (d, k) => d.value + k * d.tol;
+
+// k: -1 불리하게, 0 표기값, 1 유리하게
+function space(v, modeId, k) {
+  const o = v.opening, m = v.seatModes.find(s => s.id === modeId), up = v.seatModes.find(s => s.id === 'up');
+  const sill = Math.max(0, o.sillAboveFloor.value), oh = val(o.height, k), H = val(v.cabin.ceilingHeight, k), rake = o.rake.value;
+  const L0 = val(up.floorLength, k), folded = modeId === 'folded', L = folded ? val(m.floorLength, k) : L0;
+  const step = folded ? m.stepHeight.value : 0, base = step;
+  const top = Math.max(H, sill + oh);
+  const floor = [[-9000, -180, -o.sillAboveGround.value + sill, -o.sillAboveGround.value + sill], [-180, 0, sill, sill], [0, L0, 0, 0]];
+  const ceil = [[rake, rake + 60, sill + oh, sill + oh]];
+  if (folded) {
+    floor.push([L0, L, step, step]);
+    ceil.push([rake + 60, L0 - 150, top, top], [L0 - 150, L0 + 80, step + val(m.passHeight, k), step + val(m.passHeight, k)], [L0 + 80, L + 9000, step + val(m.cabinHeight, k), step + val(m.cabinHeight, k)]);
+  } else ceil.push([rake + 60, L + 9000, top, top]);
+  floor.push([L, L + 9000, INF, INF]);
+  ceil.push([L - 1500 / LEAN, L, base + 1500, base]);
+  // 트렁크 문을 닫았을 때의 안쪽 면 (약간 볼록한 꺾은선)
+  const lid = [[0, sill], [rake * .25, sill + oh * .7], [rake, sill + oh]];
+  return { floor, ceil, lid, L, L0, sill, oh, H: top, rake, step, folded, ground: o.sillAboveGround.value - sill,
+    openW: val(o.width, k), floorW: val(v.cabin.floorWidth, k), passW: folded ? val(m.passWidth, k) : Infinity, passH: folded ? val(m.passHeight, k) : 0, cabinH: folded ? val(m.cabinHeight, k) : 0 };
+}
+
+const at = (p, x) => p[1] === p[0] ? p[2] : p[2] + (p[3] - p[2]) * (x - p[0]) / (p[1] - p[0]);
+
+function boxAt(l, h, a) {
+  const c = Math.cos(a), s = Math.sin(a), X = l / 2, Z = h / 2;
+  return [[-X, -Z], [X, -Z], [X, Z], [-X, Z]].map(([x, z]) => [x * c - z * s, x * s + z * c]);
+}
+function envelope(vs, x) { // 상대 x에서 상자의 아래/위 높이
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < 4; i++) {
+    const a = vs[i], b = vs[(i + 1) % 4], x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]);
+    if (x < x0 - 1e-6 || x > x1 + 1e-6) continue;
+    if (x1 - x0 < 1e-6) { lo = Math.min(lo, a[1], b[1]); hi = Math.max(hi, a[1], b[1]); continue; }
+    const z = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+    lo = Math.min(lo, z); hi = Math.max(hi, z);
+  }
+  return [lo, hi];
+}
+function interval(sp, vs, cx) { // 이 위치와 각도에서 가능한 중심 높이의 범위
+  const xs = vs.map(p => p[0]), a = Math.min(...xs), b = Math.max(...xs);
+  let lo = -INF, hi = INF;
+  const scan = (segs, isFloor) => {
+    for (const s of segs) {
+      const p0 = Math.max(s[0], cx + a), p1 = Math.min(s[1], cx + b);
+      if (p1 - p0 < 1e-3) continue;
+      const pts = [p0, p1]; for (const x of xs) if (cx + x > p0 && cx + x < p1) pts.push(cx + x);
+      for (const x of pts) {
+        const e = envelope(vs, x - cx), z = at(s, x);
+        if (isFloor) lo = Math.max(lo, z - e[0]); else hi = Math.min(hi, z - e[1]);
+      }
+    }
+  };
+  scan(sp.floor, true); if (lo >= INF / 2) return null;
+  scan(sp.ceil, false);
+  return lo <= hi + .01 ? [lo, hi] : null;
+}
+function closed(sp, vs, cx, cz) {
+  for (const [x, z] of vs) {
+    const X = cx + x, Z = cz + z, p = sp.lid;
+    if (X < -.5) return false;
+    if (Z > p[2][1]) { if (X < sp.rake - .5) return false; continue; }
+    for (let i = 0; i < 2; i++) if (Z > p[i][1] && Z <= p[i + 1][1] && X < p[i][0] + (p[i + 1][0] - p[i][0]) * (Z - p[i][1]) / (p[i + 1][1] - p[i][1]) - .5) return false;
+  }
+  return true;
+}
+
+// 가장 덜 기울이는 길을 찾는다 (다익스트라)
+function route(sp, l, h) {
+  if (l <= 0 || h <= 0) return { path: [] };
+  const x0 = -l / 2 - 300, nx = Math.ceil((sp.L - x0) / DX) + 1, na = 2 * NA + 1, n = nx * na;
+  const boxes = []; for (let j = 0; j < na; j++) boxes.push(boxAt(l, h, (j - NA) * DA));
+  const memo = new Array(n), dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), done = new Uint8Array(n);
+  const iv = q => memo[q] !== undefined ? memo[q] : (memo[q] = interval(sp, boxes[q % na], x0 + ((q / na) | 0) * DX));
+  const heap = [], push = (d, q) => { let i = heap.push([d, q]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const t = heap[0], e = heap.pop(); if (heap.length) { heap[0] = e; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return t; };
+  const start = NA; dist[start] = 0; push(0, start);
+  while (heap.length) {
+    const [d, q] = pop(); if (done[q]) continue; done[q] = 1;
+    const i = (q / na) | 0, j = q % na, I = iv(q); if (!I) continue;
+    if (closed(sp, boxes[j], x0 + i * DX, I[0])) {
+      const path = []; for (let p = q; p >= 0; p = prev[p]) path.push(p);
+      let z = I[0];
+      const out = path.map(p => { const r = iv(p); z = Math.min(Math.max(z, r[0]), r[1]); return { x: x0 + ((p / na) | 0) * DX, z, a: (p % na - NA) * DA }; }).reverse();
+      return { path: out };
+    }
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      const a = i + di, b = j + dj; if ((!di && !dj) || a < 0 || a >= nx || b < 0 || b >= na) continue;
+      const r = a * na + b; if (done[r]) continue;
+      const c = d + (di ? 1 : 0) + (dj ? .6 : 0) + Math.abs(b - NA) * .06; if (c >= dist[r]) continue;
+      const J = iv(r); if (!J || Math.min(I[1], J[1]) < Math.max(I[0], J[0]) - .01) continue;
+      dist[r] = c; prev[r] = q; push(c, r);
+    }
+  }
+  return null;
+}
+
+// 폭이 넘치면 비스듬히 세우거나(roll) 평면에서 틀어(yaw) 폭을 맞춘다. 돌린 상자를 감싸는 크기로 보수적으로 계산.
+function shrinkAngle(big, small, avail) {
+  if (big <= avail) return 0;
+  for (let t = .01; t < Math.PI / 2; t += .01) if (big * Math.cos(t) + small * Math.sin(t) <= avail) return t;
+  return null;
+}
+function growAngle(long, thin, avail) { // 틀 수 있는 최대 각
+  let best = 0; for (let t = .01; t < .8; t += .01) { if (thin * Math.cos(t) + long * Math.sin(t) <= avail) best = t; else break; } return best;
+}
+const NAMES = ['가로', '세로', '높이'];
+function orientations(size, upright) {
+  const seen = new Set(), out = [];
+  for (const [w, l, h] of [[0, 1, 2], [1, 0, 2], [0, 2, 1], [2, 0, 1], [1, 2, 0], [2, 1, 0]]) {
+    if (upright && h !== 2) continue;
+    const key = [size[w], size[l], size[h]].join(); if (seen.has(key)) continue; seen.add(key);
+    out.push({ axes: [w, l, h], w: size[w], l: size[l], h: size[h] });
+  }
+  return out;
+}
+function tryPose(sp, o, upright) {
+  const wEnter = Math.min(sp.openW, sp.floorW), needPass = o.l > sp.L0 - 20 && sp.folded;
+  const avail = needPass ? Math.min(wEnter, sp.passW) : wEnter;
+  const cands = [];
+  if (o.w <= avail) cands.push({ roll: 0, yaw: 0, W: o.w, L: o.l, H: o.h });
+  else if (!upright) { const t = shrinkAngle(o.w, o.h, avail); if (t !== null && t < 1.2) cands.push({ roll: t, yaw: 0, W: o.w * Math.cos(t) + o.h * Math.sin(t), L: o.l, H: o.w * Math.sin(t) + o.h * Math.cos(t) }); }
+  if (o.l > sp.L - 60 && o.w < avail) { const t = growAngle(o.l, o.w, avail); const L = o.l * Math.cos(t) + o.w * Math.sin(t); if (t > 0 && L < o.l) cands.push({ roll: 0, yaw: t, W: avail, L, H: o.h }); }
+  for (const c of cands) {
+    if (c.L > Math.hypot(sp.L, sp.H) || c.H > Math.hypot(sp.oh, sp.rake) + 400) continue;
+    const r = route(sp, c.L, c.H); if (r) return Object.assign({ path: r.path, avail, needPass }, c);
+  }
+  return null;
+}
+// a×b 직사각형이 W×H 구멍을 어떤 각도로든 지나는가
+function rectThrough(a, b, W, H) {
+  for (let t = 0; t <= Math.PI / 2 + 1e-6; t += .01) if (a * Math.cos(t) + b * Math.sin(t) <= W && a * Math.sin(t) + b * Math.cos(t) <= H) return true;
+  return false;
+}
+function search(f, lo, hi, n) { for (let i = 0; i < n; i++) { const m = (lo + hi) / 2; if (f(m)) lo = m; else hi = m; } return lo; }
+
+const FURN_TOL = 10; // 가구 치수도 ±1cm 틀릴 수 있다고 본다
+function margins(sp, o, pose, upright) {
+  // 여유 = 다른 치수를 그대로 두고 그 방향만 키우거나 줄여서 들어가는 한계
+  const lim = (fn, cur) => { const ok = d => cur + d > 0 && !!fn(d); return ok(0) ? Math.max(0, search(ok, 0, 400, 6)) : -search(d => !ok(-d), 0, Math.min(1500, cur - 1), 8); };
+  const W = pose ? pose.W : o.w, L = pose ? pose.L : o.l, H = pose ? pose.H : o.h, need = pose ? pose.needPass : o.l > sp.L0 - 20 && sp.folded;
+  const out = [
+    { id: 'openW', group: 'opening', label: '입구 폭', gap: sp.openW - W },
+    { id: 'floorW', group: 'inside', label: '안쪽 바닥 폭', gap: sp.floorW - W },
+  ];
+  if (need) out.push({ id: 'passW', group: 'inside', label: '2열 통로 폭', gap: sp.passW - W });
+  out.push({ id: 'openH', group: 'opening', label: '입구 높이', gap: lim(d => passOpening(sp, L, H + d), H) });
+  out.push({ id: 'height', group: 'inside', label: '안쪽 높이(넣는 동안)', gap: lim(d => route(sp, L, H + d), H) });
+  out.push({ id: 'length', group: 'inside', label: '안쪽 길이', gap: lim(d => route(sp, L + d, H), L) });
+  return out;
+}
+// 입구만 본다: 턱과 입구 윗변 사이를 (기울여서라도) 지나는가
+function passOpening(sp, l, h) {
+  const s = { floor: [sp.floor[0], sp.floor[1], [0, 9000, 0, 0]], ceil: [sp.ceil[0]], L: l / 2 + sp.rake + 200, rake: sp.rake, lid: [[sp.rake + 60, -INF], [sp.rake + 60, -INF + 1], [sp.rake + 60, INF]] };
+  return !!route(s, l, h); // 상자가 입구 윗변 안쪽까지 다 들어오면 통과
+}
+
+function judge(v, size, modeId, opt) {
+  const upright = !!(opt && opt.upright), soft = (opt && opt.soft) || 0;
+  size = size.map(x => Math.max(5, x - soft)); // 눌리는 여유
+  if (modeId === 'folded' && (v.foldType === 'ski' || v.foldType === 'none')) return { mode: modeId, status: 'nofold', options: [] };
+  const sp = { '-1': space(v, modeId, -1), 0: space(v, modeId, 0), 1: space(v, modeId, 1) };
+  const grow = (o, d) => ({ ...o, w: o.w + d, l: o.l + d, h: o.h + d });
+  const options = orientations(size, upright).map(o => {
+    const worst = tryPose(sp[-1], grow(o, FURN_TOL), upright);
+    const base = tryPose(sp[0], o, upright);
+    if (worst && base) return { ...o, status: 'ok', pose: base, k: 0 };
+    const best = base || tryPose(sp[1], grow(o, -FURN_TOL), upright);
+    return best ? { ...o, status: 'tight', pose: best, k: base ? 0 : 1 } : { ...o, status: 'fail', pose: null, k: 0 };
+  });
+  const rank = { ok: 0, tight: 1, fail: 2 };
+  const cost = o => rank[o.status] * 1e5 + (o.pose ? (o.k * 5e4 + (o.pose.roll || o.pose.yaw ? 2e4 : 0) + Math.max(...o.pose.path.map(p => Math.abs(p.a))) * 3e3 + o.h) : Math.max(0, o.l - sp[0].L) + Math.max(0, o.w - sp[0].openW) * 2 + Math.max(0, o.h - sp[0].oh) * 2);
+  options.sort((a, b) => cost(a) - cost(b));
+  let status = options[0].status, reason = '';
+  if (status === 'fail') {
+    const s = sp[1], [a, b, c] = size.map(x => x - FURN_TOL).sort((p, q) => p - q);
+    // 세워서만 실을 때는 높이가 고정이므로 입구 단면을 따로 본다
+    const cross = upright ? (Math.min(size[0], size[1]) - FURN_TOL <= s.openW && size[2] - FURN_TOL <= Math.hypot(s.oh, s.rake)) : rectThrough(a, b, s.openW, Math.hypot(s.oh, s.rake));
+    if (!cross) { status = 'no'; reason = 'opening'; }
+    else if (c > Math.hypot(s.L, s.floorW, Math.max(s.H, s.step + s.cabinH))) { status = 'no'; reason = 'length'; }
+    else {
+      // 어느 한 변을 10cm 줄여도 여전히 길이 없으면 자리가 모자란 것으로 본다
+      const near = options.some(o => ['w', 'l', 'h'].some(k => tryPose(s, { ...grow(o, -FURN_TOL), [k]: Math.max(10, o[k] - FURN_TOL - 100) }, upright)));
+      status = near ? 'unknown' : 'no'; reason = near ? 'path' : 'space';
+    }
+  }
+  return { mode: modeId, status, reason, options };
+}
+function details(v, modeId, option, upright) {
+  const sp = space(v, modeId, 0);
+  const list = margins(sp, option, option.pose, upright);
+  return { list, tightest: list.reduce((a, b) => b.gap < a.gap ? b : a), openingOk: list.filter(m => m.group === 'opening').every(m => m.gap >= 0), insideOk: list.filter(m => m.group === 'inside').every(m => m.gap >= 0) };
+}
+g.Fit = { space, interval, judge, details, route, passOpening, boxAt, NAMES };
+})(typeof window === 'undefined' ? globalThis : window);

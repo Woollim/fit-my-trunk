@@ -1,0 +1,29 @@
+{
+  "id": "hyundai-i30-gd",
+  "maker": "현대",
+  "model": "i30",
+  "generation": "GD",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1030,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/i30/2015/5-puertas/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 550,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/i30/2015/5-puertas/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 720,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/i30/2015/5-puertas/mediciones-propias/detalle"
+    }
+  }
+}

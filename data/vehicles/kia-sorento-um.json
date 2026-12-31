@@ -1,0 +1,32 @@
+{
+  "id": "kia-sorento-um",
+  "maker": "기아",
+  "model": "쏘렌토",
+  "generation": "UM (2014~2020)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "sorento",
+    "소렌토"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/610"
+    },
+    "ceilingHeight": {
+      "value": 770,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/610"
+    },
+    "lengthUp": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/610"
+    }
+  }
+}

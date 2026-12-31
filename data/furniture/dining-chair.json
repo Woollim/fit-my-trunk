@@ -1,0 +1,14 @@
+{
+  "id": "dining-chair",
+  "name": "식탁 의자",
+  "source": "example",
+  "keepUpright": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 430,
+      "d": 540,
+      "h": 750
+    }
+  ]
+}

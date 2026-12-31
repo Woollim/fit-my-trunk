@@ -1,0 +1,14 @@
+{
+  "id": "round-table",
+  "name": "원형 테이블",
+  "source": "example",
+  "keepUpright": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 800,
+      "d": 800,
+      "h": 740
+    }
+  ]
+}

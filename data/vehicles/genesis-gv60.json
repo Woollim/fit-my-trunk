@@ -1,0 +1,29 @@
+{
+  "id": "genesis-gv60",
+  "maker": "제네시스",
+  "model": "GV60",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1040,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1346"
+    },
+    "ceilingHeight": {
+      "value": 670,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1346"
+    },
+    "lengthUp": {
+      "value": 890,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1346"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "mini-countryman-f60",
+  "maker": "미니",
+  "model": "컨트리맨",
+  "generation": "F60",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "countryman"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1007,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/countryman-cooper-5dr-saloon-2019"
+    },
+    "ceilingHeight": {
+      "value": 726,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/countryman-cooper-5dr-saloon-2019"
+    },
+    "lengthUp": {
+      "value": 758,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/countryman-cooper-5dr-saloon-2019"
+    }
+  }
+}

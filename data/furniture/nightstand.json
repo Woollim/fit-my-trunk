@@ -1,0 +1,14 @@
+{
+  "id": "nightstand",
+  "name": "협탁",
+  "source": "example",
+  "keepUpright": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 450,
+      "d": 400,
+      "h": 500
+    }
+  ]
+}

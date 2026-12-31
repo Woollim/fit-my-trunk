@@ -1,0 +1,14 @@
+{
+  "id": "sofa-2",
+  "name": "2인 소파",
+  "source": "example",
+  "keepUpright": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1500,
+      "d": 850,
+      "h": 850
+    }
+  ]
+}

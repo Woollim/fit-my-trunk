@@ -1,0 +1,14 @@
+{
+  "id": "armchair",
+  "name": "1인 소파",
+  "source": "example",
+  "keepUpright": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 800,
+      "d": 850,
+      "h": 900
+    }
+  ]
+}

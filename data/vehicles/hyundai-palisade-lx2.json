@@ -1,0 +1,32 @@
+{
+  "id": "hyundai-palisade-lx2",
+  "maker": "현대",
+  "model": "팰리세이드",
+  "generation": "1세대 (LX2)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "palisade",
+    "펠리세이드"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/602"
+    },
+    "ceilingHeight": {
+      "value": 800,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/602"
+    },
+    "lengthUp": {
+      "value": 1210,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/602"
+    }
+  }
+}

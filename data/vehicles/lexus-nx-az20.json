@@ -1,0 +1,29 @@
+{
+  "id": "lexus-nx-az20",
+  "maker": "렉서스",
+  "model": "NX",
+  "generation": "AZ20",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1020,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/nx/2022/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 640,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/nx/2022/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 870,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/nx/2022/estandar/mediciones-propias/detalle"
+    }
+  }
+}

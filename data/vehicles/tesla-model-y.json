@@ -1,0 +1,63 @@
+{
+  "id": "tesla-model-y",
+  "maker": "테슬라",
+  "model": "모델 Y",
+  "generation": "1세대·주니퍼",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "model y",
+    "모델y",
+    "주니퍼"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 950,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+    },
+    "ceilingHeight": {
+      "value": 810,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+    },
+    "openingWidth": {
+      "value": 940,
+      "tol": 60,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+    },
+    "openingHeight": {
+      "value": 690,
+      "tol": 45,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+    },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+    },
+    "sillAboveGround": {
+      "value": 695,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+    },
+    "lengthUp": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+    },
+    "lengthFolded": {
+      "value": 1935,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "chevrolet-trailblazer",
+  "maker": "쉐보레",
+  "model": "트레일블레이저",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "trailblazer"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1040,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1867"
+    },
+    "ceilingHeight": {
+      "value": 710,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1867"
+    },
+    "lengthUp": {
+      "value": 790,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1867"
+    }
+  }
+}

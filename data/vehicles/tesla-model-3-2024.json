@@ -1,0 +1,82 @@
+{
+  "id": "tesla-model-3-2024",
+  "maker": "테슬라",
+  "model": "모델 3",
+  "generation": "하이랜드 (2024~)",
+  "bodyType": "sedan",
+  "foldType": "full",
+  "aliases": [
+    "model 3",
+    "highland",
+    "모델3"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 945,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-3-5dr-hatch-2024"
+    },
+    "ceilingHeight": {
+      "value": 500,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "openingWidth": {
+      "value": 980,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6647-tesla-model-3/tesla-model-3.pdf"
+    },
+    "openingHeight": {
+      "value": 390,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6647-tesla-model-3/tesla-model-3.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 125,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6647-tesla-model-3/tesla-model-3.pdf"
+    },
+    "sillAboveGround": {
+      "value": 670,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-3-5dr-hatch-2024"
+    },
+    "rake": {
+      "value": 250,
+      "tol": 40,
+      "source": "estimated"
+    },
+    "lengthUp": {
+      "value": 1065,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-3-5dr-hatch-2024"
+    },
+    "lengthFolded": {
+      "value": 1865,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-3-5dr-hatch-2024"
+    },
+    "stepHeight": {
+      "value": 70,
+      "tol": 15,
+      "source": "estimated"
+    },
+    "passHeight": {
+      "value": 370,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "passWidth": {
+      "value": 945,
+      "tol": 30,
+      "source": "estimated"
+    }
+  }
+}

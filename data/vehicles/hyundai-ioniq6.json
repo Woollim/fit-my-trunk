@@ -1,0 +1,31 @@
+{
+  "id": "hyundai-ioniq6",
+  "maker": "현대",
+  "model": "아이오닉 6",
+  "generation": "",
+  "bodyType": "sedan",
+  "foldType": "full",
+  "aliases": [
+    "ioniq 6"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1721"
+    },
+    "ceilingHeight": {
+      "value": 450,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1721"
+    },
+    "lengthUp": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1721"
+    }
+  }
+}

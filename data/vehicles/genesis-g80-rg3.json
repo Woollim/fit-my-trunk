@@ -1,0 +1,46 @@
+{
+  "id": "genesis-g80-rg3",
+  "maker": "제네시스",
+  "model": "G80",
+  "generation": "RG3",
+  "bodyType": "sedan",
+  "foldType": "ski",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 883,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1024"
+    },
+    "ceilingHeight": {
+      "value": 472,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1024"
+    },
+    "openingWidth": {
+      "value": 1085,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1024"
+    },
+    "openingHeight": {
+      "value": 400,
+      "tol": 60,
+      "source": "estimated"
+    },
+    "sillAboveFloor": {
+      "value": 160,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1024"
+    },
+    "lengthUp": {
+      "value": 1077,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1024"
+    }
+  }
+}

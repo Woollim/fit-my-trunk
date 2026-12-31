@@ -1,0 +1,14 @@
+{
+  "id": "mirror",
+  "name": "전신거울",
+  "source": "example",
+  "keepUpright": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 500,
+      "d": 40,
+      "h": 1600
+    }
+  ]
+}

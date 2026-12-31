@@ -199,17 +199,33 @@ function details(v, modeId, option, upright) {
 }
 // 분해한 부품들. 하나씩 들어가는지 보고, 모두 납작하게 포갠 한 덩어리로도 본다.
 // 덩어리가 들어가면 한꺼번에 실린다. 안 들어가도 다르게 쌓으면 될 수 있으므로 'each'(하나씩만 확인됨)로 둔다.
-function stackOf(parts) {
-  const s = parts.map(p => ({ n: p.count || 1, d: [p.w, p.d, p.h].sort((a, b) => a - b) }));
-  return [Math.max(...s.map(x => x.d[1])), Math.max(...s.map(x => x.d[2])), s.reduce((t, x) => t + x.d[0] * x.n, 0)];
+// 부품마다 가장 얇은 변을 위로 눕혀 층층이 쌓는다. 같은 층에 자리가 남으면 다리처럼 작은 부품을 나란히 놓는다.
+// box: 덩어리의 [가로, 세로, 높이]. pieces: 부품 하나하나의 크기와 덩어리 가운데에서 잰 위치(가로, 세로, 높이 순). axes는 그 세 변이 부품의 w(0), d(1), h(2) 중 무엇인지, index는 같은 부품 중 몇 번째인지, layer는 아래부터 0
+function pile(parts) {
+  const units = parts.flatMap((p, part) => { const e = [p.w, p.d, p.h], [t, m, l] = [0, 1, 2].sort((a, b) => e[a] - e[b]); return Array.from({ length: p.count || 1 }, (_, index) => ({ part, index, t: e[t], m: e[m], l: e[l], axes: [m, l, t] })); }).sort((a, b) => b.t - a.t || b.m * b.l - a.m * a.l);
+  const W = Math.max(...units.map(u => u.m)), L = Math.max(...units.map(u => u.l)), layers = [];
+  for (const u of units) {
+    let at = null;
+    for (const y of layers) {
+      let c = y.cols.find(c => u.m <= c.w && c.end + u.l <= L);
+      if (!c && y.used + u.m <= W) { c = { x: y.used, w: u.m, end: 0 }; y.cols.push(c); y.used += u.m; }
+      if (c) { at = [y, c]; break; }
+    }
+    if (!at) { const c = { x: 0, w: u.m, end: 0 }, y = { t: u.t, cols: [c], used: u.m, area: 0, items: [] }; layers.push(y); at = [y, c]; }
+    const [y, c] = at; y.items.push({ part: u.part, index: u.index, axes: u.axes, size: [u.m, u.l, u.t], x: c.x + u.m / 2, y: c.end + u.l / 2 }); c.end += u.l; y.area += u.m * u.l;
+  }
+  layers.sort((a, b) => b.area - a.area); // 넓은 판을 아래에
+  const T = layers.reduce((s, y) => s + y.t, 0), pieces = []; let z = 0;
+  layers.forEach((y, layer) => { for (const q of y.items) pieces.push({ part: q.part, index: q.index, axes: q.axes, layer, size: q.size, at: [q.x - W / 2, q.y - L / 2, z + q.size[2] / 2 - T / 2] }); z += y.t; });
+  return { box: [W, L, T], pieces };
 }
 function judgeParts(v, parts, modeId, opt) {
   const items = parts.map(p => judge(v, [p.w, p.d, p.h], modeId, opt)), one = parts.length === 1 && !(parts[0].count > 1), worst = ['ok', 'tight', 'unknown', 'no', 'nofold'], estimated = !!(opt && opt.estimated) || parts.some(p => p.source === 'estimated'); // opt.estimated: 분해할 수 있다는 것부터 짐작일 때
-  const box = one || (opt && opt.upright) ? null : stackOf(parts), stack = box && judge(v, box, modeId, {});
+  const box = one || (opt && opt.upright) ? null : pile(parts).box, stack = box && judge(v, box, modeId, {});
   let status = items.map(r => r.status).reduce((a, b) => worst.indexOf(b) > worst.indexOf(a) ? b : a);
   if (!one && (status === 'ok' || status === 'tight')) status = stack && (stack.status === 'ok' || stack.status === 'tight') ? stack.status : 'each';
   if (status === 'ok' && estimated) status = 'tight'; // 짐작한 치수로는 확실하다고 하지 않는다
   return { status, items, stack, box, estimated };
 }
-g.Fit = { space, interval, judge, judgeParts, details, route, passOpening, boxAt, NAMES };
+g.Fit = { space, interval, judge, judgeParts, pile, details, route, passOpening, boxAt, NAMES };
 })(typeof window === 'undefined' ? globalThis : window);

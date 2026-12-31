@@ -2,11 +2,12 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import '../../carmodel.js';
 import '../../fit.js';
+import '../../shape.js';
 import '../../items.js';
 import { vehicles, furniture, guides } from './generated.js';
 import { toRecord, evidence, merge, sameItem, describe } from './record.js';
 import { configured, openItemPr, UserError } from './github.js';
-const { CarModel, Fit, Items } = globalThis;
+const { CarModel, Fit, Items, Shape } = globalThis;
 
 const text = o => ({ content: [{ type: 'text', text: typeof o === 'string' ? o : JSON.stringify(o, null, 2) }] });
 const fail = m => ({ ...text(m), isError: true });
@@ -46,6 +47,7 @@ const furn = z.object({
   imageUrl: z.string().optional().describe('치수가 그림에만 있을 때 그 이미지의 https 주소'),
   keepUpright: z.boolean().optional().describe('눕히면 안 되면 true'),
   parts: z.array(part).min(1).max(8).describe('조립한 상태 그대로의 바깥 치수. 분해한 부품은 apart에 넣는다'), apart: apart.optional(),
+  shape: z.record(z.string(), z.unknown()).optional().describe(`3D로 그릴 생김새. 판정에는 쓰지 않는다.\n${Shape.RULES}\n예: ${Shape.FORM}`),
 }).describe('시판 가구 기록');
 
 const claim = what => z.object({ result: z.enum(['확인함', '확인 못 함', '해당 없음']), why: z.string().trim().min(2).max(200).describe('무엇을 보고 그렇게 판단했는지') }).describe(what);

@@ -38,6 +38,7 @@ function check(text, pages) {
   };
   if (o.furniture && Array.isArray(o.furniture.items)) {
     const all = o.furniture.items.filter(x => x && typeof x === 'object'), parts = x => Array.isArray(x.parts) ? x.parts.filter(Boolean) : []; all.forEach(fix);
+    for (const x of all) if (x.shape && typeof x.shape === 'object') x.shape.source = 'estimated'; // 글만 읽었으므로 생김새는 사진으로 확인한 것이 아니다
     o.furniture.items = all.filter(x => seen(x.url) && right(x.url, parts(x).flatMap(size)));
     if (all.length && !o.furniture.items.length) o.furniture.error = pages.some(p => p.content) ? 'AI가 답한 치수를 출처 페이지에서 확인하지 못해 쓰지 않았어요.' : 'AI가 페이지의 글을 읽지 못해 치수를 확인할 수 없었어요.';
     o.furniture.items.forEach(x => loosen(x.apart));

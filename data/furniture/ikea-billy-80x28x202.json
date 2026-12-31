@@ -32,5 +32,20 @@
         "source": "official"
       }
     ]
+  },
+  "shape": {
+    "type": "shelf",
+    "front": [
+      "O",
+      "O",
+      "O",
+      "O",
+      "O",
+      "O"
+    ],
+    "legs": "plinth",
+    "color": "#f4f3ef",
+    "finish": "paint",
+    "source": "photo"
   }
 }

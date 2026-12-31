@@ -32,5 +32,21 @@
         "source": "official"
       }
     ]
+  },
+  "shape": {
+    "type": "desk",
+    "left": [
+      "D",
+      "P5"
+    ],
+    "mid": "D",
+    "handle": "gap",
+    "legs": "sled",
+    "topThick": 30,
+    "color": "#f4f3ef",
+    "finish": "paint",
+    "legColor": "#f1f1f0",
+    "legFinish": "paint",
+    "source": "photo"
   }
 }

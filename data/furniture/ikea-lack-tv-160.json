@@ -24,5 +24,15 @@
     "source": "official",
     "url": "https://www.ikea.com/kr/en/p/lack-tv-bench-black-brown-80498915/",
     "parts": []
+  },
+  "shape": {
+    "type": "table",
+    "legs": "block",
+    "shelf": true,
+    "midLeg": true,
+    "topThick": 50,
+    "color": "#2b2523",
+    "finish": "paint",
+    "source": "photo"
   }
 }

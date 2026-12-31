@@ -27,8 +27,10 @@ test('열어 본 페이지에 없는 치수와 출처는 버린다', () => {
   assert.equal(run(item(), '').items.length, 0); // 글을 못 읽은 페이지
   const cite = { type: 'message', content: [{ type: 'output_text', text: answer(item()), annotations: [{ type: 'url_citation', url: U, content: '120 x 60 x 73 cm' }] }] };
   assert.equal(JSON.parse(read({ output: [cite] }, { search: true })).furniture.items.length, 1); assert.equal(JSON.parse(read({ output: [say(answer(item()))] }, { search: true })).furniture.items.length, 0);
-  const apart = { source: 'official', url: U, parts: [{ name: '다리', w: 50, d: 50, h: 700 }] };
-  assert.deepEqual(run(item({ detachable: true, apart })).items[0].apart.parts, []); assert.equal(run(item({ detachable: true, apart }), '120cm 60cm 73cm 5cm 70cm').items[0].apart.parts.length, 1);
+  // 확인하지 못한 분해 정보는 추정으로 낮춘다. 따로 찾은 분해 정보(apart만 있는 답)도 같다
+  const apart = { source: 'official', url: U, parts: [{ name: '다리', w: 50, d: 50, h: 700, source: 'official' }] }, state = a => [a.source, a.parts[0].source];
+  assert.deepEqual(state(run(item({ apart })).items[0].apart), ['official', 'estimated']); assert.deepEqual(state(run(item({ apart }), '120cm 60cm 73cm 5cm 70cm').items[0].apart), ['official', 'official']);
+  assert.deepEqual(state(JSON.parse(check(JSON.stringify({ apart }), [page('x', { url: 'https://a.com/' }), page('y', { url: 'https://b.com/' })])).apart), ['estimated', 'estimated']);
 });
 test('차 치수도 출처별로 거르고, 턱을 뺀 입구 높이는 숫자를 따지지 않는다', () => {
   const o = JSON.stringify({ maker: 'A', model: 'B', dims: { floorWidth: { value: 1000, url: U }, openingWidth: { value: 990, url: U }, openingHeight: { value: 655, url: U }, lengthUp: { value: 900, url: 'https://no.com/' } } });

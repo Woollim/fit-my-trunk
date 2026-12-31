@@ -1,0 +1,84 @@
+{
+  "id": "toyota-prius-xw60",
+  "maker": "토요타",
+  "model": "프리우스",
+  "generation": "5세대 (2023~)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "prius"
+  ],
+  "note": "길이와 바닥 폭은 하이브리드, 입구와 턱은 플러그인을 잰 값이에요. 플러그인은 트렁크 바닥이 더 높아요.",
+  "dims": {
+    "openingWidth": {
+      "value": 785,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6367-toyota-prius-20-plug-in-hybrid-advanced/toyota-prius-20-plug-in-hybrid-advanced.pdf"
+    },
+    "openingHeight": {
+      "value": 450,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6367-toyota-prius-20-plug-in-hybrid-advanced/toyota-prius-20-plug-in-hybrid-advanced.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 70,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6367-toyota-prius-20-plug-in-hybrid-advanced/toyota-prius-20-plug-in-hybrid-advanced.pdf"
+    },
+    "floorWidth": {
+      "value": 930,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://kuruma-news.jp/post/652239"
+    },
+    "ceilingHeight": {
+      "value": 665,
+      "tol": 80,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6367-toyota-prius-20-plug-in-hybrid-advanced/toyota-prius-20-plug-in-hybrid-advanced.pdf"
+    },
+    "lengthUp": {
+      "value": 800,
+      "tol": 35,
+      "source": "measured",
+      "url": "https://kuruma-news.jp/post/652239"
+    },
+    "lengthFolded": {
+      "value": 1640,
+      "tol": 90,
+      "source": "measured",
+      "url": "https://kuruma-news.jp/post/652239"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4600,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1780,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1430,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2750,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "bar",
+    "fastback": true
+  }
+}

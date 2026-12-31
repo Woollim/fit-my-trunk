@@ -1,0 +1,85 @@
+{
+  "id": "byd-sealion-7",
+  "maker": "BYD",
+  "model": "씨라이언 7",
+  "generation": "1세대 (2024~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "sealion 7",
+    "씨라이언7"
+  ],
+  "note": "트렁크 바닥판을 위 칸에 둔 상태예요.",
+  "dims": {
+    "openingWidth": {
+      "value": 860,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6560_byd-sealion-7-excellence-awd/byd-sealion-7-excellence-awd.pdf"
+    },
+    "openingHeight": {
+      "value": 560,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6560_byd-sealion-7-excellence-awd/byd-sealion-7-excellence-awd.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 40,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6560_byd-sealion-7-excellence-awd/byd-sealion-7-excellence-awd.pdf"
+    },
+    "floorWidth": {
+      "value": 1005,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6560_byd-sealion-7-excellence-awd/byd-sealion-7-excellence-awd.pdf"
+    },
+    "ceilingHeight": {
+      "value": 795,
+      "tol": 70,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6560_byd-sealion-7-excellence-awd/byd-sealion-7-excellence-awd.pdf"
+    },
+    "lengthUp": {
+      "value": 1050,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6560_byd-sealion-7-excellence-awd/byd-sealion-7-excellence-awd.pdf"
+    },
+    "lengthFolded": {
+      "value": 1950,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6560_byd-sealion-7-excellence-awd/byd-sealion-7-excellence-awd.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4830,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1925,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1620,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2930,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "bar",
+    "fastback": true
+  }
+}

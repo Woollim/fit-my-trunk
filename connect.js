@@ -30,15 +30,19 @@ function check(text, pages) {
   const fix = x => { if (x && !seen(x.url) && pages.length === 1) x.url = pages[0].url; };
   const right = (u, list) => of(u).some(p => list.every(v => has(p.content, Number(v))));
   const size = p => p && [p.w, p.d, p.h];
+  // 분해 정보는 추정도 표시하고 쓰므로, 페이지에서 확인하지 못한 것은 버리지 않고 추정으로 낮춘다
+  const loosen = a => {
+    if (!a || typeof a !== 'object') return; const guess = x => { x.source = 'estimated'; x.url = ''; };
+    if (a.source !== 'estimated') { fix(a); if (!seen(a.url)) guess(a); }
+    for (const p of Array.isArray(a.parts) ? a.parts : []) if (p && p.source !== 'estimated' && !right(p.url || a.url, size(p))) guess(p);
+  };
   if (o.furniture && Array.isArray(o.furniture.items)) {
     const all = o.furniture.items.filter(x => x && typeof x === 'object'), parts = x => Array.isArray(x.parts) ? x.parts.filter(Boolean) : []; all.forEach(fix);
     o.furniture.items = all.filter(x => seen(x.url) && right(x.url, parts(x).flatMap(size)));
     if (all.length && !o.furniture.items.length) o.furniture.error = pages.some(p => p.content) ? 'AI가 답한 치수를 출처 페이지에서 확인하지 못해 쓰지 않았어요.' : 'AI가 페이지의 글을 읽지 못해 치수를 확인할 수 없었어요.';
-    for (const x of o.furniture.items) if (x.apart) { // 분해 정보도 같은 기준으로 본다
-      fix(x.apart); const list = Array.isArray(x.apart.parts) ? x.apart.parts.filter(Boolean) : [];
-      if (!seen(x.apart.url)) { delete x.apart; x.detachable = false; } else x.apart.parts = list.every(p => (!p.url || seen(p.url)) && right(p.url || x.apart.url, size(p))) ? list : [];
-    }
+    o.furniture.items.forEach(x => loosen(x.apart));
   }
+  loosen(o.apart);
   // 입구 높이는 턱 높이를 뺀 값일 수 있어 숫자를 그대로 찾지 않는다
   if (o.dims && typeof o.dims === 'object') for (const [k, d] of Object.entries(o.dims)) if (d) { fix(d); if (!seen(d.url) || (k !== 'openingHeight' && !right(d.url, [d.value]))) o.dims[k] = null; }
   return JSON.stringify(o);

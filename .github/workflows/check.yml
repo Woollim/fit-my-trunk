@@ -29,10 +29,8 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           BULK: ${{ contains(github.event.pull_request.labels.*.name, '데이터 일괄 수정') }}
         run: node check-pr.js
-      - name: AI 검증 테스트
-        run: node --test test/verify.test.js
-      - name: 사이트의 AI 연결 테스트
-        run: node --test test/connect.test.js
+      - name: AI 검증, AI 연결, 분해 부품 테스트
+        run: node --test test/*.test.js
       - name: 연결 서버 테스트
         working-directory: worker
         run: npm ci --ignore-scripts && npm test

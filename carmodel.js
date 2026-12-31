@@ -75,6 +75,17 @@ function checkFurniture(o) {
   const e = []; if (!/^[a-z0-9-]+$/.test(o.id || '')) e.push('id'); if (!o.name) e.push('이름');
   if (!o.brand || !o.model) e.push('브랜드와 정확한 모델명'); if (!/^https:\/\/\S+$/.test(o.url || '')) e.push('출처 주소');
   if (!Array.isArray(o.parts) || !o.parts.length || o.parts.some(p => ![p.w, p.d, p.h].every(n => n > 0 && n < 5000))) e.push('부품 치수');
+  // 분해 정보: 분해할 수 있다는 근거와, 떼어 낸 부품마다의 치수
+  const a = o.apart, good = x => ['official', 'measured'].includes(x), https = u => /^https:\/\/\S+$/.test(u || '');
+  if (!!o.detachable !== !!a) e.push('detachable은 apart가 있을 때만 true');
+  if (a) {
+    if (typeof a !== 'object' || !SOURCES.includes(a.source) || !Array.isArray(a.parts) || a.parts.length > 12) return e.concat('apart 형식');
+    if (good(a.source) && !https(a.url)) e.push('분해 근거의 출처 주소');
+    for (const p of a.parts) {
+      if (!p || !p.name || ![p.w, p.d, p.h].every(n => n > 0 && n < 5000) || !SOURCES.includes(p.source) || !(p.count === undefined || (Number.isInteger(p.count) && p.count >= 1 && p.count <= 20))) e.push('분해 부품 ' + ((p && p.name) || '이름 없음'));
+      else if (good(p.source) && !https(p.url || a.url)) e.push('분해 부품 ' + p.name + ' 출처 주소');
+    }
+  }
   return e;
 }
 // 웹에서 찾은 결과를 차량 기록으로 바꾼다. 출처가 없거나 범위를 벗어난 값은 버린다.

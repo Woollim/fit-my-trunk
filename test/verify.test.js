@@ -3,10 +3,11 @@ const { toText, hasQuote, isPublic, trim, collect, get } = require('../verify/ev
 const { build } = require('../verify/collect.js');
 const { decide, canMerge, comment, plain } = require('../verify/report.js');
 
+const { CRITERIA } = require('../check-pr.js');
 const URL_ = 'https://ridc.org.uk/x', L = { openingWidth: '입구 폭', openingHeight: '입구 높이' };
 const dim = value => ({ value, tol: 20, source: 'measured', url: URL_ });
 const record = { id: 'testcar-one-a1', maker: '시험차', model: '원', generation: 'A1', bodyType: 'suv', foldType: 'full', aliases: [], dims: { openingWidth: dim(1000), openingHeight: dim(700) } };
-const body = `## 차\n\n## 치수와 증적\n\n| 항목 | 이전 | 새 값 | 오차 | 출처 | 그대로 |\n| --- | --- | --- | --- | --- | --- |\n| ${L.openingWidth} |  | 1000 | 20 | [r](${URL_}) | \`Boot width 100cm\` |\n| ${L.openingHeight} |  | 700 | 20 | [r](${URL_}) | \`Boot height 70cm\` |\n\n## 사진\n\n없음\n`;
+const body = `## 차\n\n## 치수와 증적\n\n| 항목 | 이전 | 새 값 | 오차 | 출처 | 그대로 |\n| --- | --- | --- | --- | --- | --- |\n| ${L.openingWidth} |  | 1000 | 20 | [r](${URL_}) | \`Boot width 100cm\` |\n| ${L.openingHeight} |  | 700 | 20 | [r](${URL_}) | \`Boot height 70cm\` |\n\n## 사진\n\n없음\n\n## 제출한 AI의 확인\n\n| 기준 | 확인할 것 | 결과 | 근거 |\n| --- | --- | --- | --- |\n${CRITERIA.map(c => `| ${c} | x | 확인함 | 페이지를 열어 봤어요 |`).join('\n')}\n`;
 const pr = { number: 5, head: { sha: 'abc1234def' }, labels: [], body };
 const file = [{ filename: 'data/vehicles/testcar-one-a1.json', status: 'added' }];
 const page = html => async url => ({ url, type: 'text/html; charset=utf-8', body: Buffer.from(html) });
@@ -39,6 +40,7 @@ test('AI가 통과라고 해도 프로그램이 본 사실은 뒤집지 못한�
   const { openingHeight, ...rest } = record.dims; assert.equal(await f({ record: { ...record, dims: rest } }), 'check');
   const mine = { ...record, dims: { ...record.dims, rake: { value: 200, tol: 10, source: 'user' } } }, b = body.replace('\n\n## 사진\n\n없음', '\n| 입구 기울기 |  | 200 | 10 | 직접 잼 | 줄자로 |\n\n## 사진\n\nhttps://example.com/a.jpg');
   assert.equal(await f({ record: mine, pr: { ...pr, body: b } }, good, ai({ items: [...ai().items, { label: '입구 기울기', found: 'x', ok: true }] })), 'check');
+  assert.equal(await f({ pr: { ...pr, body: body.replace('확인함', '확인 못 함') } }), 'check');
   assert.equal(await f({}, good, ai({ items: [] })), 'check'); assert.equal(await f({}, good, ai({ target: V('reject') })), 'reject');
   for (const bad of [null, { error: true }, {}, ai({ source: { verdict: '통과' } }), ai({ privacy: undefined })]) assert.equal(await f({}, good, bad), 'check');
 });

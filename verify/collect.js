@@ -1,7 +1,7 @@
 // 1단계: PR을 자료로만 읽어 규칙 검사를 하고 증적을 모은다. PR의 코드는 내려받거나 실행하지 않는다.
 const fs = require('fs'), path = require('path');
 require('../carmodel.js'); require('../items.js');
-const { checkFiles, checkBody, section } = require('../check-pr.js');
+const { checkFiles, checkBody, claims, section } = require('../check-pr.js');
 const { collect } = require('./evidence.js');
 const { api } = require('./github.js');
 const BULK = '데이터 일괄 수정';
@@ -30,7 +30,7 @@ async function build({ pr, files, record, old, others }, fetcher) {
   const evidence = [];
   for (const u of urls) evidence.push(await collect(u, rows.filter(r => r.url === u).map(r => r.quote), fetcher));
   for (const u of pics) evidence.push({ ...await collect(u, [], fetcher), attached: true });
-  return { ...out, kind, record, old, rows, extra: extra.slice(0, 1000), evidence, isNew: files[0].status === 'added' && !old, meaning: kind === 'vehicles' ? Object.fromEntries(Object.entries(CarModel.DIMS).map(([k, d]) => [k, `${d[0]}: ${d[3]}`])) : { w: '가로', d: '세로(깊이)', h: '높이' } };
+  return { ...out, kind, record, old, rows, claims: claims(body), extra: extra.slice(0, 1000), evidence, isNew: files[0].status === 'added' && !old, meaning: kind === 'vehicles' ? Object.fromEntries(Object.entries(CarModel.DIMS).map(([k, d]) => [k, `${d[0]}: ${d[3]}`])) : { w: '가로', d: '세로(깊이)', h: '높이' } };
 }
 module.exports = { build, rowsOf };
 

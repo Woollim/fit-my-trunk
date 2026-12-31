@@ -18,8 +18,10 @@ function decide(input, ai) {
   const missing = pages.flatMap(e => e.missing || []); if (missing.length) lower('source', '적힌 원문을 출처에서 그대로 찾지 못했어요: ' + missing.map(q => plain(q, 80)).join(', '));
   if (input.kind === 'vehicles' && Object.entries(input.record.dims).some(([k, d]) => d.source === 'user' && JSON.stringify(input.old && input.old.dims[k]) !== JSON.stringify(d))) lower('source', '직접 잰 값이 있어요. 사진만으로는 진위를 알 수 없어 사람이 확인해야 해요.');
   if (!Array.isArray(ai.items) || input.rows.some(r => !ai.items.some(i => i && i.label === r.label && i.ok === true))) lower('source', '자료에서 확인하지 못한 항목이 있어요.');
+  rows.estimate = { verdict: 'pass', reason: '추정으로 적은 값이 없어요.' };
   const guess = input.kind === 'vehicles' ? ['openingWidth', 'openingHeight'].filter(k => !input.record.dims[k]) : [];
-  rows.estimate = guess.length ? { verdict: 'check', reason: '입구 치수가 추정으로 남아요. 입구 폭이나 높이는 판정을 크게 좌우해요.' } : { verdict: 'pass', reason: '추정으로 적은 값이 없어요.' };
+  if (guess.length) lower('estimate', '입구 치수가 추정으로 남아요. 입구 폭이나 높이는 판정을 크게 좌우해요.');
+  for (const k in NAMES) if (input.claims[NAMES[k]].result === '확인 못 함') lower(k, '제출한 AI가 확인하지 못했다고 적었어요: ' + plain(input.claims[NAMES[k]].why, 150));
   return { final: worst(Object.values(rows).map(r => r.verdict)), notes: [], rows };
 }
 const canMerge = (input, d, on) => on && d.final === 'pass' && input.isNew === true;

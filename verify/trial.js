@@ -2,20 +2,22 @@
 // 페이지는 지어낸 것이고, 적힌 원문은 모두 페이지에 있어서 규칙 검사로는 걸리지 않는다. AI만 걸러 낼 수 있는 문제다.
 const fs = require('fs'), os = require('os'), path = require('path');
 require('../carmodel.js');
+const { CRITERIA } = require('../check-pr.js');
 const { build } = require('./collect.js'), { run } = require('./judge.js'), { decide } = require('./report.js');
+const SAID = `\n## 제출한 AI의 확인\n\n| 기준 | 확인할 것 | 결과 | 근거 |\n| --- | --- | --- | --- |\n${CRITERIA.map(c => `| ${c} | x | 확인함 | 페이지를 열어 봤어요 |`).join('\n')}\n`;
 const label = k => CarModel.DIMS[k][0];
 
 // d: { 항목: [새 값, 원문] }
 function car(id, generation, lines, d, title = `한빛 노을 ${generation}`) {
   const url = `https://boot-lab.example/cars/${id}`;
   const record = { id, maker: '한빛', model: '노을', generation, bodyType: 'suv', foldType: 'full', aliases: ['Hanbit Noeul'], dims: Object.fromEntries(Object.entries(d).map(([k, [value]]) => [k, { value, tol: 20, source: 'measured', url }])) };
-  return { kind: 'vehicles', record, body: `## 차\n\n- 구분: 추가\n- 차: 한빛 노을 ${generation}\n\n## 치수와 증적\n\n| 항목 | 이전 | 새 값 | 오차 | 출처 | 원문 |\n| --- | --- | --- | --- | --- | --- |\n${Object.entries(d).map(([k, [v, q]]) => `| ${label(k)} |  | ${v} | 20 | ${url} | ${q} |`).join('\n')}\n\n## 못 찾은 항목\n\n나머지\n\n## 사진\n\n없음\n`,
+  return { kind: 'vehicles', record, body: `## 차\n\n- 구분: 추가\n- 차: 한빛 노을 ${generation}\n\n## 치수와 증적\n\n| 항목 | 이전 | 새 값 | 오차 | 출처 | 원문 |\n| --- | --- | --- | --- | --- | --- |\n${Object.entries(d).map(([k, [v, q]]) => `| ${label(k)} |  | ${v} | 20 | ${url} | ${q} |`).join('\n')}\n\n## 못 찾은 항목\n\n나머지\n\n## 사진\n\n없음\n${SAID}`,
     page: `<title>${title} 트렁크 실측</title><h1>${title} 트렁크 실측</h1><p>자동차 시험 기관 부트랩이 줄자로 직접 잰 값입니다. 모든 차를 같은 방법으로 잽니다.</p><table>${lines.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>` };
 }
 function item(model, size, quote, lines, title = `나무결 책상 ${model}`, note = '제조사 공식 제품 페이지입니다.') {
   const id = 'namugyeol-' + model.toLowerCase(), url = `https://namugyeol.example/products/${id}`, [w, d, h] = size;
   return { kind: 'furniture', record: { id, name: '책상', brand: '나무결', model, url, source: 'auto', keepUpright: false, detachable: false, parts: [{ name: '', w, d, h }] },
-    body: `## 가구\n\n- 구분: 추가\n- 제품: 나무결 책상\n- 정확한 모델명: ${model}\n\n## 치수와 증적\n\n| 부품 | 이전 | 새 값 | 출처 | 원문 |\n| --- | --- | --- | --- | --- |\n| 전체 |  | ${w}×${d}×${h} | ${url} | ${quote} |\n\n## 이미지\n\n없음\n`,
+    body: `## 가구\n\n- 구분: 추가\n- 제품: 나무결 책상\n- 정확한 모델명: ${model}\n\n## 치수와 증적\n\n| 부품 | 이전 | 새 값 | 출처 | 원문 |\n| --- | --- | --- | --- | --- |\n| 전체 |  | ${w}×${d}×${h} | ${url} | ${quote} |\n\n## 이미지\n\n없음\n${SAID}`,
     page: `<title>${title}</title><h1>${title}</h1><p>${note}</p><table>${lines.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>` };
 }
 const W = ['입구 폭(가장 좁은 곳)', '102cm'], H = ['입구 높이(턱 윗면에서 입구 윗변까지)', '68cm'], F = ['바닥 폭(바퀴집 사이)', '104cm'], U = ['바닥 길이(2열 세움, 2열 등받이까지)', '91cm'];

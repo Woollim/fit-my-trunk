@@ -360,6 +360,7 @@ async function openDb() { // 추가한 차를 다른 기기에서도 쓰도록 �
 }
 async function start(old) {
   try { view = View($('view')); } catch (e) { view = null; }
+  if (view) view.paint(CarColors.mount($('carColors'), c => view.paint(c)));
   if (!view) { $('stage').classList.add('flat'); $('view').innerHTML = '<p>이 브라우저에서는 3D 그림을 볼 수 없어요. 결과는 그대로 맞습니다.</p>'; } else view.onturn = () => { for (const x of $('cams').querySelectorAll('[data-c]')) x.setAttribute('aria-pressed', false); };
   try { [cars, furniture] = await Promise.all(['vehicles', 'furniture'].map(n => fetch('data/' + n + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }))); } catch (e) { $('stage').classList.replace('busy', 'lost'); document.querySelector('.picks').hidden = true; $('title').textContent = '차 자료를 불러오지 못했어요'; $('why').textContent = '인터넷 연결을 확인하고 다시 시도해 주세요.'; $('facts').innerHTML = '<button type="button" data-retry="1">다시 시도</button>'; return; }
   for (const id of ['go', 'carBtn', 'furnBtn']) $(id).disabled = false;

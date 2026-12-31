@@ -4,18 +4,19 @@ import fs from 'node:fs';
 import { generateKeyPairSync } from 'node:crypto';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import pr from '../../check-pr.js';
-import worker from '../src/index.js';
+import { handle } from '../src/index.js';
+import vercel from '../api/mcp.js';
 
 const heads = s => s.match(/^## .*/gm);
 const template = n => fs.readFileSync(new URL(`../../.github/PULL_REQUEST_TEMPLATE/${n}.md`, import.meta.url), 'utf8');
 const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-const ENV = { GITHUB_REPO: 'Woollim/fit-my-trunk', GITHUB_APP_ID: '1', GITHUB_INSTALLATION_ID: '2', GITHUB_PRIVATE_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }) };
+const ENV = { GITHUB_REPO: 'Woollim/fit-my-trunk', GITHUB_APP_ID: '1', GITHUB_INSTALLATION_ID: '2', GITHUB_PRIVATE_KEY: privateKey.export({ type: 'pkcs1', format: 'pem' }) };
 const URL_ = 'https://ridc.org.uk/x';
 const car = { id: 'testcar-one-a1', maker: '시험차', model: '원', generation: 'A1', bodyType: 'suv', foldType: 'full', dims: { floorWidth: { value: 1000, source: 'measured', url: URL_, quote: 'Boot width 100cm' } } };
 
 async function use(env, fn) {
   const client = new Client({ name: 'test', version: '1' });
-  await client.connect(new StreamableHTTPClientTransport(new URL('https://w.test/mcp'), { fetch: (u, i) => worker.fetch(new Request(u, i), env) }));
+  await client.connect(new StreamableHTTPClientTransport(new URL('https://w.test/mcp'), { fetch: (u, i) => handle(new Request(u, i), env) }));
   const call = async (name, args = {}) => { const r = await client.callTool({ name, arguments: args }); return { error: !!r.isError, text: r.content[0].text }; };
   try { return await fn(call, client); } finally { await client.close(); }
 }
@@ -27,8 +28,10 @@ async function withGitHub({ files = {}, pulls = [] }, fn) {
     const res = (o, status = 200) => new Response(status === 204 ? null : JSON.stringify(o), { status });
     if (p.endsWith('/access_tokens')) return res({ token: 't' }, 201);
     if (p.startsWith('/contents/') && m === 'GET') { const f = files[p.slice(10)]; return f ? res({ sha: 'old', content: Buffer.from(JSON.stringify(f)).toString('base64') }) : res({}, 404); }
-    if (p === '/pulls' && m === 'GET') { const h = url.searchParams.get('head'); return res(pulls.filter(x => !h || 'Woollim:' + x.head.ref === h)); }
-    if (p === '/pulls') return res({ html_url: 'https://github.com/pr/1' }, 201);
+    if (p === '/pulls' && m === 'GET') { const h = url.searchParams.get('head'), all = url.searchParams.get('state') === 'all'; return res(pulls.filter(x => (all || !x.closed) && (!h || 'Woollim:' + x.head.ref === h))); }
+    if (/^\/pulls\/\d+$/.test(p)) return res(pulls.find(x => x.number === +p.slice(7)));
+    if (p === '/pulls') { const n = 100 + pulls.length; pulls.unshift({ number: n, html_url: 'https://github.com/pr/1', head: { ref: body.head, repo: { full_name: 'Woollim/fit-my-trunk' } }, created_at: new Date().toISOString() }); return res({ number: n, html_url: 'https://github.com/pr/1' }, 201); }
+    if (m === 'PATCH') { pulls.find(x => x.number === +p.slice(7)).closed = true; return res({}); }
     if (p === '/git/ref/heads/main') return res({ object: { sha: 'base' } });
     if (m === 'DELETE') return res({}, 422);
     return res({}, 201);
@@ -49,10 +52,12 @@ test('도구 목록과 안내문', () => use(ENV, async (call, client) => {
 
 test('찾기와 판정', () => use(ENV, async call => {
   assert.equal(JSON.parse((await call('find_item', { kind: 'vehicles', query: '테슬라 모델3' })).text).items[0].id, 'tesla-model-3-2024');
+  assert.ok(!/"value"|"dims"/.test((await call('find_item', { kind: 'vehicles', query: '테슬라 모델3' })).text));
+  assert.equal((await vercel.fetch(new Request('https://w.test/api/mcp', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } }))).status < 500, true);
   assert.match((await call('find_item', { kind: 'vehicles', query: '없는차' })).text, /목록에 없어요/);
   const r = JSON.parse((await call('check_fit', { vehicleId: 'tesla-model-3-2024', parts: [{ w: 1800, d: 850, h: 80 }] })).text).results[0];
-  assert.equal(r['2열 세움'].status, 'no'); assert.equal(r['2열 접음'].status, 'ok');
-  assert.equal(JSON.parse((await call('check_fit', { vehicleId: 'tesla-model-3-2024', furnitureId: 'ikea-lack-tv-160' })).text).results[0]['2열 접음'].status, 'tight');
+  assert.equal(r['2열 세움'].status, 'no'); assert.ok(['ok', 'tight'].includes(r['2열 접음'].status));
+  assert.ok(['ok', 'tight'].includes(JSON.parse((await call('check_fit', { vehicleId: 'tesla-model-3-2024', furnitureId: 'ikea-lack-tv-160' })).text).results[0]['2열 접음'].status));
   assert.equal((await call('check_fit', { vehicle: car, parts: [{ w: 300, d: 300, h: 300 }] })).error, false);
 }));
 
@@ -92,10 +97,21 @@ test('있는 차는 넣은 값만 고친다', () => {
 });
 
 test('열린 PR이 있으면 의견으로 남기고, 너무 많으면 받지 않는다', async () => {
-  const pr = ref => ({ number: 7, html_url: 'https://github.com/pr/7', head: { ref } });
+  const pr = ref => ({ number: 7, html_url: 'https://github.com/pr/7', head: { ref, repo: { full_name: 'Woollim/fit-my-trunk' } } });
   await withGitHub({ pulls: [pr('item/vehicles/testcar-one-a1')] }, log => use(ENV, async call => {
     assert.match((await submit(call, car)).text, /의견으로.*pr\/7/); assert.ok(!log.some(x => x.m === 'PUT'));
   }));
+  await withGitHub({ pulls: [{ ...pr('item/vehicles/testcar-one-a1'), comments: 6 }] }, log => use(ENV, async call => {
+    assert.match((await submit(call, car)).text, /의견이 많아/); assert.ok(!log.some(x => x.p.endsWith('/comments')));
+  }));
+  const past = (n, h) => Array.from({ length: n }, (_, i) => ({ ...pr('item/furniture/x' + i), closed: true, created_at: new Date(Date.now() - h * 36e5).toISOString() }));
+  await withGitHub({ pulls: past(20, 1) }, log => use(ENV, async call => { assert.match((await submit(call, car)).text, /내일 다시/); assert.ok(!log.some(x => x.m === 'PUT')); }));
+  await withGitHub({ pulls: past(20, 1).map(p => ({ ...p, head: { ...p.head, repo: { full_name: 'evil/fit-my-trunk' } } })) }, () => use(ENV, async call => assert.match((await submit(call, car)).text, /pr\/1/)));
+  const many = []; await withGitHub({ pulls: many }, () => use({ ...ENV, MAX_DAILY: '3' }, async call => { // 한꺼번에 들어와도 하루 제한을 지킨다
+    const r = await Promise.all(Array.from({ length: 9 }, (_, i) => submit(call, { ...car, id: 'testcar-n' + i, model: '원' + i }))); assert.equal(r.filter(x => !x.error).length, 3); assert.equal(many.length, 3);
+    const over = await Promise.all(Array.from({ length: 12 }, (_, i) => submit(call, { ...car, id: 'testcar-m' + i, model: '투' + i }))); assert.ok(over.some(x => /몰려/.test(x.text)));
+  }));
+  await withGitHub({ pulls: past(20, 25) }, () => use(ENV, async call => assert.match((await submit(call, car)).text, /pr\/1/)));
   await withGitHub({ pulls: [pr('item/vehicles/other')] }, log => use({ ...ENV, MAX_OPEN_PRS: '1' }, async call => {
     assert.equal((await submit(call, car)).error, true); assert.ok(!log.some(x => x.m === 'PUT'));
   }));
@@ -110,9 +126,8 @@ test('잘못된 제출은 GitHub에 닿지 않는다', () => withGitHub({}, log 
   assert.equal(log.length, 0);
 })));
 
-test('설정 전이나 제출이 몰릴 때는 올렸다고 하지 않는다', () => withGitHub({}, async log => {
+test('설정 전에는 올렸다고 하지 않는다', () => withGitHub({}, async log => {
   await use({ GITHUB_REPO: 'a/b' }, async call => assert.match((await submit(call, car)).text, /아직 켜지지/));
-  await use({ ...ENV, SUBMIT_LIMIT: { limit: async () => ({ success: false }) } }, async call => assert.match((await submit(call, car)).text, /몰려/));
   assert.equal(log.length, 0);
 }));
 

@@ -24,7 +24,7 @@
 | 도구 | 하는 일 |
 | --- | --- |
 | `get_guide` | 차용이나 가구용 스킬 내용을 돌려준다. 스킬을 설치하지 않아도 같은 순서로 일하게 한다 |
-| `find_item` | 이미 있는 차나 가구인지 찾는다 |
+| `find_item` | 이미 있는 차나 가구인지 찾는다. 차 치수는 항목 이름만 알려 주고 숫자는 주지 않는다 |
 | `check_fit` | 2열을 세웠을 때와 접었을 때 실리는지 판정한다 |
 | `submit_item` | 검사를 통과한 한 건을 PR로 올린다 |
 
@@ -35,22 +35,19 @@
 ## 서버 켜기 (운영자가 한 번)
 
 1. **GitHub App 만들기**: GitHub Settings → Developer settings → GitHub Apps → New. Webhook은 끄고, Repository permissions에서 Contents와 Pull requests만 Read and write로 준다. 만든 뒤 이 저장소에만 설치한다.
-2. **값 세 개 챙기기**: App ID, 설치 번호(설치 화면 주소 끝의 숫자), 비밀 키(.pem 내려받기).
-3. **비밀 키 형식 바꾸기**: `openssl pkcs8 -topk8 -nocrypt -in 받은파일.pem -out key.pem`
-4. **올리기**: Cloudflare 계정으로 로그인한 뒤 `worker` 폴더에서 실행한다.
+2. **값 세 개 챙기기**: App ID, 설치 번호(설치 화면 주소 끝의 숫자), 비밀 키(Private keys에서 만들어 .pem 내려받기).
+3. **Vercel 프로젝트 만들기**: 웹사이트([deploy.md](deploy.md))와 별도로 [새 프로젝트](https://vercel.com/new)를 하나 더 만든다. 같은 저장소를 고르고 **Root Directory**를 `worker`로 둔다. 나머지 빌드 설정은 `worker/vercel.json`이 정한다. "Include files outside the root directory"는 기본값대로 켜 둔다.
+4. **환경 변수 넣기**: 같은 화면의 Environment Variables에 `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, `GITHUB_PRIVATE_KEY`(.pem 파일 내용 전체)를 넣고 Deploy를 누른다. 적용 환경은 **Production**만 고른다. 미리보기에 열어 두면 PR 브랜치의 코드가 비밀 키를 쓸 수 있다.
+5. **접속 열기**: 프로젝트의 Settings > Deployment Protection을 **Standard Protection**으로 둔다. All Deployments로 잠그면 AI 앱이 접속하지 못한다.
+6. **확인하기**: 로그인하지 않은 브라우저 창에서 서버 주소를 열어 "내차에실릴까 연결 서버예요"가 보이는지 본다. 주소 끝에 `/mcp`를 붙이면 `Method not allowed`가 나와야 한다. AI 앱을 연결해 아무 차나 찾아본다.
+7. **몰려드는 요청 막기**: 프로젝트의 [Firewall](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)에서 규칙을 하나 만든다. 조건은 Request Path에 `/mcp`가 들어 있음(Contains), 동작은 Rate Limit, 기준은 IP 주소마다 1분에 60번. ChatGPT 같은 앱은 여러 사용자의 요청이 같은 IP로 들어올 수 있어 너무 낮추지 않는다.
+8. **키 지우기**: 내 컴퓨터의 `.pem` 파일을 지운다.
 
-   ```bash
-   npm ci
-   npx wrangler@4 deploy
-   npx wrangler@4 secret put GITHUB_APP_ID
-   npx wrangler@4 secret put GITHUB_INSTALLATION_ID
-   npx wrangler@4 secret put GITHUB_PRIVATE_KEY < key.pem
-   ```
-5. **키 지우기**: 내 컴퓨터의 `.pem` 파일 두 개를 지운다.
+환경 변수를 넣기 전에는 찾기와 판정만 되고, 등록은 "아직 켜지지 않았다"고 답한다. 나중에 넣었으면 다시 배포해야 적용된다.
 
-비밀값을 넣기 전에는 찾기와 판정만 되고, 등록은 "아직 켜지지 않았다"고 답한다. 데이터 PR을 합친 뒤에는 `npx wrangler@4 deploy`를 다시 해야 새 항목이 서버에 나타난다.
+데이터 PR이 합쳐지면 Vercel이 새로 배포한다. 단, 저장소가 비공개인 동안에는 봇이 자동으로 합친 데이터가 저장소 주인이 다음 PR을 합칠 때 함께 나간다.
 
-`check_fit`은 계산이 무거워 Cloudflare Workers 무료 요금제의 [요청당 CPU 10ms](https://developers.cloudflare.com/workers/platform/limits/)를 넘을 수 있다. 그때는 유료 요금제가 필요하다.
+내 컴퓨터에서 켜 보려면 `worker` 폴더에서 `npm ci`와 `npm run dev`를 실행한다. 주소는 `http://localhost:8787/mcp`다.
 
 ## 올라온 PR 검증하기
 
@@ -78,7 +75,8 @@ Copilot은 비밀값이 필요 없고 저장소 주인의 [Copilot 사용량](ht
 
 - 봇은 `item/` 브랜치에 `data/` 아래 JSON 파일 하나만 쓴다.
 - 정해진 항목의 숫자, 짧은 글자, https 주소만 받는다. 중고 거래 글 주소는 거절한다.
-- 제출은 서비스 전체에서 1분에 10번 안팎, 열린 제출 PR은 30개까지다. 숫자는 `worker/wrangler.jsonc`에서 바꾼다.
+- 제출 PR은 서비스 전체에서 하루 20개, 열린 것은 30개까지다. 같은 항목을 또 내면 열린 PR에 의견으로 남기고, 의견은 6개까지다. 환경 변수 `MAX_DAILY`, `MAX_OPEN_PRS`, `MAX_COMMENTS`로 바꾼다. PR을 만든 뒤에도 다시 세어, 하루 제한을 넘겼으면 바로 닫는다. 한꺼번에 많이 들어오면 잠깐 열렸다 닫히는 PR이 생길 수 있어 서버 켜기 7번의 규칙을 함께 둔다.
+- RiDC 값은 저장소에 남아 있어도 사이트와 연결 서버로 내보내지 않는다(`items.js`의 `publishable`).
 - 로그인이 없으므로 서버 주소를 아는 사람은 누구나 제출할 수 있다. 장난이 늘면 로그인을 붙여야 한다.
 - PR 하나에는 차나 가구 한 건만 담는다. 바꾼 치수마다 출처 주소와 자료에 적힌 문구가 증적으로 있어야 자동 검사를 통과한다. 여러 건을 한꺼번에 고쳐야 하면 저장소 주인이 `데이터 일괄 수정` 라벨을 붙인다.
 - 다른 사이트의 이미지나 표는 올리지 않고 주소만 남긴다. RiDC는 동의 없는 복제를 [약관](https://www.ridc.org.uk/terms-and-conditions)으로 금지한다. 사진은 본인이 직접 잰 것만 PR 화면에 올린다. 연결 서버로는 사진을 보낼 수 없다.

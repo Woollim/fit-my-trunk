@@ -25,4 +25,4 @@ const skills = { vehicles: skill('add-vehicle'), furniture: skill('add-furniture
 const shared = s => (s.match(/<!-- 공통: [\s\S]*?<!-- \/공통 -->/g) || []).join('\n');
 if (!shared(skills.vehicles) || shared(skills.vehicles) !== shared(skills.furniture)) { console.error('.agents/skills: add-vehicle과 add-furniture의 "공통" 부분이 서로 다름. 두 파일을 똑같이 고칠 것'); process.exitCode = 1; }
 const guides = Object.fromEntries(Object.entries(skills).map(([k, s]) => [k, s.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/<!-- .*? -->\n?/g, '').trim()]));
-fs.writeFileSync(path.join(__dirname, 'worker/src/generated.js'), `// build-data.js가 만든 파일\nexport const vehicles = ${JSON.stringify(all.vehicles)};\nexport const furniture = ${JSON.stringify(all.furniture)};\nexport const guides = ${JSON.stringify(guides)};\n`);
+fs.writeFileSync(path.join(__dirname, 'worker/src/generated.js'), `// build-data.js가 만든 파일\nexport const vehicles = ${JSON.stringify(Items.publishable(all.vehicles))};\nexport const furniture = ${JSON.stringify(all.furniture)};\nexport const guides = ${JSON.stringify(guides)};\n`);

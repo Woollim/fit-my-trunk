@@ -45,7 +45,7 @@ const claim = what => z.object({ result: z.enum(['확인함', '확인 못 함', 
 const checks = z.object({
   source: claim('출처: 페이지를 직접 열어 새 값이 적힌 것을 봤다'),
   target: claim('대상: 자료의 차(제조사, 모델, 세대)나 가구(브랜드, 모델명)가 기록과 같다'),
-  method: claim('측정 기준: 트렁크를 잰 값(RiDC 입구 높이는 턱 높이를 뺌)이나 조립한 가구의 바깥 치수다'),
+  method: claim('측정 기준: 트렁크를 잰 값(입구 높이는 턱 높이를 뺌)이나 조립한 가구의 바깥 치수다'),
   estimate: claim('추정 표시: 어림한 값을 넣지 않았다'),
   privacy: claim('개인정보와 권리: 번호판, 얼굴, 주소, 판매자 정보가 없다. 남의 이미지와 표 전체를 옮기지 않았고, 로그인이 필요한 자료나 무단으로 올린 사본을 출처로 쓰지 않았다'),
 }).describe('제출하는 AI가 스스로 확인한 결과. 실제로 해 보지 않은 것은 "확인 못 함"으로 적는다');
@@ -64,12 +64,13 @@ export function createServer(env) {
   }, async ({ kind }) => text(guides[kind]));
 
   s.registerTool('find_item', {
-    title: '차나 가구 찾기', description: '이미 있는 차나 가구를 이름으로 찾는다. 편하게 부르는 이름이나 모델명으로 찾을 수 있다. 여럿이 나오면 사용자에게 어느 것인지 묻는다. 차는 아직 비어 있는 치수 항목도 알려 준다.', annotations: read,
+    title: '차나 가구 찾기', description: '이미 있는 차나 가구를 이름으로 찾는다. 편하게 부르는 이름이나 모델명으로 찾을 수 있다. 여럿이 나오면 사용자에게 어느 것인지 묻는다. 차는 있는 치수와 비어 있는 치수의 항목 이름도 알려 준다. 숫자는 주지 않으니 실리는지는 check_fit으로 본다.', annotations: read,
     inputSchema: z.object({ kind: z.enum(['vehicles', 'furniture']), query: z.string().max(80).describe('예: 쏘렌토, 모델 Y') }),
   }, async ({ kind, query }) => {
+    // 남이 잰 차 치수를 모아 내보내는 곳이 되지 않게 숫자는 빼고 돌려준다
     const hit = Items.find(kind === 'vehicles' ? vehicles : furniture, query);
     if (!hit.length) return text('목록에 없어요. 다른 이름(영문명, 세대명)으로도 찾아보고, 그래도 없으면 get_guide를 읽고 치수를 찾아 주세요.');
-    return text({ count: hit.length, items: hit.slice(0, 8).map(({ body, look, ...o }) => kind === 'vehicles' ? { ...o, missingDims: DIM_KEYS.filter(k => !o.dims[k]) } : o) });
+    return text({ count: hit.length, items: hit.slice(0, 8).map(({ body, look, dims, ...o }) => dims ? { ...o, knownDims: DIM_KEYS.filter(k => dims[k] && dims[k].source !== 'estimated'), missingDims: DIM_KEYS.filter(k => !dims[k] || dims[k].source === 'estimated') } : o) });
   });
 
   s.registerTool('check_fit', {
@@ -105,7 +106,6 @@ export function createServer(env) {
     const proof = { ...evidence(kind, input), checks: a.checks, by: a.submittedBy }; errors.push(...proof.errors);
     if (errors.length) return fail('등록하지 않았어요. 고칠 점: ' + errors.join(', ') + '. 숫자를 짐작해서 맞추지 말고 출처를 다시 확인해 주세요. 범위를 벗어났다면 단위가 mm인지 보세요.');
     if (!configured(env)) return fail('등록 기능이 아직 켜지지 않았어요. 등록되지 않았다고 사용자에게 알려 주세요.');
-    if (env.SUBMIT_LIMIT && !(await env.SUBMIT_LIMIT.limit({ key: 'submit' })).success) return fail('제출이 몰려 있어요. 1분 뒤에 다시 해 주세요.');
     try {
       const r = await openItemPr(env, kind, next.id, old => {
         if (old && !sameItem(kind, old, next)) throw new UserError(`${next.id}는 이미 다른 항목이 쓰고 있어요. 세대나 제품명을 넣어 id를 바꿔 주세요.`);

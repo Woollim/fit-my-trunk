@@ -2,7 +2,7 @@
 // 치수 = {value, tol(±), source, url}, source: official 제조사 | measured 제3자 실측 | user 직접 잰 값 | estimated 추정
 (function (g) {
 // 차급 기본값: 실측이 없는 항목에만 쓰고 화면에 "추정"으로 표시한다.
-// fold(2열을 접으면 늘어나는 길이)는 RiDC 실측 차이를 따랐다: 모델 3 +800, 투싼 +815, 모델 Y +825, 니로 +835, 골프 +693
+// fold(2열을 접으면 늘어나는 길이)는 두 길이를 모두 아는 SUV 17대의 가운데 값(약 790mm)을 어림한 것이다. 다른 차급은 아는 차가 적어 추정에 가깝다
 const BODY = {
   sedan: { label: '세단', w: 1000, d: 1050, h: 500, openW: () => 1000, openH: () => 430, sill: 150, ground: 700, rake: 250, fold: 800, foldTol: 80, step: 60, passH: () => 370, passW: 950, cabin: 750 },
   hatch: { label: '해치백', w: 1000, d: 700, h: 750, openW: w => w * .96, openH: h => h * .82, sill: 100, ground: 700, rake: 160, fold: 700, foldTol: 80, step: 70, passH: h => h - 70, passW: 1000, cabin: 800 },

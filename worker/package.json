@@ -5,8 +5,7 @@
   "scripts": {
     "build": "node ../build-data.js",
     "test": "node ../build-data.js && node --test test/worker.test.js",
-    "dev": "npx wrangler@4 dev",
-    "deploy": "npx wrangler@4 deploy"
+    "dev": "node ../build-data.js && node dev.js"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.6.0",

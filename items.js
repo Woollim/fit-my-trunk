@@ -53,9 +53,16 @@ function check(kind, o, others) {
   if (twin) e.push(`이미 있음: ${twin.id} (이 id로 수정할 것)`);
   return e;
 }
+// RiDC는 동의 없는 복제를 약관으로 금지한다. 저장소에 값이 남아 있어도 사이트와 연결 서버로는 내보내지 않는다. 빠진 자리는 추정이 된다
+function publishable(vehicles) {
+  const keep = o => o && Object.fromEntries(Object.entries(o).filter(([, d]) => !/ridc\.org\.uk/i.test(JSON.stringify(d))));
+  const out = vehicles.map(v => ({ ...v, dims: keep(v.dims), ...(v.body && { body: keep(v.body) }) }));
+  if (/ridc\.org\.uk/i.test(JSON.stringify(out))) throw new Error('RiDC 출처가 치수 밖의 항목에 남아 있음');
+  return out;
+}
 function find(list, q) {
   const words = String(q).split(/\s+/).map(norm).filter(Boolean); if (!words.length) return [];
   return list.filter(o => { const hay = [o.id, o.maker, o.model, o.generation, o.name, o.brand, ...(o.aliases || [])].map(norm).join(' ') + ' ' + norm((o.maker || o.brand || '') + (o.model || o.name || '')); return words.every(w => hay.includes(w)); });
 }
-g.Items = { check, badUrl, find, nameKey };
+g.Items = { check, badUrl, find, nameKey, publishable };
 })(typeof window === 'undefined' ? globalThis : window);

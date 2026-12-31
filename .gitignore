@@ -1,6 +1,5 @@
 node_modules/
-.wrangler/
-.dev.vars
+.vercel/
 *.pem
 # build-data.js가 만드는 묶음. PR끼리 충돌하지 않게 저장소에는 한 건짜리 파일만 둔다
 /data/vehicles.json

@@ -1,18 +1,18 @@
 // 1단계: PR을 자료로만 읽어 규칙 검사를 하고 열어 볼 증적 주소를 정한다. 남의 자료 본문은 여기서 받지 않는다(judge.js가 받아 쓰고 버린다). PR의 코드는 내려받거나 실행하지 않는다.
 const fs = require('fs'), path = require('path');
 require('../carmodel.js'); require('../items.js');
-const { checkFiles, checkBody, claims, section } = require('../check-pr.js');
+const { proofRows, checkFiles, checkBody, claims, section } = require('../check-pr.js');
 const { gather } = require('./evidence.js');
 const { api } = require('./github.js');
 const BULK = '데이터 일괄 수정', SITE_MAX = 30;
 
 // 표에서 [항목, 새 값, 출처, 원문]을 뽑는다
 // 주소는 표가 아니라 파일에 적힌 것을 쓴다. 서로 다른 주소를 적어 검사를 피하지 못하게 한다
+const apartUrl = (a, l) => { if (!a) return ''; if (l === '분해 가능') return a.url; const p = a.parts.find(p => '분해: ' + p.name === l); return p && (p.url || a.url); };
 function rowsOf(kind, body, record) {
-  const key = l => Object.keys(CarModel.DIMS).find(k => CarModel.DIMS[k][0] === l), urlOf = l => (kind === 'vehicles' ? (record.dims[key(l)] || {}).url : record.url) || '';
+  const key = l => Object.keys(CarModel.DIMS).find(k => CarModel.DIMS[k][0] === l), urlOf = l => (kind === 'vehicles' ? (record.dims[key(l)] || {}).url : apartUrl(record.apart, l) || record.url) || '';
   const q = kind === 'vehicles' ? 5 : 4;
-  return section(body, '치수와 증적').split('\n').filter(l => l.trim().startsWith('|')).slice(2).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()))
-    .filter(r => r[0] && r[q]).map(r => ({ label: r[0], value: r[2], url: urlOf(r[0]), quote: r[q].replace(/^`|`$/g, '') }));
+  return proofRows(body).rows.filter(r => r[0] && r[q]).map(r => ({ label: r[0], value: r[2], url: urlOf(r[0]), quote: r[q].replace(/^`|`$/g, '') }));
 }
 async function build({ pr, files, record, old, others }, fetcher) {
   const out = { number: pr.number, sha: pr.head.sha, skip: '', rules: [], isNew: false };
@@ -27,7 +27,7 @@ async function build({ pr, files, record, old, others }, fetcher) {
   if (!out.rules.length) out.rules = checkBody(kind, old, record, body);
   if (out.rules.length) return out;
 
-  const links = o => [...new Set([o.url, ...Object.values(o.dims || {}).map(d => d.url)].filter(Boolean))];
+  const links = o => [...new Set([o.url, ...Object.values(o.dims || {}).map(d => d.url), ...(o.apart ? [o.apart.url, ...(o.apart.parts || []).map(p => p.url)] : [])].filter(Boolean))];
   const rows = rowsOf(kind, body, record), urls = [...new Set(rows.map(r => r.url).filter(Boolean))]; // 항목 수만큼만 있어 따로 자르지 않는다
   const extra = section(body, kind === 'vehicles' ? '사진' : '이미지'), pics = [...new Set(extra.match(/https:\/\/[^\s)>"\]]+/g) || [])].slice(0, 4);
   // 한 사이트의 자료를 통째로 옮기는 셈이 되지 않게, 많이 쓴 출처는 자동으로 합치지 않는다. 숫자는 우리 규칙이지 법이 정한 선이 아니다
@@ -39,7 +39,7 @@ async function build({ pr, files, record, old, others }, fetcher) {
   const crowded = [...new Set(links(record).map(host))].filter(h => hidden(h) || others.filter(o => o.id !== record.id && hosts(o).has(h)).length >= SITE_MAX);
   const want = [...urls.map(url => ({ url, quotes: rows.filter(r => r.url === url).map(r => r.quote) })), ...pics.map(url => ({ url, quotes: [], attached: true }))];
   const evidence = fetcher ? await gather(want, fetcher) : null;
-  return { ...out, kind, record, old, rows, claims: claims(body), extra: extra.slice(0, 1000), want, crowded, evidence, isNew: files[0].status === 'added' && !old, meaning: kind === 'vehicles' ? Object.fromEntries(Object.entries(CarModel.DIMS).map(([k, d]) => [k, `${d[0]}: ${d[3]}`])) : { w: '가로', d: '세로(깊이)', h: '높이' } };
+  return { ...out, kind, record, old, rows, claims: claims(body), extra: extra.slice(0, 1000), want, crowded, evidence, isNew: files[0].status === 'added' && !old, meaning: kind === 'vehicles' ? Object.fromEntries(Object.entries(CarModel.DIMS).map(([k, d]) => [k, `${d[0]}: ${d[3]}`])) : { w: '가로', d: '세로(깊이)', h: '높이', parts: '조립한 상태의 바깥 치수', apart: '분해할 수 있다는 근거와 떼어 낸 부품의 치수. 부품의 가로, 세로, 높이는 자료의 순서와 달라도 된다. 증적 표에는 "분해 가능" 한 줄과 "분해: 부품 이름" 줄로 적힌다' } };
 }
 module.exports = { build, rowsOf };
 

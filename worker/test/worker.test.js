@@ -83,6 +83,26 @@ test('가구도 올라간다', () => withGitHub({}, log => use(ENV, async call =
   assert.deepEqual(heads(body), heads(template('furniture'))); assert.deepEqual(pr.checkBody('furniture', null, rec, body), []);
 })));
 
+test('분해 정보도 근거와 함께 올라가고, 분해한 상태도 판정한다', () => {
+  const size = { w: 1200, d: 600, h: 720 }, apart = { source: 'official', url: 'https://example.com/manual', quote: '다리는 분리할 수 있습니다', parts: [{ name: '상판', w: 1200, d: 600, h: 30, source: 'official', quote: '상판 1200x600x30' }, { name: '다리', w: 50, d: 50, h: 690, count: 4, source: 'official', url: 'https://example.com/leg', quote: '다리 50x50x690' }] };
+  const f = { id: 'brand-desk', name: '책상', brand: '브랜드', model: 'AB-1200', url: 'https://example.com/desk', quote: 'W1200 D600 H720', parts: [size], apart };
+  const sent = log => ({ body: log.find(x => x.p === '/pulls' && x.m === 'POST').body.body, rec: JSON.parse(Buffer.from(log.find(x => x.m === 'PUT').body.content, 'base64')) });
+  return withGitHub({}, log => use(ENV, async call => {
+    assert.equal((await call('submit_item', { kind: 'furniture', furniture: f, checks, userApproved: true })).error, false);
+    const { body, rec } = sent(log); assert.equal(rec.detachable, true); assert.ok(!JSON.stringify(rec).includes('quote')); assert.equal(rec.apart.parts[1].count, 4);
+    assert.match(body, /\| 분해: 다리 \|  \| 50×50×690 ×4 \| \[example\.com\]\(https:\/\/example\.com\/leg\)/); assert.deepEqual(pr.checkBody('furniture', null, rec, body), []);
+    assert.equal(pr.checkBody('furniture', null, { ...rec, apart: { ...rec.apart, parts: [{ ...rec.apart.parts[0], h: 40 }, rec.apart.parts[1]] } }, body).length, 1);
+    assert.equal(pr.checkBody('furniture', { ...rec, detachable: false, apart: undefined }, rec, body.replace(/\| 분해 가능.*\n/, '')).length, 1);
+    assert.equal((await call('submit_item', { kind: 'furniture', furniture: { ...f, apart: { ...apart, parts: [{ ...apart.parts[0], source: 'estimated' }] } }, checks, userApproved: true }).catch(() => ({ error: true }))).error, true);
+    const out = JSON.parse((await call('check_fit', { vehicleId: 'tesla-model-3-2024', parts: [size], apartParts: apart.parts.map(({ quote, url, ...p }) => p) })).text);
+    assert.deepEqual(out.apart['2열 접음'].blocked, []); assert.ok(out.apart['2열 접음'].verdict); assert.equal(out.results.length, 1);
+  }));
+});
+test('분해 정보 없이 고쳐도 있던 분해 정보는 남는다', async () => {
+  const { merge } = await import('../src/record.js'), old = { id: 'a', detachable: true, apart: { source: 'official', url: 'https://a.com', parts: [] } };
+  assert.equal(merge('furniture', old, { id: 'a', detachable: false }).detachable, true); assert.equal(merge('furniture', { id: 'a', detachable: false }, { id: 'a', detachable: false }).detachable, false);
+});
+
 test('있는 차는 넣은 값만 고친다', () => {
   const old = { ...car, aliases: ['one'], dims: { floorWidth: { value: 990, tol: 15, source: 'measured', url: URL_ }, lengthUp: { value: 900, tol: 15, source: 'measured', url: URL_ } } };
   return withGitHub({ files: { 'data/vehicles/testcar-one-a1.json': old } }, log => use(ENV, async call => {

@@ -20,5 +20,8 @@ function paint() {
   box.hidden = !body.childNodes.length; // 연결할 AI가 없는 브라우저에는 빈 칸을 보이지 않는다
 }
 document.addEventListener('change', e => { if (e.target.dataset.ai !== 'pick') return; try { localStorage.setItem(PICK, JSON.stringify(e.target.value)); } catch (x) {} paint(); });
+// 떠 있는 연결 창이 확인 버튼을 덮지 않게, 창 밖을 누르거나 다른 칸으로 옮기면 닫는다
+const away = e => { const box = document.getElementById('ai'); if (box && box.open && (e.type === 'keydown' ? e.key === 'Escape' : !box.contains(e.target))) box.open = false; };
+for (const t of ['pointerdown', 'focusin', 'keydown']) document.addEventListener(t, away);
 g.Connect = { links, paint, on: () => !!now(), ask: prompt => now().ask(prompt), add(p) { list.push(p); paint(); }, note: () => now() ? now().note : '내 Claude 사용량을 쓰고' };
 })(typeof window !== 'undefined' ? window : globalThis);

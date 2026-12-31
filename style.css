@@ -39,7 +39,7 @@ header b{font:400 26px/1.2 var(--display)}header>span{font-size:15px}
 .ask-row{display:grid;gap:8px}.ask-row label{font:400 22px/1.2 var(--display)}
 #q{font-size:17px;min-height:52px;line-height:1.45;padding-block:13px;resize:none;field-sizing:content;max-height:9em;display:block}#q::placeholder{color:var(--soft);opacity:1}#go{min-height:52px;font-size:17px}
 #qMsg:empty,#apartMsg:empty,#partTabs:empty,#partPick:empty,#why:empty,#warns:empty,#facts:empty{display:none}
-#qMsg,.ask,.wait,#apartMsg,#apartMsg>div,#carMsg{display:grid;gap:8px}.ask button{text-align:start;line-height:1.4}.ask small,.ask button small{display:block;font-size:14px;color:inherit;opacity:.85}
+.paste,#qMsg,.ask,.wait,#apartMsg,#apartMsg>div,#carMsg{display:grid;gap:8px}.ask button{text-align:start;line-height:1.4}.ask small,.ask button small{display:block;font-size:14px;color:inherit;opacity:.85}
 .wait>p:first-child::before,.busy h1::before{content:"";display:inline-block;width:.8em;height:.8em;margin-inline-end:.4em;border:.13em solid;border-inline-end-color:transparent;border-radius:50%;vertical-align:-.08em;animation:spin 1s linear infinite}
 @keyframes spin{to{rotate:1turn}}
 .picks{display:grid;gap:10px}
@@ -60,7 +60,7 @@ header b{font:400 26px/1.2 var(--display)}header>span{font-size:15px}
 
 /* 결과 */
 .stage{background:var(--stage);color:var(--on-stage);padding:22px var(--pad) 18px;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:18px 28px}
-.verdict{display:grid;gap:10px;align-content:start;transition:opacity .2s}.app:has(#qMsg .ask,#qMsg .wait) .verdict{opacity:.45}
+.verdict{display:grid;gap:10px;align-content:start;transition:opacity .2s}.app:has(#qMsg .ask,#qMsg .wait,#qMsg .old) .verdict{opacity:.45}
 .states{display:grid;gap:8px;align-content:start}.scene{grid-area:1/2/4/3;position:relative}
 #demo{justify-self:start;background:var(--warn);color:var(--on-warn);border-radius:6px;padding:3px 10px;font-weight:500}
 #title{font-size:clamp(34px,3.2vw,46px);text-wrap:balance}
@@ -96,7 +96,7 @@ header b{font:400 26px/1.2 var(--display)}header>span{font-size:15px}
 #dimRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin-block:12px}
 .d{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:2px 12px;align-items:center;border-top:1px solid var(--line);padding:10px 0;align-content:start}.d label{font-weight:500}.d small{display:block;color:var(--soft);font-size:14px;font-weight:400;line-height:1.45}.d small .est{color:var(--bad)}
 #howBox ul{padding:0;list-style:none;display:grid;gap:8px;margin-bottom:14px}#howBox p+p{margin-top:8px}
-#expMsg{display:grid;gap:8px;margin-top:8px}textarea:not(#q){min-height:120px;font:14px/1.5 ui-monospace,monospace}
+#expMsg{display:grid;gap:8px;margin-top:8px}#qMsg .paste textarea:not(#q){min-height:76px}.old .paste>p:first-child{font-weight:700}textarea:not(#q){min-height:120px;font:14px/1.5 ui-monospace,monospace}
 .nojs{padding:24px;text-align:center;font-weight:700}
 
 @media(max-width:1100px){.stage{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:14px}.scene{grid-area:auto}.out{padding-top:6px}#view{height:clamp(280px,42vh,460px)}}

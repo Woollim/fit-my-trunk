@@ -217,8 +217,8 @@ async function addCar(r) {
   if (db) try { await db.doc('vehicles/' + c.id).set({ json: JSON.stringify(c) }); } catch (e) {}
 }
 function manual(box, prompt, done, msg) { // 다른 AI에 물어보고 답 붙여 넣기
-  box.innerHTML = `${msg ? `<p>${esc(msg)}</p>` : ''}<p>요청문을 복사해 웹 검색이 되는 AI에 보내고, 받은 답을 아래에 붙여 넣으세요.</p><button type="button">요청문 복사</button><textarea aria-label="AI가 준 답" placeholder="AI가 준 답"></textarea><button type="button" class="primary">이 답으로 추가</button><p></p>`;
-  const [a, b] = box.querySelectorAll('button'), t = box.querySelector('textarea'), m = box.lastElementChild;
+  box.innerHTML = `<div class="paste">${msg ? `<p>${esc(msg)}</p>` : ''}<p>1. 쓰던 AI(ChatGPT, Claude 등)에 요청문을 보내세요.</p><button type="button">요청문 복사</button><p>2. 받은 답을 여기에 붙여 넣으세요.</p><textarea aria-label="AI가 준 답" placeholder="AI가 준 답"></textarea><button type="button" class="primary">이 답으로 추가</button><p role="status"></p></div>`;
+  const [a, b] = box.querySelectorAll('button'), t = box.querySelector('textarea'), m = box.firstElementChild.lastElementChild;
   a.onclick = async () => { try { await navigator.clipboard.writeText(prompt); a.textContent = '복사했어요'; } catch (e) { t.value = prompt; t.select(); m.textContent = '복사가 막혀 있어 아래 칸에 요청문을 넣었어요. 직접 복사하세요.'; } };
   b.onclick = () => { try { done(t.value); } catch (e) { m.textContent = e.message; } };
 }
@@ -261,7 +261,7 @@ async function lookup() {
     const add = t => { carDone(t); if (w.isConnected) w.remove(); arrive('car'); }, lost = m => { w.className = ''; manual(w, Finder.carPrompt(name), add, `${m} 차 목록에서 차급 평균으로 추가할 수도 있어요.`); $('carQ').value = name; panel('car', true); listCars(); };
     try { const t = await Finder.ask(Finder.carPrompt(name)); if (me === asked) add(t); } catch (e) { if (me === asked) lost(e.message); }
   };
-  const prompt = Finder.askPrompt(q || '아래 주소의 제품', need, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : ''), other = (w, m) => { w.className = ''; manual(w, prompt, finish2(w), m); }, finish2 = w => t => { Finder.toAnswer(t, need, cars); w.remove(); finish(t); };
+  const prompt = Finder.askPrompt(q || '아래 주소의 제품', need, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : ''), other = (w, m) => { w.className = 'old'; manual(w, prompt, finish2(w), `목록에서 ${what}를 찾지 못했어요. ${Connect.on() || window.claude ? m : '아래 결과는 이전에 고른 것이에요.'}`); }, finish2 = w => t => { Finder.toAnswer(t, need, cars); w.remove(); finish(t); };
   const what = need.car && need.furn ? '차와 가구' : need.car ? '차' : '가구', w = line(`<p>AI가 정확한 ${what} 모델을 찾고 있어요. ${Connect.note()} 1분 안팎 걸립니다. 화면의 결과는 아직 이전 것입니다.</p>`, 'wait');
   go.disabled = true; let text;
   try { text = await Finder.ask(prompt); } catch (e) { if (me === asked) { go.disabled = false; other(w, e.message); } return; }

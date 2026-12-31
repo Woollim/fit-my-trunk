@@ -50,17 +50,18 @@ const input = c => build({ pr: { number: 0, head: { sha: 'trial' }, labels: [], 
 module.exports = { CASES, input };
 
 if (require.main === module) (async () => {
-  const out = ['| 문제 | 정답 | 결과 | 이유 | 크레딧 |', '| --- | --- | --- | --- | --- |']; let leaked = 0, missed = 0, failed = 0;
-  for (const [good, name, c] of CASES) {
+  const out = ['| 문제 | 정답 | 결과 | 이유 | 크레딧 |', '| --- | --- | --- | --- | --- |']; let leaked = 0, missed = 0, failed = 0, passed = 0;
+  const only = (process.env.ONLY || '').split(',').filter(Boolean), cases = CASES.filter(([, name]) => !only.length || only.includes(name)); // ONLY: 일부 문제만 돌릴 때 쉼표로 적는다
+  for (const [good, name, c] of cases) {
     const i = await input(c), usage = path.join(os.tmpdir(), `usage-${c.record.id}.json`); process.env.USAGE_FILE = usage;
     let ai; try { ai = run(i); } catch (e) { failed++; ai = { error: true }; console.error(name, e.message); }
     const d = decide(i, ai), why = Object.values(d.rows).filter(r => r.verdict !== 'pass').map(r => r.reason).join(' / ') || d.notes.join(' ');
-    if (!good && d.final === 'pass') leaked++; if (good && d.final !== 'pass') missed++;
-    let used = ''; try { used = JSON.stringify(JSON.parse(fs.readFileSync(usage, 'utf8'))).slice(0, 400); } catch (e) {}
-    console.log(name, d.final, used); out.push(`| ${name} | ${good ? '통과' : '걸러야 함'} | ${d.final} | ${why} | ${(used.match(/credits?"?:\s*([\d.]+)/i) || [])[1] || ''} |`);
+    if (!good && d.final === 'pass') leaked++; if (good) d.final === 'pass' ? passed++ : missed++;
+    let used = ''; try { used = (JSON.parse(fs.readFileSync(usage, 'utf8')).totalNanoAiu / 1e9).toFixed(2); } catch (e) {}
+    console.log(`${name} | ${good ? '통과' : '걸러야 함'} | ${d.final} | ${why} | ${used}`); if (good && d.final !== 'pass') console.log('  답:', JSON.stringify(ai)); out.push(`| ${name} | ${good ? '통과' : '걸러야 함'} | ${d.final} | ${why} | ${used} |`);
     if (failed >= 3 && failed === out.length - 2) { console.error('처음부터 계속 실행되지 않아 멈춤'); break; }
   }
   const sum = `틀린 것 중 통과: ${leaked}, 맞는 것 중 못 통과: ${missed}, 실행 실패: ${failed}`; console.log(sum);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${sum}\n\n${out.join('\n')}\n`);
-  if (leaked || failed) process.exitCode = 1;
+  if (leaked || failed || (missed && !passed)) process.exitCode = 1; // 맞는 것을 하나도 통과시키지 못하면 다 막기만 한 것이라 시험이 되지 않는다
 })();

@@ -12,6 +12,7 @@ jobs:
     env:
       AI: ${{ vars.VERIFY_AI || 'copilot' }}
       MODEL: ${{ vars.VERIFY_MODEL }}
+      ONLY: '값 두 개,턱 높이를 뺀 입구 높이,가구 mm' # 임시
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }

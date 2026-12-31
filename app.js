@@ -85,7 +85,7 @@ function draw(reset) {
     + (off && f.status === 'each' ? ' 한꺼번에 다 실리는지는 확인하지 못했어요.' : '')).trim();
   const fact = (k, t) => `<div><dt>${k}</dt><dd>${t}</dd></div>`;
   $('facts').innerHTML = (ok ? fact('넣는 법', `${posture(o)} 밀어 넣으세요`) : '')
-    + (vague ? '' : fact(ok ? '가장 빠듯한 곳' : '막히는 곳', `${short(show.label)} <strong>${amount(show.gap)}</strong>`))
+    + (vague ? '' : fact(ok ? '빠듯한 곳' : '막히는 곳', `${short(show.label)} <strong>${amount(show.gap)}</strong>`))
     + (!ok && !off ? fact('해 볼 것', '<button type="button" data-apart="1">분해해서 계산하기</button>') : '');
 
   // 결과를 바꿀 수 있는 것만 짧게 알린다

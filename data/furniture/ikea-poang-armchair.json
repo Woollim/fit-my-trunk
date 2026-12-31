@@ -12,7 +12,7 @@
   "url": "https://www.ikea.com/kr/ko/p/poaeng-armchair-birch-veneer-knisa-light-beige-s19240788/",
   "source": "official",
   "keepUpright": false,
-  "detachable": false,
+  "detachable": true,
   "parts": [
     {
       "name": "",
@@ -20,5 +20,25 @@
       "d": 830,
       "h": 1000
     }
-  ]
+  ],
+  "apart": {
+    "source": "official",
+    "url": "https://www.ikea.com/kr/ko/p/poaeng-armchair-birch-veneer-knisa-light-beige-s19240788/",
+    "parts": [
+      {
+        "name": "프레임(포장 크기)",
+        "w": 660,
+        "d": 720,
+        "h": 70,
+        "source": "official"
+      },
+      {
+        "name": "쿠션(포장 크기)",
+        "w": 560,
+        "d": 780,
+        "h": 90,
+        "source": "official"
+      }
+    ]
+  }
 }

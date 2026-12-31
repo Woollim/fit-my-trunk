@@ -10,7 +10,7 @@
   "url": "https://www.ikea.com/kr/en/p/hemnes-tv-bench-white-stain-light-brown-30413527",
   "source": "official",
   "keepUpright": false,
-  "detachable": false,
+  "detachable": true,
   "parts": [
     {
       "name": "",
@@ -18,5 +18,25 @@
       "d": 470,
       "h": 570
     }
-  ]
+  ],
+  "apart": {
+    "source": "official",
+    "url": "https://www.ikea.com/kr/en/p/hemnes-tv-bench-white-stain-light-brown-30413527",
+    "parts": [
+      {
+        "name": "판재 묶음 1(포장 크기)",
+        "w": 560,
+        "d": 760,
+        "h": 100,
+        "source": "official"
+      },
+      {
+        "name": "판재 묶음 2(포장 크기)",
+        "w": 530,
+        "d": 1530,
+        "h": 80,
+        "source": "official"
+      }
+    ]
+  }
 }

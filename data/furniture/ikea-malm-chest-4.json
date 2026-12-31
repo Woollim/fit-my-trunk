@@ -12,7 +12,7 @@
   "url": "https://www.ikea.com/kr/ko/p/malm-chest-of-4-drawers-white-20354646/",
   "source": "official",
   "keepUpright": false,
-  "detachable": false,
+  "detachable": true,
   "parts": [
     {
       "name": "",
@@ -20,5 +20,25 @@
       "d": 480,
       "h": 1000
     }
-  ]
+  ],
+  "apart": {
+    "source": "official",
+    "url": "https://www.ikea.com/kr/ko/p/malm-chest-of-4-drawers-white-20354646/",
+    "parts": [
+      {
+        "name": "판재 묶음 1(포장 크기)",
+        "w": 490,
+        "d": 1030,
+        "h": 110,
+        "source": "official"
+      },
+      {
+        "name": "판재 묶음 2(포장 크기)",
+        "w": 460,
+        "d": 850,
+        "h": 110,
+        "source": "official"
+      }
+    ]
+  }
 }

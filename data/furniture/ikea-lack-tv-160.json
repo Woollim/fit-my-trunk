@@ -11,7 +11,7 @@
   "url": "https://www.ikea.com/kr/en/p/lack-tv-bench-black-brown-80498915/",
   "source": "official",
   "keepUpright": false,
-  "detachable": false,
+  "detachable": true,
   "parts": [
     {
       "name": "",
@@ -19,5 +19,10 @@
       "d": 350,
       "h": 360
     }
-  ]
+  ],
+  "apart": {
+    "source": "official",
+    "url": "https://www.ikea.com/kr/en/p/lack-tv-bench-black-brown-80498915/",
+    "parts": []
+  }
 }

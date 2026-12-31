@@ -212,13 +212,19 @@ function keepFurniture(f) { // AI가 찾은 가구를 이 기기와 계정에 �
   furniture = [...furniture.filter(x => x.id !== f.id || x.source !== 'auto'), f]; store.set('furniture', [f, ...store.get('furniture', []).filter(x => x.id !== f.id)].slice(0, 60));
   if (db) db.doc('furniture/' + f.id).set({ json: JSON.stringify(f) }).catch(() => {});
 }
+const ready = () => { $('go').disabled = false; $('go').textContent = '실리는지 확인'; };
+function answer(box) { // 무엇으로 계산했는지 버튼 바로 아래에 알린다. 결과가 전과 같아도 눌린 것을 알 수 있다
+  if (!forms) return; let e = box.querySelector('.answer'); if (!e) { e = document.createElement('p'); e.className = 'answer'; box.prepend(e); }
+  e.innerHTML = `<b>${esc($('title').textContent)}</b> ${esc($('pair').textContent)} 기준입니다.`;
+}
 async function lookup() {
-  const full = $('q').value.trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked, go = $('go'); if (!full) { $('q').focus(); return; }
-  if (!cars.length) return;
+  const full = $('q').value.trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked, go = $('go'); ready();
+  if (!full) { box.innerHTML = '<p><b>차와 가구 이름을 적어 주세요.</b> 예: 쏘렌토에 이케아 말름 6칸 서랍장</p>'; $('q').focus(); return; }
+  if (!cars.length) { box.innerHTML = '<p>차 데이터를 아직 불러오지 못했어요. 잠시 뒤에도 그대로면 새로고침해 주세요.</p>'; return; }
   const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!r.rest && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && !!r.rest };
-  box.innerHTML = ''; go.disabled = false; $('carBox').hidden = true; $('carBtn').setAttribute('aria-expanded', 'false');
+  box.innerHTML = ''; $('carBox').hidden = true; $('carBtn').setAttribute('aria-expanded', 'false');
   const line = (html, cls) => { const e = document.createElement('div'); e.className = cls || ''; e.innerHTML = html; box.append(e); return e; };
-  const done = { car: false, furn: false }, arrive = k => { done[k] = true; if (!box.querySelector('.ask,.wait') && matchMedia('(max-width:760px)').matches) document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+  const done = { car: false, furn: false }, arrive = k => { done[k] = true; setTimeout(() => { if (me === asked && !box.querySelector('.ask,.wait') && !['car', 'furn'].some(x => need[x] && !done[x])) answer(box); }, 0); if (!box.querySelector('.ask,.wait') && matchMedia('(max-width:760px)').matches) document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
   const choose = (title, list, text, use, k) => { const e = line(`<p><b>${title}</b></p>` + list.map((x, i) => `<button type="button" data-i="${i}">${text(x)}</button>`).join(''), 'ask'); e.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b) return; use(list[+b.dataset.i]); e.remove(); arrive(k); }; };
   const useCars = list => { if (list.length === 1) { pickCar(list[0].id); arrive('car'); } else choose('어느 세대인가요?', list, c => `${esc(label(c))} ${esc(c.generation || '')}`, c => pickCar(c.id), 'car'); };
   const useItems = list => { const use = f => { keepFurniture(f); setFurniture(f); }; if (list.length === 1) { use(list[0]); arrive('furn'); } else choose('어느 모델인가요?', list, f => `${esc(f.brand)} ${esc(f.name)}<small>${esc(f.model)} · ${f.parts.map(p => [p.w, p.d, p.h].map(cm).join('×')).join(', ')}cm</small>`, use, 'furn'); };
@@ -240,9 +246,9 @@ async function lookup() {
   };
   const prompt = Finder.askPrompt(q || '아래 주소의 제품', need, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : ''), other = (w, m) => { w.className = ''; manual(w, prompt, finish2(w), m); }, finish2 = w => t => { Finder.toAnswer(t, need, cars); w.remove(); finish(t); };
   const what = need.car && need.furn ? '차와 가구' : need.car ? '차' : '가구', w = line(`<p>AI가 정확한 ${what} 모델을 찾고 있어요. ${Connect.note()} 1분 안팎 걸립니다. 화면의 결과는 아직 이전 것입니다.</p>`, 'wait');
-  go.disabled = true; let text;
-  try { text = await Finder.ask(prompt); } catch (e) { if (me === asked) { go.disabled = false; other(w, e.message); } return; }
-  if (me !== asked) return; go.disabled = false;
+  go.disabled = true; go.textContent = '찾는 중이에요'; let text;
+  try { text = await Finder.ask(prompt); } catch (e) { if (me === asked) { ready(); other(w, e.message); } return; }
+  if (me !== asked) return; ready();
   try { finish(text); } catch (e) { other(w, e.message); }
 }
 async function exportJson(o, kind) {
@@ -255,6 +261,7 @@ async function exportJson(o, kind) {
 // ---- 이벤트
 $('brand').textContent = SERVICE;
 $('form').addEventListener('submit', e => { e.preventDefault(); lookup(); });
+$('q').oninput = () => { if ($('go').disabled) ready(); }; // 찾는 동안 글을 고치면 새로 찾을 수 있다
 $('q').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); lookup(); } };
 $('carBtn').onclick = () => { const o = $('carBox').hidden; $('carBox').hidden = !o; $('carBtn').setAttribute('aria-expanded', o); if (o) { listCars(); $('carQ').focus(); } };
 $('carQ').oninput = listCars;

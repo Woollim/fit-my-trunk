@@ -116,3 +116,4 @@ header b{font:400 26px/1.2 var(--display)}header>span{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:3s!important;transition:none!important}}
 .colors{display:flex;gap:0;flex-wrap:wrap}.colors button{width:36px;height:44px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.colors button::before{content:'';width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--stage-line),inset 0 0 0 1px #0003}.colors button[aria-pressed=true]::before{box-shadow:0 0 0 2px #fff,0 0 0 4px #10183a}
+#legend{font-size:15px;margin:6px 0}#legend p{margin:0}#legend ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}#legend li{display:flex;align-items:center;gap:6px}#legend i{width:14px;height:14px;border-radius:3px;border:1px solid #0004;flex:none}#legend ul+p{margin-top:6px}.flat #legend{display:none}

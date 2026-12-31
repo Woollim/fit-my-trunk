@@ -21,7 +21,7 @@ function View(host) {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 80);
   View.light(T, ren, scene, phone);
   const tags = [0, 1].map(() => { const e = document.createElement('div'); e.className = 'tag'; e.hidden = true; host.appendChild(e); return { e, p: new T.Vector3() }; });
-  let car = null, cabin = null, key = '', box = null, S = null, V = null, pose = null, opt = null, t = 1, az = -.62, el = .42, zoom = 1, preset = 'iso', dirty = false, paint = null;
+  let car = null, cabin = null, key = '', box = null, bits = [], tail = 0, side = 0, S = null, V = null, pose = null, opt = null, t = 1, az = -.62, el = .42, zoom = 1, preset = 'iso', dirty = false, paint = null;
 
   const std = (c, o) => car.M(Object.assign({ color: c, roughness: .9, envMapIntensity: .6, clippingPlanes: [] }, o), T.MeshStandardMaterial);
   // 둥근 모서리 상자
@@ -86,32 +86,55 @@ function View(host) {
     if (!car) return; const p = car.plan, xB = Math.min((S.folded ? S.L : V.seatModes[1].floorLength.value) * M + g.CarBody.LIP + .30, p.f - .75), open = preset === 'back' || preset === 'car' || preset === 'front';
     car.setCut(open ? null : xB, p.G + .015, preset === 'top'); cabin.traverse(o => { if (o.name === 'archcut') o.visible = !open; }); ren.shadowMap.needsUpdate = true;
   }
-  function setBox(o, p) {
-    if (box) { free(box); box = null; }
-    opt = o; pose = p; if (!o) return;
-    const geo = pad(o.l * M, o.h * M, o.w * M, Math.min(.012, o.h * M / 3, o.w * M / 3, o.l * M / 3)); box = new T.Group();
-    const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: p ? 0xffb800 : 0xff4a22, roughness: .55, envMapIntensity: .55 })); m.castShadow = m.receiveShadow = true;
-    box.add(m, new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(o.l * M, o.h * M, o.w * M)), new T.LineBasicMaterial({ color: 0x3a2c00, transparent: true, opacity: .7 })));
-    scene.add(box);
+  function makeBox(l, h, w, color, info) { // 짐 하나. 크기는 mm, 가운데가 원점. info: { part 원본 부품, axes 좌우/앞뒤/위가 부품의 w(0), d(1), h(2) 중 무엇인지, index 같은 부품 중 몇 번째 }
+    const q = new T.Group(), m = new T.Mesh(pad(l * M, h * M, w * M, Math.min(.012, h * M / 3, w * M / 3, l * M / 3)), new T.MeshStandardMaterial({ color: new T.Color(color).convertSRGBToLinear(), roughness: .55, envMapIntensity: .55 })); m.castShadow = m.receiveShadow = true;
+    q.add(m, new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(l * M, h * M, w * M)), new T.LineBasicMaterial({ color: 0x3a2c00, transparent: true, opacity: .7 }))); return q;
+  }
+  // x.part는 고른 부품(조립한 가구면 그 바깥 크기). 나머지는 분해한 부품을 그릴 때만 준다. color는 고른 부품의 색, pieces는 함께 싣는 덩어리 속 부품들, rest는 바닥에 남겨 두는 무더기들(저마다 { box, pieces })
+  function setBox(o, p, x) {
+    if (box) { free(box); box = null; } bits = []; tail = side = 0;
+    opt = o; pose = p; if (!o) return; x = x || {}; box = new T.Group(); scene.add(box);
+    const gx = -o.l / 2 - 300, ground = -car.plan.G / M, turn = v => [v[o.axes[1]], v[o.axes[2]], v[o.axes[0]]]; // 덩어리의 가로/세로/높이를 차의 앞뒤/위/좌우로
+    if (pose && x.pieces) tail = (o.l + 330) * M; // 차 뒤 바닥에 둔 부품이 닿는 곳
+    if (x.pieces) {
+      const k = o.axes.indexOf(2); // 쌓은 방향이 놓인 축(0 좌우, 1 앞뒤, 2 위). 위로 쌓을 때는 바닥에서 거꾸로 쌓아 먼저 실을 부품이 위에 온다
+      bits = x.pieces.map(q => { const s = turn(q.size), at = turn(q.at), wait = at.slice(), m = makeBox(...s, q.color, { part: q.source, index: q.index, axes: o.axes.map(i => q.axes[i]) }); if (k === 2) wait[1] *= -1; box.add(m); return { m, at, layer: q.layer, wait: [gx + wait[0], ground + o.h / 2 + 6 + wait[1], wait[2]] }; });
+      bits.sort((a, b) => (k === 1 ? 0 : a.layer - b.layer) || b.at[0] - a.at[0]); // 아래층부터, 같은 층은 안쪽부터. 층이 앞뒤로 늘어서면 가장 안쪽부터
+    } else {
+      const m = makeBox(o.l, o.h, o.w, x.color || (p ? 0xffb800 : 0xff4a22), { part: x.part, index: 0, axes: o.axes }); box.add(m); bits = [{ m, at: [0, 0, 0] }];
+      // 나머지 부품은 싣는 길 옆 바닥에 무더기로 두고, 옆으로 셋이 차면 뒤로 줄을 바꾼다
+      let z = o.w / 2 + 120, back = 150, deep = 0; (x.rest || []).forEach((y, i) => {
+        if (i && i % 3 === 0) { z = o.w / 2 + 120; back += deep + 60; deep = 0; } const [W, L, H] = y.box;
+        for (const q of y.pieces) { const r = makeBox(q.size[1], q.size[2], q.size[0], q.color, { part: q.source, index: q.index, axes: q.axes }); r.position.set((q.at[1] - back - L / 2) * M, (ground + 6 + H / 2 + q.at[2]) * M, (z + W / 2 + q.at[0]) * M); box.add(r); }
+        z += W + 60; deep = Math.max(deep, L); tail = Math.max(tail, (back + L + 30) * M); side = Math.max(side, z * M);
+      });
+    }
   }
   function place() { // 앞 88%는 싣는 과정, 나머지는 트렁크 문 닫기
     if (car) car.openGate(pose ? 1 - Math.max(0, (t - .90) / .10) : 1);
     if (!box) return;
-    if (!pose) { box.quaternion.identity(); box.position.set((-opt.l / 2 - 260) * M, (S.sill + opt.h / 2 + 10) * M, 0); return; }
-    const P = pose.path, f = Math.min(1, t / .88) * (P.length - 1), i = Math.min(P.length - 1, Math.floor(f)), k = f - i, A = P[i], B = P[Math.min(P.length - 1, i + 1)], mix = q => A[q] + (B[q] - A[q]) * k;
+    const n = bits.length, run = Math.min(1, t / .88) * n;
+    bits.forEach((b, i) => { const f = clampv(run - i, 0, 1), lift = b.wait ? .3 : 0; if (pose && f < lift) carry(b, 0, f / lift); else carry(b, (f - lift) / (1 - lift), 1); });
+  }
+  function carry(b, u, up) { // u: 길을 따라간 정도, up: 바닥에서 들어 올린 정도
+    const at = new T.Vector3(...b.at).multiplyScalar(M);
+    if (!pose) { b.m.quaternion.identity(); b.m.position.set((-opt.l / 2 - 260) * M, (S.sill + opt.h / 2 + 10) * M, 0).add(at); return; }
+    const P = pose.path, f = u * (P.length - 1), i = Math.min(P.length - 1, Math.floor(f)), k = f - i, A = P[i], B = P[Math.min(P.length - 1, i + 1)], mix = q => A[q] + (B[q] - A[q]) * k;
     const e = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), mix('a'));
     e.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), pose.roll)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), pose.yaw));
-    box.quaternion.copy(e); box.position.set(mix('x') * M, mix('z') * M, 0);
+    const to = at.applyQuaternion(e).add(new T.Vector3(mix('x') * M, mix('z') * M, 0));
+    if (up < 1) { const w = new T.Vector3(...b.wait).multiplyScalar(M), k = up * up * (3 - 2 * up); to.lerpVectors(w, to, k); e.slerp(new T.Quaternion(), 1 - k); }
+    b.m.quaternion.copy(e); b.m.position.copy(to);
   }
   function render() {
     dirty = false; const w = host.clientWidth, h = host.clientHeight; if (!w || !h || !car) return;
     if (ren.domElement.width !== Math.floor(w * ren.getPixelRatio()) || ren.domElement.height !== Math.floor(h * ren.getPixelRatio())) ren.setSize(w, h, false);
     place(); ren.shadowMap.needsUpdate = true;
     const p = car.plan, asp = w / h, tan = Math.tan(cam.fov * Math.PI / 360), out = opt ? Math.min(opt.l + 200, 2100) * M : .6, whole = preset === 'front' || preset === 'car' || preset === 'side';
-    const x0 = preset === 'back' ? -.4 : -Math.max(.75, out * (whole ? .8 : .62)), x1 = whole ? p.L - .1 : S.L * M + (preset === 'top' ? 1.1 : 1.35), y0 = -p.G, y1 = p.H - p.G + .06, c = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0), hz = p.W / 2;
+    const x0 = preset === 'back' ? -.4 : -Math.max(.75, out * (whole ? .8 : .62), tail), x1 = whole ? p.L - .1 : S.L * M + (preset === 'top' ? 1.1 : 1.35), y0 = -p.G, y1 = p.H - p.G + .06, c = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0), hz = p.W / 2;
     const dir = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), up = new T.Vector3(0, 1, 0), right = new T.Vector3().crossVectors(up, dir).normalize(), u2 = new T.Vector3().crossVectors(dir, right);
     // 화면에 실제로 보이는 테두리를 재서 가운데로 옮기고, 가로세로 중 먼저 닿는 쪽에 꽉 차게 다가간다
-    const pts = [], push = (X, Y, Z) => { for (const z of [-Z, Z]) pts.push(new T.Vector3(X, Y, z)); }, fit = asp < 1.2 ? 1.02 : .95; for (const X of [x0, x1]) for (const Y of [y0, whole ? p.cowl - p.G : y1]) push(X, Y, hz); if (whole) { push(p.a - .3, y1 - .12, hz * .66); push(p.f - 1.2, y1, hz * .66); push(x0, y1 - .1, hz * .7); } if (preset === 'back') push(0, y1 + (p.sedan ? .2 : .35), hz * .7); /* 열린 트렁크 문 */
+    const pts = [], push = (X, Y, Z) => { for (const z of [-Z, Z]) pts.push(new T.Vector3(X, Y, z)); }, fit = asp < 1.2 && !tail ? 1.02 : .95; for (const X of [x0, x1]) for (const Y of [y0, whole ? p.cowl - p.G : y1]) push(X, Y, hz); if (whole) { push(p.a - .3, y1 - .12, hz * .66); push(p.f - 1.2, y1, hz * .66); push(x0, y1 - .1, hz * .7); } if (side > hz) pts.push(new T.Vector3(x0, y0, side), new T.Vector3(-.2, y0, side)); /* 옆 바닥에 둔 부품 */ if (preset === 'back') push(0, y1 + (p.sedan ? .2 : .35), hz * .7); /* 열린 트렁크 문 */
     let dist = 6; for (let i = 0; i < 6; i++) { let l = 9, r = -9, b = 9, u = -9; for (const q of pts) { const v = q.clone().sub(c), z = dist - v.dot(dir), X = v.dot(right) / z / (tan * asp), Y = v.dot(u2) / z / tan; l = Math.min(l, X); r = Math.max(r, X); b = Math.min(b, Y); u = Math.max(u, Y); } c.addScaledVector(right, (l + r) / 2 * dist * tan * asp).addScaledVector(u2, (b + u) / 2 * dist * tan); dist = Math.max(3, dist * Math.max((r - l) / 2, (u - b) / 2) / fit); }
     dist /= zoom; cam.aspect = asp; cam.position.copy(c).addScaledVector(dir, dist); cam.lookAt(c); cam.updateProjectionMatrix();
     ren.render(scene, cam);
@@ -124,7 +147,7 @@ function View(host) {
   for (const n of ['pointerup', 'pointercancel']) host.addEventListener(n, () => { drag = null; });
   const seen = new ResizeObserver(ask); seen.observe(host);
   return Object.assign(api, {
-    show(v, sp, o, p) { build(v, sp); setBox(o, p); ask(); },
+    show(v, sp, o, p, x) { build(v, sp); setBox(o, p, x); ask(); },
     time(x) { t = x; ask(); },
     paint(o) { paint = o; if (car && !car.setPaint(o)) { key = ''; build(V, S); } ask(); }, // 색만 바꾼다. 공용 모형은 색을 그림에 칠하므로 다시 만든다
     zoom(k) { zoom = Math.max(.6, Math.min(4, zoom * k)); ask(); },

@@ -27,5 +27,32 @@
       "source": "measured",
       "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/countryman-cooper-5dr-saloon-2019"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4299,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1822,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1557,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2670,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "round",
+    "grille": "crest",
+    "rear": "tall"
   }
 }

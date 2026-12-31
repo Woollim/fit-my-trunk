@@ -1,0 +1,24 @@
+{
+  "id": "ikea-malm-chest-4",
+  "name": "말름 4칸 서랍장 80×100",
+  "brand": "IKEA",
+  "model": "MALM 203.546.46",
+  "aliases": [
+    "말름 4칸",
+    "말름 서랍장 4칸",
+    "malm 4",
+    "말름 80x100"
+  ],
+  "url": "https://www.ikea.com/kr/ko/p/malm-chest-of-4-drawers-white-20354646/",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 800,
+      "d": 480,
+      "h": 1000
+    }
+  ]
+}

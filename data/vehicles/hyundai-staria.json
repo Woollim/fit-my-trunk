@@ -26,5 +26,32 @@
       "source": "measured",
       "url": "https://m.blog.naver.com/boxriot1/223907724374"
     }
+  },
+  "body": {
+    "length": {
+      "value": 5255,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1995,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1990,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 3275,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "bar",
+    "grille": "wide",
+    "rear": "tall"
   }
 }

@@ -43,5 +43,32 @@
       "source": "measured",
       "url": "https://github.com/Listen-drim/trunk-fit"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4475,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1850,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1645,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2670,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
   }
 }

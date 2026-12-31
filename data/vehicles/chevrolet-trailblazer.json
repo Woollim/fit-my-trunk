@@ -27,5 +27,32 @@
       "source": "measured",
       "url": "https://myride.tistory.com/1867"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4425,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1810,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1660,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2640,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "wide"
   }
 }

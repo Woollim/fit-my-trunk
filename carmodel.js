@@ -40,11 +40,20 @@ function complete(rec, overrides) {
   };
   return {
     id: rec.id, maker: rec.maker, model: rec.model, generation: rec.generation || '', bodyType: BODY[rec.bodyType] ? rec.bodyType : 'suv',
-    foldType: rec.foldType || 'full', origin: rec.origin || 'built-in', aliases: rec.aliases || [], note: rec.note || '', dims: D,
+    foldType: rec.foldType || 'full', origin: rec.origin || 'built-in', aliases: rec.aliases || [], note: rec.note || '', body: bodySize(rec), look: rec.look || {}, dims: D,
     opening: { width: D.openingWidth, height: D.openingHeight, sillAboveFloor: D.sillAboveFloor, sillAboveGround: D.sillAboveGround, rake: D.rake },
     cabin: { floorWidth: w, wheelhouseWidth: w, ceilingHeight: h },
     seatModes: [{ id: 'up', floorLength: up }, { id: 'folded', floorLength: D.lengthFolded, stepHeight: D.stepHeight, passHeight: D.passHeight, passWidth: D.passWidth, cabinHeight: est(b.cabin, 60) }],
   };
+}
+// 화면 모형에만 쓰는 차체 크기. 없거나 이상하면 차급 기본값
+const SHELL = { sedan: [4750, 1840, 1450, 2800], hatch: [4000, 1720, 1500, 2550], suv: [4600, 1870, 1660, 2700], wagon: [4750, 1830, 1470, 2800], van: [5150, 1990, 1770, 3090] };
+const SHELL_KEYS = ['length', 'width', 'height', 'wheelbase'], SHELL_RANGE = { length: [3000, 6000], width: [1400, 2200], height: [1200, 2200], wheelbase: [2000, 3700] };
+function bodySize(rec) {
+  const d = SHELL[rec.bodyType] || SHELL.suv, out = {};
+  SHELL_KEYS.forEach((k, i) => { const b = rec.body && rec.body[k], x = b && Number(b.value); out[k] = x >= SHELL_RANGE[k][0] && x <= SHELL_RANGE[k][1] ? x : d[i]; });
+  if (out.length - out.wheelbase < 900) out.wheelbase = out.length - 1500;
+  return out;
 }
 function check(o) {
   const e = [];
@@ -59,10 +68,12 @@ function check(o) {
     if (!(d.tol >= 0) || !SOURCES.includes(d.source)) e.push(k + ' 오차나 출처');
     if (d.source === 'measured' && !/^https:\/\//.test(d.url || '')) e.push(k + ' 출처 주소');
   }
+  for (const k in o.body || {}) { const d = o.body[k], q = SHELL_RANGE[k]; if (!q || !d || !(d.value >= q[0] && d.value <= q[1]) || !(d.tol >= 0) || !SOURCES.includes(d.source)) e.push('body.' + k); }
   return e;
 }
 function checkFurniture(o) {
   const e = []; if (!/^[a-z0-9-]+$/.test(o.id || '')) e.push('id'); if (!o.name) e.push('이름');
+  if (!o.brand || !o.model) e.push('브랜드와 정확한 모델명'); if (!/^https:\/\/\S+$/.test(o.url || '')) e.push('출처 주소');
   if (!Array.isArray(o.parts) || !o.parts.length || o.parts.some(p => ![p.w, p.d, p.h].every(n => n > 0 && n < 5000))) e.push('부품 치수');
   return e;
 }

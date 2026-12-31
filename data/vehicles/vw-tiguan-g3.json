@@ -45,5 +45,32 @@
       "source": "measured",
       "url": "https://willthisfitmycar.com/cars/"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4539,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1842,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1658,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2680,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "bar",
+    "grille": "none",
+    "rear": "bar"
   }
 }

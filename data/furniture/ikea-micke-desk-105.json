@@ -1,0 +1,23 @@
+{
+  "id": "ikea-micke-desk-105",
+  "name": "미케 책상 105×50",
+  "brand": "IKEA",
+  "model": "MICKE 803.542.76",
+  "aliases": [
+    "미케 책상 105",
+    "미케 105x50",
+    "micke 105"
+  ],
+  "url": "https://www.ikea.com/kr/ko/p/micke-desk-white-80354276/",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1050,
+      "d": 500,
+      "h": 750
+    }
+  ]
+}

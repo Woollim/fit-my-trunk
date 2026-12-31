@@ -25,5 +25,33 @@
       "source": "measured",
       "url": "https://m.blog.naver.com/carpience/224025493562"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4610,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1875,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1675,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2750,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "vertical",
+    "grille": "none",
+    "rear": "tall",
+    "box": true
   }
 }

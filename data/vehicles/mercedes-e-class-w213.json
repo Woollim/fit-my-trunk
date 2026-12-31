@@ -19,5 +19,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/mercedes/clase-e/2016/berlina/mediciones-propias/detalle"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4923,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1852,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1468,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2939,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
   }
 }

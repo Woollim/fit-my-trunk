@@ -25,5 +25,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/volvo/xc40/2018/estandar/mediciones-propias/detalle"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4425,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1863,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1652,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2702,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "tall"
   }
 }

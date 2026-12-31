@@ -1,0 +1,25 @@
+{
+  "id": "ikea-kallax-4x4",
+  "name": "칼락스 선반유닛 147×147",
+  "brand": "IKEA",
+  "model": "KALLAX 603.518.82",
+  "aliases": [
+    "칼락스 147x147",
+    "칼락스 4x4",
+    "칼락스 16칸",
+    "kallax 147x147",
+    "kallax 4x4"
+  ],
+  "url": "https://www.ikea.com/kr/en/p/kallax-shelving-unit-white-60351882",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1470,
+      "d": 390,
+      "h": 1465
+    }
+  ]
+}

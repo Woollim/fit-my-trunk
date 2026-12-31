@@ -43,5 +43,32 @@
       "source": "measured",
       "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4500,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1835,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1645,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2690,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "kidney",
+    "rear": "wide"
   }
 }

@@ -28,5 +28,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/hyundai/santa-fe/2013/estandar/mediciones-propias/detalle"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4690,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1880,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1680,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2700,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
   }
 }

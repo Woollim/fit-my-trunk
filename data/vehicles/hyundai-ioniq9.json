@@ -27,5 +27,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/hyundai/ioniq-9/2025/estandar/mediciones-propias"
     }
+  },
+  "body": {
+    "length": {
+      "value": 5060,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1980,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1790,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 3130,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "bar",
+    "grille": "none",
+    "rear": "tall"
   }
 }

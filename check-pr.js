@@ -32,6 +32,7 @@ function checkBody(kind, old, rec, body) {
       if (d.source === 'user') user = true;
       need(label, d.value, d.url, 2, 5);
     }
+    for (const k in rec.body || {}) if (!(old && old.body && same(old.body[k], rec.body[k])) && rec.body[k].source !== 'estimated') e.push(`body.${k}: 3D 모양에만 쓰는 값이라 한 건짜리 PR에서는 받지 않음`);
     if (user && !/^(?!없음\s*$)[\s\S]+/.test(section(body, '사진'))) e.push('직접 잰 값이 있으면 "사진"에 사진이나 잰 방법을 적을 것');
   } else if (!old || !same(old.parts, rec.parts) || old.url !== rec.url) {
     for (const p of rec.parts) need(p.name || '전체', `${p.w}×${p.d}×${p.h}`, rec.url, 2, 4);

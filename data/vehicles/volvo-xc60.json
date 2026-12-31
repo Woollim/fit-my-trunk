@@ -25,5 +25,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/volvo/xc60/2017/estandar/mediciones-propias/detalle"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4688,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1902,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1658,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2865,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "tall"
   }
 }

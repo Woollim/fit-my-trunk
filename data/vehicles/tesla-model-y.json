@@ -59,5 +59,33 @@
       "source": "measured",
       "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4750,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1920,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1624,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2890,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "wide",
+    "roof": "glass"
   }
 }

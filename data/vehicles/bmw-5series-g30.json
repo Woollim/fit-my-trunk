@@ -25,5 +25,32 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/bmw/serie-5/2017/berlina/mediciones-propias/detalle"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4936,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1868,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1479,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2975,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "kidney",
+    "rear": "wide"
   }
 }

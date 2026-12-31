@@ -57,5 +57,32 @@
       "source": "measured",
       "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/tucson-16-t-gdi-plug-hybrid-5dr-saloon-2025"
     }
+  },
+  "body": {
+    "length": {
+      "value": 4640,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1865,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1665,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2755,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "bar"
   }
 }

@@ -266,7 +266,7 @@ function keepFurniture(f) { // AI가 찾은 가구를 이 기기와 계정에 �
   furniture = [...furniture.filter(x => x.id !== f.id || x.source !== 'auto'), f]; store.set('furniture', [f, ...store.get('furniture', []).filter(x => x.id !== f.id)].slice(0, 60));
   if (db) db.doc('furniture/' + f.id).set({ json: JSON.stringify(f) }).catch(() => {});
 }
-const ready = () => { $('go').disabled = false; $('go').textContent = '실리는지 확인'; }, busy = () => { $('go').disabled = true; $('go').textContent = '찾는 중이에요'; };
+const ready = () => { $('go').disabled = false; $('go').textContent = '확인'; }, busy = () => { $('go').disabled = true; $('go').textContent = '찾는 중'; };
 // 무엇으로 계산했는지 버튼 바로 아래에 알린다. 결과가 전과 같아도 눌린 것을 알 수 있다. 나중에 결과가 바뀌면 이 줄도 따라 바뀐다
 function answer() { const e = document.createElement('p'); e.className = 'answer'; $('qMsg').prepend(e); retell(); }
 function retell() { const e = $('qMsg').querySelector('.answer'); if (e) e.innerHTML = `<b>${esc($('title').textContent)}</b> ${esc(forms ? $('pair').textContent + ' 기준입니다.' : $('why').textContent)}`; }
@@ -315,7 +315,7 @@ async function exportJson(o, kind) {
 // ---- 이벤트
 $('brand').textContent = SERVICE;
 $('form').addEventListener('submit', e => { e.preventDefault(); lookup(); });
-$('q').oninput = () => { if ($('go').disabled) ready(); }; // 찾는 동안 글을 고치면 새로 찾을 수 있다
+$('q').oninput = () => { if (cars.length && $('go').disabled) ready(); }; // 찾는 동안 글을 고치면 새로 찾을 수 있다
 $('q').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); lookup(); } };
 $('carBtn').onclick = () => { const o = $('carBox').hidden; panel('car', o); if (o) { listCars(); $('carQ').focus(); } };
 $('furnBtn').onclick = () => panel('furn', $('furnBox').hidden);

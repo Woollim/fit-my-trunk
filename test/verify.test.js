@@ -37,6 +37,8 @@ test('AI가 통과라고 해도 프로그램이 본 사실은 뒤집지 못한�
   assert.equal(await f({}, async () => { throw new Error('응답 404'); }), 'check');
   assert.equal(await f({}, page('<p>' + '이 페이지에는 다른 숫자만 있어요. '.repeat(5) + '</p>')), 'check');
   const { openingHeight, ...rest } = record.dims; assert.equal(await f({ record: { ...record, dims: rest } }), 'check');
+  const mine = { ...record, dims: { ...record.dims, rake: { value: 200, tol: 10, source: 'user' } } }, b = body.replace('\n\n## 사진\n\n없음', '\n| 입구 기울기 |  | 200 | 10 | 직접 잼 | 줄자로 |\n\n## 사진\n\nhttps://example.com/a.jpg');
+  assert.equal(await f({ record: mine, pr: { ...pr, body: b } }, good, ai({ items: [...ai().items, { label: '입구 기울기', found: 'x', ok: true }] })), 'check');
   assert.equal(await f({}, good, ai({ items: [] })), 'check'); assert.equal(await f({}, good, ai({ target: V('reject') })), 'reject');
   for (const bad of [null, { error: true }, {}, ai({ source: { verdict: '통과' } }), ai({ privacy: undefined })]) assert.equal(await f({}, good, bad), 'check');
 });
@@ -55,4 +57,9 @@ test('규칙에 걸리면 증적을 열지 않고 반려한다', async () => {
 test('의견에는 멘션이나 링크, 그림이 들어가지 않는다', async () => {
   const input = await make(), d = decide(input, ai({ source: { verdict: 'check', reason: '@someone ![](https://evil.com/x) <img src=x> | 표' } }));
   const c = comment(input, d, false); assert.ok(!/@someone|evil|<img|!\[/.test(c)); assert.match(c, /확인 필요/); assert.equal(plain('a|b'), 'a b');
+});
+test('시험 문제 20건은 규칙 검사를 지나 AI까지 간다', async () => {
+  const { CASES, input } = require('../verify/trial.js');
+  assert.equal(CASES.length, 20); assert.equal(CASES.filter(c => c[0]).length, 10);
+  for (const [, name, c] of CASES) { const i = await input(c); assert.deepEqual([i.rules, i.skip, i.evidence.flatMap(e => e.missing)], [[], '', []], name); }
 });

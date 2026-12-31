@@ -16,7 +16,7 @@ function decide(input, ai) {
   const pages = input.evidence.filter(e => !e.attached), dead = pages.filter(e => !e.ok);
   if (dead.length) lower('source', '출처를 열지 못했어요: ' + dead.map(e => new URL(e.url).hostname + ' ' + plain(e.why, 60)).join(', '));
   const missing = pages.flatMap(e => e.missing || []); if (missing.length) lower('source', '적힌 원문을 출처에서 그대로 찾지 못했어요: ' + missing.map(q => plain(q, 80)).join(', '));
-  if (input.rows.some(r => !r.url) && !input.evidence.some(e => e.attached && e.ok && e.kind === 'image')) lower('source', '직접 잰 값인데 볼 수 있는 사진이 없어요.');
+  if (input.kind === 'vehicles' && Object.entries(input.record.dims).some(([k, d]) => d.source === 'user' && JSON.stringify(input.old && input.old.dims[k]) !== JSON.stringify(d))) lower('source', '직접 잰 값이 있어요. 사진만으로는 진위를 알 수 없어 사람이 확인해야 해요.');
   if (!Array.isArray(ai.items) || input.rows.some(r => !ai.items.some(i => i && i.label === r.label && i.ok === true))) lower('source', '자료에서 확인하지 못한 항목이 있어요.');
   const guess = input.kind === 'vehicles' ? ['openingWidth', 'openingHeight'].filter(k => !input.record.dims[k]) : [];
   rows.estimate = guess.length ? { verdict: 'check', reason: '입구 치수가 추정으로 남아요. 입구 폭이나 높이는 판정을 크게 좌우해요.' } : { verdict: 'pass', reason: '추정으로 적은 값이 없어요.' };
@@ -36,7 +36,7 @@ if (require.main === module) (async () => {
   let ai = null; try { ai = JSON.parse(fs.readFileSync('verdict.json', 'utf8')); } catch (e) {}
   const pr = (await api(`${repo}/pulls/${n}`)).data;
   if (pr.head.sha !== input.sha || pr.state !== 'open') return console.log('그사이 PR이 바뀌어 결과를 남기지 않음');
-  const d = decide(input, ai), merge = canMerge(input, d, process.env.AUTO_MERGE !== 'false') && pr.base.ref === 'main' && !pr.draft;
+  const d = decide(input, ai), merge = canMerge(input, d, process.env.AUTO_MERGE === 'true') && pr.base.ref === 'main' && !pr.draft;
   for (const k in LABEL) await api(`${repo}/labels`, 'POST', { name: LABEL[k], color: COLOR[k] }, [422]);
   for (const k in LABEL) if (k !== d.final && pr.labels.some(l => l.name === LABEL[k])) await api(`${repo}/issues/${n}/labels/${encodeURIComponent(LABEL[k])}`, 'DELETE', null, [404]);
   await api(`${repo}/issues/${n}/labels`, 'POST', { labels: [LABEL[d.final]] });

@@ -1,0 +1,25 @@
+name: AI 검증 시험
+on:
+  workflow_dispatch:
+permissions: { contents: read, copilot-requests: write }
+jobs:
+  trial:
+    name: 답을 아는 20건
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      AI: ${{ vars.VERIFY_AI || 'copilot' }}
+      MODEL: ${{ vars.VERIFY_MODEL }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - if: env.AI == 'copilot'
+        run: npm install -g @github/copilot@1.0.129
+      - if: env.AI == 'claude'
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - if: env.AI == 'copilot'
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
+        run: node verify/trial.js
+      - if: env.AI == 'claude'
+        env: { CLAUDE_CODE_OAUTH_TOKEN: '${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}', ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}' }
+        run: node verify/trial.js

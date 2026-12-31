@@ -21,6 +21,7 @@ const AI = {
   // GitHub Copilot CLI. 형식을 강제할 수 없어 답에서 JSON을 꺼내고, report.js가 값을 다시 검사한다.
   copilot(o, cwd) {
     const args = ['--silent', '--no-color', '--no-custom-instructions', '--no-ask-user', '--no-auto-update', '--disable-builtin-mcps', '--disallow-temp-dir', '--available-tools=none', '--deny-tool=shell', '--deny-tool=write', '--deny-tool=url'];
+    if (process.env.USAGE_FILE) args.push('--usage-output-file', process.env.USAGE_FILE);
     if (process.env.MODEL) args.push('--model', process.env.MODEL);
     const texts = content(o).map((b, i) => {
       if (b.type === 'text') return b.text;

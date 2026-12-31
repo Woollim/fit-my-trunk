@@ -15,49 +15,43 @@
       "value": 950,
       "tol": 15,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+      "url": "https://willthisfitmycar.com/cars/tesla/model-y/"
     },
     "ceilingHeight": {
       "value": 810,
       "tol": 20,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+      "url": "https://willthisfitmycar.com/cars/tesla/model-y/"
     },
     "openingWidth": {
-      "value": 940,
-      "tol": 60,
+      "value": 880,
+      "tol": 20,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+      "url": "https://willthisfitmycar.com/cars/tesla/model-y/"
     },
     "openingHeight": {
-      "value": 690,
-      "tol": 45,
+      "value": 645,
+      "tol": 20,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
-    },
-    "sillAboveFloor": {
-      "value": 0,
-      "tol": 10,
-      "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+      "url": "https://willthisfitmycar.com/cars/tesla/model-y/"
     },
     "sillAboveGround": {
-      "value": 695,
-      "tol": 15,
+      "value": 680,
+      "tol": 20,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+      "url": "https://willthisfitmycar.com/cars/tesla/model-y/"
     },
     "lengthUp": {
-      "value": 1110,
-      "tol": 15,
+      "value": 1090,
+      "tol": 20,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+      "url": "https://willthisfitmycar.com/cars/tesla/model-y/"
     },
     "lengthFolded": {
       "value": 1935,
       "tol": 15,
       "source": "measured",
-      "url": "https://ridc.org.uk/features-reviews/out-and-about/choosing-car/car/model-y-maximum-range-5dr-saloon-2023"
+      "url": "https://willthisfitmycar.com/cars/tesla/model-y/"
     }
   },
   "body": {

@@ -13,19 +13,43 @@
       "value": 970,
       "tol": 15,
       "source": "measured",
-      "url": "https://myride.tistory.com/1721"
+      "url": "https://m.encar.com/mg/post.do?method=view&pagetype=review&postid=135210"
     },
     "ceilingHeight": {
       "value": 450,
       "tol": 20,
       "source": "measured",
-      "url": "https://myride.tistory.com/1721"
+      "url": "https://m.encar.com/mg/post.do?method=view&pagetype=review&postid=135210"
     },
     "lengthUp": {
       "value": 1100,
       "tol": 15,
       "source": "measured",
-      "url": "https://myride.tistory.com/1721"
+      "url": "https://m.encar.com/mg/post.do?method=view&pagetype=review&postid=135210"
+    },
+    "lengthFolded": {
+      "value": 1725,
+      "tol": 25,
+      "source": "measured",
+      "url": "https://m.encar.com/mg/post.do?method=view&pagetype=review&postid=135210"
+    },
+    "stepHeight": {
+      "value": 80,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://m.encar.com/mg/post.do?method=view&pagetype=review&postid=135210"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6631-hyundai-ioniq-6-84-kwh-centriq/hyundai-ioniq-6-84-kwh-centriq.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 150,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6631-hyundai-ioniq-6-84-kwh-centriq/hyundai-ioniq-6-84-kwh-centriq.pdf"
     }
   },
   "body": {

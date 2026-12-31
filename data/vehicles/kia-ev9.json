@@ -36,6 +36,18 @@
       "tol": 20,
       "source": "measured",
       "url": "https://myride.tistory.com/2004"
+    },
+    "sillAboveGround": {
+      "value": 810,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6383-kia-ev9-gt-line-awd-6-sitzer/kia-ev9-gt-line-awd-6-sitzer.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 5,
+      "tol": 5,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6383-kia-ev9-gt-line-awd-6-sitzer/kia-ev9-gt-line-awd-6-sitzer.pdf"
     }
   },
   "body": {

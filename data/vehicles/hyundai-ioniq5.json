@@ -8,6 +8,7 @@
   "aliases": [
     "ioniq 5"
   ],
+  "note": "접은 길이는 앞좌석을 앞으로 밀지 않고 잰 값이에요. 앞으로 밀면 더 길어집니다.",
   "dims": {
     "floorWidth": {
       "value": 1000,
@@ -38,6 +39,12 @@
       "tol": 15,
       "source": "measured",
       "url": "https://myride.tistory.com/1138"
+    },
+    "lengthFolded": {
+      "value": 1620,
+      "tol": 100,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/eautos/hyundai-ioniq-5-kofferraum-check/"
     }
   },
   "body": {

@@ -10,10 +10,10 @@
   ],
   "dims": {
     "floorWidth": {
-      "value": 999,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://www.km77.com/coches/polestar/2/2020/estandar/mediciones-propias"
+      "value": 1000,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.polestar.com/uk/manual/polestar-2/2027/article/826d29f202b789b2c0a80151285659cb/"
     },
     "ceilingHeight": {
       "value": 646,
@@ -22,10 +22,22 @@
       "url": "https://www.km77.com/coches/polestar/2/2020/estandar/mediciones-propias"
     },
     "lengthUp": {
-      "value": 1012,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://www.km77.com/coches/polestar/2/2020/estandar/mediciones-propias"
+      "value": 1020,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.polestar.com/uk/manual/polestar-2/2027/article/826d29f202b789b2c0a80151285659cb/"
+    },
+    "lengthFolded": {
+      "value": 1780,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.polestar.com/uk/manual/polestar-2/2027/article/826d29f202b789b2c0a80151285659cb/"
+    },
+    "passHeight": {
+      "value": 710,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.polestar.com/uk/manual/polestar-2/2027/article/826d29f202b789b2c0a80151285659cb/"
     }
   },
   "body": {

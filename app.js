@@ -30,7 +30,7 @@ function compute() {
   $('pair').textContent = `${label(v)}${v.generation ? ' ' + v.generation : ''}에 ${furnName()}`;
   const opt = { upright: st.upright, soft: st.soft }, each = f => Object.fromEntries(modes.map(m => [m, f(m)]));
   forms = { whole: each(m => { const items = st.parts.map(p => Fit.judge(v, [p.w, p.d, p.h], m, opt)); return { items, status: items.map(r => r.status).reduce((a, b) => RANK[b] > RANK[a] ? b : a) }; }) };
-  const a = st.apart && st.apart.parts; if (a && a.length && a.every(filled)) forms.apart = each(m => Fit.judgeParts(v, a, m, { upright: st.upright }));
+  const a = st.apart && st.apart.parts; if (a && a.length && a.every(filled)) forms.apart = each(m => Fit.judgeParts(v, a, m, { upright: st.upright, estimated: st.apart.source === 'estimated' }));
   if (!st.pickForm) { const w = best('whole'), k = forms.apart ? best('apart') : 'nofold', to = w !== 'ok' && RANK[k] < RANK[w] ? 'apart' : 'whole'; if (to !== st.form) { st.form = to; st.part = 0; st.pickPart = false; } }
   if (!forms[st.form]) st.form = 'whole';
   draw(true); fillForm();
@@ -70,7 +70,7 @@ function draw(reset) {
   const blocked = d.list.find(m => m.id === 'openH' && m.gap < 0);
   let why;
   const who = pile ? `부품을 모두 납작하게 포갠 덩어리(${f.box.map(cm).join('×')}cm) 기준입니다. ` : many || off ? `${partName(st.part)}: ` : '';
-  const more = (off && f.status === 'each' ? ' 모두 한꺼번에 실리는지는 확인하지 못했어요. 나눠 싣거나 바닥에 펼쳐 맞춰 보세요.' : '') + (off && (f.estimated || st.apart.source === 'estimated') ? ` ${f.estimated ? '부품 치수' : '분해할 수 있다는 것'}에 추정이 있으니 먼저 확인하세요.` : '');
+  const more = (off && f.status === 'each' ? ' 모두 한꺼번에 실리는지는 확인하지 못했어요. 나눠 싣거나 바닥에 펼쳐 맞춰 보세요.' : '') + (off && st.apart.source === 'estimated' ? ' 분해할 수 있는지는 짐작이니 먼저 확인하세요.' : '') + (off && list().some(p => p.source === 'estimated') ? ' 부품 치수에 추정이 있으니 재 보세요.' : '') + (off && packed() ? ' 새 제품 상자 크기로 계산했으니 완전히 분해할 수 있는지 먼저 확인하세요.' : '');
   if (ok) why = o.k ? tight.gap < -120 || tight.gap >= 0 ? '적힌 치수로는 넣는 길이 없지만, 오차가 유리하면 들어갈 수 있습니다. 재 보고 결정하세요.' : `적힌 치수로는 ${josa(tight.label)} ${cm(-tight.gap)}cm 모자라지만, 오차가 유리하면 들어갈 수 있습니다. 재 보고 결정하세요.` : `${posture(o, true)} 넣으세요. 가장 빠듯한 곳은 ${josa(tight.label, 1)} ${tight.gap < 10 ? '1cm도 남지 않습니다.' : `${cm(tight.gap)}cm 남습니다.`}`;
   else if (r.reason === 'opening') why = `트렁크 입구보다 커서 지나가지 못합니다. ${blocked ? `입구 높이가 ${cm(-blocked.gap)}cm 모자랍니다.` : wide[0] ? `${wide[0].label}이 ${cm(-wide[0].gap)}cm 모자랍니다.` : ''}`;
   else if (r.reason === 'length') why = `입구는 지나도 차 안보다 길어서 들어가지 않습니다.`;
@@ -93,7 +93,7 @@ function draw(reset) {
   const maxTilt = ok ? o.pose.path.reduce((m, p) => Math.abs(p.a) > Math.abs(m) ? p.a : m, 0) * 57.3 : 0, end = ok ? o.pose.path[o.pose.path.length - 1].a * 57.3 : 0;
   const steps = ok ? [
     st.mode === 'folded' ? '2열 등받이를 모두 접고 트렁크 안 짐을 비웁니다.' : '트렁크 안 짐과 선반을 비웁니다.',
-    ...(off ? [`${st.apart.tools ? st.apart.tools + '로 ' : ''}부품을 떼고 나사는 봉투에 따로 담습니다.`] : []),
+    ...(off ? [`${st.apart.tools ? `공구(${esc(st.apart.tools)})로 ` : ''}부품을 떼고 나사는 봉투에 따로 담습니다.`] : []),
     `${posture(o)} 듭니다.`,
     o.pose.roll ? `한쪽을 약 ${Math.round(o.pose.roll * 57.3)}도 들어 비스듬히 만들면 폭이 맞습니다.` : o.pose.yaw ? `위에서 볼 때 약 ${Math.round(o.pose.yaw * 57.3)}도 틀어 대각선으로 맞춥니다.` : '좌우 가운데를 맞춥니다.',
     Math.abs(maxTilt) > 2 ? `입구에서 ${maxTilt > 0 ? '먼저 들어가는 쪽을 들어' : '먼저 들어가는 쪽을 낮춰'} 최대 ${Math.round(Math.abs(maxTilt))}도까지 기울이며 밀어 넣습니다.` : '수평을 유지하며 턱을 넘겨 밀어 넣습니다.',
@@ -124,17 +124,19 @@ function play() {
 }
 
 // ---- 입력
+const packed = () => st.apart.parts.some(p => /포장 크기/.test(p.name));
 const partName = i => i < 0 ? '모두 포갠 덩어리' : list()[i].name || '부품 ' + (i + 1);
 function fillForm() {
   const off = st.form === 'apart', L = list(), p = L[st.part] || L[0] || {}, pile = off && st.part < 0, stack = off && forms && forms.apart && forms.apart[st.mode || 'folded'].stack, keep = document.activeElement;
   for (const [id, k] of [['inW', 'w'], ['inD', 'd'], ['inH', 'h']]) { if (keep !== $(id)) $(id).value = pile ? '' : p[k] ? p[k] / 10 : ''; $(id).disabled = pile; }
   $('partRow').hidden = !off || pile; if (keep !== $('inName')) $('inName').value = p.name || ''; if (keep !== $('inCount')) $('inCount').value = p.count || 1;
+  $('partOk').hidden = !off || pile || p.source !== 'estimated';
   $('partDel').hidden = pile || !(off || L.length > 1); if (keep !== $('soft')) $('soft').value = st.soft / 10; $('upright').checked = st.upright; furnUI();
   $('partTabs').innerHTML = L.length > 1 || off ? (stack ? [-1] : []).concat(L.map((q, i) => i)).map(i => `<button type="button" data-p="${i}" aria-pressed="${i === st.part}">${esc(partName(i))}${i >= 0 && L[i].count > 1 ? ' ×' + L[i].count : ''}</button>`).join('') : '';
 }
 const savedApart = store.get('apart', {}); // AI가 찾은 분해 정보 {가구 id: apart}
 function setFurniture(f) {
-  const a = f.apart || savedApart[f.id]; $('apartMsg').innerHTML = '';
+  const own = savedApart[f.id], a = f.apart && f.apart.source !== 'estimated' && f.apart.parts.length ? f.apart : own || f.apart; $('apartMsg').innerHTML = '';
   Object.assign(st, { parts: f.parts.map(p => ({ ...p })), part: 0, upright: !!f.keepUpright, soft: 0, pick: false, opt: '', form: 'whole', pickForm: false, pickPart: false, apart: a ? JSON.parse(JSON.stringify(a)) : null, furn: { ...f, parts: undefined, apart: undefined } }); forms = null; fillForm(); run(true);
 }
 function apartUI() {
@@ -142,21 +144,25 @@ function apartUI() {
   const link = u => /^https:\/\//.test(u || '') ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">출처</a>` : '';
   const find = `<button type="button" data-apart="1">${a ? '분해 부품 다시 찾기' : '분해 부품 찾기'}</button>`;
   $('apartBox').innerHTML = !a ? `<p>분해할 수 있는지 아직 몰라요.</p>${find}`
-    : `<p><b>${a.source === 'estimated' ? '분해할 수 있을 것으로 짐작해요' : '분해할 수 있어요'}</b> ${tag(a.source)}${link(a.url)}</p>${a.parts.length ? `<ul>${a.parts.map(p => `<li>${esc(p.name || '부품')} ${filled(p) ? [p.w, p.d, p.h].map(cm).join('×') + 'cm' : '치수 입력 전'}${p.count > 1 ? ` ${p.count}개` : ''} ${tag(p.source)}${p.url && p.url !== a.url ? link(p.url) : ''}</li>`).join('')}</ul>` : '<p>떼어 낸 부품의 치수는 찾지 못했어요. 재서 넣으면 바로 계산합니다.</p>'}${a.parts.some(p => /포장 크기/.test(p.name)) ? '<p>포장 크기는 새 제품을 담은 상자의 크기예요. 전부 분해해 처음처럼 포갰을 때로 봅니다. 뒤판이 못이나 접착제로 붙어 있으면 분해하기 어려울 수 있어요.</p>' : ''}${a.source === 'estimated' || !a.parts.length ? find : ''}`;
+    : `<p><b>${a.source === 'estimated' ? '분해할 수 있을 것으로 짐작해요' : packed() ? '조립식이라 분해할 수 있어요' : '분해할 수 있어요'}</b> ${tag(a.source)}${link(a.url)}</p>${a.source === 'estimated' ? '<button type="button" data-sure="1">분해되는 것을 확인했어요</button>' : ''}${a.parts.length ? `<ul>${a.parts.map(p => `<li>${esc(p.name || '부품')} ${filled(p) ? [p.w, p.d, p.h].map(cm).join('×') + 'cm' : '치수 입력 전'}${p.count > 1 ? ` ${p.count}개` : ''} ${tag(p.source)}${p.url && p.url !== a.url ? link(p.url) : ''}</li>`).join('')}</ul>` : '<p>떼어 낸 부품의 치수는 찾지 못했어요. 재서 넣으면 바로 계산합니다.</p>'}${packed() ? '<p>포장 크기는 새 제품을 담은 상자의 크기예요. 전부 분해해 처음처럼 포갰을 때로 봅니다. 뒤판이 못이나 접착제로 붙어 있으면 분해하기 어려울 수 있어요.</p>' : ''}${a.source === 'estimated' || !a.parts.length ? find : ''}`;
 }
 function lookupApart(btn) {
-  const f = st.furn || {}, box = $('apartMsg'), key = st.furn;
+  const f = st.furn || {}, box = document.createElement('div'), key = st.furn, was = JSON.stringify(st.apart); $('apartMsg').replaceChildren(box); // 가구를 바꾸면 이 칸이 떨어져 나가 늦게 온 답이 보이지 않는다
   if (!f.brand || !f.model) { box.innerHTML = '<p>모델명을 몰라 자료를 찾을 수 없어요. 아래에서 부품을 직접 넣어 주세요.</p>'; $('dimBox').open = true; box.scrollIntoView({ block: 'center' }); return; }
   box.scrollIntoView({ block: 'center' });
   find(btn, box, Finder.apartPrompt({ ...f, parts: st.parts }), t => {
     const a = Finder.toApart(t); if (st.furn !== key) return; // 그사이 다른 가구를 골랐다
+    if (JSON.stringify(st.apart) !== was) { box.innerHTML = '<p>찾는 동안 부품을 고쳐서 찾은 값은 넣지 않았어요. 바꾸려면 다시 찾아 주세요.</p>'; return; }
     if (!a) { box.innerHTML = '<p>분해할 수 있다는 자료를 찾지 못했어요. 직접 확인했다면 아래에서 부품을 넣어 주세요.</p>'; return; }
-    st.apart = a; st.pickForm = st.pickPart = false; st.part = 0; st.opt = ''; box.innerHTML = '';
+    st.apart = JSON.parse(JSON.stringify(a)); st.pickForm = st.pickPart = false; st.part = 0; st.opt = ''; box.innerHTML = '';
     if (f.id) { savedApart[f.id] = a; store.set('apart', savedApart); } run(true); if (a.parts.length) document.querySelector('.stage').scrollIntoView({ block: 'start' });
   });
 }
-function edited() { // 고친 값은 직접 넣은 것으로 표시한다
-  if (st.form === 'apart') list()[st.part].source = 'user', delete list()[st.part].url; else if (st.furn) st.furn.edited = true;
+// 고친 값은 직접 넣은 것으로 표시한다. 추정한 부품은 세 변을 모두 고치거나 확인했을 때만 추정을 푼다
+function sure(p) { p.source = 'user'; delete p.url; delete p.fixed; }
+function edited(k) {
+  if (st.form !== 'apart') { if (st.furn && k) st.furn.edited = true; }
+  else if (k) { const p = list()[st.part]; if (p.source !== 'estimated') sure(p); else { p.fixed = [...new Set([...(p.fixed || []), k])]; if (p.fixed.length === 3) sure(p); } $('partOk').hidden = p.source !== 'estimated'; }
   st.pick = false; st.opt = ''; st.pickPart = st.pickForm = true; furnUI(); run();
 }
 const furnName = () => { const f = st.furn; return f ? [f.brand, f.name].filter(Boolean).join(' ') : '직접 넣은 가구'; };
@@ -254,7 +260,7 @@ $('carQ').oninput = listCars;
 $('carList').onclick = e => { const b = e.target.closest('[data-id]'); if (b) pickCar(b.dataset.id); };
 $('carAdd').addEventListener('click', e => { const q = $('carQ').value.trim(); if (e.target.id === 'carFind') find(e.target, $('carMsg'), Finder.carPrompt(q), carDone); if (e.target.id === 'carOther') manual($('carMsg'), Finder.carPrompt(q), carDone); });
 $('carAdd').addEventListener('change', e => { if (e.target.id === 'carType' && e.target.value) addCar({ rec: { id: 'car-' + Date.now().toString(36), maker: '', model: $('carQ').value.trim().slice(0, 40), generation: '', bodyType: e.target.value, foldType: 'full', aliases: [], origin: 'user', dims: {} } }); });
-for (const [id, k] of [['inW', 'w'], ['inD', 'd'], ['inH', 'h']]) $(id).oninput = e => { if (st.part < 0) return; list()[st.part][k] = Math.round(parseFloat(e.target.value) * 10) || 0; edited(); };
+for (const [id, k] of [['inW', 'w'], ['inD', 'd'], ['inH', 'h']]) $(id).oninput = e => { if (st.part < 0) return; list()[st.part][k] = Math.round(parseFloat(e.target.value) * 10) || 0; edited(k); };
 $('inName').oninput = e => { if (st.form !== 'apart' || st.part < 0) return; list()[st.part].name = e.target.value.slice(0, 20); furnUI(); save(); };
 $('inName').onchange = () => fillForm();
 $('inCount').oninput = e => { if (st.form !== 'apart' || st.part < 0) return; const n = Math.max(1, Math.min(20, Math.round(+e.target.value) || 1)), p = list()[st.part]; if (n > 1) p.count = n; else delete p.count; edited(); };
@@ -264,7 +270,8 @@ $('partAdd').onclick = () => { if (!st.apart) st.apart = { source: 'user', parts
 $('partDel').onclick = () => { const L = list(); if (st.part < 0) return; L.splice(st.part, 1); st.part = 0; st.opt = ''; if (st.form === 'apart' && !L.length) { if (st.apart.source === 'user') st.apart = null; st.form = 'whole'; } st.pickPart = false; fillForm(); run(true); };
 $('partTabs').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; st.part = +b.dataset.p; st.pickPart = true; st.opt = ''; if (forms) draw(); fillForm(); save(); };
 $('forms').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { st.form = b.dataset.f; st.pickForm = true; st.pickPart = false; st.part = 0; st.opt = ''; draw(true); fillForm(); save(); } };
-$('form').addEventListener('click', e => { const b = e.target.closest('[data-apart]'); if (b) lookupApart(b); });
+$('partOk').onclick = () => { if (st.part < 0 || !list().every(filled)) return; sure(list()[st.part]); fillForm(); run(true); };
+$('form').addEventListener('click', e => { if (e.target.closest('[data-sure]') && st.apart) { st.apart.source = 'user'; delete st.apart.url; furnUI(); run(true); return; } const b = e.target.closest('[data-apart]'); if (b) lookupApart(b); });
 $('modes').onclick = e => { const b = e.target.closest('[data-m]'); if (b) { st.mode = b.dataset.m; st.pick = true; st.opt = ''; save(); draw(); } };
 $('out').onclick = e => { const k = e.target.closest('[data-apart]'); if (k) { if (forms && forms.apart) return $('forms').querySelector('[data-f=apart]').click(); return lookupApart(k); } const b = e.target.closest('[data-o]'); if (b) { st.opt = b.dataset.o; save(); draw(); if (matchMedia('(max-width:980px)').matches) document.querySelector('.stage').scrollIntoView({ block: 'start' }); } };
 $('play').onclick = play; $('time').oninput = e => { stop(); view && view.time(e.target.value / 1000); };
@@ -281,7 +288,7 @@ async function openDb() { // 추가한 차를 다른 기기에서도 쓰도록 �
   const s = await d.collection('vehicles').get(); let n = 0;
   for (const x of s.docs) try { const c = JSON.parse(x.data().json); if (!CarModel.check(c).filter(m => m !== '제조사와 모델 필요').length && !cars.some(y => y.id === c.id)) { cars.unshift(c); n++; } } catch (e) {}
   if (n && !$('carBox').hidden) listCars();
-  for (const x of (await d.collection('furniture').get()).docs) try { const f = JSON.parse(x.data().json); if (!CarModel.checkFurniture(f).length && !furniture.some(y => y.id === f.id)) furniture.push(f); } catch (e) {}
+  for (const x of (await d.collection('furniture').get()).docs) try { const g = JSON.parse(x.data().json), f = g.detachable && !g.apart ? { ...g, detachable: false } : g; if (!CarModel.checkFurniture(f).length && !furniture.some(y => y.id === f.id)) furniture.push(f); } catch (e) {}
 }
 async function start(old) {
   try { view = View($('view')); } catch (e) { view = null; }
@@ -289,9 +296,11 @@ async function start(old) {
   try { [cars, furniture] = await Promise.all(['vehicles', 'furniture'].map(n => fetch('data/' + n + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }))); } catch (e) { $('title').textContent = '차 데이터를 불러오지 못했어요'; $('why').textContent = '새로고침해 주세요.'; return; }
   const order = ['테슬라', '현대', '기아', '제네시스', '쉐보레', '르노코리아', 'KGM'], rk = c => (order.indexOf(c.maker) + 1) || 99;
   cars.sort((a, b) => rk(a) - rk(b) || a.maker.localeCompare(b.maker) || a.model.localeCompare(b.model, 'ko')); cars = [...added.filter(c => !cars.some(x => x.id === c.id)), ...cars];
-  const prev = (old && old.parts) ? old : store.get('state2', null); furniture.push(...store.get('furniture', []).filter(f => !CarModel.checkFurniture(f).length && !furniture.some(x => x.id === f.id)));
+  const legacy = f => f && f.detachable && !f.apart ? { ...f, detachable: false } : f; // 분해 정보가 생기기 전에 저장한 가구
+  const prev = (old && old.parts) ? old : store.get('state2', null); furniture.push(...store.get('furniture', []).map(legacy).filter(f => !CarModel.checkFurniture(f).length && !furniture.some(x => x.id === f.id)));
   if (prev && prev.v === 2 && Array.isArray(prev.parts) && prev.parts.length) Object.assign(st, prev);
-  if (!cars.some(c => c.id === st.car)) st.car = 'tesla-model-3-2024'; if (!st.parts.length) { const f = furniture.find(x => x.id === FIRST) || furniture[0]; st.parts = f.parts.map(p => ({ ...p })); st.furn = { ...f, parts: undefined, apart: undefined }; st.apart = f.apart || null; } if (st.form === 'apart' && !(st.apart && st.apart.parts.length)) st.form = 'whole'; if (!(st.part >= 0 && list()[st.part])) st.part = 0;
+  if (!cars.some(c => c.id === st.car)) st.car = 'tesla-model-3-2024'; if (!st.parts.length) { const f = furniture.find(x => x.id === FIRST) || furniture[0]; st.parts = f.parts.map(p => ({ ...p })); st.furn = { ...f, parts: undefined, apart: undefined }; st.apart = f.apart || null; } if (prev && prev.apart === undefined && st.furn) { const f = furniture.find(x => x.id === st.furn.id); st.apart = f && f.apart ? JSON.parse(JSON.stringify(f.apart)) : null; }
+  if (st.apart) st.apart.parts = st.apart.parts.filter(filled); if (st.form === 'apart' && !(st.apart && st.apart.parts.length)) st.form = 'whole'; if (!(st.part >= 0 && list()[st.part])) st.part = 0;
   fillForm(); carUI(); run(true); openDb().catch(() => {});
 }
 const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => st);

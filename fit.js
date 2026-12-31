@@ -197,5 +197,19 @@ function details(v, modeId, option, upright) {
   const list = margins(sp, option, option.pose, upright);
   return { list, tightest: list.reduce((a, b) => b.gap < a.gap ? b : a), openingOk: list.filter(m => m.group === 'opening').every(m => m.gap >= 0), insideOk: list.filter(m => m.group === 'inside').every(m => m.gap >= 0) };
 }
-g.Fit = { space, interval, judge, details, route, passOpening, boxAt, NAMES };
+// 분해한 부품들. 하나씩 들어가는지 보고, 모두 납작하게 포갠 한 덩어리로도 본다.
+// 덩어리가 들어가면 한꺼번에 실린다. 안 들어가도 다르게 쌓으면 될 수 있으므로 'each'(하나씩만 확인됨)로 둔다.
+function stackOf(parts) {
+  const s = parts.map(p => ({ n: p.count || 1, d: [p.w, p.d, p.h].sort((a, b) => a - b) }));
+  return [Math.max(...s.map(x => x.d[1])), Math.max(...s.map(x => x.d[2])), s.reduce((t, x) => t + x.d[0] * x.n, 0)];
+}
+function judgeParts(v, parts, modeId, opt) {
+  const items = parts.map(p => judge(v, [p.w, p.d, p.h], modeId, opt)), one = parts.length === 1 && !(parts[0].count > 1), worst = ['ok', 'tight', 'unknown', 'no', 'nofold'], estimated = parts.some(p => p.source === 'estimated');
+  const box = one || (opt && opt.upright) ? null : stackOf(parts), stack = box && judge(v, box, modeId, {});
+  let status = items.map(r => r.status).reduce((a, b) => worst.indexOf(b) > worst.indexOf(a) ? b : a);
+  if (!one && (status === 'ok' || status === 'tight')) status = stack && (stack.status === 'ok' || stack.status === 'tight') ? stack.status : 'each';
+  if (status === 'ok' && estimated) status = 'tight'; // 짐작한 치수로는 확실하다고 하지 않는다
+  return { status, items, stack, box, estimated };
+}
+g.Fit = { space, interval, judge, judgeParts, details, route, passOpening, boxAt, NAMES };
 })(typeof window === 'undefined' ? globalThis : window);

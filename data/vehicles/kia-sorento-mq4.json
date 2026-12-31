@@ -39,6 +39,24 @@
       "tol": 10,
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6424-kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer/kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer.pdf"
+    },
+    "openingWidth": {
+      "value": 915,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6424-kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer/kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer.pdf"
+    },
+    "openingHeight": {
+      "value": 695,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6424-kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer/kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer.pdf"
+    },
+    "lengthFolded": {
+      "value": 1965,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6424-kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer/kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer.pdf"
     }
   },
   "body": {

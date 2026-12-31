@@ -87,7 +87,7 @@ const kindsOf = f => { const m = [f.name, f.model, ...(f.aliases || [])].flatMap
 const SIZE = /^(폭|가로|너비|길이|세로|깊이|높이)(은|는|이|가)?$/, NEAR = /^(큰|작은|사이즈|크기|규격|유닛|unit|이케아|white|black|brown|oak)/; // 크기를 가리키는 말, 가구 이름과 크기 사이에 낄 수 있는 말
 const people = t => (flat(t).match(/\d+인(?!승|치)/g) || []).map(x => parseInt(x, 10)); // 3인, 4인용
 // 적은 글에 이 가구와 맞지 않는 크기, 칸 수, 종류가 있는가. car(i)는 차 이름에 쓴 낱말
-function clash(words, f, car) {
+function clash(words, f, car, strict) { // strict: 별칭과 그대로 맞지 않은 가구는 모르는 맨 숫자를 모두 크기로 본다
   const [mine, kinds] = kindsOf(f), size = f.parts.flatMap(p => [p.w, p.d, p.h]), T = words.map(w => lex(w));
   const known = n => mine.some(t => nums(t).includes(n)) || size.some(v => Math.abs(v - n * 10) <= 10 || Math.abs(v - n) <= 10);
   const own = i => i >= 0 && i < words.length && !car(i) && (T[i].some(t => t[0] === '#' || (!/^\d/.test(t) && (mine.includes(t) || mine.includes(bare(t))))) || (/^\d/.test(words[i]) && T[i].length > 0 && own(i - 1)) || ((COLOR.test(words[i]) || NEAR.test(words[i]) || flat(words[i]).startsWith(flat(f.brand))) && own(i - 1)));
@@ -100,7 +100,7 @@ function clash(words, f, car) {
     if (/^\d.*[칸단]$/.test(t)) return mine.some(x => /^\d/.test(x) && x.endsWith(t.slice(-1))) && !mine.includes(t);
     // 그냥 적은 수는 가구 이름이나 "폭" 같은 말에 붙어 있을 때만 크기로 본다. 차 이름, 가격, 연도, 개수와 섞이지 않게 한다
     const n = nums(t), told = n.length > 1 || /^\d[\d.]*(cm|mm|짜리)/.test(w) || SIZE.test(k ? T[i][k - 1] : words[i - 1] || '');
-    return n.length > 0 && (told || (n[0] > 9 && !/^20(0[1-9]|[12]\d)$/.test(t) && (own(i) || ahead(i)))) && n.some(v => v <= 3000 && !known(v));
+    return n.length > 0 && (told || (n[0] > 9 && !/^20(0[1-9]|[12]\d)$/.test(t) && (strict || own(i) || ahead(i)))) && n.some(v => v <= 3000 && !known(v));
   }));
 }
 function findFurn(words, furniture) { // 별칭의 낱말이 순서와 띄어쓰기에 상관없이 모두 있는 가구. [가구, 쓴 낱말들] 또는 null
@@ -120,7 +120,7 @@ function split(q, cars, furniture) {
   const names = c => [c.model, c.maker + c.model, ...String(c.model).split('·'), ...(c.aliases || [])], at = best(cars, names).at, isCar = i => !!at && i >= at[0] && i <= at[1], all = words;
   const furn = best(furniture, f => f.aliases || []), loose = furn.length === 1 ? null : findFurn(words.filter((w, i) => !isCar(i)), furniture);
   if (furn.length === 1 && !clash(all, furn[0], isCar)) { out.furn = furn[0]; words.splice(furn.at[0], furn.at[1] - furn.at[0] + 1); }
-  else if (loose && !clash(all, loose[0], isCar)) { out.furn = loose[0]; words = words.filter(w => !loose[1].includes(w)); }
+  else if (loose && !clash(all, loose[0], isCar, true)) { out.furn = loose[0]; words = words.filter(w => !loose[1].includes(w)); }
   else if (m) { const v = m.slice(1, 4).map(Number), k = m[4] === 'mm' || (!m[4] && Math.max(...v) > 400) ? 1 : 10; out.dims = v.map(x => Math.round(x * k)); }
   const car = best(cars, names);
   if (car.length) {

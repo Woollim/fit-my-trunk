@@ -21,7 +21,7 @@
     },
     "openingWidth": {
       "value": 930,
-      "tol": 20,
+      "tol": 130,
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6383-kia-ev9-gt-line-awd-6-sitzer/kia-ev9-gt-line-awd-6-sitzer.pdf"
     },

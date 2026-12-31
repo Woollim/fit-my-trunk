@@ -21,7 +21,7 @@
     },
     "openingWidth": {
       "value": 870,
-      "tol": 20,
+      "tol": 130,
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6472-kia-ev6-84-kwh-earth/kia-ev6-84-kwh-earth.pdf"
     },

@@ -1,0 +1,60 @@
+{
+  "id": "hyundai-grand-starex-van",
+  "maker": "현대",
+  "model": "그랜드 스타렉스 밴",
+  "generation": "5밴 (2007~2021)",
+  "bodyType": "van",
+  "foldType": "none",
+  "aliases": [
+    "starex",
+    "스타렉스"
+  ],
+  "note": "2열 뒤 화물칸이 있는 5밴이에요. 승합형(왜건)은 뒷좌석이 있어 치수가 달라요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1272,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://parkers.co.uk/vans-pickups/hyundai/iload/2009-dimensions"
+    },
+    "ceilingHeight": {
+      "value": 1340,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.hyundai.news/newsroom/dam/uk/press-kits/20181001_i800/hyundai_i800_iload_press_kit_november2018_technical_data.pdf"
+    },
+    "lengthUp": {
+      "value": 1585,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.hyundai.news/newsroom/dam/uk/press-kits/20181001_i800/hyundai_i800_iload_press_kit_november2018_technical_data.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 5150,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1920,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1935,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 3200,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "round",
+    "grille": "wide",
+    "rear": "tall"
+  }
+}

@@ -139,8 +139,9 @@ function View(host) {
     dirty = false; const w = host.clientWidth, h = host.clientHeight; if (!w || !h || !car) return;
     if (ren.domElement.width !== Math.floor(w * ren.getPixelRatio()) || ren.domElement.height !== Math.floor(h * ren.getPixelRatio())) ren.setSize(w, h, false);
     place(); ren.shadowMap.needsUpdate = true;
-    const p = car.plan, asp = w / h, tan = Math.tan(cam.fov * Math.PI / 360), out = opt ? Math.min(opt.l + 200, 2100) * M : .6, whole = preset === 'front' || preset === 'car' || preset === 'side';
-    const x0 = preset === 'back' ? -.4 : -Math.max(.75, out * (whole ? .8 : .62), tail), x1 = whole ? p.L - .1 : S.L * M + (preset === 'top' ? 1.1 : 1.35), y0 = -p.G, y1 = p.H - p.G + .06, c = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0), hz = p.W / 2;
+    const p = car.plan, asp = w / h, tan = Math.tan(cam.fov * Math.PI / 360), load = Math.max(0, ...bits.map(b => (opt ? opt.l / 2 * M : 0) - b.m.position.x)), whole = preset === 'front' || preset === 'car' || preset === 'side';
+    // 짐이 차 뒤에 있으면 짐 끝까지, 들어가면 차가 크게 보이도록 화면 범위가 짐을 따라간다
+    const x0 = preset === 'back' ? -.4 : -Math.max(.45, load + .05, tail), near = S.L * M + (preset === 'top' ? 1.1 : 1.35), x1 = whole ? p.L - .1 : preset === 'back' ? near : Math.max(near, Math.min(p.L - .1, x0 + 4.7)), y0 = -p.G, y1 = p.H - p.G + .06, c = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0), hz = p.W / 2;
     const dir = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), up = new T.Vector3(0, 1, 0), right = new T.Vector3().crossVectors(up, dir).normalize(), u2 = new T.Vector3().crossVectors(dir, right);
     // 화면에 실제로 보이는 테두리를 재서 가운데로 옮기고, 가로세로 중 먼저 닿는 쪽에 꽉 차게 다가간다
     const pts = [], push = (X, Y, Z) => { for (const z of [-Z, Z]) pts.push(new T.Vector3(X, Y, z)); }, fit = asp < 1.2 && !tail ? 1.02 : .95; for (const X of [x0, x1]) for (const Y of [y0, whole ? p.cowl - p.G : y1]) push(X, Y, hz); if (whole) { push(p.a - .3, y1 - .12, hz * .66); push(p.f - 1.2, y1, hz * .66); push(x0, y1 - .1, hz * .7); } if (side > hz) pts.push(new T.Vector3(x0, y0, side), new T.Vector3(-.2, y0, side)); /* 옆 바닥에 둔 부품 */ if (preset === 'back') push(0, y1 + (p.sedan ? .2 : .35), hz * .7); /* 열린 트렁크 문 */

@@ -2,6 +2,8 @@
 
 없는 차나 가구를 각자 쓰는 AI로 찾아 추가하는 방법이다. 치수를 찾는 비용은 사용자의 AI 구독에서 나가고, 우리 서비스는 로그인 정보를 받지 않는다.
 
+저장소 주인이 사이트에서 자기 컴퓨터의 Claude와 Codex를 부르는 방법은 [local-ai.md](local-ai.md)에 따로 있다.
+
 세 가지 길이 있고 모두 같은 스킬(차는 [add-vehicle](../.agents/skills/add-vehicle/SKILL.md), 가구는 [add-furniture](../.agents/skills/add-furniture/SKILL.md))의 순서를 따른다.
 
 | 방법 | 필요한 것 | PR을 올리는 계정 |

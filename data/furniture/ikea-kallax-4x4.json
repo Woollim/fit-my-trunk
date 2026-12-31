@@ -13,7 +13,7 @@
   "url": "https://www.ikea.com/kr/en/p/kallax-shelving-unit-white-60351882",
   "source": "official",
   "keepUpright": false,
-  "detachable": false,
+  "detachable": true,
   "parts": [
     {
       "name": "",
@@ -21,5 +21,25 @@
       "d": 390,
       "h": 1465
     }
-  ]
+  ],
+  "apart": {
+    "source": "official",
+    "url": "https://www.ikea.com/kr/en/p/kallax-shelving-unit-white-60351882",
+    "parts": [
+      {
+        "name": "판재 묶음 1(포장 크기)",
+        "w": 400,
+        "d": 1520,
+        "h": 160,
+        "source": "official"
+      },
+      {
+        "name": "판재 묶음 2(포장 크기)",
+        "w": 400,
+        "d": 1440,
+        "h": 110,
+        "source": "official"
+      }
+    ]
+  }
 }

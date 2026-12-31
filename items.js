@@ -56,7 +56,7 @@ function check(kind, o, others) {
     if (a && typeof a === 'object' && Array.isArray(a.parts)) { // 저장소에는 자료에서 본 분해 정보만 받는다. 추정과 직접 잰 값은 화면에서만 쓴다
       const only = (x, keys, at) => { for (const k in x) if (!keys.includes(k)) e.push(`모르는 항목 ${at}.${k}`); }, seen = s => ['official', 'measured'].includes(s), list = a.parts.filter(p => p && typeof p === 'object');
       only(a, ['source', 'url', 'tools', 'parts'], 'apart'); if (!seen(a.source)) e.push('apart: 분해할 수 있다는 근거를 자료에서 본 것만');
-      if (a.tools !== undefined && (badText(a.tools, 40) || !/^[가-힣a-zA-Z0-9 ,()]+$/.test(a.tools) || /\d{3}/.test(a.tools))) e.push('apart.tools에는 공구 이름만');
+      if (a.tools !== undefined && (badText(a.tools, 40) || !/^(?:[가-힣a-zA-Z0-9 ,()/+-]|\d\.\d)+$/.test(a.tools) || /\d{3}/.test(a.tools))) e.push('apart.tools에는 공구 이름만(한글, 영문, 짧은 숫자, 쉼표, 괄호, 빗금)');
       const bad = badUrl(a.url || ''); if (bad) e.push('apart.url ' + bad);
       for (const p of list) { only(p, ['name', 'w', 'd', 'h', 'count', 'source', 'url'], 'apart.parts'); if (badText(p.name, 20)) e.push('분해 부품 이름'); if (!seen(p.source)) e.push(`분해 부품 ${p.name}: 자료에서 본 치수만`); if (p.url !== undefined && badUrl(p.url)) e.push(`분해 부품 ${p.name} ${badUrl(p.url)}`); }
       if (new Set(list.map(p => p.name)).size < list.length) e.push('분해 부품 이름이 겹침');

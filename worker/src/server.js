@@ -34,7 +34,7 @@ const piece = part.extend({ name: z.string().trim().min(1).max(20).describe('다
 const SEEN = z.enum(['official', 'measured']).describe('official 제조사, measured 제3자 실측. 추정은 넣지 않는다');
 const apart = z.object({
   source: SEEN, url: z.string().describe('분해하거나 다시 조립할 수 있다는 내용이 있는 https 페이지'), quote: QUOTE.describe('증적. 그 페이지에 적힌 문구 그대로'),
-  tools: z.string().max(40).optional().describe('필요한 공구'),
+  tools: z.string().max(40).optional().describe('필요한 공구 이름만. 예: 육각렌치, 드라이버'),
   parts: z.array(piece.extend({ source: SEEN, url: z.string().optional().describe('부품 치수가 다른 페이지에 있을 때만'), quote: QUOTE.describe('증적. 자료에 적힌 부품 치수 문구 그대로') })).max(12).describe('떼어 낸 뒤의 부품과 남는 몸통 전부. 하나라도 치수를 못 찾았으면 비운다'),
 }).describe('분해할 수 있다는 근거를 자료에서 봤을 때만 넣는다');
 const furn = z.object({

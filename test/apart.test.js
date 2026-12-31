@@ -24,7 +24,18 @@ test('분해한 부품은 포갠 덩어리로도 판정한다', () => {
   const flat = [part({ name: '판', w: 500, d: 1000, h: 40, count: 3 }), part({ name: '옆판', w: 400, d: 900, h: 30 })];
   assert.deepEqual(j(flat).box, [500, 1000, 150]); assert.equal(j(flat).status, 'ok');
   assert.equal(j([{ ...flat[0], source: 'estimated' }]).status, 'tight'); // 짐작한 치수로는 들어가요라고 하지 않는다
+  assert.equal(j(flat, { estimated: true }).status, 'tight'); // 분해할 수 있는지부터 짐작이면
   assert.equal(j([part({ name: '통', w: 500, d: 500, h: 500, count: 6 })]).status, 'each');
   assert.equal(j(flat, { upright: true }).stack, null); assert.equal(j([part({ name: '큰 판', w: 3000, d: 3000, h: 40 }), flat[0]]).status, 'no');
   assert.equal(Fit.judgeParts({ ...v, foldType: 'none' }, flat, 'folded').status, 'nofold');
+});
+test('화면에 넣는 분해 정보는 모두 esc를 거친다', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');
+  assert.ok(!/\$\{[^{}]*st\.apart\.tools \+/.test(src)); assert.match(src, /esc\(st\.apart\.tools\)/);
+});
+test('복사하는 요청문에 채우지 못한 자리가 남지 않고, 형식은 올바른 JSON이다', () => {
+  const cars = [{ id: 'a-b', maker: '가', model: '나' }], bare = [{ id: 'c-d', maker: '다', model: '라', generation: undefined }], f = { ...item(null), url: U }, form = t => JSON.parse(t.slice(t.lastIndexOf('형식:') + 3));
+  const all = { car: Finder.carPrompt('없는 차'), both: Finder.askPrompt('쏘렌토에 빌리', { car: true, furn: true }, [...cars, ...bare]), furn: Finder.askPrompt('빌리', { furn: true }, cars), onlyCar: Finder.askPrompt('포터', { car: true }, cars), apart: Finder.apartPrompt(f), noUrl: Finder.apartPrompt({ parts: f.parts, name: '책상' }) };
+  for (const [k, t] of Object.entries(all)) { assert.ok(!/\$\{|undefined|\[object|NaN|\bfalse\b(?!,"|\})/.test(t.replace(/"(official|keepUpright)":false/g, '')), k + ': ' + t); form(t); }
+  assert.deepEqual(Object.keys(form(all.furn).furniture.items[0].apart), ['source', 'url', 'tools', 'parts']); assert.deepEqual(Object.keys(form(all.both)), ['car', 'furniture']);
 });

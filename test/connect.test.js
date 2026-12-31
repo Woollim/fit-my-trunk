@@ -9,8 +9,8 @@ test('글에서 https 주소만 골라낸다', () => {
   assert.deepEqual(links('https://s.co.kr/p/1에 https://s.co.kr/소파'), ['https://s.co.kr/p/1', 'https://s.co.kr/소파']);
 });
 test('페이지에 적힌 길이를 단위를 바꿔 찾는다', () => {
-  for (const [t, v] of [['폭 1200mm', 1200], ['폭 120 cm', 1200], ['1,200 x 600', 1200], ['80,5 cm', 805], ['1.2m', 1200], ['47.24"', 1200], ['47 1/4"', 1200], ['1200,600,730', 600]]) assert.ok(has(t, v), t);
-  for (const [t, v] of [['폭 1210mm', 1200], ['12개', 1200], ['47.24', 1200], ['높이 73', 600]]) assert.ok(!has(t, v), t);
+  for (const [t, v] of [['폭 1200mm', 1200], ['폭 120 cm', 1200], ['1,200 x 600', 1200], ['80,5 cm', 805], ['1.2m', 1200], ['47.24"', 1200], ['47 1/4"', 1200], ['1200,600,730', 600], ['120,60,73', 600]]) assert.ok(has(t, v), t);
+  for (const [t, v] of [['폭 1210mm', 1200], ['12개', 1200], ['47.24', 1200], ['높이 73', 600], ['899,000원', 899], ['1,200 mm', 200], ['80,5 cm', 800]]) assert.ok(!has(t, v), t);
 });
 test('무료 요청은 무료 모델과 무료 읽기만 쓰고, 웹 검색은 따로 요청할 때만 넣는다', () => {
   for (const o of [{}, { urls: [U] }]) { const r = request('x', o), s = JSON.stringify(r); assert.ok(r.models.every(m => /:free$|^openrouter\/free$/.test(m))); assert.deepEqual(r.provider.max_price, { prompt: 0, completion: 0 }); assert.ok(!r.model && !s.includes('web_search')); }

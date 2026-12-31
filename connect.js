@@ -15,7 +15,7 @@ const norm = u => { try { const x = new URL(u), p = [...x.searchParams].filter((
 function has(content, mm) {
   const t = String(content), inch = /\d\s*(?:"|″|”|in\b|inch|인치)/i.test(t), near = (n, k, gap = 1) => Math.abs(n * k - mm) < gap;
   if (inch) for (const m of t.matchAll(/(\d+)[\s-]+(\d+)\s*[/⁄]\s*(\d+)/g)) if (near(+m[1] + m[2] / m[3], 25.4, 1.5)) return true;
-  for (const m of t.match(/\d[\d.,]*/g) || []) for (const s of new Set([m.replace(/,(?=\d{3}(?!\d))/g, ''), m.replace(',', '.'), ...m.split(',')])) {
+  for (const m of t.match(/\d[\d.,]*/g) || []) for (const s of new Set([m.replace(/,(?=\d{3}(?!\d))/g, ''), m.replace(',', '.'), ...(/^\d{4,}(,\d+)+$|^\d+(,\d{1,2}){2,}$/.test(m) ? m.split(',') : [])])) {
     const n = parseFloat(s); if (near(n, 1) || near(n, 10) || (/\./.test(s) && near(n, 1000)) || (inch && near(n, 25.4, 1.5))) return true;
   }
   return false;

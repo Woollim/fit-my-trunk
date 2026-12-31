@@ -179,7 +179,7 @@ async function lookup() {
   const finish = (text, need) => {
     const a = Finder.toAnswer(text, need, cars); if (me !== asked) return;
     box.querySelectorAll('.wait').forEach(e => e.remove());
-    if (need.furn) { if (a.items.length) useItems(a.items); else if (a.furnError) { line(`<p><b>가구를 특정하지 못했어요.</b> ${esc(a.furnError)}</p><p>브랜드와 모델명, 품번을 더 적거나 가로x세로x높이를 적어 주세요. 비슷한 제품으로 대신하지 않았고, 지금 보이는 결과는 ${esc(furnName())} 기준입니다.</p>`); } }
+    if (need.furn) { if (a.items.length) useItems(a.items); else if (a.furnError && Connect.picks()) askFurn(a.furnError); else if (a.furnError) { line(`<p><b>가구를 특정하지 못했어요.</b> ${esc(a.furnError)}</p><p>브랜드와 모델명, 품번을 더 적거나 가로x세로x높이를 적어 주세요. 비슷한 제품으로 대신하지 않았고, 지금 보이는 결과는 ${esc(furnName())} 기준입니다.</p>`); } }
     if (need.car) { if (a.cars.length) useCars(a.cars); else if (a.carName) newCar(a.carName); else line(`<p>글에 차 이름이 없어 ${esc(label(rec()))} 그대로 계산했어요.</p>`); }
   };
   const newCar = async name => { // 목록에 없는 차는 치수까지 찾아 추가한다
@@ -190,12 +190,12 @@ async function lookup() {
   };
   // 연결한 AI로는 출처를 먼저 고른다. 요금이 드는 검색은 여기서 버튼을 눌러야만 한다
   const pickSource = (title, prompt, use) => { const w = line('', 'ask'), done = t => { use(t); w.remove(); }; Connect.choose(w, title, async o => { const t = await Finder.ask(prompt, o); if (me === asked) done(t); }, () => { w.className = ''; manual(w, prompt, done); }); };
-  const later = Connect.picks() && need.furn && !urls.length, askFurn = () => { const only = { car: false, furn: true }; pickSource('목록에 없는 가구예요. 치수를 어디서 찾을까요?', Finder.askPrompt(q, only, cars), t => { const a = Finder.toAnswer(t, only, cars); if (!a.items.length) throw new Error(a.furnError || '가구 모델을 특정하지 못했어요.'); useItems(a.items); }); };
+  const later = Connect.picks() && need.furn && !urls.length, askFurn = why => { const only = { car: false, furn: true }; pickSource(`${why || '목록에 없는 가구예요.'} 치수를 어디서 찾을까요?`, Finder.askPrompt(q, only, cars), t => { const a = Finder.toAnswer(t, only, cars); if (!a.items.length) throw new Error(a.furnError || '가구 모델을 특정하지 못했어요.'); useItems(a.items); }); };
   if (later && !need.car) return askFurn();
   const prompt = Finder.askPrompt(q || '아래 주소의 제품', need, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : ''), other = (w, m) => { w.className = ''; manual(w, prompt, finish2(w), m); }, finish2 = w => t => { Finder.toAnswer(t, need, cars); w.remove(); finish(t, need); };
   const what = need.car && need.furn ? '차와 가구' : need.car ? '차' : '가구', w = line(`<p>AI가 정확한 ${what} 모델을 찾고 있어요. ${Connect.note()} 1분 안팎 걸립니다. 화면의 결과는 아직 이전 것입니다.</p>`, 'wait');
   go.disabled = true; let text;
-  try { text = await Finder.ask(prompt, { urls: need.furn ? urls : [] }); } catch (e) { if (me === asked) { go.disabled = false; other(w, e.message); } return; }
+  try { text = await Finder.ask(prompt, { urls: need.furn ? urls : [] }); } catch (e) { if (me === asked) { go.disabled = false; other(w, e.message); if (later) askFurn(); } return; }
   if (me !== asked) return; go.disabled = false;
   // 연결한 AI가 먼저 글을 읽고, 가구가 정말 적혀 있을 때만 어디서 찾을지 묻는다
   try { finish(text, later ? { car: true, furn: false } : need); if (later && Finder.named(text)) askFurn(); } catch (e) { other(w, e.message); }

@@ -26,7 +26,7 @@ function run(now) { clearTimeout(timer); save(); timer = setTimeout(compute, now
 const filled = p => p.w > 0 && p.d > 0 && p.h > 0;
 function compute() {
   const v = vehicle(), modes = ['up', 'folded']; $('stage').classList.remove('busy');
-  if (!st.parts.every(filled) || (st.form === 'apart' && !list().every(filled))) { forms = null; $('title').textContent = '치수를 넣어 주세요'; $('why').textContent = '가로, 세로, 높이가 모두 있어야 계산할 수 있습니다.'; blank(); $('forms').innerHTML = $('modes').innerHTML = ''; legend(); stop(); return; }
+  if (!st.parts.every(filled) || (st.form === 'apart' && !list().every(filled))) { forms = null; $('title').textContent = '치수를 넣어 주세요'; $('why').textContent = '가로, 세로, 높이가 모두 있어야 계산할 수 있습니다.'; blank(); $('forms').innerHTML = $('modes').innerHTML = ''; if (st.form === 'apart' && !list().every(filled)) legend(); stop(); return; }
   $('demo').hidden = !st.demo; $('pair').textContent = `${label(v)}${v.generation ? ' ' + v.generation : ''}에 ${furnName()}`;
   const opt = { upright: st.upright, soft: st.soft }, each = f => Object.fromEntries(modes.map(m => [m, f(m)]));
   forms = { whole: each(m => { const items = st.parts.map(p => Fit.judge(v, [p.w, p.d, p.h], m, opt)); return { items, status: items.map(r => r.status).reduce((a, b) => RANK[b] > RANK[a] ? b : a) }; }) };

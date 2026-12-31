@@ -3,11 +3,11 @@
 (function (g) {
 const FIELDS = {
   vehicles: ['id', 'maker', 'model', 'generation', 'bodyType', 'foldType', 'aliases', 'note', 'dims'],
-  furniture: ['id', 'name', 'brand', 'url', 'source', 'keepUpright', 'detachable', 'parts'],
+  furniture: ['id', 'name', 'brand', 'model', 'aliases', 'url', 'source', 'keepUpright', 'detachable', 'parts'],
 };
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
 // 괄호 안의 연식은 적는 사람마다 달라서 빼고 비교한다
-const nameKey = (kind, o) => kind === 'vehicles' ? [o.maker, o.model, String(o.generation || '').replace(/\(.*?\)/g, '')].map(norm).join('|') : [o.brand, o.name].map(norm).join('|');
+const nameKey = (kind, o) => kind === 'vehicles' ? [o.maker, o.model, String(o.generation || '').replace(/\(.*?\)/g, '')].map(norm).join('|') : [o.brand, o.model || o.name].map(norm).join('|');
 const PRIVATE = /(^|\.)(daangn\.com|karrotmarket\.com|bunjang\.co\.kr|joongna\.com)$/;
 
 function badUrl(u) {
@@ -23,10 +23,10 @@ function check(kind, o, others) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return ['객체가 아님'];
   const e = [], text = (k, max) => { if (o[k] !== undefined && badText(o[k], max)) e.push(k + ': 너무 길거나 쓸 수 없는 글자가 있음'); };
   for (const k in o) if (!FIELDS[kind].includes(k)) e.push('모르는 항목 ' + k);
-  text('id', 60);
+  text('id', 60); text('model', 60);
+  if (o.aliases !== undefined && (!Array.isArray(o.aliases) || o.aliases.length > 10 || o.aliases.some(a => badText(a, 40)))) e.push('aliases');
   if (kind === 'vehicles') {
-    text('maker', 40); text('model', 40); text('generation', 40); text('note', 200);
-    if (o.aliases !== undefined && (!Array.isArray(o.aliases) || o.aliases.length > 10 || o.aliases.some(a => badText(a, 40)))) e.push('aliases');
+    text('maker', 40); text('generation', 40); text('note', 200);
     const dims = o.dims;
     if (!dims || typeof dims !== 'object' || !Object.keys(dims).length) return e.concat('치수가 하나도 없음');
     if (Object.values(dims).some(d => !d || typeof d !== 'object')) return e.concat('빈 치수는 null로 두지 말고 항목을 뺄 것');
@@ -45,6 +45,7 @@ function check(kind, o, others) {
     if (Array.isArray(o.parts) && (o.parts.length > 8 || o.parts.some(p => !p || badText(p.name || '', 20)))) e.push('부품 이름이나 개수');
     if (o.source !== 'example') { // 예시 가구 말고는 시판 제품만 받는다
       if (!o.brand) e.push('브랜드');
+      if (!o.model) e.push('정확한 모델명(model)');
       const why = badUrl(o.url || ''); if (why) e.push('url ' + why);
     }
   }

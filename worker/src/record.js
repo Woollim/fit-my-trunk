@@ -14,7 +14,8 @@ export function toRecord(kind, input) {
 export function merge(kind, old, next) {
   if (!old) return next;
   const m = { ...old, ...next };
-  if (kind === 'vehicles') { m.dims = { ...old.dims, ...next.dims }; m.aliases = [...new Set([...(old.aliases || []), ...next.aliases])]; }
+  if (kind === 'vehicles') m.dims = { ...old.dims, ...next.dims };
+  if (old.aliases || next.aliases) m.aliases = [...new Set([...(old.aliases || []), ...(next.aliases || [])])];
   return m;
 }
 export const sameItem = (kind, a, b) => Items.nameKey(kind, a) === Items.nameKey(kind, b);
@@ -37,7 +38,7 @@ const table = (head, rows) => [row(head), row(head.map(() => '---')), ...rows.ma
 const FOLD = { full: '접힘', trim: '트림에 따라 다름', ski: '가운데 구멍만', none: '안 접힘' };
 
 export function describe(kind, old, rec, proof) {
-  const car = kind === 'vehicles', name = car ? [rec.maker, rec.model, rec.generation].filter(Boolean).join(' ') : `${rec.brand} ${rec.name}`;
+  const car = kind === 'vehicles', name = car ? [rec.maker, rec.model, rec.generation].filter(Boolean).join(' ') : `${rec.brand} ${rec.name} (${rec.model})`;
   const act = old ? '수정' : '추가', size = p => p ? `${p.w}×${p.d}×${p.h}` : '';
   let head, dims, extra;
   if (car) {
@@ -47,11 +48,11 @@ export function describe(kind, old, rec, proof) {
     dims = table(['항목', '이전(mm)', '새 값(mm)', '오차(±mm)', '출처', '자료에 적힌 그대로'], changed.map(k => { const a = old && old.dims[k], b = rec.dims[k]; return [CarModel.DIMS[k][0], a ? a.value : '', b.value, b.tol, link(b.url), code(proof.quotes[k])]; }));
     extra = `## 못 찾은 항목\n\n${Object.keys(CarModel.DIMS).filter(k => !rec.dims[k]).map(k => CarModel.DIMS[k][0]).join(', ') || '없음'}\n\n## 사진\n\n${mine.length ? '사진 없이 잰 방법만 제출됐어요: ' + mine.map(k => CarModel.DIMS[k][0]).join(', ') : '없음'}`;
   } else {
-    head = `## 가구\n\n- 구분: ${act}\n- 제품: ${name}\n- 눕혀서 실어도 되나요: ${rec.keepUpright ? '아니요' : '네'}\n- 분리되나요: ${rec.detachable ? '네, 부품별 치수를 아래에 적었어요' : '아니요'}\n- 이유: 서비스 사용자가 자기 AI로 치수를 찾아 제출했어요.`;
+    head = `## 가구\n\n- 구분: ${act}\n- 제품: ${rec.brand} ${rec.name}\n- 정확한 모델명: ${rec.model}\n- 눕혀서 실어도 되나요: ${rec.keepUpright ? '아니요' : '네'}\n- 분리되나요: ${rec.detachable ? '네, 부품별 치수를 아래에 적었어요' : '아니요'}\n- 이유: 서비스 사용자가 자기 AI로 치수를 찾아 제출했어요.`;
     dims = table(['부품', '이전 가로×세로×높이(mm)', '새 가로×세로×높이(mm)', '출처', '자료에 적힌 그대로'], rec.parts.map((p, i) => [p.name || '전체', size(old && old.parts[i]), size(p), link(rec.url), code(proof.quote)]));
     extra = `## 이미지\n\n${proof.imageUrl ? link(proof.imageUrl) : '없음'}`;
   }
-  const last = car ? '같은 차급의 다른 차와 비교해 이상한 값이 없어요' : '브랜드와 제품명으로 같은 제품을 찾을 수 있어요';
+  const last = car ? '같은 차급의 다른 차와 비교해 이상한 값이 없어요' : '모델명으로 찾으면 같은 제품이 나와요';
   const body = `${head}\n\n## 치수와 증적\n\n${dims}\n\n${extra}\n\n## 올리는 사람 확인\n\nAI 앱에서 제출한 PR이라 사람이 출처를 대조하지 않았어요. 형식, 범위, 중복 검사는 통과했어요.\n\n## 합치기 전 확인\n\n- [ ] 증적의 숫자와 새 값이 맞아요\n- [ ] ${last}\n`;
   const comment = `같은 항목이 한 번 더 제출됐어요.\n\n${dims}\n\n${extra}\n\n<details><summary>기록 전체</summary>\n\n\`\`\`json\n${JSON.stringify(rec, null, 2)}\n\`\`\`\n\n</details>`;
   return { record: rec, title: `${car ? '차' : '가구'} ${act}: ${name}`, body, comment };

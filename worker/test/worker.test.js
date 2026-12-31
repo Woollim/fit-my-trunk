@@ -51,6 +51,7 @@ test('찾기와 판정', () => use(ENV, async call => {
   assert.match((await call('find_item', { kind: 'vehicles', query: '없는차' })).text, /목록에 없어요/);
   const r = JSON.parse((await call('check_fit', { vehicleId: 'tesla-model-3-2024', parts: [{ w: 1800, d: 850, h: 80 }] })).text).results[0];
   assert.equal(r['2열 세움'].status, 'no'); assert.equal(r['2열 접음'].status, 'ok');
+  assert.equal(JSON.parse((await call('check_fit', { vehicleId: 'tesla-model-3-2024', furnitureId: 'dining-top' })).text).results[0]['2열 접음'].status, 'ok');
   assert.equal((await call('check_fit', { vehicle: car, parts: [{ w: 300, d: 300, h: 300 }] })).error, false);
 }));
 
@@ -66,9 +67,12 @@ test('새 차는 파일 하나짜리 PR이 된다', () => withGitHub({}, log => 
 })));
 
 test('가구도 올라간다', () => withGitHub({}, log => use(ENV, async call => {
-  const f = { id: 'brand-desk', name: '책상', brand: '브랜드', url: 'https://example.com/desk_(1)', quote: 'W1200 | D600 @all H720mm', imageUrl: 'https://example.com/size.jpg', parts: [{ w: 1200, d: 600, h: 720 }] };
+  const f = { id: 'brand-desk', name: '책상', brand: '브랜드', model: 'AB-1200', url: 'https://example.com/desk_(1)', quote: 'W1200 | D600 @all H720mm', imageUrl: 'https://example.com/size.jpg', parts: [{ w: 1200, d: 600, h: 720 }] };
   assert.equal((await call('submit_item', { kind: 'furniture', furniture: f, userApproved: true })).error, false);
   const body = log.find(x => x.p === '/pulls' && x.m === 'POST').body.body, rec = JSON.parse(Buffer.from(log.find(x => x.m === 'PUT').body.content, 'base64'));
+  assert.match(body, /모델명: AB-1200/); assert.equal(rec.model, 'AB-1200');
+  const { model, ...noModel } = f; assert.equal((await call('submit_item', { kind: 'furniture', furniture: noModel, userApproved: true }).catch(() => ({ error: true }))).error, true);
+  assert.equal(pr.checkBody('furniture', null, { ...rec, model: 'ZZ' }, body).length, 1);
   assert.match(body, /`W1200 \/ D600 @all H720mm`/); assert.match(body, /size\.jpg/); assert.ok(!('quote' in rec) && !('imageUrl' in rec));
   assert.deepEqual(heads(body), heads(template('furniture'))); assert.deepEqual(pr.checkBody('furniture', null, rec, body), []);
 })));

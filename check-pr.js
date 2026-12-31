@@ -29,6 +29,7 @@ function checkBody(kind, old, rec, body) {
   } else if (!old || !same(old.parts, rec.parts) || old.url !== rec.url) {
     for (const p of rec.parts) need(p.name || '전체', `${p.w}×${p.d}×${p.h}`, rec.url, 2, 4);
   }
+  if (!car && !section(body, '가구').includes(rec.model)) e.push('"가구"의 정확한 모델명이 파일의 model과 다름');
   return e;
 }
 // files: 바뀐 파일 경로

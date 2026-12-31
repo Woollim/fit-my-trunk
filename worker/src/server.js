@@ -31,7 +31,9 @@ const vehicle = z.object({
 }).describe('차 기록');
 const part = z.object({ name: z.string().optional(), w: z.number().positive().max(4999).describe('가로 mm'), d: z.number().positive().max(4999).describe('세로(깊이) mm'), h: z.number().positive().max(4999).describe('높이 mm') });
 const furn = z.object({
-  id: z.string().describe('영문 소문자, 숫자, 하이픈. 브랜드-제품'), name: z.string(), brand: z.string(),
+  id: z.string().describe('영문 소문자, 숫자, 하이픈. 브랜드-모델명'), name: z.string().describe('화면에 보일 제품명'), brand: z.string(),
+  model: z.string().describe('치수가 하나로 정해지는 정확한 모델명이나 품번. 출처 페이지에 있는 그대로'),
+  aliases: z.array(z.string()).optional().describe('편하게 부르는 이름'),
   url: z.string().describe('치수가 적힌 https 제품 페이지'),
   quote: QUOTE.describe('증적. 자료에 적힌 치수 문구를 단위까지 그대로. 예: W1200 x D600 x H720mm'),
   imageUrl: z.string().optional().describe('치수가 그림에만 있을 때 그 이미지의 https 주소'),
@@ -44,7 +46,7 @@ const WHY = { opening: '입구보다 커요', length: '차 안보다 길어요',
 
 export function createServer(env) {
   const s = new McpServer({ name: 'fit-my-trunk', title: '내차에실릴까', version: '1.0.0' }, {
-    instructions: '내차에실릴까: 가구가 차 트렁크에 실리는지 판정하고, 없는 차와 시판 가구를 추가한다. 길이는 모두 mm. 먼저 find_item으로 찾고, 있으면 check_fit으로 판정한다. 없으면 get_guide의 순서대로 웹에서 치수를 찾는다. 자료에서 직접 본 숫자만 쓰고 못 찾은 항목은 비운다. submit_item은 치수 표를 보여 주고 사용자가 등록에 동의한 뒤에만 부른다.',
+    instructions: '내차에실릴까: 가구가 차 트렁크에 실리는지 판정하고, 없는 차와 시판 가구를 추가한다. 길이는 모두 mm. 편하게 부른 이름은 정확한 차 세대와 가구 모델명으로 정하고, 여럿이면 묻는다. 먼저 find_item으로 찾고, 있으면 check_fit으로 판정한다. 없으면 get_guide의 순서대로 웹에서 치수를 찾는다. 자료에서 직접 본 숫자만 쓰고 못 찾은 항목은 비운다. submit_item은 치수 표를 보여 주고 사용자가 등록에 동의한 뒤에만 부른다.',
   });
   const read = { readOnlyHint: true, openWorldHint: false };
 
@@ -53,7 +55,7 @@ export function createServer(env) {
   }, async ({ kind }) => text(guides[kind]));
 
   s.registerTool('find_item', {
-    title: '차나 가구 찾기', description: '이미 있는 차나 가구를 이름으로 찾는다. 차는 아직 비어 있는 치수 항목도 알려 준다.', annotations: read,
+    title: '차나 가구 찾기', description: '이미 있는 차나 가구를 이름으로 찾는다. 편하게 부르는 이름이나 모델명으로 찾을 수 있다. 여럿이 나오면 사용자에게 어느 것인지 묻는다. 차는 아직 비어 있는 치수 항목도 알려 준다.', annotations: read,
     inputSchema: z.object({ kind: z.enum(['vehicles', 'furniture']), query: z.string().max(80).describe('예: 쏘렌토, 모델 Y') }),
   }, async ({ kind, query }) => {
     const hit = Items.find(kind === 'vehicles' ? vehicles : furniture, query);
@@ -62,17 +64,20 @@ export function createServer(env) {
   });
 
   s.registerTool('check_fit', {
-    title: '실리는지 판정하기', description: '가구가 차에 실리는지 2열을 세웠을 때와 접었을 때로 나눠 판정한다. 목록에 있으면 vehicleId를, 방금 찾은 차면 vehicle을 넣는다. 부품이 여럿이면 하나씩 따로 판정하며, 한꺼번에 싣는 배치는 계산하지 않는다.', annotations: read,
-    inputSchema: z.object({ vehicleId: z.string().optional(), vehicle: vehicle.optional(), parts: z.array(part).min(1).max(4), keepUpright: z.boolean().optional() }),
+    title: '실리는지 판정하기', description: '가구가 차에 실리는지 2열을 세웠을 때와 접었을 때로 나눠 판정한다. 목록에 있으면 vehicleId를, 방금 찾은 차면 vehicle을 넣는다. 가구는 목록에 있으면 furnitureId를, 없으면 parts를 넣는다. 부품이 여럿이면 하나씩 따로 판정하며, 한꺼번에 싣는 배치는 계산하지 않는다.', annotations: read,
+    inputSchema: z.object({ vehicleId: z.string().optional(), vehicle: vehicle.optional(), furnitureId: z.string().optional(), parts: z.array(part).min(1).max(8).optional(), keepUpright: z.boolean().optional() }),
   }, async a => {
     const rec = a.vehicle ? toRecord('vehicles', a.vehicle) : vehicles.find(v => v.id === a.vehicleId);
     if (!rec) return fail('vehicleId를 찾지 못했어요. find_item으로 id를 확인해 주세요.');
     const errors = a.vehicle ? Items.check('vehicles', rec, []) : []; if (errors.length) return fail('차 치수를 고쳐 주세요: ' + errors.join(', '));
-    const car = CarModel.complete(rec);
-    const results = a.parts.map(p => {
+    const item = a.furnitureId ? furniture.find(f => f.id === a.furnitureId) : null, parts = item ? item.parts : a.parts;
+    if (a.furnitureId && !item) return fail('furnitureId를 찾지 못했어요. find_item으로 id를 확인해 주세요.');
+    if (!parts) return fail('furnitureId나 parts 중 하나를 넣어 주세요.');
+    const upright = a.keepUpright ?? !!(item && item.keepUpright), car = CarModel.complete(rec);
+    const results = parts.map(p => {
       const out = { part: p.name || '전체' };
       for (const [mode, label] of [['up', '2열 세움'], ['folded', '2열 접음']]) {
-        const r = Fit.judge(car, [p.w, p.d, p.h], mode, { upright: !!a.keepUpright }), o = r.options[0], ok = o && o.pose;
+        const r = Fit.judge(car, [p.w, p.d, p.h], mode, { upright }), o = r.options[0], ok = o && o.pose;
         out[label] = { status: r.status, verdict: [VERDICT[r.status], WHY[r.reason]].filter(Boolean).join('. '), ...(ok ? { pose: `차 폭 방향에 가구 ${Fit.NAMES[o.axes[0]]}, 길이 방향에 ${Fit.NAMES[o.axes[1]]}, 위로 ${Fit.NAMES[o.axes[2]]}` } : {}) };
       }
       return out;

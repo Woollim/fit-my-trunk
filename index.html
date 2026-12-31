@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내차에실릴까</title>
+<meta name="claude:search" content="가구 치수를 넣으면 고른 차의 트렁크에 실리는지 알려 주는 3D 적재 시뮬레이터. 2열을 세웠을 때와 접었을 때를 나눠 판정하고, 넣는 방향과 가장 빠듯한 곳을 보여 준다. 차종을 고르거나 없는 차를 찾아 추가할 수 있다. 파란 화면에 차 단면과 노란 가구 상자가 나온다. 트렁크 테트리스, 짐 싣기 계산기.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><b id="brand">내차에실릴까</b><span>중고 가구, 용달 부르기 전에</span></header>
+<div class="app">
+<form class="panel" id="form" autocomplete="off">
+  <section>
+    <h2>내 차</h2>
+    <button type="button" id="carBtn" aria-expanded="false" aria-controls="carBox"><span id="carName">불러오는 중</span><small id="carTrust"></small></button>
+    <div id="carBox" hidden>
+      <input id="carQ" type="search" placeholder="차 이름 (예: 쏘렌토, 모델 Y)" aria-label="차 이름 검색">
+      <div id="carList"></div>
+      <div id="carAdd" hidden></div>
+    </div>
+  </section>
+  <section>
+    <h2>실을 가구</h2>
+    <label class="full">예시 치수로 시작하기<select id="preset"></select></label>
+    <div id="partTabs" class="chips"></div>
+    <div class="dims">
+      <label>가로<span class="cm"><input id="inW" type="number" inputmode="decimal" min="1" max="400" step="0.1"></span></label>
+      <label>세로(깊이)<span class="cm"><input id="inD" type="number" inputmode="decimal" min="1" max="400" step="0.1"></span></label>
+      <label>높이<span class="cm"><input id="inH" type="number" inputmode="decimal" min="1" max="400" step="0.1"></span></label>
+    </div>
+    <label class="check"><input id="upright" type="checkbox"> 눕히면 안 돼요 (냉장고, 세탁기)</label>
+    <details><summary>분리한 부품, 눌리는 가구, 이름으로 찾기</summary>
+      <button type="button" id="partAdd">분리한 부품 추가</button>
+      <p class="hint">다리나 상판을 떼어 내면 부품마다 따로 판정합니다. 여러 개를 한꺼번에 싣는 배치는 아직 계산하지 않습니다.</p>
+      <label class="full">눌리는 여유<span class="cm"><input id="soft" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="0"></span></label>
+      <p class="hint">쿠션처럼 눌리는 만큼 가구를 작게 봅니다.</p>
+      <label class="full">가구 이름<input id="furnQ" type="text" placeholder="브랜드와 제품명"></label>
+      <div class="row"><button type="button" id="furnFind">AI로 치수 찾기</button><button type="button" id="furnOther">다른 AI로 찾기</button></div>
+      <div id="furnMsg" role="status"></div>
+    </details>
+  </section>
+</form>
+<main>
+  <section class="stage">
+    <div class="verdict" aria-live="polite"><h1 id="title">계산하고 있어요</h1><p id="why"></p></div>
+    <div id="modes" role="group" aria-label="2열 상태"></div>
+    <div id="view" role="img" aria-label="차 단면과 가구를 보여 주는 3D 화면. 끌어서 돌려 볼 수 있습니다."></div>
+    <div class="ctl">
+      <button type="button" id="play">재생</button>
+      <div class="time"><svg id="gap" aria-hidden="true"></svg><input id="time" type="range" min="0" max="1000" value="1000" aria-label="싣는 과정"></div>
+      <div id="cams" class="chips" role="group" aria-label="보는 방향"></div>
+    </div>
+    <p class="cap" id="cap"></p>
+  </section>
+  <section class="out" id="out"></section>
+</main>
+</div>
+<section class="data"><div class="in">
+  <h2 id="dataH">이 차의 치수</h2>
+  <p>추정이라고 적힌 값은 같은 차급의 평균에 가까운 짐작입니다. 줄자로 잰 값을 넣으면 바로 다시 계산하고 이 기기에 저장합니다.</p>
+  <div id="dimRows"></div>
+  <div class="row"><button type="button" id="dimReset">잰 값 지우기</button><button type="button" id="carExport">차 데이터 내보내기</button><button type="button" id="furnExport">가구 데이터 내보내기</button></div>
+  <div id="expMsg" role="status"></div>
+</div></section>
+<section class="how"><div class="in">
+  <h2>이렇게 판정해요</h2>
+  <ul>
+    <li><b>들어가요</b>는 차 치수를 오차만큼 작게, 가구를 1cm 크게 잡아도 넣는 길이 있을 때입니다.</li>
+    <li><b>빠듯해요</b>는 오차가 유리한 쪽일 때만 들어가는 경우입니다. 실어 보기 전에 재 보세요.</li>
+    <li><b>안 들어가요</b>는 입구보다 크거나, 차 안보다 길거나, 한 변을 10cm 줄여도 자리가 없을 때입니다.</li>
+    <li><b>방법을 못 찾았어요</b>는 계산으로 길을 찾지 못한 경우로, 불가능하다는 증명은 아닙니다.</li>
+  </ul>
+  <p>가구는 딱딱한 상자로 봅니다. 앞뒤로 기울이기, 비스듬히 세우기, 수평으로 틀기까지 계산하고, 이 셋을 섞은 동작과 뒷문으로 넣는 방법, 트렁크를 연 채 싣는 방법은 계산하지 않습니다. 앞좌석은 평소 위치이고, 차 외형은 차급별 단순 모형입니다.</p>
+</div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="carmodel.js"></script><script src="fit.js"></script><script src="view.js"></script><script src="finder.js"></script><script src="app.js"></script>
+</body></html>

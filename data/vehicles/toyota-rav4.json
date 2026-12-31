@@ -1,0 +1,31 @@
+{
+  "id": "toyota-rav4",
+  "maker": "토요타",
+  "model": "RAV4",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "라브4"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 865,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias"
+    }
+  }
+}

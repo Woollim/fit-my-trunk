@@ -1,0 +1,31 @@
+{
+  "id": "kia-mohave",
+  "maker": "기아",
+  "model": "모하비",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "mohave"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1200,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/chjh19802002/80211981326"
+    },
+    "ceilingHeight": {
+      "value": 900,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/chjh19802002/80211981326"
+    },
+    "lengthUp": {
+      "value": 1150,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/chjh19802002/80211981326"
+    }
+  }
+}

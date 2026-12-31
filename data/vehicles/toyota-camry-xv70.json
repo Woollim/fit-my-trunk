@@ -1,0 +1,37 @@
+{
+  "id": "toyota-camry-xv70",
+  "maker": "토요타",
+  "model": "캠리",
+  "generation": "XV70",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "camry"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/camry/2019/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 530,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/camry/2019/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 160,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/camry/2019/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 880,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/camry/2019/estandar/mediciones-propias/detalle"
+    }
+  }
+}

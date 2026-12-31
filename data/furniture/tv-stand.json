@@ -1,0 +1,14 @@
+{
+  "id": "tv-stand",
+  "name": "TV장",
+  "source": "example",
+  "keepUpright": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1600,
+      "d": 400,
+      "h": 450
+    }
+  ]
+}

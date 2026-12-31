@@ -1,0 +1,29 @@
+{
+  "id": "volvo-xc60",
+  "maker": "볼보",
+  "model": "XC60",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/xc60/2017/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 760,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/xc60/2017/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/xc60/2017/estandar/mediciones-propias/detalle"
+    }
+  }
+}

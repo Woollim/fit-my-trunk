@@ -1,0 +1,23 @@
+{
+  "id": "hyundai-casper-g1",
+  "maker": "현대",
+  "model": "캐스퍼",
+  "generation": "1세대",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "ceilingHeight": {
+      "value": 950,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1343"
+    },
+    "lengthUp": {
+      "value": 500,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1343"
+    }
+  }
+}

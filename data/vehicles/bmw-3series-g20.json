@@ -1,0 +1,23 @@
+{
+  "id": "bmw-3series-g20",
+  "maker": "BMW",
+  "model": "3시리즈",
+  "generation": "G20",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 990,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
+    }
+  }
+}

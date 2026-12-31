@@ -1,0 +1,31 @@
+{
+  "id": "kia-seltos-g1",
+  "maker": "기아",
+  "model": "셀토스",
+  "generation": "1세대",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "seltos"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1040,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1468"
+    },
+    "ceilingHeight": {
+      "value": 730,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1468"
+    },
+    "lengthUp": {
+      "value": 835,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1468"
+    }
+  }
+}

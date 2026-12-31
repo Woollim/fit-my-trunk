@@ -1,0 +1,43 @@
+{
+  "id": "hyundai-ioniq5",
+  "maker": "현대",
+  "model": "아이오닉 5",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "ioniq 5"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1138"
+    },
+    "ceilingHeight": {
+      "value": 738,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1138"
+    },
+    "sillAboveFloor": {
+      "value": 30,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6502-hyundai-ioniq-5-84-kwh-uniq-2wd/hyundai-ioniq-5-84-kwh-uniq-2wd.pdf"
+    },
+    "sillAboveGround": {
+      "value": 755,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://carwiki.de/hyundai-ioniq-5-kofferraumvolumen/"
+    },
+    "lengthUp": {
+      "value": 973,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1138"
+    }
+  }
+}

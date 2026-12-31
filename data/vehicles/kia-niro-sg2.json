@@ -1,0 +1,55 @@
+{
+  "id": "kia-niro-sg2",
+  "maker": "기아",
+  "model": "니로",
+  "generation": "SG2 (2022~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "niro"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/print/pdf/node/6797"
+    },
+    "openingWidth": {
+      "value": 1053,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/print/pdf/node/6797"
+    },
+    "openingHeight": {
+      "value": 660,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/print/pdf/node/6797"
+    },
+    "sillAboveFloor": {
+      "value": 148,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://ridc.org.uk/print/pdf/node/6797"
+    },
+    "sillAboveGround": {
+      "value": 735,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/print/pdf/node/6797"
+    },
+    "lengthUp": {
+      "value": 825,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/print/pdf/node/6797"
+    },
+    "lengthFolded": {
+      "value": 1660,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://ridc.org.uk/print/pdf/node/6797"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "renault-sm6",
+  "maker": "르노코리아",
+  "model": "SM6",
+  "generation": "",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1013"
+    },
+    "ceilingHeight": {
+      "value": 490,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1013"
+    },
+    "lengthUp": {
+      "value": 1200,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1013"
+    }
+  }
+}

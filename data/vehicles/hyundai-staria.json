@@ -1,0 +1,30 @@
+{
+  "id": "hyundai-staria",
+  "maker": "현대",
+  "model": "스타리아",
+  "generation": "",
+  "bodyType": "van",
+  "foldType": "full",
+  "aliases": [],
+  "note": "접은 상태는 3열을 접고 2열을 앞으로 민 길이로 추정했어요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1224,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/boxriot1/223907724374"
+    },
+    "ceilingHeight": {
+      "value": 1281,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/boxriot1/223907724374"
+    },
+    "lengthUp": {
+      "value": 1360,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/boxriot1/223907724374"
+    }
+  }
+}

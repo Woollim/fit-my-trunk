@@ -1,0 +1,41 @@
+{
+  "id": "kia-ev9",
+  "maker": "기아",
+  "model": "EV9",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2004"
+    },
+    "ceilingHeight": {
+      "value": 740,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2004"
+    },
+    "openingWidth": {
+      "value": 1060,
+      "tol": 30,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2004"
+    },
+    "lengthUp": {
+      "value": 1170,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2004"
+    },
+    "lengthFolded": {
+      "value": 1870,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2004"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "bmw-x5-g05",
+  "maker": "BMW",
+  "model": "X5",
+  "generation": "G05",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x5/2019/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 800,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x5/2019/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1040,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x5/2019/estandar/mediciones-propias/detalle"
+    }
+  }
+}

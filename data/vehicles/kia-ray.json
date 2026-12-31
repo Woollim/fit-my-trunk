@@ -1,0 +1,53 @@
+{
+  "id": "kia-ray",
+  "maker": "기아",
+  "model": "레이",
+  "generation": "",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "ray"
+  ],
+  "note": "2열을 맨 뒤로 민 상태의 깊이예요. 앞으로 밀면 더 길어집니다.",
+  "dims": {
+    "floorWidth": {
+      "value": 990,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1924"
+    },
+    "ceilingHeight": {
+      "value": 940,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1924"
+    },
+    "openingWidth": {
+      "value": 1140,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1924"
+    },
+    "sillAboveFloor": {
+      "value": 20,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "rake": {
+      "value": 40,
+      "tol": 30,
+      "source": "estimated"
+    },
+    "lengthUp": {
+      "value": 370,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1924"
+    },
+    "lengthFolded": {
+      "value": 1250,
+      "tol": 150,
+      "source": "estimated"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "tv-65",
+  "name": "65인치 TV",
+  "source": "example",
+  "keepUpright": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1450,
+      "d": 60,
+      "h": 840
+    }
+  ]
+}

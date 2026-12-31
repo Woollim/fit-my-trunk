@@ -1,0 +1,38 @@
+{
+  "id": "kia-sorento-mq4",
+  "maker": "기아",
+  "model": "쏘렌토",
+  "generation": "MQ4 (2020~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "sorento",
+    "소렌토"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1080,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/838"
+    },
+    "ceilingHeight": {
+      "value": 760,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/838"
+    },
+    "sillAboveGround": {
+      "value": 790,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sorento/2024/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/838"
+    }
+  }
+}

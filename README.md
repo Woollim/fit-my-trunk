@@ -1,3 +1,20 @@
 # 내차에실릴까 (Fit My Trunk)
 
 가구가 내 차 트렁크에 들어가는지 미리 시뮬레이션해 보는 웹 서비스
+
+## 실행
+
+```bash
+node build-data.js          # 데이터를 검사하고 묶는다. 처음 한 번, 그리고 데이터를 바꿀 때마다
+python3 -m http.server 8000 # http://localhost:8000
+```
+
+## 파일
+
+- `index.html`, `style.css`, `app.js`: 화면. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`
+- `fit.js`: 판정(화면과 무관), `view.js`: 3D, `carmodel.js`: 차급 기본값과 검사, `finder.js`: AI로 치수 찾기
+- `data/vehicles/*.json`, `data/furniture/*.json`: 한 건에 파일 하나. 단위는 mm
+
+기록에는 출처가 있는 값만 넣는다. 빠진 값은 `carmodel.js`가 추정으로 채운다.
+
+차 치수 대부분은 공개 모음([Listen-drim/trunk-fit](https://github.com/Listen-drim/trunk-fit))이 정리한 실측값이고, 원 출처 주소를 옮겨 적었다. 공개 서비스 전에 RiDC, km77 등의 이용 조건을 확인해야 한다.

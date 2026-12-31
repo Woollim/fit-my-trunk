@@ -1,0 +1,31 @@
+{
+  "id": "kia-sportage-ql",
+  "maker": "기아",
+  "model": "스포티지",
+  "generation": "QL (2015~2021)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "sportage"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1030,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/612"
+    },
+    "ceilingHeight": {
+      "value": 730,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/612"
+    },
+    "lengthUp": {
+      "value": 850,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/612"
+    }
+  }
+}

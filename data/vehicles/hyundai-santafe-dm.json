@@ -1,0 +1,32 @@
+{
+  "id": "hyundai-santafe-dm",
+  "maker": "현대",
+  "model": "싼타페",
+  "generation": "DM (2012~2018)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "santa fe",
+    "산타페"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1120,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/santa-fe/2013/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 743,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/santa-fe/2013/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/santa-fe/2013/estandar/mediciones-propias/detalle"
+    }
+  }
+}

@@ -40,5 +40,13 @@
         "source": "official"
       }
     ]
+  },
+  "shape": {
+    "type": "armchair",
+    "bent": true,
+    "color": "#b9b0a4",
+    "finish": "fabric",
+    "legColor": "#e2c48f",
+    "source": "photo"
   }
 }

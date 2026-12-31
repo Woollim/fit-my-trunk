@@ -23,4 +23,4 @@ python3 -m http.server 8000 # http://localhost:8000
 
 기록에는 출처가 있는 값만 넣는다. 빠진 값은 `carmodel.js`가 추정으로 채운다.
 
-차 치수 대부분은 공개 모음([Listen-drim/trunk-fit](https://github.com/Listen-drim/trunk-fit))이 정리한 실측값이고, 원 출처 주소를 옮겨 적었다. 공개 서비스 전에 RiDC, km77 등의 이용 조건을 확인해야 한다.
+차 치수 대부분은 공개 모음([Listen-drim/trunk-fit](https://github.com/Listen-drim/trunk-fit))이 정리한 실측값이고, 원 출처 주소를 옮겨 적었다. RiDC는 동의 없는 복제를 [약관](https://www.ridc.org.uk/terms-and-conditions)으로 금지하므로, 동의를 받거나 그 값을 빼기 전에는 저장소를 공개하지 않는다. km77 등 다른 출처의 조건도 확인해야 한다.

@@ -4,7 +4,7 @@ import '../../carmodel.js';
 import '../../fit.js';
 import '../../items.js';
 import { vehicles, furniture, guides } from './generated.js';
-import { toRecord, merge, sameItem, describe } from './record.js';
+import { toRecord, evidence, merge, sameItem, describe } from './record.js';
 import { configured, openItemPr, UserError } from './github.js';
 const { CarModel, Fit, Items } = globalThis;
 
@@ -12,11 +12,14 @@ const text = o => ({ content: [{ type: 'text', text: typeof o === 'string' ? o :
 const fail = m => ({ ...text(m), isError: true });
 const DIM_KEYS = Object.keys(CarModel.DIMS);
 
+const QUOTE = z.string().trim().min(2).max(200);
+
 const dim = z.object({
   value: z.number().describe('mm'),
   tol: z.number().min(0).max(300).optional().describe('오차 ±mm. 비우면 20'),
   source: z.enum(['official', 'measured', 'user']).describe('official 제조사, measured 제3자 실측, user 사용자가 직접 잰 값. 추정값은 넣지 않는다'),
   url: z.string().optional().describe('그 숫자가 있는 https 페이지. official과 measured는 필수'),
+  quote: QUOTE.optional().describe('증적. 자료에 적힌 문구를 단위까지 그대로. 예: Boot width 104cm. 직접 잰 값이면 어떻게 쟀는지. 등록할 때 필수'),
 });
 const vehicle = z.object({
   id: z.string().describe('영문 소문자, 숫자, 하이픈. 제조사-모델-세대. 예: kia-sorento-mq4'),
@@ -30,6 +33,8 @@ const part = z.object({ name: z.string().optional(), w: z.number().positive().ma
 const furn = z.object({
   id: z.string().describe('영문 소문자, 숫자, 하이픈. 브랜드-제품'), name: z.string(), brand: z.string(),
   url: z.string().describe('치수가 적힌 https 제품 페이지'),
+  quote: QUOTE.describe('증적. 자료에 적힌 치수 문구를 단위까지 그대로. 예: W1200 x D600 x H720mm'),
+  imageUrl: z.string().optional().describe('치수가 그림에만 있을 때 그 이미지의 https 주소'),
   keepUpright: z.boolean().optional().describe('눕히면 안 되면 true'), detachable: z.boolean().optional(),
   parts: z.array(part).min(1).max(8),
 }).describe('시판 가구 기록');
@@ -76,13 +81,14 @@ export function createServer(env) {
   });
 
   s.registerTool('submit_item', {
-    title: '새 차나 가구 등록 신청', description: '차나 시판 가구 한 건을 GitHub PR로 올린다. 이미 있는 id면 넣은 값만 고치는 PR이 된다. 치수 표를 보여 주고 다른 사람에게 공개될 수 있다고 알린 뒤, 사용자가 동의했을 때만 부른다. 판매자 정보나 중고 거래 글 주소는 넣지 않는다.',
+    title: '새 차나 가구 등록 신청', description: '차나 시판 가구 한 건을 증적과 함께 GitHub PR로 올린다. 차와 가구가 여럿이면 한 건씩 따로 부른다. 이미 있는 id면 넣은 값만 고치는 PR이 된다. 치수 표를 보여 주고 다른 사람에게 공개될 수 있다고 알린 뒤, 사용자가 동의했을 때만 부른다. 판매자 정보나 중고 거래 글 주소는 넣지 않는다.',
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     inputSchema: z.object({ kind: z.enum(['vehicles', 'furniture']), vehicle: vehicle.optional(), furniture: furn.optional(), userApproved: z.literal(true).describe('사용자가 이 내용의 등록에 동의했을 때만 true') }),
   }, async ({ kind, ...a }) => {
     const input = kind === 'vehicles' ? a.vehicle : a.furniture;
     if (!input) return fail(kind === 'vehicles' ? 'vehicle에 차 기록을 넣어 주세요.' : 'furniture에 가구 기록을 넣어 주세요.');
     const next = toRecord(kind, input), errors = Items.check(kind, next, kind === 'vehicles' ? vehicles : furniture);
+    const proof = evidence(kind, input); errors.push(...proof.errors);
     if (errors.length) return fail('등록하지 않았어요. 고칠 점: ' + errors.join(', ') + '. 숫자를 짐작해서 맞추지 말고 출처를 다시 확인해 주세요. 범위를 벗어났다면 단위가 mm인지 보세요.');
     if (!configured(env)) return fail('등록 기능이 아직 켜지지 않았어요. 등록되지 않았다고 사용자에게 알려 주세요.');
     if (env.SUBMIT_LIMIT && !(await env.SUBMIT_LIMIT.limit({ key: 'submit' })).success) return fail('제출이 몰려 있어요. 1분 뒤에 다시 해 주세요.');
@@ -91,7 +97,7 @@ export function createServer(env) {
         if (old && !sameItem(kind, old, next)) throw new UserError(`${next.id}는 이미 다른 항목이 쓰고 있어요. 세대나 제품명을 넣어 id를 바꿔 주세요.`);
         const rec = merge(kind, old, next), bad = Items.check(kind, rec, []);
         if (bad.length) throw new UserError('기존 값과 합치면 맞지 않아요: ' + bad.join(', '));
-        return old && JSON.stringify(old) === JSON.stringify(rec) ? null : describe(kind, old, rec);
+        return old && JSON.stringify(old) === JSON.stringify(rec) ? null : describe(kind, old, rec, proof);
       });
       if (r.same) return text('이미 같은 값이 등록돼 있어서 PR을 만들지 않았어요.');
       return text(r.commented ? `같은 항목의 PR이 열려 있어 거기에 의견으로 남겼어요: ${r.url}` : `PR을 올렸어요. 저장소 주인이 확인하고 합치면 목록에 나타나요: ${r.url}`);

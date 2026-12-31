@@ -56,5 +56,5 @@ function find(list, q) {
   const words = String(q).split(/\s+/).map(norm).filter(Boolean); if (!words.length) return [];
   return list.filter(o => { const hay = [o.id, o.maker, o.model, o.generation, o.name, o.brand, ...(o.aliases || [])].map(norm).join(' ') + ' ' + norm((o.maker || o.brand || '') + (o.model || o.name || '')); return words.every(w => hay.includes(w)); });
 }
-g.Items = { check, find, nameKey };
+g.Items = { check, badUrl, find, nameKey };
 })(typeof window === 'undefined' ? globalThis : window);

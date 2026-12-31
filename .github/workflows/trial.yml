@@ -1,8 +1,6 @@
 name: AI 검증 시험
 on:
   workflow_dispatch:
-  pull_request: # 임시: 합치기 전에 지운다
-    paths: [verify/**, .github/workflows/trial.yml]
 permissions: { contents: read, copilot-requests: write }
 jobs:
   trial:

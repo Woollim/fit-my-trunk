@@ -83,5 +83,5 @@ jobs:
         with: { name: verdict }
       - env:
           GH_TOKEN: ${{ github.token }}
-          AUTO_MERGE: ${{ vars.AUTO_MERGE || 'false' }} # 시험(verify/trial.js)을 통과하면 기본값을 true로 바꾼다
+          AUTO_MERGE: ${{ vars.AUTO_MERGE || 'true' }} # 끄려면 저장소 변수 AUTO_MERGE를 false로 둔다
         run: node verify/report.js

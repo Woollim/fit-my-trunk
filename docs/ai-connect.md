@@ -67,7 +67,7 @@
 
 | 변수 | 기본값 | 뜻 |
 | --- | --- | --- |
-| `AUTO_MERGE` | 꺼짐 | `true`면 자동으로 합치고, `false`면 바로 끈다 |
+| `AUTO_MERGE` | `true` | `true`면 자동으로 합치고, `false`면 바로 끈다 |
 | `VERIFY_AI` | `copilot` | `claude`로 바꾸면 Claude를 쓴다 |
 | `VERIFY_MODEL` | AI별 기본 모델 | 모델 이름 |
 | `VERIFY_DAILY_MAX` | `20` | 하루에 AI로 검증할 횟수. 넘으면 확인 필요로 둔다 |

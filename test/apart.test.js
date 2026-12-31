@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis; // finder.js는 브라우저 파일이다
-require('../carmodel.js'); require('../items.js'); require('../fit.js'); require('../finder.js');
+require('../carmodel.js'); require('../shape.js'); require('../items.js'); require('../fit.js'); require('../finder.js');
 const U = 'https://example.com/a', part = (o = {}) => ({ name: '다리', w: 50, d: 50, h: 700, source: 'official', ...o });
 const item = apart => ({ id: 'b-1', name: '책상', brand: '브랜드', model: 'M1', url: U, source: 'official', keepUpright: false, detachable: !!apart, parts: [{ name: '', w: 1200, d: 600, h: 720 }], ...(apart && { apart }) });
 const errors = a => Items.check('furniture', item(a), []);

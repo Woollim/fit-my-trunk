@@ -1,7 +1,7 @@
 // data/vehicles/*.json, data/furniture/*.json (한 건에 파일 하나)을 검사하고 묶는다: node build-data.js
 // 화면이 읽는 data/*.json과 worker가 읽는 worker/src/generated.js를 만든다. 둘 다 저장소에는 넣지 않는다.
 const fs = require('fs'), path = require('path');
-require('./carmodel.js'); require('./items.js');
+require('./carmodel.js'); require('./shape.js'); require('./items.js');
 const all = {};
 for (const kind of ['vehicles', 'furniture']) {
   const dir = path.join(__dirname, 'data', kind), rows = [];

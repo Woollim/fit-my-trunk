@@ -79,13 +79,22 @@ g.View = function (host) {
     if (!car) return; const p = car.plan, xB = Math.min((S.folded ? S.L : V.seatModes[1].floorLength.value) * M + g.CarBody.LIP + .30, p.f - .75), open = preset === 'back' || preset === 'car' || preset === 'front';
     car.setCut(open ? null : xB, p.G + .015, preset === 'top'); ren.shadowMap.needsUpdate = true;
   }
+  function rim(x, y, z, color) { // 상자의 열두 모서리. 선은 늘 1픽셀이라 흰 가구에서 안 보여 가는 막대로 그린다
+    const P = [], I = [], e = .0028, s = [x / 2, y / 2, z / 2], F = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]];
+    for (let a = 0; a < 3; a++) for (const u of [-1, 1]) for (const v of [-1, 1]) { const b = (a + 1) % 3, c = (a + 2) % 3, k = P.length / 3; for (let i = 0; i < 8; i++) { const p = []; p[a] = (i & 1 ? 1 : -1) * (s[a] + e); p[b] = u * s[b] + (i & 2 ? e : -e); p[c] = v * s[c] + (i & 4 ? e : -e); P.push(...p); } for (const f of F) I.push(k + f[0], k + f[1], k + f[2], k + f[0], k + f[2], k + f[3]); }
+    const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setIndex(I); return new T.Mesh(q, new T.MeshBasicMaterial({ color: new T.Color(color).convertSRGBToLinear(), side: T.DoubleSide, toneMapped: false }));
+  }
+  let look = null; // { shape, apart }. 있으면 상자 대신 실제 모양으로 그린다
   function makeBox(l, h, w, color, info) { // 짐 하나. 크기는 mm, 가운데가 원점. info: { part 원본 부품, axes 좌우/앞뒤/위가 부품의 w(0), d(1), h(2) 중 무엇인지, index 같은 부품 중 몇 번째 }
-    const q = new T.Group(), m = new T.Mesh(pad(l * M, h * M, w * M, Math.min(.012, h * M / 3, w * M / 3, l * M / 3)), new T.MeshStandardMaterial({ color: new T.Color(color).convertSRGBToLinear(), roughness: .55, envMapIntensity: .55 })); m.castShadow = m.receiveShadow = true;
-    q.add(m, new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(l * M, h * M, w * M)), new T.LineBasicMaterial({ color: 0x3a2c00, transparent: true, opacity: .7 }))); return q;
+    const q = new T.Group(), real = look && look.shape && info.part && g.FurnModel;
+    if (real) q.add(g.FurnModel.oriented(T, { shape: look.shape, part: look.apart ? info.part : null, index: info.index }, { l, h, w, axes: info.axes }));
+    else { const m = new T.Mesh(pad(l * M, h * M, w * M, Math.min(.012, h * M / 3, w * M / 3, l * M / 3)), new T.MeshStandardMaterial({ color: new T.Color(color).convertSRGBToLinear(), roughness: .55, envMapIntensity: .55 })); m.castShadow = m.receiveShadow = true; q.add(m); }
+    if (real) q.add(rim(l * M, h * M, w * M, color)); // 판정에 쓴 바깥 치수
+    else q.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(l * M, h * M, w * M)), new T.LineBasicMaterial({ color: 0x3a2c00, transparent: true, opacity: .7 }))); return q;
   }
   // x.part는 고른 부품(조립한 가구면 그 바깥 크기). 나머지는 분해한 부품을 그릴 때만 준다. color는 고른 부품의 색, pieces는 함께 싣는 덩어리 속 부품들, rest는 바닥에 남겨 두는 무더기들(저마다 { box, pieces })
   function setBox(o, p, x) {
-    if (box) { free(box); box = null; } bits = []; tail = side = 0;
+    if (box) { g.FurnModel && g.FurnModel.dispose(box); free(box); box = null; } look = x || null; bits = []; tail = side = 0;
     opt = o; pose = p; if (!o) return; x = x || {}; box = new T.Group(); scene.add(box);
     const gx = -o.l / 2 - 300, ground = -car.plan.G / M, turn = v => [v[o.axes[1]], v[o.axes[2]], v[o.axes[0]]]; // 덩어리의 가로/세로/높이를 차의 앞뒤/위/좌우로
     if (pose && x.pieces) tail = (o.l + 330) * M; // 차 뒤 바닥에 둔 부품이 닿는 곳

@@ -3,7 +3,7 @@
 (function (g) {
 const FIELDS = {
   vehicles: ['id', 'maker', 'model', 'generation', 'bodyType', 'foldType', 'aliases', 'note', 'dims', 'body', 'look'],
-  furniture: ['id', 'name', 'brand', 'model', 'aliases', 'url', 'source', 'keepUpright', 'detachable', 'parts', 'apart'],
+  furniture: ['id', 'name', 'brand', 'model', 'aliases', 'url', 'source', 'keepUpright', 'detachable', 'parts', 'apart', 'shape'],
 };
 // 3D 모양에만 쓰는 값. 판정에는 쓰지 않는다. 숫자는 [최소, 최대]다
 const LOOK = { front: ['slim', 'bar', 'round', 'vertical'], grille: ['none', 'slot', 'wide', 'crest', 'kidney'], rear: ['wide', 'bar', 'c', 'tall'], roof: ['glass'], box: [true], clad: [true], fastback: [true], cowl: [0.8, 1.6], wheel: [0.25, 0.45] };
@@ -52,6 +52,7 @@ function check(kind, o, others) {
     e.push(...CarModel.checkFurniture(o));
     if (Array.isArray(o.parts) && (o.parts.length > 8 || o.parts.some(p => !p || badText(p.name || '', 20)))) e.push('부품 이름이나 개수');
     const why = badUrl(o.url || ''); if (why) e.push('url ' + why);
+    if (o.shape !== undefined) e.push(...Shape.check(o.shape));
     const a = o.apart;
     if (a && typeof a === 'object' && Array.isArray(a.parts)) { // 저장소에는 자료에서 본 분해 정보만 받는다. 추정과 직접 잰 값은 화면에서만 쓴다
       const only = (x, keys, at) => { for (const k in x) if (!keys.includes(k)) e.push(`모르는 항목 ${at}.${k}`); }, seen = s => ['official', 'measured'].includes(s), list = a.parts.filter(p => p && typeof p === 'object');

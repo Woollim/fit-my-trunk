@@ -104,11 +104,11 @@ function draw(reset) {
   $('warns').innerHTML = warn.map(t => `<p>${t}</p>`).join('');
 
   $('play').disabled = $('time').disabled = !ok;
-  const parts = off ? drawn(pile) : { part: list()[st.part] };
-  $('cap').textContent = (ok ? `노란 테두리가 트렁크 입구예요. ${pile ? '재생하면 먼저 넣을 것부터 하나씩 실어요.' : '끌어서 돌려 볼 수 있어요.'}` : '들어가지 않아 입구 앞에 세워 두었어요.') + (parts && parts.rest && parts.rest.length ? ' 나머지 부품은 옆 바닥에 두었어요.' : '');
+  const parts = off ? drawn(pile) : { part: list()[st.part] }, shape = looks();
+  $('cap').textContent = (ok ? `노란 테두리가 트렁크 입구예요. ${pile ? '재생하면 먼저 넣을 것부터 하나씩 실어요.' : '끌어서 돌려 볼 수 있어요.'}` : '들어가지 않아 입구 앞에 세워 두었어요.') + (parts && parts.rest && parts.rest.length ? ' 나머지 부품은 옆 바닥에 두었어요.' : '') + (shape.guessed ? ' 가구 모양은 추정이에요.' : '');
   legend();
   if (view) {
-    view.show(v, sp, o, o.pose, parts);
+    view.show(v, sp, o, o.pose, { ...parts, shape, apart: off });
     const where = { openW: [0, sp.sill, sp.openW / 2], floorW: [sp.L0 / 2, 0, sp.floorW / 2], passW: [sp.L0, sp.step, sp.floorW / 2], openH: [sp.rake, sp.sill + sp.oh, 0], height: [sp.folded ? sp.L0 : sp.L0 * .6, sp.folded ? sp.step + sp.passH : sp.H, 0], length: [sp.L, sp.step + 250, 0] };
     view.tag(0, vague ? '' : `${short(show.label)} ${amount(show.gap)}`, where[show.id], show.gap < 30); view.tag(1, '');
   }
@@ -137,6 +137,8 @@ function draw(reset) {
 }
 function josa(s, topic) { const c = (s.replace(/\(.*\)/, '').charCodeAt(s.replace(/\(.*\)/, '').length - 1) - 0xac00) % 28; return s + (topic ? (c ? '으로' : '로') : (c ? '이' : '가')); }
 
+// ---- 가구의 생김새. 기록에 없으면 이름과 크기로 짐작한다
+function looks() { const f = st.furn || {}, same = furniture.find(x => x.id === f.id), p = st.parts[st.form === 'whole' ? st.part : 0] || st.parts[0]; return Shape.of({ ...f, name: [f.name, st.parts.length > 1 && p.name].filter(Boolean).join(' '), shape: f.shape || (same && same.shape) }, [p.w, p.d, p.h]); }
 // ---- 분해한 부품 그리기
 const COLORS = ['#ffb800', '#3fbf7f', '#a987ff', '#ff86c0', '#58d0f5', '#ff8a3d', '#d9e36a', '#c98f5a', '#f4f1e6', '#8fa3b8', '#0f9d9d', '#c2508f'];
 const paint = (r, L) => r.pieces.map(q => ({ ...q, source: L[q.part], color: COLORS[(L[q.part].id === undefined ? q.part : L[q.part].id) % 12] }));
@@ -336,7 +338,7 @@ $('dimRows').onchange = e => { const k = e.target.dataset.k; if (!k) return; con
 $('dimReset').onclick = () => { delete own[rec().id]; store.set('own', own); carUI(); run(true); };
 $('carExport').onclick = () => { const c = rec(), { origin, ...x } = c; exportJson({ ...x, dims: { ...c.dims, ...own[c.id] } }, '차'); };
 const solid = a => a && [a, ...a.parts].every(x => ['official', 'measured'].includes(x.source)); // 추정이나 직접 넣은 분해 정보는 내보내지 않는다
-$('furnExport').onclick = () => { const f = st.furn || {}; exportJson({ id: f.id || 'item-' + Date.now().toString(36), name: f.name || '가구', ...Object.fromEntries(['brand', 'model', 'aliases', 'url'].filter(k => f[k] && f[k].length).map(k => [k, f[k]])), source: f.edited ? 'user' : f.source || 'user', keepUpright: st.upright, ...(solid(st.apart) ? { detachable: true, apart: st.apart } : { detachable: false }), parts: st.parts }, '가구'); };
+$('furnExport').onclick = () => { const f = st.furn || {}; exportJson({ id: f.id || 'item-' + Date.now().toString(36), name: f.name || '가구', ...Object.fromEntries(['brand', 'model', 'aliases', 'url'].filter(k => f[k] && f[k].length).map(k => [k, f[k]])), source: f.edited ? 'user' : f.source || 'user', keepUpright: st.upright, ...(solid(st.apart) ? { detachable: true, apart: st.apart } : { detachable: false }), parts: st.parts, ...(f.shape && { shape: f.shape }) }, '가구'); };
 $('cams').innerHTML = [['iso', '비스듬히'], ['car', '차 전체'], ['side', '옆'], ['back', '뒤'], ['top', '위']].map(([k, n]) => `<button type="button" data-c="${k}" aria-pressed="${k === 'iso'}">${n}</button>`).join('');
 $('zoom').onclick = e => { const b = e.target.closest('[data-z]'); if (b && view) view.zoom(+b.dataset.z); };
 $('cams').onclick = e => { const b = e.target.closest('button'); if (!b || !view) return; for (const x of $('cams').querySelectorAll('[data-c]')) x.setAttribute('aria-pressed', x === b); view.camera(b.dataset.c); };

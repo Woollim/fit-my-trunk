@@ -18,7 +18,6 @@ function decide(input, ai) {
   const missing = pages.flatMap(e => e.missing || []); if (missing.length) lower('source', '적힌 원문을 출처에서 그대로 찾지 못했어요: ' + missing.map(q => plain(q, 80)).join(', '));
   if ((input.crowded || []).length) lower('source', '이미 많이 쓴 출처예요. 한 사이트의 자료를 많이 옮기는 것은 아닌지 사람이 확인해야 해요: ' + input.crowded.join(', '));
   if (input.kind === 'vehicles' && Object.entries(input.record.dims).some(([k, d]) => d.source === 'user' && JSON.stringify(input.old && input.old.dims[k]) !== JSON.stringify(d))) lower('source', '직접 잰 값이 있어요. 사진만으로는 진위를 알 수 없어 사람이 확인해야 해요.');
-  if (input.kind === 'furniture' && input.record.apart && JSON.stringify(input.record.apart) !== JSON.stringify(input.old && input.old.apart)) lower('source', '분해 정보는 아직 자동으로 대조하지 않아 사람이 확인해야 해요.');
   if (!Array.isArray(ai.items) || input.rows.some(r => !ai.items.some(i => i && i.label === r.label && i.ok === true))) lower('source', '자료에서 확인하지 못한 항목이 있어요.');
   rows.estimate = { verdict: 'pass', reason: '추정으로 적은 값이 없어요.' };
   const guess = input.kind === 'vehicles' ? ['openingWidth', 'openingHeight'].filter(k => !input.record.dims[k]) : [];

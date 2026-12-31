@@ -183,7 +183,8 @@ function drawBottom(p, s, paint) {
 }
 
 function build(T, v, sp, opt) {
-  const p = plan(v, sp), s = surface(T, p, sp), paint = (opt && opt.paint) || '#e9edf4', px = opt && opt.small ? 1536 : 2048, dispose = [];
+  if (g.CarShell && g.CarShapes && g.CarShapes[v.id]) return g.CarShell.build(T, v, sp, opt, g.CarShapes[v.id], LIP); // 차종별 모양이 있으면 그것을 쓴다
+  const p = plan(v, sp), s = surface(T, p, sp), paint = (opt && opt.paint && opt.paint.hex) || '#e9edf4', px = opt && opt.small ? 1536 : 2048, dispose = [];
   const tex = (A, w, h, ox) => { const t = new T.CanvasTexture(A.c); t.encoding = T.sRGBEncoding; t.repeat.set(1 / w, 1 / h); t.offset.set((ox || 0) / w, 0); t.anisotropy = opt && opt.aniso || 4; dispose.push(t); return t; };
   const D = drawSide(p, s, paint, px), U = drawTop(p, s, paint, px), O = drawBottom(p, s, paint);
   const clip = []; const M = (o, C) => { const m = new (C || T.MeshPhysicalMaterial)(Object.assign({ side: T.DoubleSide, clippingPlanes: clip, clipIntersection: true, clipShadows: true }, o)); dispose.push(m); return m; };
@@ -236,7 +237,7 @@ function build(T, v, sp, opt) {
     const up = []; for (let x = s.hinge[0]; x <= xB; x += .06) up.push([x, s.yT(x) + .002, 0]); tube(up);
   }
   setCut(null);
-  return { root, gate, plan: p, surf: s, setCut, M, clip, openGate(t) { gate.rotation.z = -(p.sedan ? 1.18 : 1.42) * t; }, dispose() { dispose.forEach(d => d.dispose()); root.traverse(o => o.geometry && o.geometry.dispose()); } };
+  return { root, gate, plan: p, surf: s, setCut, setPaint: () => false, M, clip, openGate(t) { gate.rotation.z = -(p.sedan ? 1.18 : 1.42) * t; }, dispose() { dispose.forEach(d => d.dispose()); root.traverse(o => o.geometry && o.geometry.dispose()); } };
 }
 g.CarBody = { build, LIP, SIZE };
 })(window);

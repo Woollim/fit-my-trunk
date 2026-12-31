@@ -40,5 +40,20 @@
         "source": "official"
       }
     ]
+  },
+  "shape": {
+    "type": "drawers",
+    "front": [
+      "D",
+      "D",
+      "D",
+      "D"
+    ],
+    "handle": "gap",
+    "legs": "plinth",
+    "topThick": 30,
+    "color": "#f4f3ef",
+    "finish": "paint",
+    "source": "photo"
   }
 }

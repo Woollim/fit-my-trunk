@@ -38,5 +38,21 @@
         "source": "official"
       }
     ]
+  },
+  "shape": {
+    "type": "tvbench",
+    "front": [
+      "OOO2",
+      "DDD3"
+    ],
+    "handle": "knob",
+    "legs": "block",
+    "legHeight": 130,
+    "topThick": 20,
+    "color": "#f1efe9",
+    "finish": "paint",
+    "topColor": "#c08a52",
+    "topFinish": "wood",
+    "source": "photo"
   }
 }

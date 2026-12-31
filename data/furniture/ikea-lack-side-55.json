@@ -33,5 +33,13 @@
         "source": "official"
       }
     ]
+  },
+  "shape": {
+    "type": "table",
+    "legs": "block",
+    "topThick": 50,
+    "color": "#f4f3ef",
+    "finish": "paint",
+    "source": "photo"
   }
 }

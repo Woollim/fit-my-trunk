@@ -26,7 +26,7 @@ function run(now) { clearTimeout(timer); save(); timer = setTimeout(compute, now
 const filled = p => p.w > 0 && p.d > 0 && p.h > 0;
 function compute() {
   const v = vehicle(), modes = ['up', 'folded']; $('stage').classList.remove('busy');
-  if (!st.parts.every(filled) || (st.form === 'apart' && !list().every(filled))) { forms = null; $('title').textContent = '치수를 넣어 주세요'; $('why').textContent = '가로, 세로, 높이가 모두 있어야 계산할 수 있습니다.'; blank(); $('forms').innerHTML = $('modes').innerHTML = ''; if (st.form === 'apart' && !list().every(filled)) legend(); stop(); return; }
+  if (!st.parts.every(filled) || (st.form === 'apart' && !list().every(filled))) { forms = null; $('title').textContent = '치수를 넣어 주세요'; $('why').textContent = '가로, 세로, 높이가 모두 있어야 계산할 수 있습니다.'; blank(); $('forms').innerHTML = $('modes').innerHTML = ''; if (st.form === 'apart' && !list().every(filled)) legend(); stop(); retell(); return; }
   $('demo').hidden = !st.demo; $('pair').textContent = `${label(v)}${v.generation ? ' ' + v.generation : ''}에 ${furnName()}`;
   const opt = { upright: st.upright, soft: st.soft }, each = f => Object.fromEntries(modes.map(m => [m, f(m)]));
   forms = { whole: each(m => { const items = st.parts.map(p => Fit.judge(v, [p.w, p.d, p.h], m, opt)); return { items, status: items.map(r => r.status).reduce((a, b) => RANK[b] > RANK[a] ? b : a) }; }) };
@@ -65,6 +65,7 @@ function draw(reset) {
   blank(); $('stage').dataset.s = top;
   $('forms').innerHTML = forms.apart ? [['whole', '조립한 채'], ['apart', '분해해서']].map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${st.form === k}"><b>${n}</b><span>${STATUS[best(k)]}</span></button>`).join('') : '';
   $('modes').innerHTML = ['up', 'folded'].map(m => `<button type="button" data-m="${m}" aria-pressed="${st.mode === m}"><b>${MODE[m]}</b><span>${STATUS[overall(m)]}</span></button>`).join('');
+  retell();
   const { r, o, f } = current(), many = list().length > 1, pile = st.part < 0, up = st.upright && !pile;
   stop();
   if (!o) { // 접히지 않는 차
@@ -267,13 +268,18 @@ function keepFurniture(f) { // AI가 찾은 가구를 이 기기와 계정에 �
   furniture = [...furniture.filter(x => x.id !== f.id || x.source !== 'auto'), f]; store.set('furniture', [f, ...store.get('furniture', []).filter(x => x.id !== f.id)].slice(0, 60));
   if (db) db.doc('furniture/' + f.id).set({ json: JSON.stringify(f) }).catch(() => {});
 }
+const ready = () => { $('go').disabled = false; $('go').textContent = '확인'; }, busy = () => { $('go').disabled = true; $('go').textContent = '찾는 중'; };
+// 무엇으로 계산했는지 버튼 바로 아래에 알린다. 결과가 전과 같아도 눌린 것을 알 수 있다. 나중에 결과가 바뀌면 이 줄도 따라 바뀐다
+function answer() { const e = document.createElement('p'); e.className = 'answer'; $('qMsg').prepend(e); retell(); }
+function retell() { const e = $('qMsg').querySelector('.answer'); if (e) e.innerHTML = `<b>${esc($('title').textContent)}</b> ${esc(forms ? $('pair').textContent + ' 기준입니다.' : $('why').textContent)}`; }
 async function lookup() {
-  const full = $('q').value.trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked, go = $('go'); if (!full) { $('q').focus(); return; }
-  if (!cars.length) return;
+  const full = $('q').value.trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked; if (cars.length) ready();
+  if (!full) { box.innerHTML = '<p><b>차와 가구 이름을 적어 주세요.</b> 예: 쏘렌토에 이케아 말름 6칸 서랍장</p>'; $('q').focus(); return; }
+  if (!cars.length) { box.innerHTML = '<p>차 데이터를 아직 불러오지 못했어요. 잠시 뒤에도 그대로면 새로고침해 주세요.</p>'; return; }
   const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!r.rest && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && !!r.rest };
-  box.innerHTML = ''; go.disabled = false; panel();
+  box.innerHTML = ''; panel();
   const line = (html, cls) => { const e = document.createElement('div'); e.className = cls || ''; e.innerHTML = html; box.append(e); return e; };
-  const done = { car: false, furn: false }, arrive = k => { done[k] = true; if (!box.querySelector('.ask,.wait') && matchMedia('(max-width:760px)').matches) document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+  const done = { car: false, furn: false }, arrive = k => { done[k] = true; setTimeout(() => { if (me === asked && !box.querySelector('.ask,.wait') && !['car', 'furn'].some(x => need[x] && !done[x]) && !box.querySelector('.answer')) answer(); }, 0); if (!box.querySelector('.ask,.wait') && matchMedia('(max-width:760px)').matches) document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
   const choose = (title, list, text, use, k) => { const e = line(`<p><b>${title}</b></p>` + list.map((x, i) => `<button type="button" data-i="${i}">${text(x)}</button>`).join(''), 'ask'); e.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b) return; use(list[+b.dataset.i]); e.remove(); arrive(k); }; };
   const useCars = list => { if (list.length === 1) { pickCar(list[0].id); arrive('car'); } else choose('어느 세대인가요?', list, c => `${esc(label(c))} ${esc(c.generation || '')}`, c => pickCar(c.id), 'car'); };
   const useItems = list => { const use = f => { keepFurniture(f); setFurniture(f); }; if (list.length === 1) { use(list[0]); arrive('furn'); } else choose('어느 모델인가요?', list, f => `${esc(f.brand)} ${esc(f.name)}<small>${esc(f.model)} · ${f.parts.map(p => [p.w, p.d, p.h].map(cm).join('×')).join(', ')}cm</small>`, use, 'furn'); };
@@ -285,19 +291,20 @@ async function lookup() {
   const finish = text => {
     const a = Finder.toAnswer(text, need, cars); if (me !== asked) return;
     box.querySelectorAll('.wait').forEach(e => e.remove());
-    if (need.furn) { if (a.items.length) useItems(a.items); else if (a.furnError) { line(`<p><b>가구를 특정하지 못했어요.</b> ${esc(a.furnError)}</p><p>브랜드와 모델명, 품번을 더 적거나 가로x세로x높이를 적어 주세요. 비슷한 제품으로 대신하지 않았고, 지금 보이는 결과는 ${esc(furnName())} 기준입니다.</p>`); } }
+    if (need.furn) { if (a.items.length) useItems(a.items); else if (a.furnError) { line(`<p><b>가구를 특정하지 못했어요.</b> ${esc(a.furnError)}</p><p>브랜드와 모델명, 품번을 더 적거나 가로x세로x높이를 적어 주세요. 비슷한 제품으로 대신하지 않았고, 지금 보이는 결과는 ${esc(furnName())} 기준입니다.</p>`); } else { done.furn = true; if (!need.car) arrive('furn'); } }
     if (need.car) { if (a.cars.length) useCars(a.cars); else if (a.carName) newCar(a.carName); else line(`<p>글에 차 이름이 없어 ${esc(label(rec()))} 그대로 계산했어요.</p>`); }
   };
   const newCar = async name => { // 목록에 없는 차는 치수까지 찾아 추가한다
     const w = line(`<p>${esc(name)}의 트렁크 치수를 찾고 있어요. 1~2분 걸릴 수 있습니다. 지금 보이는 결과는 ${esc(label(rec()))} 기준입니다.</p>`, 'wait');
     const add = t => { carDone(t); if (w.isConnected) w.remove(); arrive('car'); }, lost = m => { w.className = ''; manual(w, Finder.carPrompt(name), add, `${m} 차 목록에서 차급 평균으로 추가할 수도 있어요.`); $('carQ').value = name; panel('car', true); listCars(); };
-    try { const t = await Finder.ask(Finder.carPrompt(name)); if (me === asked) add(t); } catch (e) { if (me === asked) lost(e.message); }
+    busy(); try { const t = await Finder.ask(Finder.carPrompt(name)); if (me === asked) add(t); } catch (e) { if (me === asked) lost(e.message); }
+    if (me === asked) ready();
   };
   const prompt = Finder.askPrompt(q || '아래 주소의 제품', need, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : ''), other = (w, m) => { w.className = 'old'; manual(w, prompt, finish2(w), `목록에서 ${what}를 찾지 못했어요. ${Connect.on() || window.claude ? m : '아래 결과는 이전에 고른 것이에요.'}`); }, finish2 = w => t => { Finder.toAnswer(t, need, cars); w.remove(); finish(t); };
   const what = need.car && need.furn ? '차와 가구' : need.car ? '차' : '가구', w = line(`<p>AI가 정확한 ${what} 모델을 찾고 있어요. ${Connect.note()} 1분 안팎 걸립니다. 화면의 결과는 아직 이전 것입니다.</p>`, 'wait');
-  go.disabled = true; let text;
-  try { text = await Finder.ask(prompt); } catch (e) { if (me === asked) { go.disabled = false; other(w, e.message); } return; }
-  if (me !== asked) return; go.disabled = false;
+  busy(); let text;
+  try { text = await Finder.ask(prompt); } catch (e) { if (me === asked) { ready(); other(w, e.message); } return; }
+  if (me !== asked) return; ready();
   try { finish(text); } catch (e) { other(w, e.message); }
 }
 async function exportJson(o, kind) {
@@ -310,6 +317,7 @@ async function exportJson(o, kind) {
 // ---- 이벤트
 $('brand').textContent = SERVICE;
 $('form').addEventListener('submit', e => { e.preventDefault(); lookup(); });
+$('q').oninput = () => { if (cars.length && $('go').disabled) ready(); }; // 찾는 동안 글을 고치면 새로 찾을 수 있다
 $('q').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); lookup(); } };
 $('carBtn').onclick = () => { const o = $('carBox').hidden; panel('car', o); if (o) { listCars(); $('carQ').focus(); } };
 $('furnBtn').onclick = () => panel('furn', $('furnBox').hidden);

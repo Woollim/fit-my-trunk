@@ -17,5 +17,17 @@
       "d": 700,
       "h": 720
     }
-  ]
+  ],
+  "shape": {
+    "type": "desk",
+    "legs": "metal",
+    "topThick": 28,
+    "color": "#f1efea",
+    "finish": "paint",
+    "edgeColor": "#c79a66",
+    "legColor": "#e8e8e6",
+    "legFinish": "paint",
+    "screen": "#d9d6d2",
+    "source": "photo"
+  }
 }

@@ -41,5 +41,20 @@
         "source": "official"
       }
     ]
+  },
+  "shape": {
+    "type": "shelf",
+    "front": [
+      "OOOO",
+      "OOOO",
+      "OOOO",
+      "OOOO"
+    ],
+    "openBack": true,
+    "thick": 38,
+    "legs": "none",
+    "color": "#f4f3ef",
+    "finish": "paint",
+    "source": "photo"
   }
 }

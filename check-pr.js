@@ -19,9 +19,15 @@ function claims(body) {
 }
 const cells = s => s.split('\n').filter(l => l.trim().startsWith('|')).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
 
+// "치수와 증적" 표의 줄들. AI 검증(verify/collect.js)도 이 함수로 읽는다. 검사만 지나고 검증에는 안 보이는 줄이 생기지 않게 표 모양을 엄격히 본다
+function proofRows(body) {
+  const lines = cells(section(body, '치수와 증적')), rows = lines.slice(2), e = [];
+  if (!lines[1] || !['항목', '부품'].includes(lines[0][0]) || !lines[1].every(c => /^:?-+:?$/.test(c))) e.push('"치수와 증적" 표의 첫 두 줄은 템플릿 그대로 둘 것');
+  const twice = rows.map(r => r[0]).filter((l, i, a) => l && a.indexOf(l) !== i); if (twice.length) e.push(`"치수와 증적" 표에 같은 이름의 줄이 여럿임: ${[...new Set(twice)].join(', ')}`);
+  return { rows, errors: e };
+}
 function checkBody(kind, old, rec, body) {
-  const e = [], car = kind === 'vehicles';
-  const rows = cells(section(body, '치수와 증적'));
+  const { rows, errors } = proofRows(body), e = [...errors], car = kind === 'vehicles';
   const need = (label, value, url, valueCol, quoteCol) => { // 출처 칸은 원문 칸의 바로 앞이다
     const r = rows.find(r => r[0] === label); if (!r) return e.push(`"치수와 증적" 표에 "${label}" 줄이 없음`);
     if (squash(r[valueCol]) !== squash(value)) e.push(`${label}: 표의 새 값(${r[valueCol] || '빈칸'})이 파일의 값(${value})과 다름`);
@@ -65,7 +71,7 @@ function checkFiles(files) {
   if (data.length < files.length) e.push('차나 가구 PR에는 데이터 파일만 담을 것. 코드와 문서는 다른 PR로 올릴 것');
   return e;
 }
-module.exports = { checkBody, checkFiles, claims, section, CRITERIA, PERMIT };
+module.exports = { proofRows, checkBody, checkFiles, claims, section, CRITERIA, PERMIT };
 
 if (require.main === module) {
   const git = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });

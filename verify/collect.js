@@ -1,7 +1,7 @@
 // 1단계: PR을 자료로만 읽어 규칙 검사를 하고 열어 볼 증적 주소를 정한다. 남의 자료 본문은 여기서 받지 않는다(judge.js가 받아 쓰고 버린다). PR의 코드는 내려받거나 실행하지 않는다.
 const fs = require('fs'), path = require('path');
 require('../carmodel.js'); require('../items.js');
-const { checkFiles, checkBody, claims, section } = require('../check-pr.js');
+const { proofRows, checkFiles, checkBody, claims, section } = require('../check-pr.js');
 const { gather } = require('./evidence.js');
 const { api } = require('./github.js');
 const BULK = '데이터 일괄 수정', SITE_MAX = 30;
@@ -12,8 +12,7 @@ const apartUrl = (a, l) => { if (!a) return ''; if (l === '분해 가능') retur
 function rowsOf(kind, body, record) {
   const key = l => Object.keys(CarModel.DIMS).find(k => CarModel.DIMS[k][0] === l), urlOf = l => (kind === 'vehicles' ? (record.dims[key(l)] || {}).url : apartUrl(record.apart, l) || record.url) || '';
   const q = kind === 'vehicles' ? 5 : 4;
-  return section(body, '치수와 증적').split('\n').filter(l => l.trim().startsWith('|')).slice(2).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()))
-    .filter(r => r[0] && r[q]).map(r => ({ label: r[0], value: r[2], url: urlOf(r[0]), quote: r[q].replace(/^`|`$/g, '') }));
+  return proofRows(body).rows.filter(r => r[0] && r[q]).map(r => ({ label: r[0], value: r[2], url: urlOf(r[0]), quote: r[q].replace(/^`|`$/g, '') }));
 }
 async function build({ pr, files, record, old, others }, fetcher) {
   const out = { number: pr.number, sha: pr.head.sha, skip: '', rules: [], isNew: false };

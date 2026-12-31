@@ -54,7 +54,7 @@ export function describe(kind, old, rec, proof) {
     dims = table(['항목', '이전(mm)', '새 값(mm)', '오차(±mm)', '출처', '자료에 적힌 그대로'], changed.map(k => { const a = old && old.dims[k], b = rec.dims[k]; return [CarModel.DIMS[k][0], a ? a.value : '', b.value, b.tol, link(b.url), code(proof.quotes[k])]; }));
     extra = `## 못 찾은 항목\n\n${Object.keys(CarModel.DIMS).filter(k => !rec.dims[k]).map(k => CarModel.DIMS[k][0]).join(', ') || '없음'}\n\n## 사진\n\n${mine.length ? '사진 없이 잰 방법만 제출됐어요: ' + mine.map(k => CarModel.DIMS[k][0]).join(', ') : '없음'}`;
   } else {
-    head = `## 가구\n\n- 구분: ${act}\n- 제품: ${rec.brand} ${rec.name}\n- 정확한 모델명: ${rec.model}\n- 눕혀서 실어도 되나요: ${rec.keepUpright ? '아니요' : '네'}\n- 분리되나요: ${!a ? '아니요, 또는 모름' : a.parts.length ? '네, 부품별 치수를 아래에 적었어요' : '네, 부품 치수는 못 찾았어요'}\n- 이유: 서비스 사용자가 자기 AI로 치수를 찾아 제출했어요.`;
+    head = `## 가구\n\n- 구분: ${act}\n- 제품: ${rec.brand} ${rec.name}\n- 정확한 모델명: ${rec.model}\n- 눕혀서 실어도 되나요: ${rec.keepUpright ? '아니요' : '네'}\n- 분리되나요: ${!a ? '아니요, 또는 모름' : !proof.quotes['분해 가능'] ? '네, 이미 있던 분해 정보를 그대로 둬요' : a.parts.length ? '네, 부품별 치수를 아래에 적었어요' : '네, 부품 치수는 못 찾았어요'}\n- 이유: 서비스 사용자가 자기 AI로 치수를 찾아 제출했어요.`;
     dims = table(['부품', '이전 가로×세로×높이(mm)', '새 가로×세로×높이(mm)', '출처', '자료에 적힌 그대로'], [...rec.parts.map((p, i) => [p.name || '전체', size(old && old.parts[i]), size(p), link(rec.url), code(proof.quote)]),
       ...(proof.quotes['분해 가능'] ? [['분해 가능', was.url ? '네' : '', '네', link(a.url), code(proof.quotes['분해 가능'])], ...a.parts.map(p => ['분해: ' + p.name, size(was.parts.find(x => x.name === p.name)), size(p), link(p.url || a.url), code(proof.quotes['분해: ' + p.name])])] : [])]);
     extra = `## 이미지\n\n${proof.imageUrl ? link(proof.imageUrl) : '없음'}`;

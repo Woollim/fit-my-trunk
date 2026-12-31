@@ -76,9 +76,9 @@ test('의견에는 멘션이나 링크, 그림이 들어가지 않는다', async
   const input = await make(), d = decide(input, ai({ source: { verdict: 'check', reason: '@someone ![](https://evil.com/x) <img src=x> | 표' } }));
   const c = comment(input, d, false); assert.ok(!/@someone|evil|<img|!\[/.test(c)); assert.match(c, /확인 필요/); assert.equal(plain('a|b'), 'a b');
 });
-test('시험 문제 25건은 규칙 검사를 지나 AI까지 간다', async () => {
+test('시험 문제 27건은 규칙 검사를 지나 AI까지 간다', async () => {
   const { CASES, input } = require('../verify/trial.js');
-  assert.equal(CASES.length, 25); assert.equal(CASES.filter(c => c[0]).length, 10);
+  assert.equal(CASES.length, 27); assert.equal(CASES.filter(c => c[0]).length, 12);
   for (const [, name, c] of CASES) { const i = await input(c); assert.deepEqual([i.rules, i.skip, i.evidence.flatMap(e => e.missing)], [[], '', []], name); }
 });
 test('분해 부품의 출처도 열어 보고, 증적이 빠지면 막는다', async () => {
@@ -88,4 +88,8 @@ test('분해 부품의 출처도 열어 보고, 증적이 빠지면 막는다', 
   const o = await input({ ...c, record: { ...c.record, apart: { ...c.record.apart, parts } }, body: c.body.replace(row, row.replace(c.record.url, 'https://namugyeol.example/leg')) });
   assert.deepEqual(o.want.map(w => w.url), [c.record.url, 'https://namugyeol.example/leg']);
   assert.ok((await input({ ...c, body: c.body.replace(row, '') })).rules.length);
+  // 표의 머리 자리에 숨긴 줄, 겹친 줄, 분해 줄로 보이는 부품 이름은 받지 않는다
+  const L = c.body.split('\n'), h = L.findIndex(l => l.startsWith('| 부품')), bad = b => input({ ...c, body: b }).then(r => r.rules.length > 0);
+  assert.ok(await bad([...L.slice(0, h), row, ...L.slice(h + 1).filter(l => l !== row)].join('\n'))); assert.ok(await bad(c.body.replace(row, row + '\n' + row)));
+  for (const over of [{ parts: [{ ...c.record.parts[0], name: '분해: 상판' }] }, { parts: [null] }, { parts: [{ ...c.record.parts[0], w: '1200' }] }, { apart: { ...c.record.apart, url: [c.record.url] } }, { apart: { ...c.record.apart, tools: '문의 010 1234 5678' } }, { apart: [] }]) assert.ok((await input({ ...c, record: { ...c.record, ...over } })).rules.length, JSON.stringify(over));
 });

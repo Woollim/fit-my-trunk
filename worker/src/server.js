@@ -104,7 +104,7 @@ export function createServer(env) {
       const r = Fit.judgeParts(car, pieces, mode, { upright });
       return [label, { status: r.status, verdict: VERDICT[r.status], ...(r.box ? { stackedMm: r.box } : {}), blocked: pieces.filter((p, i) => r.items[i].status === 'no').map(p => p.name) }];
     })) : null;
-    return text({ car: [rec.maker, rec.model, rec.generation].filter(Boolean).join(' '), results, ...(taken ? { apart: { ...taken, estimatedParts: pieces.filter(p => p.source === 'estimated').map(p => p.name) } } : {}), estimatedDims: DIM_KEYS.filter(k => car.dims[k].source === 'estimated').map(k => CarModel.DIMS[k][0]), ...(rec.foldType === 'trim' ? { caution: '트림에 따라 2열이 안 접힐 수 있어요.' } : {}) });
+    return text({ car: [rec.maker, rec.model, rec.generation].filter(Boolean).join(' '), results, ...(taken ? { apart: { ...taken, estimatedParts: pieces.filter(p => p.source === 'estimated').map(p => p.name) } } : item && item.apart ? { apart: '분해할 수 있지만 부품 치수를 몰라 조립한 상태로만 판정했어요.' } : {}), estimatedDims: DIM_KEYS.filter(k => car.dims[k].source === 'estimated').map(k => CarModel.DIMS[k][0]), ...(rec.foldType === 'trim' ? { caution: '트림에 따라 2열이 안 접힐 수 있어요.' } : {}) });
   });
 
   s.registerTool('submit_item', {

@@ -52,7 +52,7 @@ function checkFiles(files) {
   if (data.length < files.length) e.push('차나 가구 PR에는 데이터 파일만 담을 것. 코드와 문서는 다른 PR로 올릴 것');
   return e;
 }
-module.exports = { checkBody, checkFiles, claims, CRITERIA };
+module.exports = { checkBody, checkFiles, claims, section, CRITERIA };
 
 if (require.main === module) {
   const git = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });

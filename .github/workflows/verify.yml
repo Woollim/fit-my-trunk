@@ -1,0 +1,87 @@
+name: AI 검증
+# pull_request_target은 PR이 아니라 main의 워크플로와 코드로 돈다. PR 브랜치는 절대 checkout하지 않는다.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+    branches: [main]
+    paths: ['data/**']
+permissions: {}
+concurrency:
+  group: verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+env:
+  REPO: ${{ github.repository }}
+  PR: ${{ github.event.pull_request.number }}
+jobs:
+  collect:
+    name: 규칙 검사
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, pull-requests: read, actions: read }
+    outputs:
+      judge: ${{ steps.run.outputs.judge }}
+      report: ${{ steps.run.outputs.report }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, persist-credentials: false }
+      - id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAILY_MAX: ${{ vars.VERIFY_DAILY_MAX || '20' }}
+        run: node verify/collect.js
+      - uses: actions/upload-artifact@v7
+        with: { name: input, path: input.json, retention-days: 1 }
+  judge:
+    name: AI 대조
+    needs: collect
+    if: needs.collect.outputs.judge == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, copilot-requests: write }
+    env:
+      AI: ${{ vars.VERIFY_AI || 'copilot' }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/download-artifact@v8
+        with: { name: input }
+      - name: 증적 모으기 # 본문은 이 작업 안에서만 쓰고 아티팩트에 남기지 않는다
+        run: node verify/judge.js fetch
+      - if: env.AI == 'copilot'
+        run: npm install -g @github/copilot@1.0.129
+      - if: env.AI == 'claude'
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
+      - name: 판정 받기 (Copilot)
+        if: env.AI == 'copilot'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MODEL: ${{ vars.VERIFY_MODEL }}
+        run: node verify/judge.js
+      - name: 판정 받기 (Claude)
+        if: env.AI == 'claude'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODEL: ${{ vars.VERIFY_MODEL }}
+        run: node verify/judge.js
+      - uses: actions/upload-artifact@v7
+        with: { name: verdict, path: verdict.json, retention-days: 1 }
+  report:
+    name: 결과 남기기
+    needs: [collect, judge]
+    if: ${{ !cancelled() && needs.collect.result == 'success' && needs.collect.outputs.report == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: write, pull-requests: write, issues: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/download-artifact@v8
+        with: { name: input }
+      - uses: actions/download-artifact@v8
+        if: needs.judge.result == 'success'
+        with: { name: verdict }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          AUTO_MERGE: ${{ vars.AUTO_MERGE || 'true' }} # 끄려면 저장소 변수 AUTO_MERGE를 false로 둔다
+        run: node verify/report.js

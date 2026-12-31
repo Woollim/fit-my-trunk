@@ -1,0 +1,47 @@
+// 1단계: PR을 자료로만 읽어 규칙 검사를 하고 열어 볼 증적 주소를 정한다. 남의 자료 본문은 여기서 받지 않는다(judge.js가 받아 쓰고 버린다). PR의 코드는 내려받거나 실행하지 않는다.
+const fs = require('fs'), path = require('path');
+require('../carmodel.js'); require('../items.js');
+const { checkFiles, checkBody, claims, section } = require('../check-pr.js');
+const { gather } = require('./evidence.js');
+const { api } = require('./github.js');
+const BULK = '데이터 일괄 수정';
+
+// 표에서 [항목, 새 값, 출처, 원문]을 뽑는다
+function rowsOf(kind, body) {
+  const q = kind === 'vehicles' ? 5 : 4, s = kind === 'vehicles' ? 4 : 3;
+  return section(body, '치수와 증적').split('\n').filter(l => l.trim().startsWith('|')).slice(2).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()))
+    .filter(r => r[0] && r[q]).map(r => ({ label: r[0], value: r[2], url: ((r[s] || '').match(/https:\/\/[^\s)>\]]+/) || [''])[0].replace(/%28/g, '(').replace(/%29/g, ')'), quote: r[q].replace(/^`|`$/g, '') }));
+}
+async function build({ pr, files, record, old, others }, fetcher) {
+  const out = { number: pr.number, sha: pr.head.sha, skip: '', rules: [], isNew: false };
+  if (!files.some(f => f.filename.startsWith('data/'))) return { ...out, skip: '데이터를 바꾸지 않는 PR' };
+  if (pr.labels.some(l => l.name === BULK)) return { ...out, skip: '여러 건을 한꺼번에 고치는 PR이라 사람이 확인해야 해요.' };
+  out.rules = checkFiles(files.map(f => f.filename)); if (out.rules.length) return out;
+  const m = files[0].filename.match(/^data\/(vehicles|furniture)\/([a-z0-9-]+)\.json$/);
+  if (!m || !['added', 'modified'].includes(files[0].status)) return { ...out, rules: ['data/vehicles나 data/furniture의 JSON 파일 하나를 더하거나 고치는 PR이 아님'] };
+  if (!record) return { ...out, rules: ['JSON 형식이 아님'] };
+  const kind = m[1], body = String(pr.body || '').replace(/\r/g, '').slice(0, 60000);
+  out.rules = Items.check(kind, record, others); if (record.id !== m[2]) out.rules.push('파일 이름과 id가 다름');
+  if (!out.rules.length) out.rules = checkBody(kind, old, record, body);
+  if (out.rules.length) return out;
+
+  const rows = rowsOf(kind, body), urls = [...new Set(rows.map(r => r.url).filter(Boolean))].slice(0, 8);
+  const extra = section(body, kind === 'vehicles' ? '사진' : '이미지'), pics = [...new Set(extra.match(/https:\/\/[^\s)>"\]]+/g) || [])].slice(0, 4);
+  const want = [...urls.map(url => ({ url, quotes: rows.filter(r => r.url === url).map(r => r.quote) })), ...pics.map(url => ({ url, quotes: [], attached: true }))];
+  const evidence = fetcher ? await gather(want, fetcher) : null;
+  return { ...out, kind, record, old, rows, claims: claims(body), extra: extra.slice(0, 1000), want, evidence, isNew: files[0].status === 'added' && !old, meaning: kind === 'vehicles' ? Object.fromEntries(Object.entries(CarModel.DIMS).map(([k, d]) => [k, `${d[0]}: ${d[3]}`])) : { w: '가로', d: '세로(깊이)', h: '높이' } };
+}
+module.exports = { build, rowsOf };
+
+if (require.main === module) (async () => {
+  const repo = '/repos/' + process.env.REPO, n = Number(process.env.PR), save = o => fs.writeFileSync('input.json', JSON.stringify(o));
+  const since = new Date().toISOString().slice(0, 10), used = (await api(`${repo}/actions/workflows/verify.yml/runs?created=${since}&per_page=1`)).data.total_count;
+  const pr = (await api(`${repo}/pulls/${n}`)).data, files = (await api(`${repo}/pulls/${n}/files?per_page=100`)).data;
+  const read = async (r, f, ref) => { const x = await api(`/repos/${r}/contents/${f.split('/').map(encodeURIComponent).join('/')}?ref=${ref}`, 'GET', null, [404]); if (x.status === 404) return null; try { return JSON.parse(Buffer.from(x.data.content, 'base64').toString('utf8')); } catch (e) { return null; } };
+  const f = files.length === 1 && /^data\/(vehicles|furniture)\/[a-z0-9-]+\.json$/.test(files[0].filename) ? files[0].filename : null, dir = f && path.join(__dirname, '..', path.dirname(f));
+  const out = await build({ pr, files, record: f && pr.head.repo && await read(pr.head.repo.full_name, f, pr.head.sha), old: f && await read(process.env.REPO, f, 'main'), others: dir ? fs.readdirSync(dir).filter(x => x.endsWith('.json')).map(x => JSON.parse(fs.readFileSync(path.join(dir, x), 'utf8'))) : [] });
+  if (!out.skip && !out.rules.length && used > Number(process.env.DAILY_MAX || 20)) out.limit = true;
+  save(out);
+  fs.appendFileSync(process.env.GITHUB_OUTPUT, `judge=${!out.skip && !out.rules.length && !out.limit}\nreport=${out.skip !== '데이터를 바꾸지 않는 PR'}\n`);
+  console.log(out.skip || out.rules.join('\n') || `열어 볼 증적 ${out.want.length}건`);
+})().catch(e => { console.error(e); process.exit(1); });

@@ -114,7 +114,7 @@ export function createServer(env) {
         return old && JSON.stringify(old) === JSON.stringify(rec) ? null : describe(kind, old, rec, proof);
       });
       if (r.same) return text('이미 같은 값이 등록돼 있어서 PR을 만들지 않았어요.');
-      return text(r.commented ? `같은 항목의 PR이 열려 있어 거기에 의견으로 남겼어요: ${r.url}` : `PR을 올렸어요. 저장소 주인이 확인하고 합치면 목록에 나타나요: ${r.url}`);
+      return text(r.commented ? `같은 항목의 PR이 열려 있어 거기에 의견으로 남겼어요: ${r.url}` : `PR을 올렸어요. AI 검증을 거쳐 합쳐지면 목록에 나타나요: ${r.url}`);
     } catch (e) {
       if (e instanceof UserError) return fail('등록하지 않았어요. ' + e.message);
       console.error(e);

@@ -52,12 +52,33 @@
 
 `check_fit`은 계산이 무거워 Cloudflare Workers 무료 요금제의 [요청당 CPU 10ms](https://developers.cloudflare.com/workers/platform/limits/)를 넘을 수 있다. 그때는 유료 요금제가 필요하다.
 
+## 올라온 PR 검증하기
+
+차나 가구 PR이 올라오면 GitHub Actions의 "AI 검증"이 돌고 의견과 라벨을 단다.
+
+1. **규칙 검사**: 한 건만 담았는지, 형식과 범위, 중복, 증적을 본다. 실패하면 AI를 부르지 않고 반려한다.
+2. **증적 가져오기**: 출처 주소를 열어 글, 이미지, PDF를 모은다. 적힌 원문이 실제로 있는지도 본다. robots.txt로 수집을 막은 주소는 열지 않고 확인 필요로 둔다. 받은 내용은 대조에만 쓰고 저장하지 않는다.
+3. **AI 대조**: 값, 차나 제품, 재는 위치, 개인정보를 대조한다. 기준은 [verify/PROMPT.md](../verify/PROMPT.md)에 있다.
+4. **결과**: `AI 통과`, `AI 확인 필요`, `AI 반려` 중 하나를 단다. 출처를 못 열었거나 AI가 실행되지 않으면 통과가 아니라 확인 필요다.
+
+**자동 합치기**: 새 파일 하나만 더하고 모든 기준을 통과한 PR만 합친다. 있는 값을 고치는 PR, 코드 PR, 확인 필요나 반려가 나온 PR은 저장소 주인이 직접 합친다. 입구 폭이나 높이를 못 찾은 차와 직접 잰 값이 있는 차는 확인 필요가 된다. AI나 `verify/PROMPT.md`를 바꾸면 답을 아는 20건으로 다시 시험한다: Actions의 "AI 검증 시험". 틀린 것이 하나라도 통과하면 실패한다.
+
+저장소의 Settings → Secrets and variables → Actions → Variables에서 바꾼다. 비워 두면 기본값이다.
+
+| 변수 | 기본값 | 뜻 |
+| --- | --- | --- |
+| `AUTO_MERGE` | `true` | `true`면 자동으로 합치고, `false`면 바로 끈다 |
+| `VERIFY_AI` | `copilot` | `claude`로 바꾸면 Claude를 쓴다 |
+| `VERIFY_MODEL` | AI별 기본 모델 | 모델 이름 |
+| `VERIFY_DAILY_MAX` | `20` | 하루에 AI로 검증할 횟수. 넘으면 확인 필요로 둔다 |
+
+Copilot은 비밀값이 필요 없고 저장소 주인의 [Copilot 사용량](https://docs.github.com/en/copilot/concepts/agents/copilot-cli/copilot-cli-in-github-actions)으로 돈다. Claude를 쓰려면 같은 화면의 Secrets에 `CLAUDE_CODE_OAUTH_TOKEN`(`claude setup-token`으로 만든 구독 토큰)이나 `ANTHROPIC_API_KEY` 중 하나를 넣는다.
+
 ## 막아 둔 것
 
-- 봇은 `item/` 브랜치에 `data/` 아래 JSON 파일 하나만 쓴다. 합치기는 저장소 주인이 한다.
+- 봇은 `item/` 브랜치에 `data/` 아래 JSON 파일 하나만 쓴다.
 - 정해진 항목의 숫자, 짧은 글자, https 주소만 받는다. 중고 거래 글 주소는 거절한다.
 - 제출은 서비스 전체에서 1분에 10번 안팎, 열린 제출 PR은 30개까지다. 숫자는 `worker/wrangler.jsonc`에서 바꾼다.
 - 로그인이 없으므로 서버 주소를 아는 사람은 누구나 제출할 수 있다. 장난이 늘면 로그인을 붙여야 한다.
 - PR 하나에는 차나 가구 한 건만 담는다. 바꾼 치수마다 출처 주소와 자료에 적힌 문구가 증적으로 있어야 자동 검사를 통과한다. 여러 건을 한꺼번에 고쳐야 하면 저장소 주인이 `데이터 일괄 수정` 라벨을 붙인다.
 - 다른 사이트의 이미지나 표는 올리지 않고 주소만 남긴다. RiDC는 동의 없는 복제를 [약관](https://www.ridc.org.uk/terms-and-conditions)으로 금지한다. 사진은 본인이 직접 잰 것만 PR 화면에 올린다. 연결 서버로는 사진을 보낼 수 없다.
-- 출처 페이지에 그 숫자가 정말 있는지는 자동으로 확인하지 않는다. 합치기 전에 사람이 봐야 한다.

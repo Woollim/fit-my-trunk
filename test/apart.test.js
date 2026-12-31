@@ -38,3 +38,9 @@ test('분해 정보가 바뀐 PR은 AI가 통과라고 해도 자동으로 합�
   const f = (record, old) => decide({ kind: 'furniture', record, old, rules: [], evidence: [], rows: [], claims: said }, { source: ok, target: ok, method: ok, privacy: ok, items: [] }).final;
   const a = item({ source: 'official', url: U, parts: [part()] }); assert.equal(f(item(null), null), 'pass'); assert.equal(f(a, null), 'check'); assert.equal(f(a, a), 'pass');
 });
+test('복사하는 요청문에 채우지 못한 자리가 남지 않고, 형식은 올바른 JSON이다', () => {
+  const cars = [{ id: 'a-b', maker: '가', model: '나' }], bare = [{ id: 'c-d', maker: '다', model: '라', generation: undefined }], f = { ...item(null), url: U }, form = t => JSON.parse(t.slice(t.lastIndexOf('형식:') + 3));
+  const all = { car: Finder.carPrompt('없는 차'), both: Finder.askPrompt('쏘렌토에 빌리', { car: true, furn: true }, [...cars, ...bare]), furn: Finder.askPrompt('빌리', { furn: true }, cars), onlyCar: Finder.askPrompt('포터', { car: true }, cars), apart: Finder.apartPrompt(f), noUrl: Finder.apartPrompt({ parts: f.parts, name: '책상' }) };
+  for (const [k, t] of Object.entries(all)) { assert.ok(!/\$\{|undefined|\[object|NaN|\bfalse\b(?!,"|\})/.test(t.replace(/"(official|keepUpright)":false/g, '')), k + ': ' + t); form(t); }
+  assert.deepEqual(Object.keys(form(all.furn).furniture.items[0].apart), ['source', 'url', 'tools', 'parts']); assert.deepEqual(Object.keys(form(all.both)), ['car', 'furniture']);
+});

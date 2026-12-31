@@ -107,5 +107,6 @@ async function ask(prompt, opt = {}) {
     throw Object.assign(new Error('AI가 답을 끝내지 못했어요.'), { manual: true });
   }
 }
-g.Finder = { carPrompt, askPrompt, split, toCar, toAnswer, ask };
+const named = text => !!parse(text).furniture; // 글에 가구가 있었는가
+g.Finder = { named, carPrompt, askPrompt, split, toCar, toAnswer, ask };
 })(window);

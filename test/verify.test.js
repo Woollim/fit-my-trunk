@@ -54,6 +54,10 @@ test('AI가 통과라고 해도 프로그램이 본 사실은 뒤집지 못한�
   assert.equal(await f({ record: mine, pr: { ...pr, body: b } }, good, ai({ items: [...ai().items, { label: '입구 기울기', found: 'x', ok: true }] })), 'check');
   assert.equal(await f({ pr: { ...pr, body: body.replace('확인함', '확인 못 함') } }), 'check');
   assert.equal(await f({}, good, ai({ items: [] })), 'check'); assert.equal(await f({}, good, ai({ target: V('reject') })), 'reject');
+  const many = n => Array.from({ length: n }, (_, i) => ({ ...record, id: 'x' + i, model: 'm' + i })); assert.equal(await f({ others: many(30) }), 'check'); assert.equal(await f({ others: many(29) }), 'pass');
+  for (const u of ['https://m.ridc.org.uk/x', 'https://ridc.org.uk./x', 'https://web.archive.org/web/2020/https://ridc.org.uk/x', 'https://web.archive.org/web/https://ridc.org.uk/x', 'https://WEB.archive.org/web/2020/ridc.org.uk/x']) { const i = await make({ others: many(30), pr: { ...pr, body: body.replaceAll(URL_, u) }, record: { ...record, dims: Object.fromEntries(Object.entries(record.dims).map(([k, d]) => [k, { ...d, url: u }])) } }); assert.deepEqual([i.rules, i.crowded], [[], ['ridc.org.uk']], u); }
+  const gone = await make({ pr: { ...pr, body: body.replace(`20 | [r](${URL_})`, `20 ${URL_} | `) } }); assert.equal(gone.rules.length, 1);
+  const two = await make({ pr: { ...pr, body: body.replaceAll(`[r](${URL_})`, `https://other.com/p ${URL_}`) } }); assert.deepEqual(two.want.map(w => w.url), [URL_]);
   for (const bad of [null, { error: true }, {}, ai({ source: { verdict: '통과' } }), ai({ privacy: undefined })]) assert.equal(await f({}, good, bad), 'check');
 });
 test('규칙에 걸리면 증적을 열지 않고 반려한다', async () => {

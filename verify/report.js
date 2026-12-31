@@ -16,6 +16,7 @@ function decide(input, ai) {
   const pages = input.evidence.filter(e => !e.attached), dead = pages.filter(e => !e.ok);
   if (dead.length) lower('source', '출처를 열지 못했어요: ' + dead.map(e => new URL(e.url).hostname + ' ' + plain(e.why, 60)).join(', '));
   const missing = pages.flatMap(e => e.missing || []); if (missing.length) lower('source', '적힌 원문을 출처에서 그대로 찾지 못했어요: ' + missing.map(q => plain(q, 80)).join(', '));
+  if ((input.crowded || []).length) lower('source', '이미 많이 쓴 출처예요. 한 사이트의 자료를 많이 옮기는 것은 아닌지 사람이 확인해야 해요: ' + input.crowded.join(', '));
   if (input.kind === 'vehicles' && Object.entries(input.record.dims).some(([k, d]) => d.source === 'user' && JSON.stringify(input.old && input.old.dims[k]) !== JSON.stringify(d))) lower('source', '직접 잰 값이 있어요. 사진만으로는 진위를 알 수 없어 사람이 확인해야 해요.');
   if (!Array.isArray(ai.items) || input.rows.some(r => !ai.items.some(i => i && i.label === r.label && i.ok === true))) lower('source', '자료에서 확인하지 못한 항목이 있어요.');
   rows.estimate = { verdict: 'pass', reason: '추정으로 적은 값이 없어요.' };
@@ -47,6 +48,12 @@ if (require.main === module) (async () => {
   if (merge) { // sha를 넘겨 검증한 커밋이 아니면 GitHub가 거절하게 한다
     const r = await api(`${repo}/pulls/${n}/merge`, 'PUT', { sha: input.sha, merge_method: 'squash' }, [405, 409]);
     if (r.status !== 200) await api(`${repo}/issues/${n}/comments`, 'POST', { body: '자동으로 합치지 못했어요. 충돌이 있거나 검증 뒤에 커밋이 바뀌었을 수 있어요. 직접 확인해 주세요.' });
+    else if (pr.head.repo && pr.head.repo.full_name === pr.base.repo.full_name && pr.head.ref !== pr.base.ref) { // 봇이 합치면 저장소의 브랜치 자동 삭제가 돌지 않을 수 있다. 그사이 새 커밋이 올라왔으면 두고, 못 지워도 합친 것은 그대로다
+      try {
+        const ref = pr.head.ref.split('/').map(encodeURIComponent).join('/'), now = await api(`${repo}/git/ref/heads/${ref}`, 'GET', null, [404]);
+        if (now.status === 200 && now.data.object.sha === input.sha) await api(`${repo}/git/refs/heads/${ref}`, 'DELETE', null, [404, 422]);
+      } catch (e) { console.error('브랜치를 지우지 못함', e.message); }
+    }
   }
   console.log(d.final, merge ? '합침' : '합치지 않음');
 })().catch(e => { console.error(e); process.exit(1); });

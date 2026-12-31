@@ -25,7 +25,7 @@ jobs:
       - name: PR 한 건과 증적 검사
         if: github.event_name == 'pull_request'
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: HEAD^1 # 합쳐 본 커밋의 main 쪽. 그사이 main에 들어간 다른 PR의 파일을 세지 않는다
           PR_BODY: ${{ github.event.pull_request.body }}
           BULK: ${{ contains(github.event.pull_request.labels.*.name, '데이터 일괄 수정') }}
         run: node check-pr.js

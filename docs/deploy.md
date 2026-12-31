@@ -3,7 +3,7 @@
 Vercel의 GitHub 연결을 쓴다. 따로 등록할 비밀값은 없다.
 
 - `main`에 합쳐지면 사이트를 새로 배포한다.
-- PR 브랜치에 올리면 미리보기 주소를 만든다. 아래 "비공개 저장소의 제한"을 먼저 볼 것.
+- AI 작업 브랜치(`claude/`)와 데이터 PR 봇의 브랜치(`item/`)는 배포하지 않는다. 그 밖의 브랜치에 올리면 미리보기 주소를 만든다.
 - 빌드는 `node build-data.js && node build-site.js`이고, 결과는 `dist/`다. 데이터 검사가 실패하면 배포하지 않고 이전 사이트를 둔다.
 
 ## 처음 연결하기
@@ -16,6 +16,12 @@ Vercel의 GitHub 연결을 쓴다. 따로 등록할 비밀값은 없다.
 4. [새 프로젝트](https://vercel.com/new)에서 이 저장소를 고르고 그대로 Deploy를 누른다. 빌드 설정은 `vercel.json`이 정한다.
 5. 로그인하지 않은 브라우저 창으로 `프로젝트이름.vercel.app`을 열어 Vercel 로그인 화면이 나오는지 확인한다. 사이트가 바로 보이면 프로젝트의 Settings > Deployment Protection에서 다시 All Deployments로 바꾼다.
 
+## 하루 배포 횟수
+
+무료 요금제는 계정 전체에서 [하루 100번](https://vercel.com/docs/limits)까지 배포한다. 푸시 한 번에 웹사이트와 연결 서버가 각각 한 번씩 쓴다. 넘으면 커밋 상태에 `Deployment rate limited`가 뜨고, `main`에 합친 것도 하루 뒤에야 배포할 수 있다.
+
+그래서 `vercel.json`과 `worker/vercel.json`의 `git.deploymentEnabled`로 위 두 종류의 브랜치를 껐다. 미리보기가 필요하면 다른 이름의 브랜치에 올린다. 제한에 걸려 빠진 배포는 제한이 풀린 뒤 Vercel의 Deployments에서 다시 하거나, 다음에 `main`에 합칠 때 함께 나간다.
+
 ## 공개하기
 
 치수 출처 정리가 끝난 뒤 프로젝트의 Settings > Deployment Protection에서 **Standard Protection**으로 바꾸면 사이트 주소가 누구에게나 열린다.
@@ -27,7 +33,7 @@ RiDC 값은 저장소에 남아 있어도 `items.js`의 `publishable`이 사이�
 무료 요금제(Hobby)는 저장소가 비공개인 동안 [커밋 작성자가 Vercel 계정 주인일 때만](https://vercel.com/docs/git#deploying-private-git-repositories) 배포한다.
 
 - 주인이 GitHub에서 직접 합친 것은 배포된다.
-- AI나 봇이 커밋한 PR은 미리보기가 막히고, 봇이 자동으로 합친 데이터는 주인이 다음 PR을 합칠 때 함께 나간다.
+- 봇이 자동으로 합친 데이터는 배포가 막힐 수 있다. 그때는 주인이 다음 PR을 합칠 때 함께 나간다.
 - 저장소를 공개로 바꾸면 이 제한이 없어진다. 단, 포크에서 온 PR의 미리보기는 주인이 허락해야 한다.
 
 무료 요금제는 개인의 비상업적 용도만 허용한다. 광고나 결제를 넣으려면 유료 요금제로 바꿔야 한다.

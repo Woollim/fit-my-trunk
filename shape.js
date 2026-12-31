@@ -23,7 +23,7 @@ function check(s) {
   for (const k of COLORS) if (s[k] !== undefined && !(typeof s[k] === 'string' && HEX.test(s[k]))) bad(k);
   for (const k of ROWS) if (s[k] !== undefined && !(Array.isArray(s[k]) && s[k].length >= 1 && s[k].length <= 10 && s[k].every(r => typeof r === 'string' && ROW.test(r)))) bad(k);
   for (const k of FLAGS) if (s[k] !== undefined && typeof s[k] !== 'boolean') bad(k);
-  for (const k in NUMS) if (s[k] !== undefined && !(typeof s[k] === 'number' && s[k] >= NUMS[k][0] && s[k] <= NUMS[k][1])) bad(k);
+  for (const k in NUMS) if (s[k] !== undefined && !(typeof s[k] === 'number' && s[k] >= NUMS[k][0] && s[k] <= NUMS[k][1] && (k !== 'seats' || Number.isInteger(s[k])))) bad(k);
   if (s.mid !== undefined && !(typeof s.mid === 'string' && ROW.test(s.mid))) bad('mid');
   if (s.screen !== undefined && !(typeof s.screen === 'string' && HEX.test(s.screen))) bad('screen');
   if (s.chaise !== undefined && !['left', 'right'].includes(s.chaise)) bad('chaise');
@@ -40,15 +40,15 @@ function clean(s) {
 
 // ---- 이름으로 짐작하기
 const NAMES = [
-  ['mattress', /매트리스|mattress|토퍼/], ['bed', /(?:^|[^받])침대|bed\b|벙커/], ['vanity', /화장대|vanity/], ['tvbench', /거실장|tv\s?장|티비장|tv\s?bench|tv\s?다이|티비다이|(?:tv|티비)\s?(?:선반|받침대|스탠드)/], ['wardrobe', /옷장|장롱|붙박이|드레스룸|wardrobe|캐비닛장/],
+  ['mattress', /매트리스|mattress|토퍼/], ['bed', /(?:^|[^받])침대|bed\b|벙커/], ['vanity', /화장대|vanity/], ['tvbench', /거실장|tv\s?장|티비장|tv\s?bench|tv\s?다이|티비다이|(?:tv|티비)\s?(?:선반|받침대|스탠드)/], ['wardrobe', /옷장|장롱|붙박이|드레스룸|이불장|자개장|wardrobe|캐비닛장/],
   ['rack', /행거|옷걸이|헹거|스탠드\s?옷/], ['fridge', /냉장고|냉동고|fridge|refrigerator|와인셀러/], ['washer', /세탁기|건조기|washer|dryer/], ['appliance', /식기세척기|전자레인지|오븐|에어컨|공기청정기|제습기|가습기|스타일러|에어드레서|정수기|밥솥|청소기|스피커|복합기|프린터|컴퓨터\s?본체/], ['mirror', /거울|mirror/],
-  ['office', /사무(용)?\s?의자|게이밍\s?의자|컴퓨터\s?의자|오피스\s?체어|office\s?chair|회전\s?의자|시디즈|허먼밀러|에어론|바퀴\s?의자|학생\s?의자/], ['armchair', /암체어|안락의자|리클라이너|1인\s?(용)?\s?소파|라운지\s?체어|흔들\s?의자|arm\s?chair/], ['sofa', /소파|쇼파|sofa|couch|카우치/], ['stool', /스툴|stool|벤치\s?의자|화장대\s?의자|발받침|오토만/], ['chair', /의자|체어|chair/],
-  ['drawers', /서랍장|협탁|chest|drawer|사이드보드/], ['desk', /책상|데스크|desk/], ['drawers', /서랍/, 1], ['shelf', /책장|책꽂이|선반|선반유닛|수납\s?선반|bookcase|shel(f|ving)|진열대|렉\b/], ['cabinet', /수납장|장식장|찬장|신발장|렌지대|레인지대|주방장|그릇장|캐비닛|cabinet|사물함|진열장/], ['table', /식탁|테이블|table|탁자|밥상|좌탁|콘솔|받침대/], ['tv', /tv\b|티비|텔레비전|모니터|monitor/], ['box', /상자|박스|리빙박스|캐리어|유모차|box/, 1],
+  ['office', /(?:시디즈|허먼밀러|에어론|듀오백|게이밍|사무(?:용)?|컴퓨터).*(?:의자|체어)|사무(용)?\s?의자|게이밍\s?의자|컴퓨터\s?의자|오피스\s?체어|office\s?chair|회전\s?의자|시디즈|허먼밀러|에어론|바퀴\s?의자|학생\s?의자/], ['armchair', /(?:^|[^\d])1인\s?(?:용)?\s?(?:[^\d+]*\s)?소파|리클라이너\s?소파|암체어|안락의자|리클라이너|라운지\s?체어|흔들\s?의자|arm\s?chair/], ['sofa', /소파|쇼파|sofa|couch|카우치/], ['stool', /스툴|stool|벤치\s?의자|화장대\s?의자|발받침|오토만/], ['chair', /의자|체어|chair/],
+  ['drawers', /서랍장|협탁|chest|drawer|사이드보드/], ['desk', /책상|데스크|desk/], ['drawers', /서랍/, 1], ['shelf', /책장|책꽂이|선반|선반유닛|수납\s?선반|bookcase|shel(f|ving)|진열대|렉\b/], ['cabinet', /수납장|장식장|찬장|신발장|렌지대|레인지대|주방장|그릇장|캐비닛|캐비넷|냉장고\s?장|cabinet|사물함|진열장/], ['table', /식탁|테이블|table|탁자|밥상|좌탁|콘솔|받침대/], ['tv', /tv\b|티비|텔레비전|모니터|monitor/], ['box', /상자|박스|리빙박스|캐리어|유모차|box/, 1],
 ];
 // 우리말은 무엇인지가 뒤에 오므로("소파 테이블"은 테이블) 가장 뒤에서 끝나는 말을 고른다. 1이 붙은 말은 다른 말이 없을 때만 본다
 function named(text) {
-  const q = String(text || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\S+\s*포함/g, ' ');
-  for (const weak of [undefined, 1]) { let best = null, at = 0; for (const [type, r, w] of NAMES) if (w === weak) for (const m of q.matchAll(new RegExp(r.source, 'g'))) if (m.index + m[0].length > at) { at = m.index + m[0].length; best = type; } if (best) return best; }
+  const q = String(text || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\S+\s*(?:포함|제외|별도|없음)/g, ' '), several = /세트|\+/.test(q); // 여러 가지를 적었으면 맨 앞이 주된 가구다
+  for (const weak of [undefined, 1]) { let best = null, at = 0; for (const [type, r, w] of NAMES) if (w === weak) for (const m of q.matchAll(new RegExp(r.source, 'g'))) { const end = m.index + m[0].length; if (several ? !best || end < at : end > at) { at = end; best = type; } } if (best) return best; }
   return null;
 }
 const TINT = [[/블랙브라운|black-?brown/, '#2b2523'], [/화이트오크|white\s?oak/, '#d8c3a0'], [/월넛|호두|walnut/, '#7a5238'], [/오크|참나무|oak/, '#c49a68'], [/메이플|단풍|maple/, '#e3c79b'], [/자작|birch/, '#e2c89f'], [/소나무|파인|pine/, '#dfb77d'], [/원목|나무|우드|wood/, '#c79a66'], [/화이트|흰|하얀|백색|white/, '#f4f3ef'], [/블랙|검정|검은|black/, '#26262a'], [/그레이|회색|grey|gray/, '#9b9da1'], [/베이지|아이보리|크림|beige|ivory/, '#ddd0b8'], [/브라운|갈색|밤색|brown/, '#6d4a34'], [/네이비|남색|navy/, '#2b3a5a'], [/블루|파란|파랑|하늘|blue/, '#5b83b0'], [/그린|초록|카키|green|khaki/, '#5f7358'], [/핑크|분홍|pink/, '#e3b1b4'], [/레드|빨간|빨강|red\b/, '#a63a32'], [/옐로|노란|노랑|yellow/, '#e2b84a'], [/실버|스텐|메탈|철제|silver|steel/, '#b9bcc0']];

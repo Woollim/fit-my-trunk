@@ -95,7 +95,7 @@ function front(k, s, list, x0, x1, y0, y1, z0, z1, o = {}) {
       if (c === 'O') return;
       // 칸 전체를 덮는 앞판. 틈으로 어두운 안쪽이 보인다
       const g0 = gap / 2, own = !(o.flushTop && !i), f0 = l + (j ? g0 : 1), f1 = q - (j < n - 1 ? g0 : 1), grip = s.handle === 'gap' && own ? Math.min(24, (b - a) * .16) : 0, h0 = a + (i < R.length - 1 ? g0 : 1), h1 = b - (i ? g0 : 1) - (c === 'D' ? grip : 0), zf = z1 - 19;
-      if (c !== 'G') !o.bare && k.box('dark', shade(s.color, grip || s.handle === 'gap' ? .52 : .36), cl, cq, a + dn, b - up, zf - 14, zf - 9, { r: .5 });
+      if (c !== 'G') !o.bare && k.box('dark', shade(s.color, grip || s.handle === 'gap' ? .76 : .36), cl, cq, a + dn, b - up, zf - 14, zf - 9, { r: .5 });
       if (c === 'G') { const e = Math.min(48, cw * .16); for (const [p, w, u, v] of [[f0, f0 + e, h0, h1], [f1 - e, f1, h0, h1], [f0 + e, f1 - e, h0, h0 + e], [f0 + e, f1 - e, h1 - e, h1]]) k.box(wood, fc, p, w, u, v, zf, z1); k.box('glass', '#cfe0e6', f0 + e, f1 - e, h0 + e, h1 - e, zf + 6, zf + 11, { r: .5 }); }
       else if (c === 'M') { k.box(wood, fc, f0, f1, h0, h1, zf, z1 - 3); k.box('mirror', '#dfe6ea', f0 + 14, f1 - 14, h0 + 14, h1 - 14, z1 - 4, z1, { r: 1 }); }
       else k.box(wood, fc, f0, f1, h0, h1, zf, z1, { r: 3, grain: c === 'P' ? 1 : 0 });
@@ -107,7 +107,7 @@ function front(k, s, list, x0, x1, y0, y1, z0, z1, o = {}) {
         const right = n === 1 ? !o.hingeRight : j % 2 === 0 && !(n % 2 && j === n - 1), x = right ? f1 - 34 : f0 + 34, y = o.high === undefined ? (h1 - h0 > 1100 ? lerp(h0, h1, .48) : h1 - Math.min(110, (h1 - h0) * .25)) : lerp(h0, h1, i ? .82 : .18);
         if (s.handle === 'knob') { k.rod('metal', hc, [x, y, z1 - 1], [x, y, z1 + 12], 6); k.ball('metal', hc, x, y, z1 + 14, 13); }
         if (s.handle === 'bar') { const w = Math.min(h1 - h0 > 900 ? 260 : 130, (h1 - h0) * .4); k.rod('metal', hc, [x, y - w / 2, z1 + 19], [x, y + w / 2, z1 + 19], 5.5); for (const e of [-1, 1]) k.rod('metal', hc, [x, y + e * w * .4, z1 - 1], [x, y + e * w * .4, z1 + 19], 4.5); }
-        if (s.handle === 'gap') { const e = right ? f1 : f0; o.metalFront ? k.box('dark', '#55595e', right ? e - 13 : e, right ? e : e + 13, h0 + 14, h1 - 14, z1 - 10, z1 + .6, { r: 1 }) : own && k.box('dark', shade(s.color, .5), f0 + 2, f1 - 2, h1 - Math.min(26, (h1 - h0) * .1), h1 + .5, z1 - 14, z1 + .6, { r: .5 }); }
+        if (s.handle === 'gap') { const e = right ? f1 : f0; o.metalFront ? k.box('dark', '#55595e', right ? e - 13 : e, right ? e : e + 13, h0 + 14, h1 - 14, z1 - 10, z1 + .6, { r: 1 }) : own && k.box('dark', shade(s.color, .72), f0 + 2, f1 - 2, h1 - Math.min(26, (h1 - h0) * .1), h1 + .5, z1 - 14, z1 + .6, { r: .5 }); }
       }
     });
   });

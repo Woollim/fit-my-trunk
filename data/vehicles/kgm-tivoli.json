@@ -1,0 +1,66 @@
+{
+  "id": "kgm-tivoli",
+  "maker": "KGM",
+  "model": "티볼리",
+  "generation": "1세대 (2015~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "tivoli",
+    "쌍용"
+  ],
+  "note": "세운 길이는 트렁크 바닥판 위에서 45cm, 바닥판을 빼면 67cm예요.",
+  "dims": {
+    "sillAboveFloor": {
+      "value": 60,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/kofferraum-test-kgm-ehem-ssangyong-tivoli-2015-bis/"
+    },
+    "floorWidth": {
+      "value": 1000,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/kofferraum-test-kgm-ehem-ssangyong-tivoli-2015-bis/"
+    },
+    "lengthUp": {
+      "value": 670,
+      "tol": 220,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/kofferraum-test-kgm-ehem-ssangyong-tivoli-2015-bis/"
+    },
+    "sillAboveGround": {
+      "value": 830,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/kofferraum-test-kgm-ehem-ssangyong-tivoli-2015-bis/"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4225,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1810,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1613,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2600,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "slot",
+    "rear": "tall"
+  }
+}

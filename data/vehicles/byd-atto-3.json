@@ -1,0 +1,79 @@
+{
+  "id": "byd-atto-3",
+  "maker": "BYD",
+  "model": "아토 3",
+  "generation": "1세대 (2022~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "atto 3",
+    "atto3",
+    "아토3"
+  ],
+  "note": "트렁크 바닥판을 위 칸에 둔 상태예요.",
+  "dims": {
+    "openingWidth": {
+      "value": 850,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6303-byd-atto-3-ev-design/byd-atto-3-ev-design.pdf"
+    },
+    "openingHeight": {
+      "value": 590,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6303-byd-atto-3-ev-design/byd-atto-3-ev-design.pdf"
+    },
+    "floorWidth": {
+      "value": 960,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://motor-fan.jp/article/117632/"
+    },
+    "ceilingHeight": {
+      "value": 765,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6303-byd-atto-3-ev-design/byd-atto-3-ev-design.pdf"
+    },
+    "lengthUp": {
+      "value": 810,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://motor-fan.jp/article/117632/"
+    },
+    "lengthFolded": {
+      "value": 1605,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6303-byd-atto-3-ev-design/byd-atto-3-ev-design.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4455,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1875,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1615,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2720,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "bar"
+  }
+}

@@ -16,11 +16,23 @@
       "source": "measured",
       "url": "https://teslamotorsclub.com/tmc/threads/interior-trunk-size-width-on-model-s.222624/"
     },
+    "ceilingHeight": {
+      "value": 686,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://teslamotorsclub.com/tmc/threads/is-it-possible-to-fit-a-30x30x48-box-into-a-model-s.202561/"
+    },
     "lengthFolded": {
       "value": 1880,
       "tol": 50,
       "source": "measured",
       "url": "https://teslamotorsclub.com/tmc/threads/what-are-the-cargo-dimensions-of-the-model-s.11450/"
+    },
+    "passHeight": {
+      "value": 648,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://teslamotorsclub.com/tmc/threads/is-it-possible-to-fit-a-30x30x48-box-into-a-model-s.202561/"
     }
   },
   "body": {

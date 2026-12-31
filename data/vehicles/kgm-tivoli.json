@@ -9,7 +9,14 @@
     "tivoli",
     "쌍용"
   ],
+  "note": "세운 길이는 트렁크 바닥판 위에서 45cm, 바닥판을 빼면 67cm예요.",
   "dims": {
+    "sillAboveFloor": {
+      "value": 60,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/kofferraum-test-kgm-ehem-ssangyong-tivoli-2015-bis/"
+    },
     "floorWidth": {
       "value": 1000,
       "tol": 20,
@@ -18,7 +25,7 @@
     },
     "lengthUp": {
       "value": 670,
-      "tol": 20,
+      "tol": 220,
       "source": "measured",
       "url": "https://kofferraum-check.de/kofferraum-check/kofferraum-test-kgm-ehem-ssangyong-tivoli-2015-bis/"
     },

@@ -1,0 +1,56 @@
+{
+  "id": "tesla-model-x-2015",
+  "maker": "테슬라",
+  "model": "모델 X",
+  "generation": "2015~2021",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "model x",
+    "모델x"
+  ],
+  "note": "5인승을 잰 값이에요. 6인승과 7인승은 2열이 완전히 접히지 않을 수 있어요.",
+  "dims": {
+    "floorWidth": {
+      "value": 991,
+      "tol": 30,
+      "source": "measured",
+      "url": "https://teslamotorsclub.com/tmc/threads/model-x-5-seat-model-rear-space.187761/"
+    },
+    "lengthFolded": {
+      "value": 2032,
+      "tol": 50,
+      "source": "measured",
+      "url": "https://teslamotorsclub.com/tmc/threads/model-x-5-seat-model-rear-space.187761/"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 5036,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1999,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1684,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2965,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "c",
+    "fastback": true,
+    "roof": "glass"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "id": "kgm-actyon",
+  "maker": "KGM",
+  "model": "액티언",
+  "generation": "2세대 (2024~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "actyon",
+    "쌍용"
+  ],
+  "dims": {
+    "openingWidth": {
+      "value": 875,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6518-kgm-actyon-15-t-gdi-lux-2wd-automatik/kgm-actyon-15-t-gdi-lux-2wd-automatik.pdf"
+    },
+    "openingHeight": {
+      "value": 680,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6518-kgm-actyon-15-t-gdi-lux-2wd-automatik/kgm-actyon-15-t-gdi-lux-2wd-automatik.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 20,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6518-kgm-actyon-15-t-gdi-lux-2wd-automatik/kgm-actyon-15-t-gdi-lux-2wd-automatik.pdf"
+    },
+    "floorWidth": {
+      "value": 1060,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6518-kgm-actyon-15-t-gdi-lux-2wd-automatik/kgm-actyon-15-t-gdi-lux-2wd-automatik.pdf"
+    },
+    "ceilingHeight": {
+      "value": 830,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6518-kgm-actyon-15-t-gdi-lux-2wd-automatik/kgm-actyon-15-t-gdi-lux-2wd-automatik.pdf"
+    },
+    "lengthUp": {
+      "value": 1040,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6518-kgm-actyon-15-t-gdi-lux-2wd-automatik/kgm-actyon-15-t-gdi-lux-2wd-automatik.pdf"
+    },
+    "lengthFolded": {
+      "value": 1865,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6518-kgm-actyon-15-t-gdi-lux-2wd-automatik/kgm-actyon-15-t-gdi-lux-2wd-automatik.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4740,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1910,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1680,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2680,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "tall"
+  }
+}

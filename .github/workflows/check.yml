@@ -29,7 +29,7 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           BULK: ${{ contains(github.event.pull_request.labels.*.name, '데이터 일괄 수정') }}
         run: node check-pr.js
-      - name: AI 검증과 분해 부품 테스트
+      - name: AI 검증, AI 연결, 분해 부품 테스트
         run: node --test test/*.test.js
       - name: 연결 서버 테스트
         working-directory: worker

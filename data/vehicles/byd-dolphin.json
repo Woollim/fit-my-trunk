@@ -1,0 +1,83 @@
+{
+  "id": "byd-dolphin",
+  "maker": "BYD",
+  "model": "돌핀",
+  "generation": "1세대 (2021~)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "dolphin"
+  ],
+  "note": "트렁크 바닥판을 위 칸에 둔 상태예요.",
+  "dims": {
+    "openingWidth": {
+      "value": 860,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6431-byd-dolphin-comfort/byd-dolphin-comfort.pdf"
+    },
+    "openingHeight": {
+      "value": 505,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6431-byd-dolphin-comfort/byd-dolphin-comfort.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 60,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6431-byd-dolphin-comfort/byd-dolphin-comfort.pdf"
+    },
+    "floorWidth": {
+      "value": 980,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6431-byd-dolphin-comfort/byd-dolphin-comfort.pdf"
+    },
+    "ceilingHeight": {
+      "value": 725,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6431-byd-dolphin-comfort/byd-dolphin-comfort.pdf"
+    },
+    "lengthUp": {
+      "value": 630,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6431-byd-dolphin-comfort/byd-dolphin-comfort.pdf"
+    },
+    "lengthFolded": {
+      "value": 1490,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6431-byd-dolphin-comfort/byd-dolphin-comfort.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4290,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1770,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1570,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2700,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "bar"
+  }
+}

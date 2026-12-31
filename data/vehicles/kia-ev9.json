@@ -20,10 +20,10 @@
       "url": "https://myride.tistory.com/2004"
     },
     "openingWidth": {
-      "value": 1060,
-      "tol": 30,
+      "value": 930,
+      "tol": 20,
       "source": "measured",
-      "url": "https://myride.tistory.com/2004"
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6383-kia-ev9-gt-line-awd-6-sitzer/kia-ev9-gt-line-awd-6-sitzer.pdf"
     },
     "lengthUp": {
       "value": 1170,
@@ -46,6 +46,12 @@
     "sillAboveFloor": {
       "value": 5,
       "tol": 5,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6383-kia-ev9-gt-line-awd-6-sitzer/kia-ev9-gt-line-awd-6-sitzer.pdf"
+    },
+    "openingHeight": {
+      "value": 730,
+      "tol": 20,
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6383-kia-ev9-gt-line-awd-6-sitzer/kia-ev9-gt-line-awd-6-sitzer.pdf"
     }

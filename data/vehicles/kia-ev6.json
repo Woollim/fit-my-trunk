@@ -6,7 +6,6 @@
   "bodyType": "suv",
   "foldType": "full",
   "aliases": [],
-  "note": "접은 길이는 앞좌석을 앞으로 밀지 않고 잰 값이에요. 앞으로 밀면 더 길어집니다.",
   "dims": {
     "floorWidth": {
       "value": 1020,
@@ -21,22 +20,16 @@
       "url": "https://carlist.tistory.com/entry/%EA%B8%B0%EC%95%84-2026-EV6-%ED%8A%B8%EB%A0%81%ED%81%AC-%EC%8B%A4%EC%B8%A1-%EC%82%AC%EC%9D%B4%EC%A6%88-%EB%A6%AC%EB%B7%B0-%EC%B0%A8%EB%B0%95-%EA%B0%80%EB%8A%A5%ED%95%A0%EA%B9%8C"
     },
     "openingWidth": {
-      "value": 1000,
-      "tol": 15,
+      "value": 870,
+      "tol": 20,
       "source": "measured",
-      "url": "https://carlist.tistory.com/entry/%EA%B8%B0%EC%95%84-2026-EV6-%ED%8A%B8%EB%A0%81%ED%81%AC-%EC%8B%A4%EC%B8%A1-%EC%82%AC%EC%9D%B4%EC%A6%88-%EB%A6%AC%EB%B7%B0-%EC%B0%A8%EB%B0%95-%EA%B0%80%EB%8A%A5%ED%95%A0%EA%B9%8C"
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6472-kia-ev6-84-kwh-earth/kia-ev6-84-kwh-earth.pdf"
     },
     "lengthUp": {
       "value": 950,
       "tol": 15,
       "source": "measured",
       "url": "https://carlist.tistory.com/entry/%EA%B8%B0%EC%95%84-2026-EV6-%ED%8A%B8%EB%A0%81%ED%81%AC-%EC%8B%A4%EC%B8%A1-%EC%82%AC%EC%9D%B4%EC%A6%88-%EB%A6%AC%EB%B7%B0-%EC%B0%A8%EB%B0%95-%EA%B0%80%EB%8A%A5%ED%95%A0%EA%B9%8C"
-    },
-    "lengthFolded": {
-      "value": 1570,
-      "tol": 100,
-      "source": "measured",
-      "url": "https://kofferraum-check.de/eautos/kofferraum-test-kia-ev6-facelift-2025-bis/"
     },
     "sillAboveGround": {
       "value": 750,
@@ -47,6 +40,12 @@
     "sillAboveFloor": {
       "value": 40,
       "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6472-kia-ev6-84-kwh-earth/kia-ev6-84-kwh-earth.pdf"
+    },
+    "lengthFolded": {
+      "value": 1915,
+      "tol": 20,
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6472-kia-ev6-84-kwh-earth/kia-ev6-84-kwh-earth.pdf"
     }

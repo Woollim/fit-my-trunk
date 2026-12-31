@@ -30,13 +30,19 @@
     },
     "openingHeight": {
       "value": 812,
-      "tol": 10,
+      "tol": 70,
       "source": "official",
       "url": "https://www.hyundaimotorgroup.com/ko/story/CONT0000000000106808"
     },
     "sillAboveGround": {
       "value": 760,
       "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6468-hyundai-santa-fe-16-t-gdi-plug-in-hybrid-black-line-4wd-automatik-6-sitzer/hyundai-santa-fe-16-t-gdi-plug-in-hybrid-black-line-4wd-automatik-6-sitzer.pdf"
+    },
+    "lengthFolded": {
+      "value": 1960,
+      "tol": 20,
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6468-hyundai-santa-fe-16-t-gdi-plug-in-hybrid-black-line-4wd-automatik-6-sitzer/hyundai-santa-fe-16-t-gdi-plug-in-hybrid-black-line-4wd-automatik-6-sitzer.pdf"
     }

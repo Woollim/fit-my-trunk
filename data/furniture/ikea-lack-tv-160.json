@@ -26,11 +26,17 @@
     "parts": []
   },
   "shape": {
-    "type": "table",
-    "legs": "block",
-    "shelf": true,
-    "midLeg": true,
+    "type": "tvbench",
+    "front": [
+      "OO"
+    ],
+    "openBack": true,
+    "thick": 50,
     "topThick": 50,
+    "legs": "block",
+    "legHeight": 90,
+    "midLeg": true,
+    "handle": "none",
     "color": "#2b2523",
     "finish": "paint",
     "source": "photo"

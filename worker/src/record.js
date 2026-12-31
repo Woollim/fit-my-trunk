@@ -21,6 +21,7 @@ export function merge(kind, old, next) {
   const m = { ...old, ...next };
   if (kind === 'vehicles') m.dims = { ...old.dims, ...next.dims };
   if (kind === 'furniture' && old.apart && !next.apart) m.detachable = true; // 남겨 둔 분해 정보와 맞춘다
+  if (kind === 'furniture' && old.shape?.source === 'photo' && next.shape?.source !== 'photo') m.shape = old.shape; // 사진을 보고 적은 생김새를 짐작으로 덮지 않는다
   if (old.aliases || next.aliases) m.aliases = [...new Set([...(old.aliases || []), ...(next.aliases || [])])];
   return m;
 }

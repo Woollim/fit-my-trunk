@@ -1,14 +1,15 @@
 // AI가 넘긴 기록을 저장 형식으로 바꾸고, PR 본문을 만든다. 본문의 제목은 .github/PULL_REQUEST_TEMPLATE/의 두 템플릿과 같다.
 import '../../carmodel.js';
+import '../../shape.js';
 import '../../items.js';
-const { CarModel, Items } = globalThis;
+const { CarModel, Items, Shape } = globalThis;
 
 const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== ''));
 export function toRecord(kind, input) {
   if (kind === 'furniture') {
     const size = p => ({ name: p.name || '', w: Math.round(p.w), d: Math.round(p.d), h: Math.round(p.h) }), a = input.apart;
     const apart = a && clean({ source: a.source, url: a.url, tools: a.tools, parts: a.parts.map(p => clean({ ...size(p), count: p.count > 1 ? p.count : undefined, source: p.source, url: p.url === a.url ? undefined : p.url })) });
-    return clean({ keepUpright: false, ...input, quote: undefined, imageUrl: undefined, source: 'auto', detachable: !!apart, parts: input.parts.map(size), apart });
+    return clean({ keepUpright: false, ...input, quote: undefined, imageUrl: undefined, source: 'auto', detachable: !!apart, parts: input.parts.map(size), apart, shape: Shape.clean(input.shape) });
   }
   const dims = {};
   for (const k in CarModel.DIMS) { const d = input.dims[k]; if (d) dims[k] = clean({ value: Math.round(d.value), tol: Math.round(d.tol ?? 20), source: d.source, url: d.url }); }
@@ -20,6 +21,7 @@ export function merge(kind, old, next) {
   const m = { ...old, ...next };
   if (kind === 'vehicles') m.dims = { ...old.dims, ...next.dims };
   if (kind === 'furniture' && old.apart && !next.apart) m.detachable = true; // 남겨 둔 분해 정보와 맞춘다
+  if (kind === 'furniture' && old.shape?.source === 'photo' && next.shape?.source !== 'photo') m.shape = old.shape; // 사진을 보고 적은 생김새를 짐작으로 덮지 않는다
   if (old.aliases || next.aliases) m.aliases = [...new Set([...(old.aliases || []), ...(next.aliases || [])])];
   return m;
 }

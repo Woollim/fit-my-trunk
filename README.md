@@ -18,6 +18,7 @@ python3 -m http.server 8000 # http://localhost:8000
 - `connect.js`: 사이트에서 쓸 AI를 고르고 부르는 공통 자리. AI는 `Connect.add`로 붙는다
 - `vendor/three-r128.min.js`: three.js r128(npm `three@0.128.0`, MIT). 연결 키가 있는 화면에 외부 스크립트를 들이지 않으려고 함께 둔다
 - 가구의 `parts`는 조립한 크기, `apart`는 분해 정보(근거 주소, 공구, 부품별 치수와 출처)다. 부품 치수를 모르면 `apart.parts`를 비운다. 저장소에는 자료에서 본 값만 넣고, 추정과 직접 잰 부품은 화면에서만 쓴다. 판정은 `fit.js`의 `judgeParts`
+- `shape.js`: 가구 생김새(`shape`)의 형식과 검사, 이름과 크기로 짐작하기. `furnmodel.js`: 생김새와 바깥 치수로 만드는 3D 가구와 분해 부품. 외부 모델이나 이미지를 쓰지 않고, 판정한 크기를 넘지 않는다. 판정에는 쓰지 않는다
 - `items.js`: 데이터 한 건의 중복, 출처, 개인정보 검사
 - `local.js`, `local/bridge.js`: 사이트에서 내 컴퓨터의 Claude Code와 Codex를 부르기. `bridge.js`는 주인의 컴퓨터에서 켜 두는 연결 프로그램이고, 쓰는 법과 규정은 [docs/local-ai.md](docs/local-ai.md)
 - `worker/`: ChatGPT, Codex, Claude가 붙는 연결 서버(MCP). 새 차와 가구를 PR로 올린다

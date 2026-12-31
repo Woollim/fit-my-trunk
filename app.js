@@ -133,7 +133,7 @@ function listCars() {
   const q = norm($('carQ').value), hit = cars.filter(c => !q || norm([c.maker, c.model, c.generation, ...(c.aliases || [])].join('|')).includes(q) || norm(c.maker + c.model).includes(q));
   $('carList').innerHTML = hit.map(c => `<button type="button" data-id="${esc(c.id)}"><span>${esc(label(c))} ${esc(c.generation || '')}</span><small>${trust(c)}</small></button>`).join('') || '<p>목록에 없는 차예요.</p>';
   const raw = $('carQ').value.trim(); $('carAdd').hidden = raw.length < 2;
-  if (raw.length >= 2) $('carAdd').innerHTML = `<p>${hit.length ? '찾는 차가 위에 없나요?' : '웹에서 치수를 찾아 바로 추가할 수 있어요.'} ${window.claude && claude.use ? `내 Claude 사용량을 쓰고 1~2분 걸릴 수 있습니다.</p><button type="button" class="primary" id="carFind">‘${esc(raw)}’ 찾아서 추가</button><button type="button" id="carOther">다른 AI로 찾기</button>` : '쓰던 AI에 물어보고 답을 붙여 넣으면 추가됩니다.</p><button type="button" class="primary" id="carOther">쓰던 AI로 찾기</button>'}<label class="full">차급 평균으로 추가<select id="carType"><option value="">차급 고르기</option>${Object.entries(CarModel.BODY).map(([k, b]) => `<option value="${k}">${b.label}</option>`).join('')}</select></label><div id="carMsg" role="status"></div>`;
+  if (raw.length >= 2) $('carAdd').innerHTML = `<p>${hit.length ? '찾는 차가 위에 없나요?' : '웹에서 치수를 찾아 바로 추가할 수 있어요.'} ${Connect.on() || (window.claude && claude.use) ? `${Connect.on() ? '연결한 AI로 찾습니다.' : '내 Claude 사용량을 쓰고 1~2분 걸릴 수 있습니다.'}</p><button type="button" class="primary" id="carFind">‘${esc(raw)}’ 찾아서 추가</button><button type="button" id="carOther">다른 AI로 찾기</button>` : '쓰던 AI에 물어보고 답을 붙여 넣으면 추가됩니다.</p><button type="button" class="primary" id="carOther">쓰던 AI로 찾기</button>'}<label class="full">차급 평균으로 추가<select id="carType"><option value="">차급 고르기</option>${Object.entries(CarModel.BODY).map(([k, b]) => `<option value="${k}">${b.label}</option>`).join('')}</select></label><div id="carMsg" role="status"></div>`;
 }
 async function addCar(r) {
   const c = r.rec, twin = cars.find(x => x.id === c.id); if (twin && twin.origin !== 'auto') c.id += '-' + Date.now().toString(36).slice(-4);
@@ -147,7 +147,8 @@ function manual(box, prompt, done, msg) { // 다른 AI에 물어보고 답 붙�
   a.onclick = async () => { try { await navigator.clipboard.writeText(prompt); a.textContent = '복사했어요'; } catch (e) { t.value = prompt; t.select(); m.textContent = '복사가 막혀 있어 아래 칸에 요청문을 넣었어요. 직접 복사하세요.'; } };
   b.onclick = () => { try { done(t.value); } catch (e) { m.textContent = e.message; } };
 }
-async function find(btn, box, prompt, done) {
+async function find(btn, box, prompt, done, name) {
+  if (Connect.picks()) return Connect.choose(box, `${name}의 치수를 어디서 찾을까요?`, async o => done(await Finder.ask(prompt, o)), () => manual(box, prompt, done));
   btn.disabled = true; box.innerHTML = '<p>웹에서 치수를 찾고 있어요. 이 화면을 열어 두세요.</p>';
   try { done(await Finder.ask(prompt)); } catch (e) { e.manual ? manual(box, prompt, done, e.message) : box.innerHTML = `<p>${esc(e.message)}</p>`; }
   btn.disabled = false;
@@ -161,7 +162,7 @@ function keepFurniture(f) { // AI가 찾은 가구를 이 기기와 계정에 �
   if (db) db.doc('furniture/' + f.id).set({ json: JSON.stringify(f) }).catch(() => {});
 }
 async function lookup() {
-  const q = $('q').value.trim(), box = $('qMsg'), me = ++asked, go = $('go'); if (!q) { $('q').focus(); return; }
+  const full = $('q').value.trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked, go = $('go'); if (!full) { $('q').focus(); return; }
   if (!cars.length) return;
   const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!r.rest && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && !!r.rest };
   box.innerHTML = ''; go.disabled = false; $('carBox').hidden = true; $('carBtn').setAttribute('aria-expanded', 'false');
@@ -173,24 +174,32 @@ async function lookup() {
   if (r.furn) { setFurniture(r.furn); done.furn = true; }
   if (r.dims) { setFurniture({ name: need.car ? '직접 넣은 가구' : r.rest.replace(/[\d.]+x[\d.]+x[\d.]+\s*(mm|cm)?/, '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: [{ name: '', w: r.dims[0], d: r.dims[1], h: r.dims[2] }] }); done.furn = true; }
   if (r.cars.length) useCars(r.cars);
+  if (urls.length && !r.furn && !r.dims) need.furn = true;
   if (!need.car && !need.furn) { if (!r.cars.length && !done.furn) line('<p>차와 가구 이름을 함께 적어 주세요.</p>'); else if (done.furn) arrive('furn'); return; }
-  const finish = text => {
+  const finish = (text, need) => {
     const a = Finder.toAnswer(text, need, cars); if (me !== asked) return;
     box.querySelectorAll('.wait').forEach(e => e.remove());
     if (need.furn) { if (a.items.length) useItems(a.items); else if (a.furnError) { line(`<p><b>가구를 특정하지 못했어요.</b> ${esc(a.furnError)}</p><p>브랜드와 모델명, 품번을 더 적거나 가로x세로x높이를 적어 주세요. 비슷한 제품으로 대신하지 않았고, 지금 보이는 결과는 ${esc(furnName())} 기준입니다.</p>`); } }
     if (need.car) { if (a.cars.length) useCars(a.cars); else if (a.carName) newCar(a.carName); else line(`<p>글에 차 이름이 없어 ${esc(label(rec()))} 그대로 계산했어요.</p>`); }
   };
   const newCar = async name => { // 목록에 없는 차는 치수까지 찾아 추가한다
+    if (Connect.picks()) return pickSource(`${name}은(는) 목록에 없는 차예요. 트렁크 치수를 어디서 찾을까요?`, Finder.carPrompt(name), t => { carDone(t); arrive('car'); });
     const w = line(`<p>${esc(name)}의 트렁크 치수를 찾고 있어요. 1~2분 걸릴 수 있습니다. 지금 보이는 결과는 ${esc(label(rec()))} 기준입니다.</p>`, 'wait');
     const add = t => { carDone(t); if (w.isConnected) w.remove(); arrive('car'); }, lost = m => { w.className = ''; manual(w, Finder.carPrompt(name), add, `${m} 차 목록에서 차급 평균으로 추가할 수도 있어요.`); $('carQ').value = name; $('carBox').hidden = false; $('carBtn').setAttribute('aria-expanded', 'true'); listCars(); };
     try { const t = await Finder.ask(Finder.carPrompt(name)); if (me === asked) add(t); } catch (e) { if (me === asked) lost(e.message); }
   };
-  const prompt = Finder.askPrompt(q, need, cars), other = (w, m) => { w.className = ''; manual(w, prompt, finish2(w), m); }, finish2 = w => t => { Finder.toAnswer(t, need, cars); w.remove(); finish(t); };
-  const what = need.car && need.furn ? '차와 가구' : need.car ? '차' : '가구', w = line(`<p>AI가 정확한 ${what} 모델을 찾고 있어요. 내 Claude 사용량을 쓰고 1분 안팎 걸립니다. 화면의 결과는 아직 이전 것입니다.</p>`, 'wait');
+  // 연결한 AI로는 출처를 먼저 고른다. 요금이 드는 검색은 여기서 버튼을 눌러야만 한다
+  const pickSource = (title, prompt, use) => { const w = line('', 'ask'), done = t => { use(t); w.remove(); }; Connect.choose(w, title, async o => { const t = await Finder.ask(prompt, o); if (me === asked) done(t); }, () => { w.className = ''; manual(w, prompt, done); }); };
+  if (Connect.picks() && need.furn && !urls.length) {
+    const only = { car: false, furn: true }; pickSource('목록에 없는 가구예요. 치수를 어디서 찾을까요?', Finder.askPrompt(q, only, cars), t => { const a = Finder.toAnswer(t, only, cars); if (!a.items.length) throw new Error(a.furnError || '가구 모델을 특정하지 못했어요.'); useItems(a.items); });
+    need.furn = false; if (!need.car) return;
+  }
+  const prompt = Finder.askPrompt(q || '아래 주소의 제품', need, cars), other = (w, m) => { w.className = ''; manual(w, prompt, finish2(w), m); }, finish2 = w => t => { Finder.toAnswer(t, need, cars); w.remove(); finish(t, need); };
+  const what = need.car && need.furn ? '차와 가구' : need.car ? '차' : '가구', w = line(`<p>AI가 정확한 ${what} 모델을 찾고 있어요. ${Connect.note()} 1분 안팎 걸립니다. 화면의 결과는 아직 이전 것입니다.</p>`, 'wait');
   go.disabled = true; let text;
-  try { text = await Finder.ask(prompt); } catch (e) { if (me === asked) { go.disabled = false; other(w, e.message); } return; }
+  try { text = await Finder.ask(prompt, { urls: need.furn ? urls : [] }); } catch (e) { if (me === asked) { go.disabled = false; other(w, e.message); } return; }
   if (me !== asked) return; go.disabled = false;
-  try { finish(text); } catch (e) { other(w, e.message); }
+  try { finish(text, need); } catch (e) { other(w, e.message); }
 }
 async function exportJson(o, kind) {
   const text = JSON.stringify(o, null, 2) + '\n', box = $('expMsg'); box.innerHTML = '';
@@ -206,7 +215,7 @@ $('q').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing
 $('carBtn').onclick = () => { const o = $('carBox').hidden; $('carBox').hidden = !o; $('carBtn').setAttribute('aria-expanded', o); if (o) { listCars(); $('carQ').focus(); } };
 $('carQ').oninput = listCars;
 $('carList').onclick = e => { const b = e.target.closest('[data-id]'); if (b) pickCar(b.dataset.id); };
-$('carAdd').addEventListener('click', e => { const q = $('carQ').value.trim(); if (e.target.id === 'carFind') find(e.target, $('carMsg'), Finder.carPrompt(q), carDone); if (e.target.id === 'carOther') manual($('carMsg'), Finder.carPrompt(q), carDone); });
+$('carAdd').addEventListener('click', e => { const q = $('carQ').value.trim(); if (e.target.id === 'carFind') find(e.target, $('carMsg'), Finder.carPrompt(q), carDone, q); if (e.target.id === 'carOther') manual($('carMsg'), Finder.carPrompt(q), carDone); });
 $('carAdd').addEventListener('change', e => { if (e.target.id === 'carType' && e.target.value) addCar({ rec: { id: 'car-' + Date.now().toString(36), maker: '', model: $('carQ').value.trim().slice(0, 40), generation: '', bodyType: e.target.value, foldType: 'full', aliases: [], origin: 'user', dims: {} } }); });
 for (const [id, k] of [['inW', 'w'], ['inD', 'd'], ['inH', 'h']]) $(id).oninput = e => { st.parts[st.part][k] = Math.round(parseFloat(e.target.value) * 10) || 0; st.pick = false; st.opt = ''; if (st.furn) st.furn.edited = true; furnUI(); run(); };
 $('upright').onchange = e => { st.upright = e.target.checked; st.opt = ''; st.pick = false; run(true); };
@@ -239,7 +248,7 @@ async function start(old) {
   const prev = (old && old.parts) ? old : store.get('state2', null); furniture.push(...store.get('furniture', []).filter(f => !CarModel.checkFurniture(f).length && !furniture.some(x => x.id === f.id)));
   if (prev && prev.v === 2 && Array.isArray(prev.parts) && prev.parts.length) Object.assign(st, prev);
   if (!cars.some(c => c.id === st.car)) st.car = 'tesla-model-3-2024'; if (!st.parts.length) { const f = furniture.find(x => x.id === FIRST) || furniture[0]; st.parts = f.parts.map(p => ({ ...p })); st.furn = { ...f, parts: undefined }; } if (!st.parts[st.part]) st.part = 0;
-  fillForm(); carUI(); run(true); openDb().catch(() => {});
+  fillForm(); carUI(); run(true); openDb().catch(() => {}); const q = await Connect.finish(); if (q) { $('q').value = q; lookup(); }
 }
 const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => st);
 hot && hot.ready ? hot.ready(start) : start(hot && hot.data);

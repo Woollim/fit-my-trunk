@@ -64,3 +64,4 @@ textarea:not(#q){font:14px/1.5 ui-monospace,monospace}textarea{width:100%;min-he
 @media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.panel{padding:16px;gap:18px;position:static}#view{height:44vh;min-height:280px}.m{grid-template-columns:8.6em minmax(0,1fr) 5.8em}#why{min-height:0}}
 summary{list-style:none;gap:8px}summary::-webkit-details-marker{display:none}summary::before{content:'＋';font-weight:700}[open]>summary::before{content:'－'}
 .verdict{transition:opacity .2s}.app:has(#qMsg .ask,#qMsg .wait) .verdict{opacity:.45}
+#ai div{min-width:0;display:grid;gap:8px;font-size:15px}#ai p{margin:0}#ai p:empty,.ask p:empty{display:none}.ask button small{color:inherit;opacity:.8}

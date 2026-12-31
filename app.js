@@ -153,7 +153,7 @@ function lookupApart(btn) {
     if (!a) { box.innerHTML = '<p>분해할 수 있다는 자료를 찾지 못했어요. 직접 확인했다면 아래에서 부품을 넣어 주세요.</p>'; return; }
     st.apart = a; st.pickForm = st.pickPart = false; st.part = 0; st.opt = ''; box.innerHTML = '';
     if (f.id) { savedApart[f.id] = a; store.set('apart', savedApart); } run(true); if (a.parts.length) document.querySelector('.stage').scrollIntoView({ block: 'start' });
-  });
+  }, '', f.url);
 }
 function edited() { // 고친 값은 직접 넣은 것으로 표시한다
   if (st.form === 'apart') list()[st.part].source = 'user', delete list()[st.part].url; else if (st.furn) st.furn.edited = true;
@@ -193,8 +193,8 @@ function manual(box, prompt, done, msg) { // 다른 AI에 물어보고 답 붙�
   a.onclick = async () => { try { await navigator.clipboard.writeText(prompt); a.textContent = '복사했어요'; } catch (e) { t.value = prompt; t.select(); m.textContent = '복사가 막혀 있어 아래 칸에 요청문을 넣었어요. 직접 복사하세요.'; } };
   b.onclick = () => { try { done(t.value); } catch (e) { m.textContent = e.message; } };
 }
-async function find(btn, box, prompt, done, name) {
-  if (Connect.picks()) return Connect.choose(box, `${name || '분해 부품'}의 치수를 어디서 찾을까요?`, async o => done(await Finder.ask(prompt, o)), () => manual(box, prompt, done));
+async function find(btn, box, prompt, done, name, url) {
+  if (Connect.picks()) return Connect.choose(box, `${name || '분해 부품'}의 치수를 어디서 찾을까요?`, async o => done(await Finder.ask(prompt, o)), () => manual(box, prompt, done), url);
   btn.disabled = true; box.innerHTML = '<p>웹에서 치수를 찾고 있어요. 이 화면을 열어 두세요.</p>';
   try { done(await Finder.ask(prompt)); } catch (e) { e.manual ? manual(box, prompt, done, e.message) : box.innerHTML = `<p>${esc(e.message)}</p>`; }
   btn.disabled = false;

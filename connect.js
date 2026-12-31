@@ -33,8 +33,8 @@ function check(text, pages) {
   // 분해 정보는 추정도 표시하고 쓰므로, 페이지에서 확인하지 못한 것은 버리지 않고 추정으로 낮춘다
   const loosen = a => {
     if (!a || typeof a !== 'object') return; const guess = x => { x.source = 'estimated'; x.url = ''; };
-    if (a.source !== 'estimated') { fix(a); if (!seen(a.url)) guess(a); }
-    for (const p of Array.isArray(a.parts) ? a.parts : []) if (p && p.source !== 'estimated' && !right(p.url || a.url, size(p))) guess(p);
+    if (a.source !== 'estimated' ? !seen(a.url) : a.url && !seen(a.url)) guess(a);
+    for (const p of Array.isArray(a.parts) ? a.parts : []) if (p && (p.source !== 'estimated' ? !right(p.url || a.url, size(p)) : p.url && !seen(p.url))) guess(p);
   };
   if (o.furniture && Array.isArray(o.furniture.items)) {
     const all = o.furniture.items.filter(x => x && typeof x === 'object'), parts = x => Array.isArray(x.parts) ? x.parts.filter(Boolean) : []; all.forEach(fix);
@@ -140,9 +140,9 @@ async function usage() {
   if (e && f) e.textContent = `오늘 무료 ${f.limit}번 가운데 ${f.used}번 썼어요.`;
 }
 // 출처를 고르는 칸. 무료로 주소를 읽거나, 요금을 보고 웹 검색을 누른다. run(opt)은 끝나면 스스로 칸을 치운다
-function choose(box, title, run, other) {
+function choose(box, title, run, other, url) {
   box.className = 'ask'; box.innerHTML = `<p></p><label class="full">치수가 적힌 페이지 주소<input type="url" placeholder="https://" inputmode="url"></label><button type="button" class="primary">이 페이지에서 읽기 (무료)</button><button type="button">웹 검색으로 찾기<small>내 OpenRouter 크레딧을 써요. 한 번에 약 ${MAX}달러에서 멈춥니다.</small></button><button type="button">쓰던 AI에 복사해서 찾기</button><button type="button">찾지 않기</button><p role="status"></p>`;
-  box.firstElementChild.textContent = title; const [a, b, c, d] = box.querySelectorAll('button'), i = box.querySelector('input'), m = box.lastElementChild;
+  box.firstElementChild.textContent = title; const [a, b, c, d] = box.querySelectorAll('button'), i = box.querySelector('input'), m = box.lastElementChild; i.value = url || '';
   const go = async opt => { for (const x of [a, b, c, i]) x.disabled = true; m.textContent = opt.search ? '웹에서 찾고 있어요. 1~2분 걸릴 수 있습니다.' : '페이지를 읽고 있어요.'; try { await run(opt); } catch (e) { m.textContent = e.message; } for (const x of [a, b, c, i]) x.disabled = false; };
   a.onclick = () => { const urls = links(i.value.trim()); if (urls.length) go({ urls }); else { m.textContent = 'https로 시작하는 주소를 넣어 주세요.'; i.focus(); } };
   i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); a.click(); } };

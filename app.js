@@ -53,10 +53,9 @@ function lay(o) {
 const turn = o => o.pose ? (o.pose.roll ? ' 한쪽을 들고' : o.pose.yaw ? ' 비스듬히 틀어' : '') : '';
 const posture = o => `${lay(o)}${turn(o)} ${cm(o.l)}cm 방향으로`;
 const short = s => s.replace(/\(.*\)/, '').trim();
-function blank() { for (const id of ['facts', 'warns', 'out', 'gaps', 'ways', 'gapSum', 'waySum', 'partPick', 'cap', 'legend']) $(id).innerHTML = ''; $('stage').dataset.s = ''; $('gapsBox').hidden = $('waysBox').hidden = true; }
-let asking = null;
+let asking = null; // 재 볼 치수를 찾는 중인 화면. 화면이 바뀌면 늦게 온 답을 버린다
+function blank() { asking = null; for (const id of ['facts', 'warns', 'out', 'gaps', 'ways', 'gapSum', 'waySum', 'partPick', 'cap', 'legend']) $(id).innerHTML = ''; $('stage').dataset.s = ''; $('gapsBox').hidden = $('waysBox').hidden = true; }
 function draw(reset) {
-  asking = null;
   const v = vehicle(), a = overall('up'), b = overall('folded');
   if (reset && !st.pick) st.mode = '';
   if (!st.mode) st.mode = RANK[a] <= RANK[b] ? 'up' : 'folded';
@@ -78,7 +77,7 @@ function draw(reset) {
   // 안 될 때는 가장 적게 줄여도 되는 변 하나를 알려 준다
   const wide = d.list.filter(m => /W$/.test(m.id) && m.gap < 0), fix = d.list.filter(m => (m.id === 'height' || m.id === 'length') && m.gap < 0).sort((x, y) => y.gap - x.gap)[0];
   const blocked = d.list.find(m => m.id === 'openH' && m.gap < 0);
-  const show = ok && !o.k ? tight : blocked || wide[0] || fix || tight, vague = ok && o.k && (show.gap < -120 || show.gap >= 0 || (wide.length && fix)); // 어느 한 곳이 모자란다고 말할 수 없는 경우
+  const show = !ok ? blocked || wide[0] || fix || tight : o.k ? wide[0] || fix || blocked || tight : tight, vague = ok && o.k && (show.gap < -120 || show.gap >= 0 || (wide.length && fix)); // 어느 한 곳이 모자란다고 말할 수 없는 경우
   const spot = m => m.id === 'height' ? '넣는 동안 높이' : short(m.label), amount = g => g < 0 ? `${cm(-g)}cm 모자라요` : g < 10 ? '1cm도 안 남아요' : `${cm(g)}cm 남아요`;
 
   if (off && (many || f.stack)) $('partPick').innerHTML = (f.stack ? [-1] : []).concat(f.items.map((x, i) => i)).map(i => `<button type="button" data-p="${i}" aria-pressed="${i === st.part}">${esc(partName(i))}${i >= 0 && list()[i].count > 1 ? ' ×' + list()[i].count : ''}<small>${STATUS[(i < 0 ? f.stack : f.items[i]).status]}</small></button>`).join('');

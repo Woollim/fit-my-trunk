@@ -54,7 +54,9 @@ const turn = o => o.pose ? (o.pose.roll ? ' 한쪽을 들고' : o.pose.yaw ? ' �
 const posture = o => `${lay(o)}${turn(o)} ${cm(o.l)}cm 방향으로`;
 const short = s => s.replace(/\(.*\)/, '').trim();
 function blank() { for (const id of ['facts', 'warns', 'out', 'gaps', 'ways', 'gapSum', 'waySum', 'partPick', 'cap', 'legend']) $(id).innerHTML = ''; $('stage').dataset.s = ''; $('gapsBox').hidden = $('waysBox').hidden = true; }
+let asking = null;
 function draw(reset) {
+  asking = null;
   const v = vehicle(), a = overall('up'), b = overall('folded');
   if (reset && !st.pick) st.mode = '';
   if (!st.mode) st.mode = RANK[a] <= RANK[b] ? 'up' : 'folded';
@@ -76,33 +78,39 @@ function draw(reset) {
   // 안 될 때는 가장 적게 줄여도 되는 변 하나를 알려 준다
   const wide = d.list.filter(m => /W$/.test(m.id) && m.gap < 0), fix = d.list.filter(m => (m.id === 'height' || m.id === 'length') && m.gap < 0).sort((x, y) => y.gap - x.gap)[0];
   const blocked = d.list.find(m => m.id === 'openH' && m.gap < 0);
-  const show = ok ? tight : blocked || wide[0] || fix || tight, vague = ok && o.k && (tight.gap < -120 || tight.gap >= 0); // 어느 한 곳이 모자란다고 말할 수 없는 경우
-  const amount = g => g < 0 ? `${cm(-g)}cm 모자라요` : g < 10 ? '1cm도 안 남아요' : `${cm(g)}cm 남아요`;
+  const show = ok && !o.k ? tight : blocked || wide[0] || fix || tight, vague = ok && o.k && (show.gap < -120 || show.gap >= 0 || (wide.length && fix)); // 어느 한 곳이 모자란다고 말할 수 없는 경우
+  const spot = m => m.id === 'height' ? '넣는 동안 높이' : short(m.label), amount = g => g < 0 ? `${cm(-g)}cm 모자라요` : g < 10 ? '1cm도 안 남아요' : `${cm(g)}cm 남아요`;
 
   if (off && (many || f.stack)) $('partPick').innerHTML = (f.stack ? [-1] : []).concat(f.items.map((x, i) => i)).map(i => `<button type="button" data-p="${i}" aria-pressed="${i === st.part}">${esc(partName(i))}${i >= 0 && list()[i].count > 1 ? ' ×' + list()[i].count : ''}<small>${STATUS[(i < 0 ? f.stack : f.items[i]).status]}</small></button>`).join('');
 
   // 결과 한 문장, 넣는 법, 빠듯한 곳
   const who = pile ? `부품을 모두 포갠 묶음(${f.box.map(cm).join('×')}cm)으로 계산했어요. ` : many || off ? `${partName(st.part)} 기준이에요. ` : '';
-  $('why').textContent = (who + (ok ? (o.k ? '치수 오차가 유리할 때만 들어가요. 재 보고 결정하세요.' : '')
+  $('why').textContent = (who + (ok ? (o.k ? '치수 오차가 유리할 때만 들어가요. 재 보고 결정하세요.' : r.status === 'tight' ? '적힌 치수로는 들어가지만 오차를 생각하면 여유가 없어요.' : '')
     : r.reason === 'opening' ? '트렁크 입구를 지나가지 못해요.' : show.group === 'opening' ? '이 방향으로는 입구를 지나가지 못해요.' : show.id === 'length' ? '입구는 지나지만 차 안보다 길어요.' : '입구는 지나지만 안쪽 자리가 모자라요.')
     + (off && f.status === 'each' ? ' 한꺼번에 다 실리는지는 확인하지 못했어요.' : '')).trim();
   const fact = (k, t) => `<div><dt>${k}</dt><dd>${t}</dd></div>`;
   $('facts').innerHTML = (ok ? fact('넣는 법', `${posture(o)} 밀어 넣으세요`) : '')
-    + (vague ? '' : fact(ok ? '빠듯한 곳' : '막히는 곳', `${short(show.label)} <strong>${amount(show.gap)}</strong>`))
+    + (vague ? '' : fact(ok ? '빠듯한 곳' : '막히는 곳', `${spot(show)} <strong>${amount(show.gap)}</strong>`))
     + (!ok && !off ? fact('해 볼 것', '<button type="button" data-apart="1">분해해서 계산하기</button>') : '');
 
   // 결과를 바꿀 수 있는 것만 짧게 알린다
   const hideFail = m => !ok && (m.id === 'height' || m.id === 'length') && m !== fix;
   const key = { openW: 'openingWidth', floorW: 'floorWidth', passW: 'passWidth', openH: 'openingHeight', height: st.mode === 'folded' ? 'passHeight' : 'ceilingHeight', length: st.mode === 'folded' ? 'lengthFolded' : 'lengthUp' };
-  const ask = r.status === 'ok' ? null : d.list.filter(m => !hideFail(m) && (ok || m.gap < 0) && Math.abs(m.gap) <= v.dims[key[m.id]].tol + 15 && v.dims[key[m.id]].source !== 'user').sort((x, y) => Math.abs(x.gap) - Math.abs(y.gap))[0];
   const warn = [], measure = (k, t) => `<button type="button" data-dim="${k}">${t}</button>`;
-  if (ask) { const k = key[ask.id], x = v.dims[k], n = short(CarModel.DIMS[k][0]); warn.push(`<b>${n} ${cm(x.value)}cm는 ${x.source === 'estimated' ? '추정이에요' : `오차가 ±${cm(x.tol)}cm예요`}.</b> 이 값에 따라 결과가 바뀔 수 있어요. ${measure(k, '잰 값 넣기')}`); }
-  else if (trust(rec()) !== '실측') { const k = d.list.map(m => key[m.id]).find(k => v.dims[k].source === 'estimated'); if (k) warn.push(`<b>이 차는 치수 ${trust(rec()) === '추정' ? '대부분' : '일부'}가 추정이에요.</b> 싣기 전에 재 보세요. ${measure(k, '잰 값 넣기')}`.replace('대부분가', '대부분이')); }
+  if (trust(rec()) !== '실측') { const k = d.list.map(m => key[m.id]).find(k => v.dims[k].source === 'estimated'); if (k) warn.push(`<b>이 차는 치수 ${trust(rec()) === '추정' ? '대부분' : '일부'}가 추정이에요.</b> 싣기 전에 재 보세요. ${measure(k, '잰 값 넣기')}`.replace('대부분가', '대부분이')); }
+  const general = warn.length;
   if (v.foldType === 'trim' && st.mode === 'folded') warn.push('트림이나 옵션에 따라 2열이 안 접힐 수 있어요.');
   if (off && st.apart.source === 'estimated') warn.push('분해할 수 있는지는 짐작이에요. 먼저 확인하세요.');
   if (off && list().some(p => p.source === 'estimated')) warn.push('부품 치수에 추정이 있어요. 재 보세요.');
   if (off && packed()) warn.push('새 제품 상자 크기로 계산했어요. 완전히 분해되는지 먼저 확인하세요.');
-  $('warns').innerHTML = warn.map(t => `<p>${t}</p>`).join('');
+  const tell = () => { $('warns').innerHTML = warn.map(t => `<p>${t}</p>`).join(''); }; tell();
+  if (r.status !== 'ok') { // 재 볼 치수는 다시 계산해 찾느라 조금 걸려서 결과를 먼저 보여 준 뒤에 넣는다
+    const c = rec(), p = list()[st.part], size = pile ? f.box : [p.w, p.d, p.h], mine = asking = {};
+    setTimeout(() => {
+      if (mine !== asking) return; const k = Fit.deciding(v, (n, value) => CarModel.complete(c, { ...own[c.id], [n]: { value, tol: 5, source: 'user' } }), size, st.mode, { upright: up, soft: off ? 0 : st.soft })[0]; if (!k) return;
+      const x = v.dims[k]; if (general) warn.shift(); warn.unshift(`<b>${short(CarModel.DIMS[k][0])} ${cm(x.value)}cm는 ${x.source === 'estimated' ? '추정이에요' : `오차가 ±${cm(x.tol)}cm예요`}.</b> 이 값에 따라 결과가 바뀔 수 있어요. ${measure(k, '잰 값 넣기')}`); tell();
+    }, 60);
+  }
 
   $('play').disabled = $('time').disabled = !ok;
   const parts = off ? drawn(pile) : { part: list()[st.part] }, shape = looks();
@@ -111,7 +119,7 @@ function draw(reset) {
   if (view) {
     view.show(v, sp, o, o.pose, { ...parts, shape, apart: off });
     const where = { openW: [0, sp.sill, sp.openW / 2], floorW: [sp.L0 / 2, 0, sp.floorW / 2], passW: [sp.L0, sp.step, sp.floorW / 2], openH: [sp.rake, sp.sill + sp.oh, 0], height: [sp.folded ? sp.L0 : sp.L0 * .6, sp.folded ? sp.step + sp.passH : sp.H, 0], length: [sp.L, sp.step + 250, 0] };
-    view.tag(0, vague ? '' : `${short(show.label)} ${amount(show.gap)}`, where[show.id], show.gap < 30); view.tag(1, '');
+    view.tag(0, vague ? '' : `${spot(show)} ${amount(show.gap)}`, where[show.id], show.gap < 30); view.tag(1, '');
   }
   setTime(1);
 
@@ -131,7 +139,7 @@ function draw(reset) {
   const row = m => { const g = m.gap, yaw = o.pose && o.pose.yaw && /W$/.test(m.id); return `<div class="m ${g < 0 ? 'bad' : ''}"><span>${m.label}</span><i style="width:${Math.max(3, Math.min(100, Math.abs(g) / 4))}%"></i><strong>${yaw && g >= 0 ? '틀어서 맞춤' : g < 0 ? cm(-g) + 'cm 모자람' : g < 10 ? '1cm 미만' : g >= 390 ? '40cm 이상' : cm(g) + 'cm'}</strong></div>`; };
   const grp = (id, name, pass) => `<div class="grp"><p><span>${name}</span><span class="${pass ? '' : 'bad'}">${pass ? '지나가요' : '걸려요'}</span></p>${d.list.filter(m => m.group === id && !hideFail(m)).map(row).join('')}</div>`;
   $('gaps').innerHTML = grp('opening', '트렁크 입구', d.openingOk) + grp('inside', '차 안쪽', d.insideOk);
-  $('gapSum').textContent = vague ? '' : `${short(show.label)} ${show.gap < 0 ? '−' : ''}${cm(Math.abs(show.gap))}cm`;
+  $('gapSum').textContent = vague ? '' : `${spot(show)} ${show.gap < 0 ? '−' : ''}${cm(Math.abs(show.gap))}cm`;
   const w = { ok: '들어가요', tight: '빠듯해요', fail: '안 돼요' }, good = r.options.filter(x => x.status !== 'fail').length;
   $('ways').innerHTML = r.options.map(x => `<button type="button" data-o="${x.axes.join('')}" aria-pressed="${x === o}"><b>${w[x.status]}</b><span>${posture(x)}</span></button>`).join('');
   $('waySum').textContent = `${r.options.length}가지 중 ${good}가지 가능`; $('gapsBox').hidden = false; $('waysBox').hidden = r.options.length < 2;

@@ -227,5 +227,15 @@ function judgeParts(v, parts, modeId, opt) {
   if (status === 'ok' && estimated) status = 'tight'; // 짐작한 치수로는 확실하다고 하지 않는다
   return { status, items, stack, box, estimated };
 }
-g.Fit = { space, interval, judge, judgeParts, pile, details, route, passOpening, boxAt, NAMES };
+// 재 보면 결과가 바뀌는 치수. 하나씩 오차만큼 바꿔 다시 계산해, 들어가는지가 실제로 달라지는 것만 고른다.
+// 추정은 오차보다 더 틀릴 수 있으므로 두 배까지 본다. remake(치수, 값)은 그 값으로 바꾼 차를 돌려준다
+function deciding(v, remake, size, modeId, opt) {
+  const upright = !!(opt && opt.upright), soft = (opt && opt.soft) || 0, os = orientations(size.map(x => Math.max(5, x - soft)), upright);
+  const fits = c => { const sp = space(c, modeId, 0); return os.some(o => tryPose(sp, o, upright)); }, now = fits(v);
+  const only = ['lengthFolded', 'stepHeight', 'passHeight', 'passWidth'], est = k => v.dims[k].source === 'estimated';
+  return Object.keys(v.dims).filter(k => k !== 'sillAboveGround' && v.dims[k].source !== 'user' && (modeId === 'folded' || !only.includes(k)))
+    .filter(k => { const d = v.dims[k], t = d.tol * (est(k) ? 2 : 1); return [t, -t].some(x => fits(remake(k, Math.max(0, d.value + x))) !== now); })
+    .sort((a, b) => est(b) - est(a) || v.dims[b].tol - v.dims[a].tol);
+}
+g.Fit = { space, interval, judge, judgeParts, pile, details, deciding, route, passOpening, boxAt, NAMES };
 })(typeof window === 'undefined' ? globalThis : window);

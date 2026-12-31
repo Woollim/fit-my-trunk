@@ -236,7 +236,7 @@ async function lookup() {
   const finish = text => {
     const a = Finder.toAnswer(text, need, cars); if (me !== asked) return;
     box.querySelectorAll('.wait').forEach(e => e.remove());
-    if (need.furn) { if (a.items.length) useItems(a.items); else if (a.furnError) { line(`<p><b>가구를 특정하지 못했어요.</b> ${esc(a.furnError)}</p><p>브랜드와 모델명, 품번을 더 적거나 가로x세로x높이를 적어 주세요. 비슷한 제품으로 대신하지 않았고, 지금 보이는 결과는 ${esc(furnName())} 기준입니다.</p>`); } else done.furn = true; }
+    if (need.furn) { if (a.items.length) useItems(a.items); else if (a.furnError) { line(`<p><b>가구를 특정하지 못했어요.</b> ${esc(a.furnError)}</p><p>브랜드와 모델명, 품번을 더 적거나 가로x세로x높이를 적어 주세요. 비슷한 제품으로 대신하지 않았고, 지금 보이는 결과는 ${esc(furnName())} 기준입니다.</p>`); } else { done.furn = true; if (!need.car) arrive('furn'); } }
     if (need.car) { if (a.cars.length) useCars(a.cars); else if (a.carName) newCar(a.carName); else line(`<p>글에 차 이름이 없어 ${esc(label(rec()))} 그대로 계산했어요.</p>`); }
   };
   const newCar = async name => { // 목록에 없는 차는 치수까지 찾아 추가한다

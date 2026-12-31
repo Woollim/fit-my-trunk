@@ -49,8 +49,10 @@ if (require.main === module) (async () => {
     const r = await api(`${repo}/pulls/${n}/merge`, 'PUT', { sha: input.sha, merge_method: 'squash' }, [405, 409]);
     if (r.status !== 200) await api(`${repo}/issues/${n}/comments`, 'POST', { body: '자동으로 합치지 못했어요. 충돌이 있거나 검증 뒤에 커밋이 바뀌었을 수 있어요. 직접 확인해 주세요.' });
     else if (pr.head.repo && pr.head.repo.full_name === pr.base.repo.full_name && pr.head.ref !== pr.base.ref) { // 봇이 합치면 저장소의 브랜치 자동 삭제가 돌지 않을 수 있다. 그사이 새 커밋이 올라왔으면 두고, 못 지워도 합친 것은 그대로다
-      const ref = pr.head.ref.split('/').map(encodeURIComponent).join('/'), now = await api(`${repo}/git/ref/heads/${ref}`, 'GET', null, [404]);
-      if (now.status === 200 && now.data.object.sha === input.sha) await api(`${repo}/git/refs/heads/${ref}`, 'DELETE', null, [403, 404, 422]);
+      try {
+        const ref = pr.head.ref.split('/').map(encodeURIComponent).join('/'), now = await api(`${repo}/git/ref/heads/${ref}`, 'GET', null, [404]);
+        if (now.status === 200 && now.data.object.sha === input.sha) await api(`${repo}/git/refs/heads/${ref}`, 'DELETE', null, [404, 422]);
+      } catch (e) { console.error('브랜치를 지우지 못함', e.message); }
     }
   }
   console.log(d.final, merge ? '합침' : '합치지 않음');

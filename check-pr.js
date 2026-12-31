@@ -10,6 +10,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const PERMIT = '사진 이용 허락: 제가 직접 찍은 사진이에요. 내차에실릴까가 치수 확인과 안내를 위해 이 사진을 무료로 저장, 공개, 편집하는 것을 허락해요. 사진이 누구에게나 공개된다는 것을 알고 있어요.';
 const HOSTED = 'https:\\/\\/(?:github\\.com\\/user-attachments\\/assets\\/[\\w-]+|user-images\\.githubusercontent\\.com\\/[\\w./-]+)';
 const UPLOAD = new RegExp(`!\\[[^\\[\\]\\n]*\\]\\(${HOSTED}\\)|<img(?: (?:width|height|alt)="[^"<>\\n]*")* src="${HOSTED}" ?/?>`, 'g');
+const count = s => (s.match(new RegExp(HOSTED, 'g')) || []).length; // 영상은 주소만 적어도 화면에 뜨므로 주소로 센다
 const CRITERIA = ['출처', '대상', '측정 기준', '추정 표시', '개인정보와 권리'], RESULTS = ['확인함', '확인 못 함', '해당 없음'];
 // 제출한 AI가 다섯 기준마다 적은 결과: { 기준: 결과 }
 function claims(body) {
@@ -20,10 +21,10 @@ const cells = s => s.split('\n').filter(l => l.trim().startsWith('|')).map(l => 
 function checkBody(kind, old, rec, body) {
   const e = [], car = kind === 'vehicles';
   const rows = cells(section(body, '치수와 증적'));
-  const need = (label, value, url, valueCol, quoteCol) => {
+  const need = (label, value, url, valueCol, quoteCol) => { // 출처 칸은 원문 칸의 바로 앞이다
     const r = rows.find(r => r[0] === label); if (!r) return e.push(`"치수와 증적" 표에 "${label}" 줄이 없음`);
     if (squash(r[valueCol]) !== squash(value)) e.push(`${label}: 표의 새 값(${r[valueCol] || '빈칸'})이 파일의 값(${value})과 다름`);
-    if (url && !r.join('|').replace(/%28/g, '(').replace(/%29/g, ')').includes(url.replace(/%28/g, '(').replace(/%29/g, ')'))) e.push(`${label}: 표에 출처 주소가 없음`);
+    if (url && !String(r[quoteCol - 1]).replace(/%28/g, '(').replace(/%29/g, ')').includes(url.replace(/%28/g, '(').replace(/%29/g, ')'))) e.push(`${label}: 표의 출처 칸에 파일의 출처 주소가 없음`);
     if (!r[quoteCol]) e.push(`${label}: "자료에 적힌 그대로" 칸이 비어 있음`);
   };
   if (car) {
@@ -42,9 +43,9 @@ function checkBody(kind, old, rec, body) {
   }
   if (!car && !section(body, '가구').includes(rec.model)) e.push('"가구"의 정확한 모델명이 파일의 model과 다름');
   // 허락하는 꼴은 GitHub에 직접 올린 사진뿐이다. 그것을 빼고 남은 이미지는 어떤 꼴이든 막는다. 템플릿 안내문의 ![](주소)는 예외다
-  const text = String(body).replaceAll('![](주소)', ''), rest = car ? text.replace(UPLOAD, '') : text, photos = car ? (text.match(UPLOAD) || []).length : 0;
-  if (/!\[|<\s*(img|image|picture|source|svg|video|input)\b/i.test(rest)) e.push('남의 이미지를 띄우지 말고 주소만 글자로 적을 것');
-  if (photos !== (section(body, '사진').match(UPLOAD) || []).length) e.push('사진은 "사진" 칸에만 올릴 것');
+  const text = String(body).replaceAll('![](주소)', ''), rest = car ? text.replace(UPLOAD, '') : text, photos = car ? count(text) : 0;
+  if (/!\[|<(img|image|picture|source|svg|video|input)\b/i.test(rest)) e.push('남의 이미지를 띄우지 말고 주소만 글자로 적을 것. 직접 찍은 사진은 GitHub이 넣어 준 모양 그대로 둘 것');
+  if (photos !== count(section(body, '사진'))) e.push('사진은 "사진" 칸에만 올릴 것');
   if (photos && !section(body, '사진').includes(PERMIT)) e.push('사진을 올렸으면 "사진"에 템플릿의 "사진 이용 허락" 문장을 그대로 적을 것 (찍은 사람이 동의했을 때만)');
   const said = claims(body);
   for (const c of CRITERIA) {

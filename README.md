@@ -13,8 +13,8 @@ python3 -m http.server 8000 # http://localhost:8000
 
 - `index.html`, `style.css`, `app.js`: 화면. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`
 - `fit.js`: 판정(화면과 무관), `view.js`: 3D 화면과 실내, `carbody.js`: 차체 모형(외부 모델이나 이미지 없이 치수로 만든다), `carmodel.js`: 차급 기본값과 검사, `finder.js`: 입력한 글에서 차와 가구 알아보기, AI 요청문과 답 검사
-- `connect.js`: 사이트에서 내 AI 연결. OpenRouter 로그인(키는 브라우저에만 저장), 무료 모델과 유료 웹 검색 부르기, AI가 연 페이지에 그 치수가 있는지 확인
-- `vendor/three-r128.min.js`: three.js r128(npm `three@0.128.0`, MIT). 키가 있는 화면에 외부 스크립트를 들이지 않으려고 함께 둔다
+- `connect.js`: 사이트에서 쓸 AI를 고르고 부르는 공통 자리. AI는 `Connect.add`로 붙는다
+- `vendor/three-r128.min.js`: three.js r128(npm `three@0.128.0`, MIT). 연결 키가 있는 화면에 외부 스크립트를 들이지 않으려고 함께 둔다
 - 가구의 `parts`는 조립한 크기, `apart`는 분해 정보(근거 주소, 공구, 부품별 치수와 출처)다. 부품 치수를 모르면 `apart.parts`를 비운다. 저장소에는 자료에서 본 값만 넣고, 추정과 직접 잰 부품은 화면에서만 쓴다. 판정은 `fit.js`의 `judgeParts`
 - `items.js`: 데이터 한 건의 중복, 출처, 개인정보 검사
 - `local.js`, `local/bridge.js`: 사이트에서 내 컴퓨터의 Claude Code와 Codex를 부르기. `bridge.js`는 주인의 컴퓨터에서 켜 두는 연결 프로그램이고, 쓰는 법과 규정은 [docs/local-ai.md](docs/local-ai.md)

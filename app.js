@@ -62,7 +62,7 @@ function draw(reset) {
   stop();
   if (!o) { // 접히지 않는 차
     $('why').textContent = `${label(v)}는 ${v.foldType === 'ski' ? '2열이 접히지 않고 가운데 작은 구멍(스키스루)만 열리는' : '2열이 접히지 않는'} 차로 알려져 있어요. 세운 상태로 확인하세요.`;
-    $('out').innerHTML = ''; $('cap').textContent = ''; if (view) { view.show(v, Fit.space(v, 'up', 0), null, null); view.tag(0, ''); view.tag(1, ''); } $('gap').innerHTML = ''; $('play').disabled = $('time').disabled = true; return;
+    $('out').innerHTML = $('legend').innerHTML = ''; $('cap').textContent = ''; if (view) { view.show(v, Fit.space(v, 'up', 0), null, null); view.tag(0, ''); view.tag(1, ''); } $('gap').innerHTML = ''; $('play').disabled = $('time').disabled = true; return;
   }
   const sp = Fit.space(v, st.mode, 0), d = Fit.details(v, st.mode, o, up), tight = d.tightest, ok = !!o.pose;
   // 안 될 때는 가장 적게 줄여도 되는 변 하나를 알려 준다
@@ -78,14 +78,15 @@ function draw(reset) {
   if (!ok && blocked == null && wide.length) why = `${wide[0].label}이 ${cm(-wide[0].gap)}cm 모자랍니다.`;
   $('why').textContent = who + why + more + (v.foldType === 'trim' && st.mode === 'folded' ? ' 이 차는 트림이나 옵션에 따라 2열이 안 접힐 수 있어요.' : '');
   $('play').disabled = $('time').disabled = !ok;
-  $('cap').textContent = ok ? `노란 틀이 트렁크 입구, 노란 상자가 ${pile ? '포갠 부품' : off ? '분해한 부품' : '가구'}입니다. 막대 위 그림은 위아래로 남는 틈이고, 낮을수록 빠듯합니다.` : '들어가지 않아 입구 앞에 세워 두었습니다.';
+  $('cap').textContent = ok ? `노란 틀이 트렁크 입구, ${pile ? '색 상자가 ${packed() ? '포장 묶음' : '부품'} 하나하나입니다. 재생하면 아래에 깔 것부터 하나씩 싣습니다.' : `${off ? '차 안의 색 상자가 고른 부품' : '노란 상자가 가구'}입니다.${off && list().reduce((n, p) => n + (p.count || 1), 0) > 1 ? ' 나머지 부품은 차 뒤 바닥에 두었습니다.' : ''} 막대 위 그림은 위아래로 남는 틈이고, 낮을수록 빠듯합니다.`}` : '들어가지 않아 입구 앞에 세워 두었습니다.';
+  legend();
   if (view) {
-    view.show(v, sp, o, o.pose);
+    view.show(v, sp, o, o.pose, off ? drawn(pile) : { part: list()[st.part] });
     const where = { openW: [0, sp.sill, sp.openW / 2], floorW: [sp.L0 / 2, 0, sp.floorW / 2], passW: [sp.L0, sp.step, sp.floorW / 2], openH: [sp.rake, sp.sill + sp.oh, 0], height: [sp.folded ? sp.L0 : sp.L0 * .6, sp.folded ? sp.step + sp.passH : sp.H, 0], length: [sp.L, sp.step + 250, 0] };
     const show = ok ? tight : blocked || wide[0] || fix || tight;
     view.tag(0, ok && o.k && show.gap < -120 ? '' : `${show.label} ${show.gap < 0 ? cm(-show.gap) + 'cm 모자람' : show.gap < 10 ? '1cm 미만 남음' : cm(show.gap) + 'cm 남음'}`, where[show.id], show.gap < 30); view.tag(1, '');
   }
-  spark(sp, o); setTime(1);
+  spark(sp, pile ? {} : o); setTime(1);
   // 결과 자세히
   const hideFail = m => !ok && (m.id === 'height' || m.id === 'length') && m !== fix;
   const row = m => { const g = m.gap, yaw = o.pose && o.pose.yaw && /W$/.test(m.id); return `<div class="m ${g < 0 ? 'bad' : ''}"><span>${m.label}</span><i style="width:${Math.max(3, Math.min(100, Math.abs(g) / 4))}%"></i><strong>${yaw && g >= 0 ? '틀어서 맞춤' : g < 0 ? cm(-g) + ' 모자람' : g < 10 ? '1 미만' : g >= 390 ? '40 이상' : cm(g)}</strong></div>`; };
@@ -108,6 +109,20 @@ function draw(reset) {
 }
 function josa(s, topic) { const c = (s.replace(/\(.*\)/, '').charCodeAt(s.replace(/\(.*\)/, '').length - 1) - 0xac00) % 28; return s + (topic ? (c ? '으로' : '로') : (c ? '이' : '가')); }
 
+// ---- 분해한 부품 그리기
+const COLORS = ['#ffb800', '#3fbf7f', '#a987ff', '#ff86c0', '#58d0f5', '#ff8a3d', '#d9e36a', '#c98f5a', '#f4f1e6', '#8fa3b8', '#0f9d9d', '#c2508f'];
+const paint = (r, L) => r.pieces.map(q => ({ ...q, source: L[q.part], color: COLORS[(L[q.part].id === undefined ? q.part : L[q.part].id) % 12] }));
+function drawn(pile) {
+  const L = list(); if (pile) return { pieces: paint(Fit.pile(L), L) };
+  const rest = L.map((p, id) => ({ ...p, id, count: (p.count || 1) - (id === st.part) })).filter(p => p.count > 0 && filled(p)), r = rest.length && Fit.pile(rest);
+  return { part: L[st.part], color: COLORS[st.part % 12], rest: r ? { box: r.box, pieces: paint(r, rest) } : null };
+}
+function legend() { // 부품 색 이름표. 그릴 수 없으면 이유를 적는다
+  const a = st.apart, off = st.form === 'apart';
+  $('legend').innerHTML = off && forms.apart ? `<ul>${list().map((p, i) => `<li><i style="background:${COLORS[i % 12]}"></i>${esc(partName(i))} ${[p.w, p.d, p.h].map(cm).join('×')}cm${p.count > 1 ? ` ${p.count}개` : ''}</li>`).join('')}</ul>${packed() ? '<p>제조사가 부품마다의 치수를 밝히지 않아 새 제품의 포장 묶음으로 그렸어요. 부품을 재서 넣으면 하나하나 그립니다.</p>' : ''}`
+    : forms.apart ? '' : `<p>분해한 모습은 아직 그릴 수 없어요. ${!a ? '분해할 수 있는지와 부품 치수를 몰라요.' : a.parts.length ? '치수를 다 넣지 않은 부품이 있어요.' : '분해할 수 있지만 부품 치수를 몰라요.'}</p>`;
+}
+
 // ---- 재생
 function spark(sp, o) {
   const s = $('gap'); s.innerHTML = ''; if (!o.pose) return;
@@ -120,7 +135,8 @@ function stop() { cancelAnimationFrame(playing); playing = 0; $('play').textCont
 function play() {
   if (playing) return stop();
   let t = +$('time').value / 1000, last = 0; if (t > .99) t = 0; $('play').textContent = '멈춤';
-  const step = n => { if (last) t += (n - last) / 4500; last = n; setTime(Math.min(1, t)); if (t >= 1) return stop(); playing = requestAnimationFrame(step); }; playing = requestAnimationFrame(step);
+  const span = st.part < 0 ? Math.min(16000, 2500 + 1500 * list().reduce((n, p) => n + (p.count || 1), 0)) : 4500; // 부품이 많으면 천천히
+  const step = n => { if (last) t += (n - last) / span; last = n; setTime(Math.min(1, t)); if (t >= 1) return stop(); playing = requestAnimationFrame(step); }; playing = requestAnimationFrame(step);
 }
 
 // ---- 입력

@@ -15,6 +15,7 @@ python3 -m http.server 8000 # http://localhost:8000
 - `fit.js`: 판정(화면과 무관), `view.js`: 3D, `carmodel.js`: 차급 기본값과 검사, `finder.js`: AI로 치수 찾기
 - `items.js`: 데이터 한 건의 중복, 출처, 개인정보 검사
 - `worker/`: ChatGPT, Codex, Claude가 붙는 연결 서버(MCP). 새 차와 가구를 PR로 올린다
+- `check-pr.js`: 데이터 PR의 규칙 검사, `verify/`: 데이터 PR의 AI 검증과 자동 합치기
 - `data/vehicles/*.json`, `data/furniture/*.json`: 한 건에 파일 하나. 단위는 mm
 
 ## 차나 가구 추가

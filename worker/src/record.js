@@ -52,8 +52,11 @@ export function describe(kind, old, rec, proof) {
     dims = table(['부품', '이전 가로×세로×높이(mm)', '새 가로×세로×높이(mm)', '출처', '자료에 적힌 그대로'], rec.parts.map((p, i) => [p.name || '전체', size(old && old.parts[i]), size(p), link(rec.url), code(proof.quote)]));
     extra = `## 이미지\n\n${proof.imageUrl ? link(proof.imageUrl) : '없음'}`;
   }
-  const last = car ? '같은 차급의 다른 차와 비교해 이상한 값이 없어요' : '모델명으로 찾으면 같은 제품이 나와요';
-  const body = `${head}\n\n## 치수와 증적\n\n${dims}\n\n${extra}\n\n## 올리는 사람 확인\n\nAI 앱에서 제출한 PR이라 사람이 출처를 대조하지 않았어요. 형식, 범위, 중복 검사는 통과했어요.\n\n## 합치기 전 확인\n\n- [ ] 증적의 숫자와 새 값이 맞아요\n- [ ] ${last}\n`;
-  const comment = `같은 항목이 한 번 더 제출됐어요.\n\n${dims}\n\n${extra}\n\n<details><summary>기록 전체</summary>\n\n\`\`\`json\n${JSON.stringify(rec, null, 2)}\n\`\`\`\n\n</details>`;
+  const said = [['출처', '페이지를 열어 새 값이 적힌 것을 봤다', 'source'], ['대상', car ? '자료의 제조사, 모델, 세대가 이 차와 같다' : '자료의 브랜드와 모델명이 위와 같다', 'target'],
+    ['측정 기준', car ? '트렁크를 잰 값이고, RiDC의 입구 높이는 턱 높이를 뺐다' : '포장이 아니라 조립한 바깥 치수이고 가로, 세로, 높이가 맞다', 'method'],
+    ['추정 표시', car ? '어림한 값을 넣지 않고 못 찾은 항목에 적었다' : '어림한 값이 없다', 'estimate'], ['개인정보와 권리', car ? '번호판, 얼굴, 주소, 남의 이미지가 없다' : '판매자, 연락처, 중고 거래 글, 남의 이미지가 없다', 'privacy']];
+  const own = `## 제출한 AI의 확인\n\n- 제출한 AI: ${proof.by ? code(proof.by) : '알 수 없음'} (연결 서버)\n\n${table(['기준', '확인할 것', '결과', '근거'], said.map(([n, w, k]) => [n, w, proof.checks[k].result, code(proof.checks[k].why)]))}`;
+  const body = `${head}\n\n## 치수와 증적\n\n${dims}\n\n${extra}\n\n${own}\n\n## AI 검증\n`;
+  const comment = `같은 항목이 한 번 더 제출됐어요.\n\n${dims}\n\n${extra}\n\n${own}\n\n<details><summary>기록 전체</summary>\n\n\`\`\`json\n${JSON.stringify(rec, null, 2)}\n\`\`\`\n\n</details>`;
   return { record: rec, title: `${car ? '차' : '가구'} ${act}: ${name}`, body, comment };
 }

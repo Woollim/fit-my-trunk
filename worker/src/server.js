@@ -41,6 +41,15 @@ const furn = z.object({
   parts: z.array(part).min(1).max(8),
 }).describe('시판 가구 기록');
 
+const claim = what => z.object({ result: z.enum(['확인함', '확인 못 함', '해당 없음']), why: z.string().trim().min(2).max(200).describe('무엇을 보고 그렇게 판단했는지') }).describe(what);
+const checks = z.object({
+  source: claim('출처: 페이지를 직접 열어 새 값이 적힌 것을 봤다'),
+  target: claim('대상: 자료의 차(제조사, 모델, 세대)나 가구(브랜드, 모델명)가 기록과 같다'),
+  method: claim('측정 기준: 트렁크를 잰 값(RiDC 입구 높이는 턱 높이를 뺌)이나 조립한 가구의 바깥 치수다'),
+  estimate: claim('추정 표시: 어림한 값을 넣지 않았다'),
+  privacy: claim('개인정보와 권리: 번호판, 얼굴, 주소, 판매자 정보, 남의 이미지가 없다'),
+}).describe('제출하는 AI가 스스로 확인한 결과. 실제로 해 보지 않은 것은 "확인 못 함"으로 적는다');
+
 const VERDICT = { ok: '들어가요', tight: '빠듯해요. 실제로 재 보세요', no: '안 들어가요', unknown: '넣는 방법을 못 찾았어요(불가능하다는 뜻은 아님)', nofold: '2열이 접히지 않는 차예요' };
 const WHY = { opening: '입구보다 커요', length: '차 안보다 길어요', space: '안에 놓을 자리가 없어요', path: '' };
 
@@ -88,12 +97,12 @@ export function createServer(env) {
   s.registerTool('submit_item', {
     title: '새 차나 가구 등록 신청', description: '차나 시판 가구 한 건을 증적과 함께 GitHub PR로 올린다. 차와 가구가 여럿이면 한 건씩 따로 부른다. 이미 있는 id면 넣은 값만 고치는 PR이 된다. 치수 표를 보여 주고 다른 사람에게 공개될 수 있다고 알린 뒤, 사용자가 동의했을 때만 부른다. 판매자 정보나 중고 거래 글 주소는 넣지 않는다.',
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
-    inputSchema: z.object({ kind: z.enum(['vehicles', 'furniture']), vehicle: vehicle.optional(), furniture: furn.optional(), userApproved: z.literal(true).describe('사용자가 이 내용의 등록에 동의했을 때만 true') }),
+    inputSchema: z.object({ kind: z.enum(['vehicles', 'furniture']), vehicle: vehicle.optional(), furniture: furn.optional(), checks, submittedBy: z.string().max(40).optional().describe('제출하는 AI 이름. 예: ChatGPT'), userApproved: z.literal(true).describe('사용자가 이 내용의 등록에 동의했을 때만 true') }),
   }, async ({ kind, ...a }) => {
     const input = kind === 'vehicles' ? a.vehicle : a.furniture;
     if (!input) return fail(kind === 'vehicles' ? 'vehicle에 차 기록을 넣어 주세요.' : 'furniture에 가구 기록을 넣어 주세요.');
     const next = toRecord(kind, input), errors = Items.check(kind, next, kind === 'vehicles' ? vehicles : furniture);
-    const proof = evidence(kind, input); errors.push(...proof.errors);
+    const proof = { ...evidence(kind, input), checks: a.checks, by: a.submittedBy }; errors.push(...proof.errors);
     if (errors.length) return fail('등록하지 않았어요. 고칠 점: ' + errors.join(', ') + '. 숫자를 짐작해서 맞추지 말고 출처를 다시 확인해 주세요. 범위를 벗어났다면 단위가 mm인지 보세요.');
     if (!configured(env)) return fail('등록 기능이 아직 켜지지 않았어요. 등록되지 않았다고 사용자에게 알려 주세요.');
     if (env.SUBMIT_LIMIT && !(await env.SUBMIT_LIMIT.limit({ key: 'submit' })).success) return fail('제출이 몰려 있어요. 1분 뒤에 다시 해 주세요.');

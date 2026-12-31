@@ -7,9 +7,16 @@ const section = (body, name) => ((String(body).replace(/<!--[\s\S]*?-->/g, '').s
 const squash = s => String(s).toLowerCase().replace(/[x*]/g, '×').replace(/[\s,]|mm/g, '');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+const CRITERIA = ['출처', '대상', '측정 기준', '추정 표시', '개인정보와 권리'], RESULTS = ['확인함', '확인 못 함', '해당 없음'];
+// 제출한 AI가 다섯 기준마다 적은 결과: { 기준: 결과 }
+function claims(body) {
+  return Object.fromEntries(cells(section(body, '제출한 AI의 확인')).filter(r => CRITERIA.includes(r[0])).map(r => [r[0], { result: r[2] || '', why: r[3] || '' }]));
+}
+const cells = s => s.split('\n').filter(l => l.trim().startsWith('|')).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
+
 function checkBody(kind, old, rec, body) {
   const e = [], car = kind === 'vehicles';
-  const rows = section(body, '치수와 증적').split('\n').filter(l => l.trim().startsWith('|')).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()));
+  const rows = cells(section(body, '치수와 증적'));
   const need = (label, value, url, valueCol, quoteCol) => {
     const r = rows.find(r => r[0] === label); if (!r) return e.push(`"치수와 증적" 표에 "${label}" 줄이 없음`);
     if (squash(r[valueCol]) !== squash(value)) e.push(`${label}: 표의 새 값(${r[valueCol] || '빈칸'})이 파일의 값(${value})과 다름`);
@@ -30,6 +37,11 @@ function checkBody(kind, old, rec, body) {
     for (const p of rec.parts) need(p.name || '전체', `${p.w}×${p.d}×${p.h}`, rec.url, 2, 4);
   }
   if (!car && !section(body, '가구').includes(rec.model)) e.push('"가구"의 정확한 모델명이 파일의 model과 다름');
+  const said = claims(body);
+  for (const c of CRITERIA) {
+    if (!said[c] || !RESULTS.includes(said[c].result)) e.push(`"제출한 AI의 확인"에서 ${c}의 결과를 ${RESULTS.join(', ')} 중 하나로 적을 것`);
+    else if (!said[c].why) e.push(`"제출한 AI의 확인"에서 ${c}의 근거가 비어 있음`);
+  }
   return e;
 }
 // files: 바뀐 파일 경로
@@ -40,7 +52,7 @@ function checkFiles(files) {
   if (data.length < files.length) e.push('차나 가구 PR에는 데이터 파일만 담을 것. 코드와 문서는 다른 PR로 올릴 것');
   return e;
 }
-module.exports = { checkBody, checkFiles };
+module.exports = { checkBody, checkFiles, claims, CRITERIA };
 
 if (require.main === module) {
   const git = (...a) => execFileSync('git', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });

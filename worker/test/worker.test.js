@@ -35,7 +35,8 @@ async function withGitHub({ files = {}, pulls = [] }, fn) {
   };
   try { return await fn(log); } finally { globalThis.fetch = real; }
 }
-const submit = (call, vehicle) => call('submit_item', { kind: 'vehicles', vehicle, userApproved: true });
+const claim = { result: '확인함', why: '표에서 봤어요' }, checks = { source: claim, target: claim, method: claim, estimate: claim, privacy: { result: '해당 없음', why: '사진 없음' } };
+const submit = (call, vehicle) => call('submit_item', { kind: 'vehicles', vehicle, checks, userApproved: true });
 
 test('도구 목록과 안내문', () => use(ENV, async (call, client) => {
   const { tools } = await client.listTools();
@@ -68,10 +69,10 @@ test('새 차는 파일 하나짜리 PR이 된다', () => withGitHub({}, log => 
 
 test('가구도 올라간다', () => withGitHub({}, log => use(ENV, async call => {
   const f = { id: 'brand-desk', name: '책상', brand: '브랜드', model: 'AB-1200', url: 'https://example.com/desk_(1)', quote: 'W1200 | D600 @all H720mm', imageUrl: 'https://example.com/size.jpg', parts: [{ w: 1200, d: 600, h: 720 }] };
-  assert.equal((await call('submit_item', { kind: 'furniture', furniture: f, userApproved: true })).error, false);
+  assert.equal((await call('submit_item', { kind: 'furniture', furniture: f, checks, userApproved: true })).error, false);
   const body = log.find(x => x.p === '/pulls' && x.m === 'POST').body.body, rec = JSON.parse(Buffer.from(log.find(x => x.m === 'PUT').body.content, 'base64'));
   assert.match(body, /모델명: AB-1200/); assert.equal(rec.model, 'AB-1200');
-  const { model, ...noModel } = f; assert.equal((await call('submit_item', { kind: 'furniture', furniture: noModel, userApproved: true }).catch(() => ({ error: true }))).error, true);
+  const { model, ...noModel } = f; assert.equal((await call('submit_item', { kind: 'furniture', furniture: noModel, checks, userApproved: true }).catch(() => ({ error: true }))).error, true);
   assert.equal(pr.checkBody('furniture', null, { ...rec, model: 'ZZ' }, body).length, 1);
   assert.match(body, /`W1200 \/ D600 @all H720mm`/); assert.match(body, /size\.jpg/); assert.ok(!('quote' in rec) && !('imageUrl' in rec));
   assert.deepEqual(heads(body), heads(template('furniture'))); assert.deepEqual(pr.checkBody('furniture', null, rec, body), []);
@@ -104,7 +105,7 @@ test('잘못된 제출은 GitHub에 닿지 않는다', () => withGitHub({}, log 
   const dims = d => ({ ...car, dims: { floorWidth: { value: 1000, source: 'measured', url: URL_, ...d } } });
   const bad = [dims({ value: 100 }), dims({ url: undefined }), dims({ quote: undefined }), dims({ url: 'https://www.daangn.com/articles/1' }), dims({ url: 'http://a.com' }), { ...car, dims: {} }, { ...car, id: '../x' }, { ...car, model: '원 @someone' }, { ...car, maker: '테슬라', model: '모델 3', generation: '하이랜드' }];
   for (const v of bad) assert.equal((await submit(call, v)).error, true, JSON.stringify(v));
-  const no = await call('submit_item', { kind: 'vehicles', vehicle: car, userApproved: false }).catch(() => ({ error: true }));
+  const no = await call('submit_item', { kind: 'vehicles', vehicle: car, checks, userApproved: false }).catch(() => ({ error: true }));
   assert.equal(no.error, true);
   assert.equal(log.length, 0);
 })));
@@ -121,12 +122,13 @@ test('PR 검사: 한 건만, 바뀐 치수마다 증적', () => {
   assert.equal(pr.checkFiles(['data/vehicles/a.json', 'data/furniture/b.json']).length, 1);
   assert.equal(pr.checkFiles(['data/vehicles/a.json', 'app.js']).length, 1);
   const rec = { dims: { floorWidth: { value: 1000, tol: 20, source: 'measured', url: URL_ } } };
-  const body = (v, u, q) => `## 치수와 증적\n\n| 항목 | 이전 | 새 값 | 오차 | 출처 | 그대로 |\n| --- | --- | --- | --- | --- | --- |\n| 바닥 폭 (바퀴집 사이) |  | ${v} | 20 | ${u} | ${q} |\n\n## 사진\n\n없음\n`;
+  const body = (v, u, q) => `## 치수와 증적\n\n| 항목 | 이전 | 새 값 | 오차 | 출처 | 그대로 |\n| --- | --- | --- | --- | --- | --- |\n| 바닥 폭 (바퀴집 사이) |  | ${v} | 20 | ${u} | ${q} |\n\n## 사진\n\n없음\n\n## 제출한 AI의 확인\n\n| 기준 | 할 것 | 결과 | 근거 |\n| --- | --- | --- | --- |\n${pr.CRITERIA.map(c => `| ${c} | x | 확인함 | 표에서 봄 |`).join('\n')}\n`;
   const n = (r, b, old = null) => pr.checkBody('vehicles', old, r, b).length;
   assert.equal(n(rec, body(1000, URL_, 'Width 100cm')), 0);
   assert.equal(n(rec, body(1000, URL_, 'Width 100cm').replace(/\n/g, '\r\n')), 0);
   assert.equal(n(rec, body(990, URL_, 'Width 100cm')), 1); assert.equal(n(rec, body(1000, '', 'Width 100cm')), 1); assert.equal(n(rec, body(1000, URL_, '')), 1);
-  assert.equal(n(rec, template('vehicle')), 1); assert.equal(n(rec, '', rec), 0);
+  assert.equal(n(rec, template('vehicle')), 6); assert.equal(n(rec, body(1, '', ''), rec), 0);
+  const ok = body(1000, URL_, 'Width 100cm'); assert.equal(n(rec, ok.replace('확인함', '아마도')), 1); assert.equal(n(rec, ok.replace('표에서 봄', '')), 1); assert.equal(n(rec, ok.replace('확인함', '확인 못 함')), 0);
   const mine = { dims: { floorWidth: { value: 1000, tol: 10, source: 'user' } } }, b = body(1000, '직접 잼', '바퀴집 사이를 줄자로');
   assert.equal(n(mine, b), 1); assert.equal(n(mine, b.replace('없음', '![](https://github.com/user-attachments/assets/1)')), 0);
   assert.equal(n({ dims: { floorWidth: { value: 1000, tol: 60, source: 'estimated' } } }, b), 1);

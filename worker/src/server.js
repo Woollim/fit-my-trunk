@@ -3,7 +3,7 @@ import { z } from 'zod';
 import '../../carmodel.js';
 import '../../fit.js';
 import '../../items.js';
-import { vehicles, furniture, guide } from './generated.js';
+import { vehicles, furniture, guides } from './generated.js';
 import { toRecord, merge, sameItem, describe } from './record.js';
 import { configured, openItemPr, UserError } from './github.js';
 const { CarModel, Fit, Items } = globalThis;
@@ -43,7 +43,9 @@ export function createServer(env) {
   });
   const read = { readOnlyHint: true, openWorldHint: false };
 
-  s.registerTool('get_guide', { title: '추가 방법 보기', description: '없는 차나 가구의 치수를 찾아 추가하는 순서와 기록 형식. 치수를 찾기 전에 읽는다.', annotations: read }, async () => text(guide));
+  s.registerTool('get_guide', { title: '추가 방법 보기', description: '없는 차나 가구의 치수를 찾아 추가하는 순서와 기록 형식. 치수를 찾기 전에 읽는다.', annotations: read,
+    inputSchema: z.object({ kind: z.enum(['vehicles', 'furniture']) }),
+  }, async ({ kind }) => text(guides[kind]));
 
   s.registerTool('find_item', {
     title: '차나 가구 찾기', description: '이미 있는 차나 가구를 이름으로 찾는다. 차는 아직 비어 있는 치수 항목도 알려 준다.', annotations: read,

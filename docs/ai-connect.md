@@ -2,7 +2,7 @@
 
 없는 차나 가구를 각자 쓰는 AI로 찾아 추가하는 방법이다. 치수를 찾는 비용은 사용자의 AI 구독에서 나가고, 우리 서비스는 로그인 정보를 받지 않는다.
 
-세 가지 길이 있고 모두 같은 스킬([add-item](../.agents/skills/add-item/SKILL.md))의 순서를 따른다.
+세 가지 길이 있고 모두 같은 스킬(차는 [add-vehicle](../.agents/skills/add-vehicle/SKILL.md), 가구는 [add-furniture](../.agents/skills/add-furniture/SKILL.md))의 순서를 따른다.
 
 | 방법 | 필요한 것 | PR을 올리는 계정 |
 | --- | --- | --- |
@@ -23,14 +23,14 @@
 
 | 도구 | 하는 일 |
 | --- | --- |
-| `get_guide` | 스킬 내용을 그대로 돌려준다. 스킬을 설치하지 않아도 같은 순서로 일하게 한다 |
+| `get_guide` | 차용이나 가구용 스킬 내용을 돌려준다. 스킬을 설치하지 않아도 같은 순서로 일하게 한다 |
 | `find_item` | 이미 있는 차나 가구인지 찾는다 |
 | `check_fit` | 2열을 세웠을 때와 접었을 때 실리는지 판정한다 |
 | `submit_item` | 검사를 통과한 한 건을 PR로 올린다 |
 
 ## 저장소에서 바로 추가하기
 
-저장소를 받은 폴더에서 Codex나 Claude Code를 열고 "○○ 추가해 줘"라고 하면 스킬이 불린다. 직접 부르려면 Codex는 `$add-item`, Claude Code는 `/add-item`이다. 스킬 원본은 `.agents/skills/add-item`에 있고 `.claude/skills/add-item`은 그 폴더를 가리키는 링크라서 원본만 고치면 된다.
+저장소를 받은 폴더에서 Codex나 Claude Code를 열고 "○○ 추가해 줘"라고 하면 스킬이 불린다. 직접 부르려면 Codex는 `$add-vehicle`이나 `$add-furniture`, Claude Code는 `/add-vehicle`이나 `/add-furniture`다. 스킬 원본은 `.agents/skills`에 있고 `.claude/skills` 안의 항목은 그 폴더를 가리키는 링크라서 원본만 고치면 된다.
 
 ## 서버 켜기 (운영자가 한 번)
 

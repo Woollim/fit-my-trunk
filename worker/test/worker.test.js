@@ -38,7 +38,8 @@ test('도구 목록과 안내문', () => use(ENV, async (call, client) => {
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(t => t.name).sort(), ['check_fit', 'find_item', 'get_guide', 'submit_item']);
   assert.equal(tools.find(t => t.name === 'submit_item').annotations.readOnlyHint, false);
-  assert.match((await call('get_guide')).text, /^# 차와 가구 추가하기/);
+  assert.match((await call('get_guide', { kind: 'vehicles' })).text, /^# 차 추가하기[\s\S]*submit_item/);
+  assert.match((await call('get_guide', { kind: 'furniture' })).text, /^# 가구 추가하기[\s\S]*submit_item/);
   assert.ok(client.getInstructions().length <= 512);
 }));
 

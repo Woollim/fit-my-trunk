@@ -19,5 +19,10 @@ for (const kind of ['vehicles', 'furniture']) {
   fs.writeFileSync(path.join(__dirname, 'data', kind + '.json'), '[\n' + list.map(o => JSON.stringify(o)).join(',\n') + '\n]\n');
   console.log(kind, list.length);
 }
-const guide = fs.readFileSync(path.join(__dirname, '.agents/skills/add-item/SKILL.md'), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '').trim();
-fs.writeFileSync(path.join(__dirname, 'worker/src/generated.js'), `// build-data.js가 만든 파일\nexport const vehicles = ${JSON.stringify(all.vehicles)};\nexport const furniture = ${JSON.stringify(all.furniture)};\nexport const guide = ${JSON.stringify(guide)};\n`);
+// 스킬은 따로 올려 쓸 수 있게 공통 규칙을 각자 담는다. 한쪽만 고치면 여기서 걸린다.
+const skill = n => fs.readFileSync(path.join(__dirname, '.agents/skills', n, 'SKILL.md'), 'utf8');
+const skills = { vehicles: skill('add-vehicle'), furniture: skill('add-furniture') };
+const shared = s => (s.match(/<!-- 공통: [\s\S]*?<!-- \/공통 -->/g) || []).join('\n');
+if (!shared(skills.vehicles) || shared(skills.vehicles) !== shared(skills.furniture)) { console.error('.agents/skills: add-vehicle과 add-furniture의 "공통" 부분이 서로 다름. 두 파일을 똑같이 고칠 것'); process.exitCode = 1; }
+const guides = Object.fromEntries(Object.entries(skills).map(([k, s]) => [k, s.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/<!-- .*? -->\n?/g, '').trim()]));
+fs.writeFileSync(path.join(__dirname, 'worker/src/generated.js'), `// build-data.js가 만든 파일\nexport const vehicles = ${JSON.stringify(all.vehicles)};\nexport const furniture = ${JSON.stringify(all.furniture)};\nexport const guides = ${JSON.stringify(guides)};\n`);

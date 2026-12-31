@@ -19,7 +19,7 @@ python3 -m http.server 8000 # http://localhost:8000
 
 ## 차나 가구 추가
 
-쓰던 AI로 추가하는 방법은 [docs/ai-connect.md](docs/ai-connect.md), 기록 형식은 [add-item 스킬](.agents/skills/add-item/SKILL.md)에 있다.
+쓰던 AI로 추가하는 방법은 [docs/ai-connect.md](docs/ai-connect.md), 기록 형식은 [add-vehicle](.agents/skills/add-vehicle/SKILL.md), [add-furniture](.agents/skills/add-furniture/SKILL.md) 스킬에 있다.
 
 기록에는 출처가 있는 값만 넣는다. 빠진 값은 `carmodel.js`가 추정으로 채운다.
 

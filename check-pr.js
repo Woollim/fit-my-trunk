@@ -1,7 +1,8 @@
 // 차나 가구를 바꾸는 PR이 한 건만 담았는지, 바뀐 치수마다 증적이 있는지 본다.
 // 쓰는 법: BASE=origin/main PR_BODY="$(cat 본문.md)" node check-pr.js
 const { execFileSync } = require('child_process');
-require('./carmodel.js');
+require('./carmodel.js'); require('./items.js');
+const { sizeOf } = Items;
 
 const section = (body, name) => ((String(body).replace(/<!--[\s\S]*?-->/g, '').split(/^## /m).find(s => s.split('\n')[0].trim() === name) || '').split('\n').slice(1).join('\n')).trim();
 const squash = s => String(s).toLowerCase().replace(/[x*]/g, '×').replace(/[\s,]|mm/g, '');
@@ -38,8 +39,10 @@ function checkBody(kind, old, rec, body) {
     }
     for (const k in rec.body || {}) if (!(old && old.body && same(old.body[k], rec.body[k])) && rec.body[k].source !== 'estimated') e.push(`body.${k}: 3D 모양에만 쓰는 값이라 한 건짜리 PR에서는 받지 않음`);
     if (user && !/^(?!없음\s*$)[\s\S]+/.test(section(body, '사진'))) e.push('직접 잰 값이 있으면 "사진"에 사진이나 잰 방법을 적을 것');
-  } else if (!old || !same(old.parts, rec.parts) || old.url !== rec.url) {
-    for (const p of rec.parts) need(p.name || '전체', `${p.w}×${p.d}×${p.h}`, rec.url, 2, 4);
+  } else {
+    if (!old || !same(old.parts, rec.parts) || old.url !== rec.url) for (const p of rec.parts) need(p.name || '전체', sizeOf(p), rec.url, 2, 4);
+    const a = rec.apart, was = old && old.apart; // 분해 정보는 분해할 수 있다는 근거 한 줄과 부품마다 한 줄
+    if (a && !same(a, was)) { need('분해 가능', '네', a.url, 2, 4); for (const p of a.parts) need(`분해: ${p.name}`, sizeOf(p), p.url || a.url, 2, 4); }
   }
   if (!car && !section(body, '가구').includes(rec.model)) e.push('"가구"의 정확한 모델명이 파일의 model과 다름');
   // 허락하는 꼴은 GitHub에 직접 올린 사진뿐이다. 그것을 빼고 남은 이미지는 어떤 꼴이든 막는다. 템플릿 안내문의 ![](주소)는 예외다

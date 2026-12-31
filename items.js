@@ -73,5 +73,7 @@ function find(list, q) {
   const words = String(q).split(/\s+/).map(norm).filter(Boolean); if (!words.length) return [];
   return list.filter(o => { const hay = [o.id, o.maker, o.model, o.generation, o.name, o.brand, ...(o.aliases || [])].map(norm).join(' ') + ' ' + norm((o.maker || o.brand || '') + (o.model || o.name || '')); return words.every(w => hay.includes(w)); });
 }
-g.Items = { check, badUrl, find, nameKey, publishable };
+// 증적 표에 적는 부품 크기. 같은 부품이 여럿이면 개수를 붙인다
+const sizeOf = p => `${p.w}×${p.d}×${p.h}` + (p.count > 1 ? ` ×${p.count}` : '');
+g.Items = { sizeOf, check, badUrl, find, nameKey, publishable };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -16,13 +16,13 @@
   </div>
   <div id="qMsg" role="status"></div>
   <div class="picks">
-    <button type="button" id="carBtn" class="pick" aria-expanded="false" aria-controls="carBox"><small>내 차</small><span id="carName">불러오는 중</span><small id="carTrust"></small></button>
+    <button type="button" id="carBtn" class="pick" disabled aria-expanded="false" aria-controls="carBox"><small>내 차</small><span id="carName">불러오는 중</span><small id="carTrust"></small></button>
     <div id="carBox" class="fold" hidden>
       <input id="carQ" type="search" placeholder="차 이름 (예: 쏘렌토, 모델 Y)" aria-label="차 이름 검색">
       <div id="carList"></div>
       <div id="carAdd" hidden></div>
     </div>
-    <button type="button" id="furnBtn" class="pick" aria-expanded="false" aria-controls="furnBox"><small>실을 가구</small><span id="furnName">불러오는 중</span><small id="furnSize"></small></button>
+    <button type="button" id="furnBtn" class="pick" disabled aria-expanded="false" aria-controls="furnBox"><small>실을 가구</small><span id="furnName">불러오는 중</span><small id="furnSize"></small></button>
     <div id="furnBox" class="fold" hidden>
       <p id="furnInfo"></p>
       <div id="apartBox"></div>
@@ -61,7 +61,8 @@
     <div class="scene">
       <div id="view" role="img" aria-label="차 단면과 가구를 보여 주는 3D 화면. 끌어서 돌려 볼 수 있습니다."></div>
       <div id="zoom"><button type="button" data-z="1.25" aria-label="확대">＋</button><button type="button" data-z="0.8" aria-label="축소">－</button></div>
-      <p id="cap"></p>
+      <div id="legend"></div>
+      <div class="under"><p id="cap"></p><div id="carColors"></div></div>
       <div class="ctl">
         <button type="button" id="play" disabled>재생</button><input id="time" type="range" min="0" max="1000" value="1000" aria-label="싣는 과정" disabled>
         <div id="cams" class="chips" role="group" aria-label="보는 방향"></div>

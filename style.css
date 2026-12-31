@@ -77,11 +77,11 @@ header b{font:400 26px/1.2 var(--display)}header>span{font-size:15px}
 #view canvas{display:block;width:100%!important;height:100%!important}#view>p{position:absolute;inset:auto 0 50%;text-align:center}
 .tag{position:absolute;left:0;top:0;background:#10183a;color:#fff;font-size:15px;font-weight:500;padding:3px 9px;border-radius:6px;white-space:nowrap;pointer-events:none}.tag.hot{background:#c42c0a}
 #zoom{position:absolute;inset:0 0 auto auto;display:grid;gap:6px}#zoom button{width:44px;padding:0;font-size:18px}
-#cap{font-size:15px;min-height:1.6em}
+.under{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between}#cap{font-size:15px;min-height:1.6em}#legend:empty,#carColors:empty{display:none}
 .ctl{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .scene #play{background:var(--warn);color:var(--on-warn);border:0;font-weight:700;min-width:84px}#time{flex:1 1 160px;height:44px;margin:0;accent-color:var(--warn)}
 .flat .ctl,.flat #zoom,.flat #cap{display:none}.flat #view{height:120px}
-.busy .scene,.lost .scene,.busy .states,.lost .states{visibility:hidden}.lost .scene{display:none}
+.busy .scene,.lost .scene,.busy .states,.lost .states{visibility:hidden}.lost .scene,.lost .states,.app:has(.busy,.lost) .more{display:none}.lost #facts{border:0;padding:0;justify-items:start}
 
 /* 순서와 자세한 내용 */
 .out:empty{display:none}.out h2{font-size:22px}.out ol{margin-top:8px;padding-inline-start:1.4em}.out li{padding-block:3px}.out li::marker{font-weight:700}
@@ -111,6 +111,7 @@ header b{font:400 26px/1.2 var(--display)}header>span{font-size:15px}
   .stage{padding-block:16px;gap:12px}.verdict{gap:8px}#title{font-size:32px}#view{height:38vh;min-height:250px;margin-inline:calc(var(--pad)*-1)}
   #facts{gap:4px;padding-block:8px}#facts div{grid-template-columns:5.8em minmax(0,1fr);gap:8px}#facts dd{font-size:16px}
   #time{flex-basis:0}#cams{flex-basis:100%;flex-wrap:nowrap}#cams button{flex:1 1 auto;padding-inline:8px;font-size:15px;white-space:nowrap}
+  .pair button{padding:6px 10px;display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;align-content:center}.pair b,.pair span{font-size:15px}
   .m{grid-template-columns:8.4em minmax(0,1fr) 6.6em}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:3s!important;transition:none!important}}

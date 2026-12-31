@@ -5,7 +5,7 @@ const cm = v => (Math.round(v) / 10).toLocaleString('ko', { maximumFractionDigit
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('fit.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('fit.' + k, JSON.stringify(v)); } catch (e) {} } };
 const STATUS = { ok: '들어가요', tight: '빠듯해요', no: '안 들어가요', unknown: '방법을 못 찾았어요', nofold: '2열이 안 접혀요', each: '하나씩은 들어가요' };
 const RANK = { ok: 0, tight: 1, each: 2, unknown: 3, no: 4, nofold: 5 }; // each: 분해한 부품이 하나씩은 들어가지만 한꺼번에 실리는지는 모름
-const MODE = { up: '2열 세운 상태', folded: '2열 접은 상태' };
+const MODE = { up: '2열 세움', folded: '2열 접음' };
 let cars = [], furniture = [], db = null, view = null, forms = null, playing = 0;
 const FIRST = 'ikea-malm-chest-6'; // 처음 열었을 때 보여 줄 가구
 let st = { v: 2, car: 'kia-sorento-mq4', parts: [], part: 0, upright: false, soft: 0, mode: '', opt: '', furn: null, form: 'whole', apart: null };
@@ -63,7 +63,7 @@ function draw(reset) {
     ? { ok: a === 'ok' ? '분해하면 접지 않아도 들어가요' : '분해하고 2열을 접으면 들어가요', tight: '분해하면 들어가지만 빠듯해요', each: '분해한 부품이 하나씩은 들어가요', no: '분해해도 안 들어가요', unknown: '분해해도 방법을 못 찾았어요' }[top] || STATUS[top]
     : top === 'ok' ? (a === 'ok' ? '접지 않아도 들어가요' : '2열을 접으면 들어가요') : top === 'tight' ? (RANK[a] <= RANK[b] ? '접지 않아도 되지만 빠듯해요' : '2열을 접어도 빠듯해요') : STATUS[top];
   blank(); $('stage').dataset.s = top;
-  $('forms').innerHTML = forms.apart ? [['whole', '조립한 그대로'], ['apart', '분해한 부품']].map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${st.form === k}"><b>${n}</b><span>${STATUS[best(k)]}</span></button>`).join('') : '';
+  $('forms').innerHTML = forms.apart ? [['whole', '조립한 채'], ['apart', '분해해서']].map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${st.form === k}"><b>${n}</b><span>${STATUS[best(k)]}</span></button>`).join('') : '';
   $('modes').innerHTML = ['up', 'folded'].map(m => `<button type="button" data-m="${m}" aria-pressed="${st.mode === m}"><b>${MODE[m]}</b><span>${STATUS[overall(m)]}</span></button>`).join('');
   const { r, o, f } = current(), many = list().length > 1, pile = st.part < 0, up = st.upright && !pile;
   stop();
@@ -329,8 +329,8 @@ async function openDb() { // 추가한 차를 다른 기기에서도 쓰도록 �
 async function start(old) {
   try { view = View($('view')); } catch (e) { view = null; }
   if (!view) { $('stage').classList.add('flat'); $('view').innerHTML = '<p>이 브라우저에서는 3D 그림을 볼 수 없어요. 결과는 그대로 맞습니다.</p>'; } else view.onturn = () => { for (const x of $('cams').querySelectorAll('[data-c]')) x.setAttribute('aria-pressed', false); };
-  try { [cars, furniture] = await Promise.all(['vehicles', 'furniture'].map(n => fetch('data/' + n + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }))); } catch (e) { $('stage').classList.replace('busy', 'lost'); document.querySelector('.picks').hidden = true; $('title').textContent = '차 자료를 불러오지 못했어요'; $('why').textContent = '인터넷 연결을 확인하고 다시 시도해 주세요.'; $('warns').innerHTML = '<p><button type="button" data-retry="1">다시 시도</button></p>'; return; }
-  $('go').disabled = false;
+  try { [cars, furniture] = await Promise.all(['vehicles', 'furniture'].map(n => fetch('data/' + n + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }))); } catch (e) { $('stage').classList.replace('busy', 'lost'); document.querySelector('.picks').hidden = true; $('title').textContent = '차 자료를 불러오지 못했어요'; $('why').textContent = '인터넷 연결을 확인하고 다시 시도해 주세요.'; $('facts').innerHTML = '<button type="button" data-retry="1">다시 시도</button>'; return; }
+  for (const id of ['go', 'carBtn', 'furnBtn']) $(id).disabled = false;
   const order = ['테슬라', '현대', '기아', '제네시스', '쉐보레', '르노코리아', 'KGM'], rk = c => (order.indexOf(c.maker) + 1) || 99;
   cars.sort((a, b) => rk(a) - rk(b) || a.maker.localeCompare(b.maker) || a.model.localeCompare(b.model, 'ko')); cars = [...added.filter(c => !cars.some(x => x.id === c.id)), ...cars];
   const legacy = f => f && f.detachable && !f.apart ? { ...f, detachable: false } : f; // 분해 정보가 생기기 전에 저장한 가구

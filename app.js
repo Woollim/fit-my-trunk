@@ -71,7 +71,7 @@ function draw(reset) {
   let why;
   const who = pile ? `부품을 모두 납작하게 포갠 덩어리(${f.box.map(cm).join('×')}cm) 기준입니다. ` : many || off ? `${partName(st.part)}: ` : '';
   const more = (off && f.status === 'each' ? ' 모두 한꺼번에 실리는지는 확인하지 못했어요. 나눠 싣거나 바닥에 펼쳐 맞춰 보세요.' : '') + (off && (f.estimated || st.apart.source === 'estimated') ? ` ${f.estimated ? '부품 치수' : '분해할 수 있다는 것'}에 추정이 있으니 먼저 확인하세요.` : '');
-  if (ok) why = o.k ? tight.gap < -120 ? '적힌 치수로는 넣는 길이 없지만, 오차가 유리하면 들어갈 수 있습니다. 재 보고 결정하세요.' : `적힌 치수로는 ${josa(tight.label)} ${cm(-tight.gap)}cm 모자라지만, 오차가 유리하면 들어갈 수 있습니다. 재 보고 결정하세요.` : `${posture(o, true)} 넣으세요. 가장 빠듯한 곳은 ${josa(tight.label, 1)} ${tight.gap < 10 ? '1cm도 남지 않습니다.' : `${cm(tight.gap)}cm 남습니다.`}`;
+  if (ok) why = o.k ? tight.gap < -120 || tight.gap >= 0 ? '적힌 치수로는 넣는 길이 없지만, 오차가 유리하면 들어갈 수 있습니다. 재 보고 결정하세요.' : `적힌 치수로는 ${josa(tight.label)} ${cm(-tight.gap)}cm 모자라지만, 오차가 유리하면 들어갈 수 있습니다. 재 보고 결정하세요.` : `${posture(o, true)} 넣으세요. 가장 빠듯한 곳은 ${josa(tight.label, 1)} ${tight.gap < 10 ? '1cm도 남지 않습니다.' : `${cm(tight.gap)}cm 남습니다.`}`;
   else if (r.reason === 'opening') why = `트렁크 입구보다 커서 지나가지 못합니다. ${blocked ? `입구 높이가 ${cm(-blocked.gap)}cm 모자랍니다.` : wide[0] ? `${wide[0].label}이 ${cm(-wide[0].gap)}cm 모자랍니다.` : ''}`;
   else if (r.reason === 'length') why = `입구는 지나도 차 안보다 길어서 들어가지 않습니다.`;
   else why = `입구는 지나갈 수 있어도 안쪽 자리가 모자랍니다. ${fix && fix.gap > -200 ? `가구의 ${Fit.NAMES[o.axes[fix.id === 'length' ? 1 : 2]]}가 ${cm(-fix.gap)}cm 작으면 들어갑니다.` : ''}`;
@@ -103,7 +103,7 @@ function draw(reset) {
   const ask = d.list.filter(m => !hideFail(m) && (ok || m.gap < 0) && Math.abs(m.gap) <= v.dims[key[m.id]].tol + 15 && v.dims[key[m.id]].source !== 'user').sort((x, y) => Math.abs(x.gap) - Math.abs(y.gap))[0];
   $('out').innerHTML = (ask && r.status !== 'ok' ? `<p class="tip"><b>${CarModel.DIMS[key[ask.id]][0]}를 재 보세요.</b> ${CarModel.DIMS[key[ask.id]][3]}입니다. 지금은 ${cm(v.dims[key[ask.id]].value)}cm(±${cm(v.dims[key[ask.id]].tol)}, ${v.dims[key[ask.id]].source === 'estimated' ? '추정' : '실측 자료'})로 계산했고, 이 값에 따라 결과가 바뀔 수 있어요. 아래 치수 표에 넣으면 됩니다.</p>` : '') +
     `<div><h3>남는 틈 (cm)</h3>${grp('opening', '트렁크 입구', d.openingOk)}${grp('inside', '차 안쪽 공간', d.insideOk)}</div>` +
-    `<div>${ok ? `<h3>싣는 순서</h3><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>` : '<h3>이렇게 해 보세요</h3><ol>${off ? '<li>더 작게 나눌 수 있는 부품이 있는지 확인하세요.</li>' : `<li>다리, 상판, 문짝을 뗄 수 있으면 분해한 부품으로 계산해 보세요. <button type="button" data-apart="1">분해 부품 보기</button></li>`}<li>아래에서 다른 방향의 막힌 이유를 확인하세요.</li><li>적힌 치수가 추정이면 직접 재서 바꿔 보세요.</li></ol>'}</div>` +
+    `<div>${ok ? `<h3>싣는 순서</h3><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>` : `<h3>이렇게 해 보세요</h3><ol>${off ? '<li>더 작게 나눌 수 있는 부품이 있는지 확인하세요.</li>' : `<li>다리, 상판, 문짝을 뗄 수 있으면 분해한 부품으로 계산해 보세요. <button type="button" data-apart="1">분해 부품 보기</button></li>`}<li>아래에서 다른 방향의 막힌 이유를 확인하세요.</li><li>적힌 치수가 추정이면 직접 재서 바꿔 보세요.</li></ol>`}</div>` +
     `<div style="grid-column:1/-1"><h3>방향별 결과</h3><div class="ways">${r.options.map(x => `<button type="button" data-o="${x.axes.join('')}" aria-pressed="${x === o}"><b>${w[x.status]}</b><small>${posture(x, true)}</small></button>`).join('')}</div></div>`;
 }
 function josa(s, topic) { const c = (s.replace(/\(.*\)/, '').charCodeAt(s.replace(/\(.*\)/, '').length - 1) - 0xac00) % 28; return s + (topic ? (c ? '으로' : '로') : (c ? '이' : '가')); }
@@ -142,7 +142,7 @@ function apartUI() {
   const link = u => /^https:\/\//.test(u || '') ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">출처</a>` : '';
   const find = `<button type="button" data-apart="1">${a ? '분해 부품 다시 찾기' : '분해 부품 찾기'}</button>`;
   $('apartBox').innerHTML = !a ? `<p>분해할 수 있는지 아직 몰라요.</p>${find}`
-    : `<p><b>${a.source === 'estimated' ? '분해할 수 있을 것으로 짐작해요' : '분해할 수 있어요'}</b> ${tag(a.source)}${link(a.url)}</p>${a.parts.length ? `<ul>${a.parts.map(p => `<li>${esc(p.name || '부품')} ${[p.w, p.d, p.h].map(cm).join('×')}cm${p.count > 1 ? ` ${p.count}개` : ''} ${tag(p.source)}${p.url && p.url !== a.url ? link(p.url) : ''}</li>`).join('')}</ul>` : '<p>떼어 낸 부품의 치수는 찾지 못했어요. 재서 넣으면 바로 계산합니다.</p>'}${a.source === 'estimated' || !a.parts.length ? find : ''}`;
+    : `<p><b>${a.source === 'estimated' ? '분해할 수 있을 것으로 짐작해요' : '분해할 수 있어요'}</b> ${tag(a.source)}${link(a.url)}</p>${a.parts.length ? `<ul>${a.parts.map(p => `<li>${esc(p.name || '부품')} ${filled(p) ? [p.w, p.d, p.h].map(cm).join('×') + 'cm' : '치수 입력 전'}${p.count > 1 ? ` ${p.count}개` : ''} ${tag(p.source)}${p.url && p.url !== a.url ? link(p.url) : ''}</li>`).join('')}</ul>` : '<p>떼어 낸 부품의 치수는 찾지 못했어요. 재서 넣으면 바로 계산합니다.</p>'}${a.parts.some(p => /포장 크기/.test(p.name)) ? '<p>포장 크기는 새 제품을 담은 상자의 크기예요. 전부 분해해 처음처럼 포갰을 때로 봅니다. 뒤판이 못이나 접착제로 붙어 있으면 분해하기 어려울 수 있어요.</p>' : ''}${a.source === 'estimated' || !a.parts.length ? find : ''}`;
 }
 function lookupApart(btn) {
   const f = st.furn || {}, box = $('apartMsg'), key = st.furn;

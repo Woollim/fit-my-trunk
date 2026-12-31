@@ -184,7 +184,7 @@ function sure(p) { p.source = 'user'; delete p.url; delete p.fixed; }
 function edited(k) {
   if (st.form !== 'apart') { if (st.furn && k) st.furn.edited = true; }
   else if (k) { const p = list()[st.part]; if (p.source !== 'estimated') sure(p); else { p.fixed = [...new Set([...(p.fixed || []), k])]; if (p.fixed.length === 3) sure(p); } $('partOk').hidden = p.source !== 'estimated'; }
-  st.pick = st.demo = false; st.opt = ''; st.pickPart = st.pickForm = true; furnUI(); run();
+  fresh(); st.pick = st.demo = false; st.opt = ''; st.pickPart = st.pickForm = true; furnUI(); run();
 }
 const furnName = () => { const f = st.furn; return f ? [f.brand, f.name].filter(Boolean).join(' ') : '직접 넣은 가구'; };
 function furnUI() {
@@ -202,7 +202,8 @@ function carUI() {
   $('dimReset').hidden = !own[c.id];
 }
 function panel(k, open) { for (const n of ['car', 'furn']) { const on = n === k && open; $(n + 'Box').hidden = !on; $(n + 'Btn').setAttribute('aria-expanded', on); } }
-function pickCar(id) { st.car = id; st.pick = st.demo = false; st.opt = ''; panel(); carUI(); run(true); }
+const fresh = () => { for (const e of document.querySelectorAll('#qMsg .old')) { e.className = ''; e.querySelector('p').remove(); } }; // 직접 고르거나 고친 뒤에는 '이전 결과' 표시를 지운다
+function pickCar(id) { fresh(); st.car = id; st.pick = st.demo = false; st.opt = ''; panel(); carUI(); run(true); }
 const norm = s => s.toLowerCase().replace(/[\s·\-()]/g, '');
 function listCars() {
   const q = norm($('carQ').value), hit = cars.filter(c => !q || norm([c.maker, c.model, c.generation, ...(c.aliases || [])].join('|')).includes(q) || norm(c.maker + c.model).includes(q));

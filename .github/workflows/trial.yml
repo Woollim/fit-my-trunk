@@ -4,7 +4,7 @@ on:
 permissions: { contents: read, copilot-requests: write }
 jobs:
   trial:
-    name: 답을 아는 20건
+    name: 답을 아는 27건
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

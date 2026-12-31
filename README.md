@@ -18,6 +18,10 @@ python3 -m http.server 8000 # http://localhost:8000
 - `check-pr.js`: 데이터 PR의 규칙 검사, `verify/`: 데이터 PR의 AI 검증과 자동 합치기
 - `data/vehicles/*.json`, `data/furniture/*.json`: 한 건에 파일 하나. 단위는 mm
 
+## 배포
+
+Vercel이 저장소를 보고 배포한다. `main`에 합치면 사이트가 바뀌고, 데이터 검사가 실패하면 이전 사이트가 그대로 남는다. 설정은 `vercel.json`, 사이트에 올릴 파일을 고르는 일은 `build-site.js`가 한다. 처음 연결하는 순서와 주의할 점은 [docs/deploy.md](docs/deploy.md)에 있다.
+
 ## 차나 가구 추가
 
 쓰던 AI로 추가하는 방법은 [docs/ai-connect.md](docs/ai-connect.md), 기록 형식은 [add-vehicle](.agents/skills/add-vehicle/SKILL.md), [add-furniture](.agents/skills/add-furniture/SKILL.md) 스킬에 있다.

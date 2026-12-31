@@ -20,6 +20,8 @@ jobs:
           node-version: 22
       - name: 차와 가구 데이터 검사
         run: node build-data.js
+      - name: 웹사이트 묶기
+        run: node build-site.js
       - name: PR 한 건과 증적 검사
         if: github.event_name == 'pull_request'
         env:

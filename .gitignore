@@ -6,3 +6,5 @@ node_modules/
 /data/vehicles.json
 /data/furniture.json
 /worker/src/generated.js
+# build-site.js가 만드는 웹사이트
+/dist/

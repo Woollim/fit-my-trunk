@@ -15,7 +15,7 @@ g.View = function (host) {
   const pm = new T.PMREMGenerator(ren); scene.environment = pm.fromScene(studio, .03).texture; pm.dispose();
   scene.add(new T.HemisphereLight(0xffffff, 0x7f93c8, .16)); const sun = new T.DirectionalLight(0xffffff, 1.35); sun.position.set(-.6, 6.5, 3.4); sun.target.position.set(1.6, 0, 0); sun.castShadow = true; sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -4.2, right: 4.2, top: 3.2, bottom: -3.2, near: .5, far: 14 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .012; sun.shadow.radius = 4; scene.add(sun, sun.target);
   const tags = [0, 1].map(() => { const e = document.createElement('div'); e.className = 'tag'; e.hidden = true; host.appendChild(e); return { e, p: new T.Vector3() }; });
-  let car = null, cabin = null, key = '', box = null, bits = [], S = null, V = null, pose = null, opt = null, t = 1, az = -.62, el = .42, zoom = 1, preset = 'iso', dirty = false;
+  let car = null, cabin = null, key = '', box = null, bits = [], tail = 0, S = null, V = null, pose = null, opt = null, t = 1, az = -.62, el = .42, zoom = 1, preset = 'iso', dirty = false;
 
   const std = (c, o) => car.M(Object.assign({ color: c, roughness: .9, envMapIntensity: .6, clippingPlanes: [] }, o), T.MeshStandardMaterial);
   // 둥근 모서리 상자
@@ -85,9 +85,10 @@ g.View = function (host) {
   }
   // x.part는 고른 부품(조립한 가구면 그 바깥 크기). 나머지는 분해한 부품을 그릴 때만 준다. color는 고른 부품의 색, pieces는 함께 싣는 덩어리 속 부품들, rest는 바닥에 남겨 두는 부품들(Fit.pile 결과에 색을 더한 것)
   function setBox(o, p, x) {
-    if (box) { free(box); box = null; } bits = [];
+    if (box) { free(box); box = null; } bits = []; tail = 0;
     opt = o; pose = p; if (!o) return; x = x || {}; box = new T.Group(); scene.add(box);
     const gx = -o.l / 2 - 300, ground = -car.plan.G / M, turn = v => [v[o.axes[1]], v[o.axes[2]], v[o.axes[0]]]; // 덩어리의 가로/세로/높이를 차의 앞뒤/위/좌우로
+    if (pose) tail = x.pieces ? (o.l + 330) * M : x.rest ? (x.rest.box[1] + 230) * M : 0; // 차 뒤 바닥에 둔 부품이 닿는 곳
     if (x.pieces) {
       const k = o.axes.indexOf(2); // 쌓은 방향이 놓인 축. 바닥에서는 거꾸로 쌓아 먼저 실을 부품이 위에 온다
       bits = x.pieces.map(q => { const s = turn(q.size), at = turn(q.at), wait = at.slice(), m = makeBox(...s, q.color, { part: q.source, index: q.index, axes: o.axes.map(i => q.axes[i]) }); wait[[2, 0, 1][k]] *= -1; box.add(m); return { m, at, layer: q.layer, wait: [gx + wait[0], ground + o.h / 2 + 6 + wait[1], wait[2]] }; });
@@ -118,10 +119,10 @@ g.View = function (host) {
     if (ren.domElement.width !== Math.floor(w * ren.getPixelRatio()) || ren.domElement.height !== Math.floor(h * ren.getPixelRatio())) ren.setSize(w, h, false);
     place(); ren.shadowMap.needsUpdate = true;
     const p = car.plan, asp = w / h, tan = Math.tan(cam.fov * Math.PI / 360), out = opt ? Math.min(opt.l + 200, 2100) * M : .6, whole = preset === 'front' || preset === 'car' || preset === 'side';
-    const x0 = preset === 'back' ? -.4 : -Math.max(.75, out * (whole ? .8 : .62)), x1 = whole ? p.L - .1 : S.L * M + (preset === 'top' ? 1.1 : 1.35), y0 = -p.G, y1 = p.H - p.G + .06, c = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0), hz = p.W / 2;
+    const x0 = preset === 'back' ? -.4 : -Math.max(.75, out * (whole ? .8 : .62), tail), x1 = whole ? p.L - .1 : S.L * M + (preset === 'top' ? 1.1 : 1.35), y0 = -p.G, y1 = p.H - p.G + .06, c = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0), hz = p.W / 2;
     const dir = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), up = new T.Vector3(0, 1, 0), right = new T.Vector3().crossVectors(up, dir).normalize(), u2 = new T.Vector3().crossVectors(dir, right);
     let dist = 0; for (const X of [x0, x1]) for (const Y of [y0, y1]) for (const Z of [-hz, hz]) { const q = new T.Vector3(X, Y, Z).sub(c), dz = q.dot(dir); dist = Math.max(dist, Math.abs(q.dot(right)) / (tan * asp) + dz, Math.abs(q.dot(u2)) / tan + dz); }
-    dist = dist * (asp < 1.2 ? .92 : 1.0) / zoom; cam.aspect = asp; cam.position.copy(c).addScaledVector(dir, dist); cam.lookAt(c); cam.updateProjectionMatrix();
+    dist = dist * (asp < 1.2 && !tail ? .92 : 1.0) / zoom; cam.aspect = asp; cam.position.copy(c).addScaledVector(dir, dist); cam.lookAt(c); cam.updateProjectionMatrix();
     ren.render(scene, cam);
     for (const q of tags) if (!q.e.hidden) { const v = q.p.clone().project(cam), X = (v.x + 1) / 2 * w, Y = (1 - v.y) / 2 * h, bw = q.e.offsetWidth; q.e.style.transform = `translate(${Math.max(4, Math.min(w - bw - 4, X - bw / 2))}px,${Math.max(4, Math.min(h - 32, Y - 40))}px)`; }
   }

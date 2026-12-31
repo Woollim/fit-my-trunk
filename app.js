@@ -78,7 +78,7 @@ function draw(reset) {
   if (!ok && blocked == null && wide.length) why = `${wide[0].label}이 ${cm(-wide[0].gap)}cm 모자랍니다.`;
   $('why').textContent = who + why + more + (v.foldType === 'trim' && st.mode === 'folded' ? ' 이 차는 트림이나 옵션에 따라 2열이 안 접힐 수 있어요.' : '');
   $('play').disabled = $('time').disabled = !ok;
-  $('cap').textContent = ok ? `노란 틀이 트렁크 입구, ${pile ? '색 상자가 ${packed() ? '포장 묶음' : '부품'} 하나하나입니다. 재생하면 아래에 깔 것부터 하나씩 싣습니다.' : `${off ? '차 안의 색 상자가 고른 부품' : '노란 상자가 가구'}입니다.${off && list().reduce((n, p) => n + (p.count || 1), 0) > 1 ? ' 나머지 부품은 차 뒤 바닥에 두었습니다.' : ''} 막대 위 그림은 위아래로 남는 틈이고, 낮을수록 빠듯합니다.`}` : '들어가지 않아 입구 앞에 세워 두었습니다.';
+  $('cap').textContent = ok ? `노란 틀이 트렁크 입구, ${pile ? `색 상자가 ${packed() ? '포장 묶음' : '부품'} 하나하나입니다. 재생하면 아래에 깔 것부터 하나씩 싣습니다.` : `${off ? '차 안의 색 상자가 고른 부품' : '노란 상자가 가구'}입니다.${off && list().reduce((n, p) => n + (p.count || 1), 0) > 1 ? ' 나머지 부품은 차 뒤 바닥에 두었습니다.' : ''} 막대 위 그림은 위아래로 남는 틈이고, 낮을수록 빠듯합니다.`}` : '들어가지 않아 입구 앞에 세워 두었습니다.';
   legend();
   if (view) {
     view.show(v, sp, o, o.pose, off ? drawn(pile) : { part: list()[st.part] });

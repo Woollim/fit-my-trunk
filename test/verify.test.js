@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const { toText, hasQuote, isPublic, trim, collect, get } = require('../verify/evidence.js');
+const { toText, hasQuote, isPublic, trim, collect, get, robotsAllow } = require('../verify/evidence.js');
 const { build } = require('../verify/collect.js');
 const { decide, canMerge, comment, plain } = require('../verify/report.js');
 
@@ -20,6 +20,18 @@ test('내부 주소와 https가 아닌 주소는 열지 않는다', async () => 
   for (const ip of ['127.0.0.1', '10.1.1.1', '169.254.169.254', '192.168.0.1', '172.20.0.1', '100.64.0.1', '0.0.0.0', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1', '2002:7f00:1::']) assert.equal(isPublic(ip), false, ip);
   assert.equal(isPublic('8.8.8.8'), true); assert.equal(isPublic('2606:4700::1111'), true);
   for (const u of ['http://example.com', 'https://127.0.0.1/', 'https://[::1]/', 'https://localhost/', 'https://a:b@example.com', 'https://example.com:8443/', 'file:///etc/passwd']) await assert.rejects(get(u), undefined, u);
+});
+test('robots.txt가 막은 주소는 열지 않는다', () => {
+  const t = 'User-agent: *\nDisallow: /private\nAllow: /private/ok\nDisallow: /*.pdf$\n\nUser-agent: other\nDisallow: /';
+  for (const [p, ok] of [['/a', true], ['/private/x', false], ['/private/ok/1', true], ['/d/a.pdf', false], ['/d/a.pdf?x', true]]) assert.equal(robotsAllow(t, p), ok, p);
+  assert.equal(robotsAllow('User-agent: fit-my-trunk-verify\nDisallow: /\n\nUser-agent: *\nAllow: /', '/a'), false);
+  assert.equal(robotsAllow('User-agent: *\nDisallow:', '/a'), true); assert.equal(robotsAllow('', '/a'), true);
+});
+test('다음 작업에는 자료 본문을 넘기지 않고, 항목 이름은 표의 것만 받는다', async () => {
+  const { facts, schema } = require('../verify/judge.js'), i = await make();
+  assert.deepEqual(facts(i.evidence[0]), { url: URL_, ok: true, missing: [] });
+  assert.deepEqual(schema(i).properties.items.items.properties.label.enum, Object.values(L));
+  const later = await make({}, null); assert.equal(later.evidence, null); assert.equal(later.want[0].quotes.length, 2); assert.equal(decide(later, ai()).final, 'check');
 });
 test('페이지를 글로 바꾸고 원문을 찾는다', async () => {
   const t = toText('<script>x</script><td>Boot&nbsp;width</td><td>104 cm</td>'); assert.ok(!t.includes('x<')); assert.ok(hasQuote(t, 'Boot width: 104cm')); assert.ok(!hasQuote(t, 'Boot width 105cm'));

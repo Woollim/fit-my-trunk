@@ -14,7 +14,7 @@ env:
   PR: ${{ github.event.pull_request.number }}
 jobs:
   collect:
-    name: 규칙 검사와 증적 모으기
+    name: 규칙 검사
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { contents: read, pull-requests: read, actions: read }
@@ -45,6 +45,8 @@ jobs:
         with: { ref: main, persist-credentials: false }
       - uses: actions/download-artifact@v8
         with: { name: input }
+      - name: 증적 모으기 # 본문은 이 작업 안에서만 쓰고 아티팩트에 남기지 않는다
+        run: node verify/judge.js fetch
       - if: env.AI == 'copilot'
         run: npm install -g @github/copilot@1.0.129
       - if: env.AI == 'claude'

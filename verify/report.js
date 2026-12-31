@@ -10,7 +10,7 @@ function decide(input, ai) {
   if (input.rules.length) return { final: 'reject', notes: input.rules, rows: {} };
   if (input.limit) return { final: 'check', notes: ['오늘 AI 검증 횟수를 다 썼어요. 내일 PR을 고치거나 다시 열면 검증해요.'], rows: {} };
   const rows = {}, ok = v => v && ['pass', 'check', 'reject'].includes(v.verdict);
-  if (!ai || ai.error || !['source', 'target', 'method', 'privacy'].every(k => ok(ai[k]))) return { final: 'check', notes: ['AI 검증을 실행하지 못했어요. 통과한 것이 아니에요.'], rows };
+  if (!ai || ai.error || !Array.isArray(input.evidence) || !['source', 'target', 'method', 'privacy'].every(k => ok(ai[k]))) return { final: 'check', notes: ['AI 검증을 실행하지 못했어요. 통과한 것이 아니에요.'], rows };
   for (const k of Object.keys(NAMES)) if (ai[k]) rows[k] = { verdict: ai[k].verdict, reason: plain(ai[k].reason) };
   const lower = (k, why) => { if (rows[k].verdict === 'pass') rows[k] = { verdict: 'check', reason: why }; }; // 프로그램이 본 사실은 AI가 뒤집지 못한다
   const pages = input.evidence.filter(e => !e.attached), dead = pages.filter(e => !e.ok);
@@ -35,7 +35,7 @@ module.exports = { decide, canMerge, comment, plain };
 if (require.main === module) (async () => {
   const { api } = require('./github.js');
   const repo = '/repos/' + process.env.REPO, n = Number(process.env.PR), input = JSON.parse(fs.readFileSync('input.json', 'utf8'));
-  let ai = null; try { ai = JSON.parse(fs.readFileSync('verdict.json', 'utf8')); } catch (e) {}
+  let ai = null; try { const v = JSON.parse(fs.readFileSync('verdict.json', 'utf8')); ai = v.ai; input.evidence = v.evidence; } catch (e) {}
   const pr = (await api(`${repo}/pulls/${n}`)).data;
   if (pr.head.sha !== input.sha || pr.state !== 'open') return console.log('그사이 PR이 바뀌어 결과를 남기지 않음');
   const d = decide(input, ai), merge = canMerge(input, d, process.env.AUTO_MERGE === 'true') && pr.base.ref === 'main' && !pr.draft;

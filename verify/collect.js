@@ -1,8 +1,8 @@
-// 1단계: PR을 자료로만 읽어 규칙 검사를 하고 증적을 모은다. PR의 코드는 내려받거나 실행하지 않는다.
+// 1단계: PR을 자료로만 읽어 규칙 검사를 하고 열어 볼 증적 주소를 정한다. 남의 자료 본문은 여기서 받지 않는다(judge.js가 받아 쓰고 버린다). PR의 코드는 내려받거나 실행하지 않는다.
 const fs = require('fs'), path = require('path');
 require('../carmodel.js'); require('../items.js');
 const { checkFiles, checkBody, claims, section } = require('../check-pr.js');
-const { collect } = require('./evidence.js');
+const { gather } = require('./evidence.js');
 const { api } = require('./github.js');
 const BULK = '데이터 일괄 수정';
 
@@ -27,10 +27,9 @@ async function build({ pr, files, record, old, others }, fetcher) {
 
   const rows = rowsOf(kind, body), urls = [...new Set(rows.map(r => r.url).filter(Boolean))].slice(0, 8);
   const extra = section(body, kind === 'vehicles' ? '사진' : '이미지'), pics = [...new Set(extra.match(/https:\/\/[^\s)>"\]]+/g) || [])].slice(0, 4);
-  const evidence = [];
-  for (const u of urls) evidence.push(await collect(u, rows.filter(r => r.url === u).map(r => r.quote), fetcher));
-  for (const u of pics) evidence.push({ ...await collect(u, [], fetcher), attached: true });
-  return { ...out, kind, record, old, rows, claims: claims(body), extra: extra.slice(0, 1000), evidence, isNew: files[0].status === 'added' && !old, meaning: kind === 'vehicles' ? Object.fromEntries(Object.entries(CarModel.DIMS).map(([k, d]) => [k, `${d[0]}: ${d[3]}`])) : { w: '가로', d: '세로(깊이)', h: '높이' } };
+  const want = [...urls.map(url => ({ url, quotes: rows.filter(r => r.url === url).map(r => r.quote) })), ...pics.map(url => ({ url, quotes: [], attached: true }))];
+  const evidence = fetcher ? await gather(want, fetcher) : null;
+  return { ...out, kind, record, old, rows, claims: claims(body), extra: extra.slice(0, 1000), want, evidence, isNew: files[0].status === 'added' && !old, meaning: kind === 'vehicles' ? Object.fromEntries(Object.entries(CarModel.DIMS).map(([k, d]) => [k, `${d[0]}: ${d[3]}`])) : { w: '가로', d: '세로(깊이)', h: '높이' } };
 }
 module.exports = { build, rowsOf };
 
@@ -44,5 +43,5 @@ if (require.main === module) (async () => {
   if (!out.skip && !out.rules.length && used > Number(process.env.DAILY_MAX || 20)) out.limit = true;
   save(out);
   fs.appendFileSync(process.env.GITHUB_OUTPUT, `judge=${!out.skip && !out.rules.length && !out.limit}\nreport=${out.skip !== '데이터를 바꾸지 않는 PR'}\n`);
-  console.log(out.skip || out.rules.join('\n') || `증적 ${out.evidence.length}건, 가져온 것 ${out.evidence.filter(e => e.ok).length}건`);
+  console.log(out.skip || out.rules.join('\n') || `열어 볼 증적 ${out.want.length}건`);
 })().catch(e => { console.error(e); process.exit(1); });

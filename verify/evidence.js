@@ -13,13 +13,41 @@ const lookup = (host, opt, cb) => dns.lookup(host, { ...opt, all: true }, (e, li
   opt.all ? cb(null, ok) : cb(null, ok[0].address, ok[0].family);
 });
 
-function get(url, hops = 4) {
+// 사이트가 robots.txt로 수집을 막은 주소는 열지 않는다. 규칙은 RFC 9309를 따른다(가장 긴 규칙이 이기고, 같으면 허용).
+const BOT = 'fit-my-trunk-verify';
+function ruleMatches(rule, target) {
+  const end = rule.endsWith('$'), parts = (end ? rule.slice(0, -1) : rule).split('*'); let at = 0;
+  if (!target.startsWith(parts[0])) return false; at = parts[0].length;
+  for (let i = 1; i < parts.length; i++) {
+    if (end && i === parts.length - 1) return target.length - parts[i].length >= at && target.endsWith(parts[i]);
+    const j = target.indexOf(parts[i], at); if (j < 0) return false; at = j + parts[i].length;
+  }
+  return !end || at === target.length;
+}
+function robotsAllow(txt, target) {
+  const groups = []; let g = null, open = false;
+  for (const line of txt.slice(0, 500 * 1024).split(/\r\n|\r|\n/)) {
+    const m = line.replace(/#.*/, '').match(/^\s*([\w-]+)\s*:(.*)$/); if (!m) continue; const k = m[1].toLowerCase(), v = m[2].trim();
+    if (k === 'user-agent') { if (!open) groups.push(g = { agents: [], rules: [] }); open = true; g.agents.push(v.toLowerCase()); }
+    else if (k === 'allow' || k === 'disallow') { open = false; if (g && v) g.rules.push([k === 'allow', v]); }
+  }
+  const of = name => groups.filter(x => x.agents.includes(name)), mine = of(BOT).length ? of(BOT) : of('*'); let best = [true, -1];
+  for (const [allow, rule] of mine.flatMap(x => x.rules)) if (ruleMatches(rule, target) && (rule.length > best[1] || (rule.length === best[1] && allow))) best = [allow, rule.length];
+  return best[0];
+}
+async function checkRobots(u) {
+  let txt; try { txt = (await get(u.origin + '/robots.txt', 4, null)).body.toString('utf8'); } catch (e) { if (/^응답 4\d\d$/.test(e.message)) return; throw new Error('robots.txt를 확인하지 못함'); }
+  if (!robotsAllow(txt, u.pathname + u.search)) throw new Error('사이트가 자동 수집을 막음(robots.txt)');
+}
+
+async function get(url, hops = 4, guard = checkRobots) {
+  if (guard && /^https:/i.test(url)) await guard(new URL(url));
   return new Promise((done, fail) => {
     let u; try { u = new URL(url); } catch (e) { return fail(new Error('주소 형식이 아님')); }
     if (u.protocol !== 'https:' || (u.port && u.port !== '443') || u.username) return fail(new Error('https 주소가 아님'));
     const host = u.hostname.replace(/^\[|\]$/g, ''); if (net.isIP(host) && !isPublic(host)) return fail(new Error('공인 주소가 아님'));
-    const req = https.get(u, { lookup, timeout: 15000, headers: { 'user-agent': 'Mozilla/5.0 (compatible; fit-my-trunk-verify)', 'accept-language': 'ko,en;q=0.8', 'accept-encoding': 'identity' } }, res => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { res.destroy(); clearTimeout(timer); return hops ? get(new URL(res.headers.location, u).href, hops - 1).then(done, fail) : fail(new Error('넘김이 너무 많음')); }
+    const req = https.get(u, { lookup, timeout: 15000, headers: { 'user-agent': 'Mozilla/5.0 (compatible; ' + BOT + ')', 'accept-language': 'ko,en;q=0.8', 'accept-encoding': 'identity' } }, res => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) { res.destroy(); clearTimeout(timer); return hops ? get(new URL(res.headers.location, u).href, hops - 1, guard).then(done, fail) : fail(new Error('넘김이 너무 많음')); }
       if (res.statusCode !== 200) { res.destroy(); return fail(new Error('응답 ' + res.statusCode)); }
       const parts = []; let size = 0;
       res.on('data', d => { size += d.length; if (size > LIMIT) { req.destroy(new Error('4MB보다 큼')); } else parts.push(d); });
@@ -61,4 +89,9 @@ async function collect(url, quotes, fetcher = get) {
     return { url, ok: true, kind: 'text', text: trim(text, quotes), missing: quotes.filter(q => !hasQuote(text, q)) };
   } catch (e) { return { url, ok: false, why: String(e.message || e).slice(0, 100) }; }
 }
-module.exports = { collect, get, toText, hasQuote, isPublic, trim };
+// want: [{ url, quotes, attached }]
+async function gather(want, fetcher) {
+  const out = []; for (const w of want) { const e = await collect(w.url, w.quotes, fetcher); out.push(w.attached ? { ...e, attached: true } : e); }
+  return out;
+}
+module.exports = { collect, gather, robotsAllow, get, toText, hasQuote, isPublic, trim };

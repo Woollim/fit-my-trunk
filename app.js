@@ -293,6 +293,7 @@ async function openDb() { // 추가한 차를 다른 기기에서도 쓰도록 �
 }
 async function start(old) {
   try { view = View($('view')); } catch (e) { view = null; }
+  { const c = CarColors.mount($('carColors'), c => view && view.paint(c)); if (view) view.paint(c); }
   if (!view) $('view').innerHTML = '<p>이 브라우저에서는 3D 화면을 열 수 없어요. 판정은 그대로 쓸 수 있습니다.</p>'; else view.onturn = () => { for (const x of $('cams').querySelectorAll('[data-c]')) x.setAttribute('aria-pressed', false); };
   try { [cars, furniture] = await Promise.all(['vehicles', 'furniture'].map(n => fetch('data/' + n + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }))); } catch (e) { $('title').textContent = '차 데이터를 불러오지 못했어요'; $('why').textContent = '새로고침해 주세요.'; return; }
   const order = ['테슬라', '현대', '기아', '제네시스', '쉐보레', '르노코리아', 'KGM'], rk = c => (order.indexOf(c.maker) + 1) || 99;

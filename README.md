@@ -12,7 +12,9 @@ python3 -m http.server 8000 # http://localhost:8000
 ## 파일
 
 - `index.html`, `style.css`, `app.js`: 화면. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`
-- `fit.js`: 판정(화면과 무관), `view.js`: 3D 화면과 실내, `carbody.js`: 차체 모형(외부 모델이나 이미지 없이 치수로 만든다), `carmodel.js`: 차급 기본값과 검사, `finder.js`: 입력한 글에서 차와 가구 알아보기, AI 요청문과 답 검사
+- `fit.js`: 판정(화면과 무관), `view.js`: 3D 화면과 실내, `carbody.js`: 치수로 만드는 공용 차체 모형(외부 모델이나 이미지를 쓰지 않는다), `carmodel.js`: 차급 기본값과 검사, `finder.js`: 입력한 글에서 차와 가구 알아보기, AI 요청문과 답 검사
+- `carshapes.js`: 실제 사진에 맞춘 차종별 차체 값(지금은 모델 3 하이랜드), `carform.js`: 그 값으로 표면을 계산하고 창과 램프를 잘라 내는 계산(화면과 무관), `carshell.js`: 표면에 도장, 유리, 바퀴를 입히기. `carshapes.js`에 없는 차는 `carbody.js`의 공용 모형으로 그린다. 모두 화면용이고 판정에는 쓰지 않는다
+- `carcolors.js`: 차 색 고르기. 고른 색은 브라우저에 남는다
 - `connect.js`: 사이트에서 쓸 AI를 고르고 부르는 공통 자리. AI는 `Connect.add`로 붙는다
 - `vendor/three-r128.min.js`: three.js r128(npm `three@0.128.0`, MIT). 연결 키가 있는 화면에 외부 스크립트를 들이지 않으려고 함께 둔다
 - 가구의 `parts`는 조립한 크기, `apart`는 분해 정보(근거 주소, 공구, 부품별 치수와 출처)다. 부품 치수를 모르면 `apart.parts`를 비운다. 저장소에는 자료에서 본 값만 넣고, 추정과 직접 잰 부품은 화면에서만 쓴다. 판정은 `fit.js`의 `judgeParts`

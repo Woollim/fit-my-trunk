@@ -56,6 +56,7 @@
       <button type="button" id="play">재생</button>
       <div class="time"><svg id="gap" aria-hidden="true"></svg><input id="time" type="range" min="0" max="1000" value="1000" aria-label="싣는 과정"></div>
       <div id="cams" class="chips" role="group" aria-label="보는 방향"></div>
+      <div id="carColors"></div>
     </div>
     <p class="cap" id="cap"></p>
   </section>
@@ -78,8 +79,8 @@
     <li><b>방법을 못 찾았어요</b>는 계산으로 길을 찾지 못한 경우로, 불가능하다는 증명은 아닙니다.</li>
   </ul>
   <p>분해한 부품은 모두 납작하게 포갠 덩어리가 들어가면 한꺼번에 실린다고 봅니다. 덩어리가 안 들어가면 부품이 하나씩 들어가는지만 알려 줍니다. 부품 치수에 추정이 섞이면 들어가요로 판정하지 않습니다.</p>
-  <p>가구는 딱딱한 상자로 봅니다. 앞뒤로 기울이기, 비스듬히 세우기, 수평으로 틀기까지 계산하고, 이 셋을 섞은 동작과 뒷문으로 넣는 방법, 트렁크를 연 채 싣는 방법은 계산하지 않습니다. 앞좌석은 평소 위치로 봅니다. 3D 차는 길이, 폭, 높이, 축거와 앞뒤 특징을 차종에 맞춘 모형이며 실제 차체와 세부 모양은 다릅니다. 판정에는 치수 표의 값만 쓰고, 차 모양은 쓰지 않습니다.</p>
+  <p>가구는 딱딱한 상자로 봅니다. 앞뒤로 기울이기, 비스듬히 세우기, 수평으로 틀기까지 계산하고, 이 셋을 섞은 동작과 뒷문으로 넣는 방법, 트렁크를 연 채 싣는 방법은 계산하지 않습니다. 앞좌석은 평소 위치로 봅니다. 3D 차 가운데 모델 3는 실제 사진에 맞춰 만들었고, 나머지는 크기와 앞뒤 특징만 차종에 맞춘 공용 모형이라 실제 모양과 다릅니다. 판정에는 치수 표의 값만 쓰고, 차 모양은 쓰지 않습니다.</p>
 </div></section>
 <script src="vendor/three-r128.min.js"></script>
-<script src="carmodel.js"></script><script src="fit.js"></script><script src="carbody.js"></script><script src="view.js"></script><script src="finder.js"></script><script src="connect.js"></script><script src="local.js"></script><script src="app.js"></script>
+<script src="carmodel.js"></script><script src="fit.js"></script><script src="carform.js"></script><script src="carshapes.js"></script><script src="carshell.js"></script><script src="carbody.js"></script><script src="view.js"></script><script src="carcolors.js"></script><script src="finder.js"></script><script src="connect.js"></script><script src="local.js"></script><script src="app.js"></script>
 </body></html>

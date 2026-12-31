@@ -20,7 +20,17 @@ test('차 이름의 수, 가격, 딸린 물건은 크기나 종류로 보지 않
 });
 test('어느 차 이름과 함께 적어도 가구를 찾는다', () => { for (const f of furniture) for (const c of cars) for (const n of [c.model, c.model + ' ' + c.generation]) for (const q of [n + '에 ' + f.aliases[0], f.aliases[0] + ' ' + n]) assert.equal(find(q), f.id, q); });
 test('크기나 종류가 다르면 목록의 가구로 대신하지 않는다', () => {
-  for (const q of ['헴네스 tv장 183', '헴네스183 tv장', '헴네스 tv장183', '헴네스 tv 183cm', '헴네스 서랍장', '헴네스 책장', '헴네스', '빌리 책장', '빌리 책장 40', '칼락스 책장', '칼락스 2x2', '말름 6칸 서랍장 160', '말름 서랍장', '말름 침대', '말름 3칸 서랍장', '라크 테이블', '라크 tv장', '라크 티비장 90', '포엥 흔들의자', '포엥 발받침', '미케 책상 73', '한샘 tv장', 'tv장', '6칸 서랍장', '한샘 6칸 서랍장', '헴네스 유리장식장', '포엥 흔들 의자', '포엥 어린이 의자', '포엥 유아용 의자', '미케 코너 책상 105', '말름 와이드 6칸 서랍장', '말름 긴 서랍장 6칸', '헴네스 벽 tv장', '말름 4칸 침대', '말름 6칸 160x48x78', 'hemnes tv unit 183']) assert.equal(find(q), null, q);
+  for (const q of ['헴네스 tv장 183', '헴네스183 tv장', '헴네스 tv장183', '헴네스 tv 183cm', '헴네스 서랍장', '헴네스 책장', '헴네스', '빌리 책장', '빌리 책장 40', '칼락스 책장', '칼락스 2x2', '말름 6칸 서랍장 160', '말름 서랍장', '말름 침대', '말름 3칸 서랍장', '라크 테이블', '라크 tv장', '라크 티비장 90', '포엥 흔들의자', '포엥 발받침', '미케 책상 73', '한샘 tv장', 'tv장', '6칸 서랍장', '한샘 6칸 서랍장', '헴네스 유리장식장', '포엥 흔들 의자', '포엥 어린이 의자', '포엥 유아용 의자', '미케 코너 책상 105', '말름 와이드 6칸 서랍장', '말름 긴 서랍장 6칸', '헴네스 벽 tv장', '말름 4칸 침대', '말름 6칸 160x48x78', 'hemnes tv unit 183', '헴네스 tv장 폭 183', '헴네스 tv장 가로 183', '헴네스 tv장 가로183', '헴네스 tv장 길이 183', '183 헴네스 tv장', '쏘렌토에 183 헴네스 tv장', '183짜리 헴네스 tv장', '헴네스 tv장 큰거 183', '헴네스 티비장 이케아 183', '헴네스 tv 유닛 183', 'hemnes tv unit white 183', '말름 6칸 서랍장 폭 160', '160 말름 6칸 서랍장', '헴네스 tv장이랑 서랍장', '헴네스 tv 침대', '포엥 2인용 의자']) assert.equal(find(q), null, q);
+});
+test('인원, 용량, 개수, 연도는 크기로 보지 않는다', () => {
+  for (const [q, id] of [['포엥 의자 1인', 'ikea-poang-armchair'], ['헴네스 tv 65형', 'ikea-hemnes-tv-148'], ['헴네스 tv장 폭 148', 'ikea-hemnes-tv-148'], ['148 헴네스 tv장', 'ikea-hemnes-tv-148'], ['헴네스 tv장 높이 57', 'ikea-hemnes-tv-148'], ...['2짝', '100% 새것', '2019 구입', '2'].map(x => ['말름 6칸 서랍장 ' + x, 'ikea-malm-chest-6'])]) assert.equal(find(q), id, q);
+  const mk = (name, brand, alias, w, d, h) => [{ id: 'x', name, brand, model: 'M', aliases: [alias], parts: [{ w, d, h }] }, ...furniture];
+  const sofa = mk('밀란 소파', '한샘', '한샘 밀란 소파', 2100, 900, 800), sofa3 = mk('밀란 3인 소파', '한샘', '한샘 밀란 소파', 2100, 900, 800), table = mk('세이드 식탁', '일룸', '일룸 세이드', 1400, 800, 740), fridge = mk('비스포크 냉장고', '삼성', '삼성 비스포크 냉장고', 600, 650, 1850);
+  for (const [q, l] of [['한샘 밀란 소파 3인', sofa], ['한샘 밀란 소파 3인', sofa3], ['일룸 세이드 4인 식탁', table], ['일룸 세이드 식탁 4인', table], ['삼성 비스포크 냉장고 333l', fridge], ['삼성 비스포크 냉장고 1등급', fridge]]) assert.equal(find(q, l), 'x', q);
+  assert.equal(find('한샘 밀란 소파 4인', sofa3), null);
+});
+test('치수의 x는 띄어 써도 읽고, X1 같은 차 이름과는 섞지 않는다', () => {
+  for (const q of ['쏘렌토 90x40x120', '쏘렌토 90 x 40 x 120', '쏘렌토 90 x40 x120', '90×40×120 쏘렌토', '90x40x120 X3']) assert.deepEqual([...ctx.Finder.split(q, cars, furniture).dims || []], [900, 400, 1200], q);
 });
 test('AI가 찾아 둔 넓은 별칭도 다른 크기에는 쓰지 않는다', () => {
   const mine = [{ ...furniture.find(f => f.id === 'ikea-billy-80x28x202'), aliases: ['이케아 빌리 책장', '빌리 책장'] }];
@@ -28,5 +38,5 @@ test('AI가 찾아 둔 넓은 별칭도 다른 크기에는 쓰지 않는다', (
 });
 test('목록의 모든 별칭은 자기 가구를 찾는다', () => { for (const f of furniture) for (const a of f.aliases) for (const q of [a, a.replace(/ /g, ''), '쏘렌토에 ' + a]) assert.equal(find(q), f.id, q); });
 test('찾은 가구의 말은 차 이름으로 남지 않는다', () => {
-  for (const [q, car, rest] of [['헴네스 tv장', 0, ''], ['헴네스tv장에', 0, ''], ['모델 Y에 헴네스 tv장', 1, ''], ['포엥의자', 0, ''], ['말름서랍장6칸 화이트', 0, '']]) { const r = ctx.Finder.split(q, cars, furniture); assert.equal(r.cars.length > 0, !!car, q); assert.equal(r.rest, rest, q); }
+  for (const [q, car, rest] of [['헴네스 tv장', 0, ''], ['헴네스tv장에', 0, ''], ['모델 Y에 헴네스 tv장', 1, ''], ['포엥의자', 0, ''], ['말름서랍장6칸 화이트', 0, ''], ['헴네스 tv장 폭 148', 0, ''], ['헴네스 tv장 높이57', 0, ''], ['포엥 의자 1인', 0, '']]) { const r = ctx.Finder.split(q, cars, furniture); assert.equal(r.cars.length > 0, !!car, q); assert.equal(r.rest, rest, q); }
 });

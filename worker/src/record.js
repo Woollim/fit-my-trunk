@@ -32,7 +32,7 @@ export function evidence(kind, input) {
 }
 
 const link = u => u ? `[${new URL(u).hostname}](${u.replace(/\(/g, '%28').replace(/\)/g, '%29')})` : '직접 잼';
-const code = s => '`' + s.replace(/[`\s]+/g, ' ').replace(/\|/g, '/').trim() + '`'; // 코드로 감싸 링크나 멘션이 되지 않게 한다
+const code = s => '`' + s.replace(/[`\s]+/g, ' ').replace(/!\[/g, '! [').replace(/<(?=[a-z!])/gi, '< ').replace(/\|/g, '/').trim() + '`'; // 코드로 감싸 링크, 멘션, 그림이 되지 않게 한다
 const row = c => `| ${c.join(' | ')} |`;
 const table = (head, rows) => [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n');
 const FOLD = { full: '접힘', trim: '트림에 따라 다름', ski: '가운데 구멍만', none: '안 접힘' };

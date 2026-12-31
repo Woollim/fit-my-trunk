@@ -134,5 +134,8 @@ test('PR 검사: 한 건만, 바뀐 치수마다 증적', () => {
   assert.equal(n(mine, shot), 1); assert.equal(n(mine, shot.replace('assets/1)', 'assets/1)\n' + pr.PERMIT)), 0);
   assert.equal(n(rec, ok.replace('없음', '![](https://example.com/a.jpg)')), 1); assert.equal(n(rec, ok.replace('없음', '<img src="https://example.com/a.jpg">')), 1);
   assert.ok(template('vehicle').includes(pr.PERMIT));
+  const up = 'https://github.com/user-attachments/assets/1', add = x => ok.replace('없음', x);
+  for (const x of ['<img src = "https://e.com/a.jpg">', '<img alt=">" src="https://e.com/a.jpg">', '![a [b]](https://e.com/a.jpg)', '![foo]\n\n[foo]: https://e.com/a.jpg', '<picture><source srcset="https://e.com/a.jpg"></picture>', '`<!--` ![](https://e.com/a.jpg) `-->`']) assert.equal(n(rec, add(x)), 1, x);
+  assert.equal(n(rec, add(`<img width="10" height="20" alt="image" src="${up}" />\n\n${pr.PERMIT}`)), 0); assert.ok(n(rec, ok + `\n![](${up})\n`) > 0);
   assert.equal(n({ dims: { floorWidth: { value: 1000, tol: 60, source: 'estimated' } } }, b), 1);
 });

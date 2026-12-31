@@ -7,10 +7,11 @@ const { api } = require('./github.js');
 const BULK = '데이터 일괄 수정', SITE_MAX = 30;
 
 // 표에서 [항목, 새 값, 출처, 원문]을 뽑는다
-function rowsOf(kind, body) {
+const plain = s => String(s || '').replace(/%28/g, '(').replace(/%29/g, ')');
+function rowsOf(kind, body, known = []) {
   const q = kind === 'vehicles' ? 5 : 4, s = kind === 'vehicles' ? 4 : 3;
   return section(body, '치수와 증적').split('\n').filter(l => l.trim().startsWith('|')).slice(2).map(l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()))
-    .filter(r => r[0] && r[q]).map(r => ({ label: r[0], value: r[2], url: ((r[s] || '').match(/https:\/\/[^\s)>\]]+/) || [''])[0].replace(/%28/g, '(').replace(/%29/g, ')'), quote: r[q].replace(/^`|`$/g, '') }));
+    .filter(r => r[0] && r[q]).map(r => ({ label: r[0], value: r[2], url: known.find(u => plain(r[s]).includes(plain(u))) || plain((String(r[s] || '').match(/https:\/\/[^\s)>\]]+/) || [''])[0]), quote: r[q].replace(/^`|`$/g, '') }));
 }
 async function build({ pr, files, record, old, others }, fetcher) {
   const out = { number: pr.number, sha: pr.head.sha, skip: '', rules: [], isNew: false };
@@ -25,11 +26,13 @@ async function build({ pr, files, record, old, others }, fetcher) {
   if (!out.rules.length) out.rules = checkBody(kind, old, record, body);
   if (out.rules.length) return out;
 
-  const rows = rowsOf(kind, body), urls = [...new Set(rows.map(r => r.url).filter(Boolean))].slice(0, 8);
+  // 표의 주소가 아니라 파일에 적힌 주소를 연다. 서로 다른 주소를 적어 검사를 피하지 못하게 한다
+  const links = o => [...new Set([o.url, ...Object.values(o.dims || {}).map(d => d.url)].filter(Boolean))].sort((a, b) => b.length - a.length);
+  const rows = rowsOf(kind, body, links(record)), urls = [...new Set(rows.map(r => r.url).filter(Boolean))].slice(0, 8);
   const extra = section(body, kind === 'vehicles' ? '사진' : '이미지'), pics = [...new Set(extra.match(/https:\/\/[^\s)>"\]]+/g) || [])].slice(0, 4);
   // 한 사이트의 자료를 통째로 옮기는 셈이 되지 않게, 많이 쓴 출처는 자동으로 합치지 않는다. 숫자는 우리 규칙이지 법이 정한 선이 아니다
-  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }, hosts = o => new Set([o.url, ...Object.values(o.dims || {}).map(d => d.url)].filter(Boolean).map(host));
-  const crowded = [...new Set(urls.map(host))].filter(h => others.filter(o => o.id !== record.id && hosts(o).has(h)).length >= SITE_MAX);
+  const host = u => { try { return new URL(u.replace(/^https?:\/\/web\.archive\.org\/web\/[^/]+\/(?=https?:)/, '')).hostname.replace(/\.$/, '').replace(/^(www|m)\./, ''); } catch (e) { return ''; } }, hosts = o => new Set(links(o).map(host));
+  const crowded = [...new Set([...links(record), ...urls].map(host))].filter(h => others.filter(o => o.id !== record.id && hosts(o).has(h)).length >= SITE_MAX);
   const want = [...urls.map(url => ({ url, quotes: rows.filter(r => r.url === url).map(r => r.quote) })), ...pics.map(url => ({ url, quotes: [], attached: true }))];
   const evidence = fetcher ? await gather(want, fetcher) : null;
   return { ...out, kind, record, old, rows, claims: claims(body), extra: extra.slice(0, 1000), want, crowded, evidence, isNew: files[0].status === 'added' && !old, meaning: kind === 'vehicles' ? Object.fromEntries(Object.entries(CarModel.DIMS).map(([k, d]) => [k, `${d[0]}: ${d[3]}`])) : { w: '가로', d: '세로(깊이)', h: '높이' } };

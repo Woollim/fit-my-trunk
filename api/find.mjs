@@ -1,15 +1,15 @@
-// 무료 AI로 가구 조사하기(/api/find). Tavily로 웹을 찾고 Gemini가 찾은 글과 제품 사진에서 치수, 분해 부품, 생김새를 골라낸다.
+// 무료 AI로 가구 조사하기(/api/find). Tavily로 웹을 찾고 Z.ai의 무료 GLM이 찾은 글과 제품 사진에서 치수, 분해 부품, 생김새를 골라낸다.
 // 키는 이 서버에만 있다. 누구나 부를 수 있으므로 정해진 일만 하고, 무료 한도를 넘으면 멈춘다. 설정은 docs/free-ai.md
 import '../shape.js';
 const { Shape } = globalThis;
-const MODEL = 'gemini-3.5-flash-lite', SEARCH = 'https://api.tavily.com', GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
-const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', many: '잠시 뒤에 다시 찾아 주세요. 한 사람이 10분에 5번까지 찾을 수 있어요.', out: '무료 AI를 쓸 수 있는 양을 잠시 다 썼어요. 조금 뒤나 내일 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
+const TEXT = 'glm-4.7-flash', LOOK = 'glm-4.6v-flash', SEARCH = 'https://api.tavily.com', GLM = 'https://api.z.ai/api/paas/v4/chat/completions'; // 둘 다 무료 모델이다. 이름이 비슷한 FlashX와 GLM-5.3-Flash는 유료다
+const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', many: '잠시 뒤에 다시 찾아 주세요. 한 사람이 10분에 5번까지 찾을 수 있어요.', out: '무료 AI를 쓸 수 있는 양을 잠시 다 썼어요. 조금 뒤나 내일 다시 찾아 주세요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
 const reply = (status, body, cache) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', Vary: 'x-vercel-ip-country, sec-fetch-site', 'Cache-Control': cache ? 'public, max-age=0, s-maxage=86400' : 'no-store' } });
 const stop = (status, why) => Object.assign(new Error(why), { status, why });
 
 // 서버 하나가 기억하는 만큼만 세는 거친 제한이다. 확실한 제한은 Vercel 방화벽 규칙이 맡는다
-const WINDOW = 600000, hits = new Map(), memo = { at: 0, ok: true, rest: 0, wait: 0 };
-export const reset = () => { hits.clear(); Object.assign(memo, { at: 0, ok: true, rest: 0, wait: 0 }); };
+const WINDOW = 600000, hits = new Map(), memo = { at: 0, ok: true, rest: 0, wait: 0, pause: 4000 };
+export const reset = (pause = 4000) => { hits.clear(); Object.assign(memo, { at: 0, ok: true, rest: 0, wait: 0, pause }); };
 function limited(ip, now) {
   if (hits.size > 5000) hits.clear();
   const list = (hits.get(ip) || []).filter(t => now - t < WINDOW); if (list.length >= 5) return true;
@@ -17,8 +17,11 @@ function limited(ip, now) {
 }
 async function call(url, key, body, ms, get = fetch) {
   const r = await get(url, { method: body ? 'POST' : 'GET', headers: { ...key, ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(ms) });
-  if (r.status === 429 || r.status === 432 || r.status === 433) throw stop(503, 'out');
-  if (!r.ok) { console.error('free-ai', new URL(url).hostname, r.status); throw stop(502, 'fail'); } // 찾은 말과 키는 남기지 않는다
+  if (!r.ok) {
+    let code = ''; try { code = Number((await r.json()).error.code) || ''; } catch (e) {}
+    console.error('free-ai', new URL(url).hostname, r.status, code); // 찾은 말과 키는 남기지 않는다
+    throw [429, 432, 433].includes(r.status) ? stop(503, 'out') : stop(502, 'fail');
+  }
   return r.json();
 }
 // 한 달 검색량을 날짜에 맞춰 나눠 쓴다(Tavily는 매달 1일에 채워진다). 누가 하루에 몰아 써도 다음 날 다시 쓸 수 있다
@@ -147,45 +150,57 @@ ${Shape.RULES}
 
 형식:
 {"shapes":[{"i":0,"shape":${Shape.FORM}}]}`;
-async function gemini(parts, env, get, now, max = 6000, ms = 35000) {
-  let r; try { r = await call(GEMINI, { 'x-goog-api-key': env.GEMINI_API_KEY }, { contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: max, thinkingConfig: { thinkingLevel: 'low' } } }, ms, get); } catch (e) { if (e.why === 'out') { memo.wait = Math.min(3600000, memo.wait * 2 || 60000); memo.rest = now + memo.wait; } throw e; } // 검색량까지 헛되이 쓰지 않게 1분부터 한 시간까지 늘려 가며 쉰다
-  memo.wait = 0;
-  const text = ((((r.candidates || [])[0] || {}).content || {}).parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+// 무료 GLM은 한꺼번에 받는 요청이 적고 붐빌 때가 있다. 막히면 다른 무료 모델로 바꾸고, 그래도 막히면 잠깐 기다려 한 번 더 부른다
+async function ask(parts, env, get, until, { models = [TEXT, LOOK, TEXT], max = 6000, ms = 50000 } = {}) {
+  let r;
+  for (let i = 0; !r; i++) {
+    if (i === 2) await new Promise(ok => setTimeout(ok, memo.pause));
+    const left = until - Date.now(), model = models[i]; if (left < 5000) throw stop(504, 'slow');
+    const content = model === TEXT ? parts.map(p => p.text).join('\n') : parts;
+    try { r = await call(GLM, { Authorization: 'Bearer ' + env.ZAI_API_KEY }, { model, messages: [{ role: 'user', content }], thinking: { type: 'disabled' }, temperature: 0.1, max_tokens: max, ...(model === TEXT && { response_format: { type: 'json_object' } }) }, Math.min(ms, left), get); }
+    catch (e) { if (e.why !== 'out' || i + 1 >= models.length) throw e; }
+  }
+  const text = String((((r.choices || [])[0] || {}).message || {}).content || '');
   try { const o = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); if (o && typeof o === 'object') return o; } catch (e) {}
   throw stop(502, 'fail');
 }
+// 치수나 부품을 묻는다. 끝내 막히면 검색량까지 헛되이 쓰지 않게 1분부터 10분까지 늘려 가며 쉰다
+async function read(prompt, env, get, now, until) {
+  try { const o = await ask([{ type: 'text', text: prompt }], env, get, until); memo.wait = 0; return o; }
+  catch (e) { if (e.why === 'out') { memo.wait = Math.min(600000, memo.wait * 2 || 60000); memo.rest = now + memo.wait; } throw e; }
+}
 
 // ---- 웹 찾기
-const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
-const photo = x => { const u = typeof x === 'string' ? x : (x && x.url) || ''; try { const p = new URL(u), m = MIME[(p.pathname.match(/\.(\w{3,4})$/) || [])[1]?.toLowerCase()]; return p.protocol === 'https:' && m && u.length < 600 && !/logo|icon|banner|sprite|badge|btn|button|blank|loading/i.test(p.pathname) ? { url: u, mime: m } : null; } catch (e) { return null; } };
+// GLM이 읽는 형식은 jpg와 png다
+const photo = x => { const u = typeof x === 'string' ? x : (x && x.url) || ''; try { const p = new URL(u); return p.protocol === 'https:' && /\.(jpe?g|png)$/i.test(p.pathname) && u.length < 600 && !/logo|icon|banner|sprite|badge|btn|button|blank|loading/i.test(p.pathname) ? u : null; } catch (e) { return null; } };
 const page = (x, max) => ({ url: x.url, title: String(x.title || '').slice(0, 200), text: excerpt((x.content ? x.content + '\n' : '') + (x.raw_content || ''), max), photos: (Array.isArray(x.images) ? x.images : []).map(photo).filter(Boolean).slice(0, 3) });
 async function search(query, link, auth, get) {
   const r = link ? await call(SEARCH + '/extract', auth, { urls: [link], format: 'markdown', include_images: true }, 25000, get)
     : await call(SEARCH + '/search', auth, { query, search_depth: 'basic', max_results: 6, include_raw_content: 'markdown', include_images: true, country: 'south korea' }, 25000, get);
   return (r.results || []).filter(x => /^https:\/\//.test(x.url || '')).slice(0, 6).map(x => page(x, link ? 15000 : 6000));
 }
-// 제품 사진은 Gemini가 주소로 직접 읽는다. 우리 서버는 모르는 주소에 접속하지 않는다
-async function shapes(items, pages, env, get, now) {
-  const pics = n => items.flatMap((o, i) => pageOf(o.url, pages).photos.slice(0, n).map(p => [{ text: `가구 ${i}의 사진` }, { file_data: { mime_type: p.mime, file_uri: p.url } }])).slice(0, 6).flat();
+// 제품 사진은 GLM이 주소로 직접 읽는다. 우리 서버는 모르는 주소에 접속하지 않는다
+async function shapes(items, pages, env, get, until) {
+  const pics = n => items.flatMap((o, i) => pageOf(o.url, pages).photos.slice(0, n).map(p => [{ type: 'text', text: `가구 ${i}의 사진` }, { type: 'image_url', image_url: { url: p } }])).slice(0, 6).flat();
   for (const n of [items.length > 2 ? 1 : 3, 1]) { // 못 읽는 사진이 끼면 한 장씩만으로 한 번 더
     const list = pics(n); if (!list.length) return;
     try {
-      const o = await gemini([{ text: shapePrompt(items) }, ...list], env, get, now, 3000, 15000);
+      const o = await ask([{ type: 'text', text: shapePrompt(items) }, ...list], env, get, until, { models: [LOOK], max: 3000, ms: 20000 });
       for (const x of Array.isArray(o.shapes) ? o.shapes : []) { const it = x && items[x.i], s = it && Shape.clean(x.shape); if (s) it.shape = s; }
       return;
     } catch (e) { if (e.why !== 'fail' || n === 1) return; } // 생김새는 없어도 된다. 화면이 이름으로 짐작한다
   }
 }
 export async function find({ q, link, size }, env, now = Date.now(), get = fetch) {
-  const auth = { Authorization: 'Bearer ' + env.TAVILY_API_KEY };
+  const auth = { Authorization: 'Bearer ' + env.TAVILY_API_KEY }, until = Date.now() + 105000; // 화면은 115초, 서버는 120초까지 기다린다
   if (!await budget(auth, now, get)) throw stop(503, 'out');
   const pages = await search(q + (size ? ' 조립 설명서 분해 부품 크기' : ' 제품 크기 가로 세로 높이 조립'), link, auth, get);
-  if (size) return { apart: pages.length ? apartOf((await gemini([{ text: apartPrompt(q, size, pages) }], env, get, now)).apart, size, pages) : null };
+  if (size) return { apart: pages.length ? apartOf((await read(apartPrompt(q, size, pages), env, get, now, until)).apart, size, pages) : null };
   const none = error => ({ furniture: { items: [], error } });
   if (!pages.length) return none(link ? '제품 페이지를 읽지 못했어요. 제품명과 품번을 적어 주세요.' : '제품 자료를 찾지 못했어요. 브랜드와 품번을 함께 적어 주세요.');
-  const o = await gemini([{ text: findPrompt(q || '자료에 있는 제품', pages) }], env, get, now), items = grounded(o.items, pages);
+  const o = await read(findPrompt(q || '자료에 있는 제품', pages), env, get, now, until), items = grounded(o.items, pages);
   if (!items.length) return none((!(o.items || []).length && String(o.error || '').slice(0, 200)) || '자료에서 치수를 확인하지 못했어요. 브랜드와 품번을 함께 적어 주세요.');
-  await shapes(items, pages, env, get, now);
+  await shapes(items, pages, env, get, until);
   return { furniture: { items, error: '' } };
 }
 
@@ -193,14 +208,14 @@ const ours = (h, url) => h('sec-fetch-site') ? h('sec-fetch-site') === 'same-ori
 export async function handle(request, env = process.env, get = fetch, now = Date.now()) {
   const fail = (s, why) => reply(s, { error: SAY[why] });
   if (request.method !== 'GET') return fail(405, 'site');
-  if (!env.TAVILY_API_KEY || !env.GEMINI_API_KEY) return fail(503, 'off');
+  if (!env.TAVILY_API_KEY || !env.ZAI_API_KEY) return fail(503, 'off');
   const h = k => request.headers.get(k) || '', url = new URL(request.url), get1 = k => url.searchParams.get(k) || '';
   if (!ours(h, url)) return fail(403, 'site'); // 다른 사이트가 우리 한도를 쓰지 못하게 한다
-  if (h('x-vercel-ip-country') !== 'KR') return fail(403, 'where'); // Gemini 무료는 유럽 사용자에게 제공할 수 없고, 우리도 한국만 대상이다
+  if (h('x-vercel-ip-country') !== 'KR') return fail(403, 'where'); // 한국만 대상이다. 적은 무료 한도를 아낀다
   const q = get1('q').replace(/\s+/g, ' ').trim(), link = get1('url'), dims = get1('size'), size = dims ? dims.split('x').map(Number) : null;
   if (q.length > 120 || (!link && q.length < 2) || (size && !(q.length > 1 && /^\d{2,4}x\d{2,4}x\d{2,4}$/.test(dims)))) return fail(400, 'bad');
   if (link) { try { const u = new URL(link); if (link.length > 500 || u.protocol !== 'https:' || u.username || u.port || !/\.[a-z]{2,}$/i.test(u.hostname)) throw 0; } catch (e) { return fail(400, 'link'); } }
   if (limited(h('x-real-ip') || 'x', now)) return fail(429, 'many');
-  try { const o = await find({ q, link: size ? '' : link, size }, env, now, get); return reply(200, o, !!(o.apart || (o.furniture && o.furniture.items.length))); } catch (e) { return fail(e.status || 502, e.why || 'fail'); }
+  try { const o = await find({ q, link: size ? '' : link, size }, env, now, get); return reply(200, o, !!(o.apart || (o.furniture && o.furniture.items.length))); } catch (e) { return fail(e.status || 502, e.why || (e.name === 'TimeoutError' ? 'slow' : 'fail')); }
 }
 export default { fetch: request => handle(request) };

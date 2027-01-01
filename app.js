@@ -104,9 +104,9 @@ let step = 0, steps = [], introduced = false;
 const KEY = { openW: 'openingWidth', floorW: 'floorWidth', passW: 'passWidth', openH: 'openingHeight', height: 'ceilingHeight', length: 'lengthUp' };
 const keyOf = id => st.mode === 'folded' ? { height: 'passHeight', length: 'lengthFolded' }[id] || KEY[id] : KEY[id];
 const spot = m => m.id === 'height' ? '넣는 동안 높이' : short(m.label), amount = g => g < 0 ? `${cm(-g)}cm 모자라요` : g < 10 ? '1cm도 안 남아요' : `${cm(g)}cm 남아요`;
-function reading(v, o, up) { // 이 방향에서 말할 만한 곳 하나를 고른다. 안 될 때는 가장 적게 줄여도 되는 변 하나
+function reading(v, o, up) { // 이 방향에서 말할 만한 곳 하나를 고른다. 안 될 때는 줄이면 들어갈 만한 변 하나
   const d = Fit.details(v, st.mode, o, up), ok = !!o.pose, by = (x, y) => x.gap - y.gap;
-  const wide = d.list.filter(m => /W$/.test(m.id) && m.gap < 0).sort(by), fix = d.list.filter(m => (m.id === 'height' || m.id === 'length') && m.gap < 0).sort((x, y) => -by(x, y))[0], blocked = d.list.find(m => m.id === 'openH' && m.gap < 0);
+  const wide = d.list.filter(m => /W$/.test(m.id) && m.gap < 0).sort(by), fix = Fit.shortfall(d.list, o), blocked = d.list.find(m => m.id === 'openH' && m.gap < 0);
   const show = !ok ? blocked || wide[0] || fix || d.tightest : o.k ? wide[0] || fix || blocked || d.tightest : d.tightest;
   return { d, ok, wide, fix, blocked, show, vague: ok && o.k && (show.gap < -120 || show.gap >= 0 || (wide.length && fix)) }; // vague: 어느 한 곳이 모자란다고 말할 수 없는 경우
 }
@@ -359,12 +359,16 @@ function keepFurniture(f) { // AI가 찾은 가구를 이 기기와 계정에 �
   if (db) db.doc('furniture/' + f.id).set({ json: JSON.stringify(f) }).catch(() => {});
 }
 const ready = () => { $('go').disabled = false; $('go').textContent = '찾기'; }, busy = () => { $('go').disabled = true; $('go').textContent = '찾는 중'; };
-async function lookup() {
+async function lookup(skip) { // skip: 목록에서 보여 준 가구 가운데 없다고 한 뒤 다시 찾을 때
   const full = $('q').value.trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked; if (cars.length) ready();
   if (!full) { box.innerHTML = `<p><b>${kind === 'car' ? '차' : '가구'} 이름을 적어 주세요.</b> 예: 쏘렌토에 이케아 말름 6칸 서랍장</p>`; $('q').focus(); return; }
   if (!cars.length) { box.innerHTML = '<p>차 데이터를 아직 불러오지 못했어요. 잠시 뒤에도 그대로면 새로고침해 주세요.</p>'; return; }
   const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!r.rest && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && !!r.rest };
   if (need.car && need.furn && !both(q)) need[kind === 'car' ? 'furn' : 'car'] = false; // 둘 다 모르는 이름이고 "무엇에 무엇" 꼴이 아니면 지금 연 칸의 것으로 본다
+  if (r.dims && r.dims.some(x => x < 10 || x > 4000)) { box.innerHTML = '<p><b>가구 크기를 다시 봐 주세요.</b> 한 변은 1cm에서 400cm 사이여야 해요. 예: 80x48x123</p>'; $('q').focus(); return; }
+  // 이름이 모자라 하나로 정하지 못했어도, 적은 말이 모두 맞는 가구가 목록에 있으면 먼저 보여 준다
+  const near = need.furn && !skip && !urls.length ? furniture.filter(f => among(r.rest, [f.brand, f.name, f.model, ...(f.aliases || [])])).slice(0, 8) : []; if (near.length) need.furn = false;
+  if (skip && r.cars.some(c => c.id === st.car)) r.cars = r.cars.filter(c => c.id === st.car); // 방금 고른 세대를 다시 묻지 않는다
   box.innerHTML = ''; seeking = need;
   const line = (html, cls) => { const e = document.createElement('div'); e.className = cls || ''; e.innerHTML = html; box.append(e); return e; };
   let hold = true; // 차와 가구를 모두 처리할 때까지 판을 닫지 않는다
@@ -376,8 +380,9 @@ async function lookup() {
   if (r.furn) { setFurniture(r.furn); got = true; }
   if (r.dims) { setFurniture({ name: need.car ? '직접 넣은 가구' : r.rest.replace(/[\d.]+x[\d.]+x[\d.]+\s*(mm|cm)?/, '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: [{ name: '', w: r.dims[0], d: r.dims[1], h: r.dims[2] }] }); got = true; }
   if (r.cars.length) useCars(r.cars);
+  if (near.length) choose('목록에 있는 이 가구인가요?', [...near, null], f => f ? `${esc([f.brand, f.name].filter(Boolean).join(' '))}<small>${f.parts.map(p => [p.w, p.d, p.h].map(cm).join('×')).slice(0, 2).join(', ')}cm</small>` : '여기 없어요. 다른 방법으로 찾기', f => f ? setFurniture(f) : lookup(true), 'furn');
   if (urls.length && !r.furn && !r.dims) need.furn = true;
-  if (!need.car && !need.furn) { hold = false; if (!r.cars.length && !got) line('<p>이름을 알아보지 못했어요. 조금 더 적어 주세요.</p>', 'fail'); else arrive(); return; }
+  if (!need.car && !need.furn) { hold = false; if (!r.cars.length && !got && !near.length) line('<p>이름을 알아보지 못했어요. 조금 더 적어 주세요.</p>', 'fail'); else arrive(); return; }
   const finish = text => {
     const a = Finder.toAnswer(text, need, cars); if (me !== asked) return;
     hold = true; box.querySelectorAll('.wait').forEach(e => e.remove());
@@ -446,7 +451,11 @@ $('partTabs').onclick = $('partPick').onclick = e => { const b = e.target.closes
 $('partOk').onclick = () => { if (st.part < 0 || !list().every(filled)) return; sure(list()[st.part]); fillForm(); run(true); };
 $('form').addEventListener('click', e => { if (e.target.closest('[data-sure]') && st.apart) { st.apart.source = 'user'; delete st.apart.url; furnUI(); run(true); return; } const b = e.target.closest('[data-apart]'); if (b) lookupApart(b); });
 $('ways').onclick = e => { if (e.target.closest('[data-form]')) { scrollTo(0, 0); $('formBtn').click(); return; } const b = e.target.closest('[data-o]'); if (b) { st.opt = b.dataset.o; save(); draw(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } };
-$('dimRows').onchange = e => { const k = e.target.dataset.k; if (k && !measureTo(k, e.target.value)) carUI(); };
+$('dimRows').onchange = e => { // 넣을 수 없는 값이면 쓰던 값으로 되돌리고 까닭을 알린다
+  const k = e.target.dataset.k, typed = e.target.value; if (!k || measureTo(k, typed)) return;
+  const d = CarModel.DIMS[k], row = e.target.closest('.d'), m = row.querySelector('[role=alert]') || document.createElement('small'); e.target.value = vehicle().dims[k].value / 10;
+  m.className = 'est'; m.setAttribute('role', 'alert'); if (!m.isConnected) row.append(m); m.textContent = `${typed ? `${typed}cm는 넣을 수 없어요. ` : ''}${cm(d[1])}cm에서 ${cm(d[2])}cm 사이로 적어 주세요.`;
+};
 $('dimReset').onclick = () => { delete own[rec().id]; store.set('own', own); carUI(); run(true); };
 $('carExport').onclick = () => { const c = rec(), { origin, ...x } = c; exportJson({ ...x, dims: { ...c.dims, ...own[c.id] } }, '차'); };
 const solid = a => a && [a, ...a.parts].every(x => ['official', 'measured'].includes(x.source)); // 추정이나 직접 넣은 분해 정보는 내보내지 않는다

@@ -20,10 +20,16 @@
       "url": "https://www.km77.com/coches/volkswagen/id4/2021/estandar/mediciones-propias"
     },
     "lengthUp": {
-      "value": 910,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://www.km77.com/coches/volkswagen/id4/2021/estandar/mediciones-propias"
+      "value": 965,
+      "tol": 55,
+      "source": "official",
+      "url": "https://www.volkswagen.co.uk/en/electric-and-hybrid/electric-cars/id4/id4-dimensions.html"
+    },
+    "lengthFolded": {
+      "value": 1734,
+      "tol": 55,
+      "source": "official",
+      "url": "https://www.volkswagen.co.uk/en/electric-and-hybrid/electric-cars/id4/id4-dimensions.html"
     }
   },
   "body": {

@@ -268,7 +268,7 @@ function lookupApart(btn) {
     if (!a) { box.innerHTML = '<p>분해할 수 있다는 자료를 찾지 못했어요. 직접 확인했다면 아래에서 부품을 넣어 주세요.</p>'; return; }
     st.apart = JSON.parse(JSON.stringify(a)); st.pickForm = st.pickPart = false; st.part = 0; st.opt = ''; box.innerHTML = '';
     if (f.id) { savedApart[f.id] = a; store.set('apart', savedApart); } run(true); if (a.parts.length) { panel(); scrollTo(0, 0); }
-  });
+  }).then(() => { box.className = box.textContent ? 'old' : ''; }); // 끝났으면 기다리는 표시를 걷고, 남은 안내가 있으면 판을 닫았을 때 알린다
 }
 // 고친 값은 직접 넣은 것으로 표시한다. 추정한 부품은 세 변을 모두 고치거나 확인했을 때만 추정을 푼다
 function sure(p) { p.source = 'user'; delete p.url; delete p.fixed; }
@@ -311,8 +311,12 @@ function panel(k, open) {
 const left = s => [...document.querySelectorAll('#qMsg>*,#apartMsg>*')].find(e => s.includes(e.className) && e.textContent);
 // 찾는 중이거나 고를 것이 남은 채로 판을 닫으면 문장 아래에 알린다
 function pend() { const w = $('sheet').open ? null : left(['ask', 'wait', 'old', 'fail']), e = $('pending'); e.hidden = !w; if (!w) return; const t = { ask: '찾은 것 가운데 하나를 골라 주세요', wait: '찾고 있어요. 지금 보이는 것은 이전 결과예요' }[w.className] || '찾지 못했어요. 이유와 다른 방법 보기'; if (e.textContent !== t) e.textContent = t; e.className = w.className; e.dataset.k = $('apartMsg').contains(w) ? 'furn' : kind; }
-// 직접 고르거나 고치면 끝난 안내와 같은 종류의 질문, 진행 중인 찾기를 거둔다
-const fresh = k => { for (const e of $('qMsg').querySelectorAll(`.old,.fail,.wait${k ? `,.ask[data-k=${k}]` : ''}`)) { if (e.className === 'wait') { asked++; if (cars.length) ready(); } e.remove(); } };
+// 직접 고르거나 고치면 끝난 안내와 같은 종류의 질문을 거둔다. 찾는 중이던 것은 직접 고른 쪽만 그만두고 나머지는 이어 간다
+let seeking = {};
+const fresh = k => {
+  for (const e of $('qMsg').querySelectorAll(`.old,.fail${k ? `,.ask[data-k=${k}]` : ''}`)) e.remove();
+  if (!k) return; seeking[k] = false; const w = $('qMsg').querySelectorAll('.wait'); if (w.length && !seeking.car && !seeking.furn) { asked++; if (cars.length) ready(); w.forEach(e => e.remove()); }
+};
 function pickCar(id, searching) { const first = !st.parts.length; st.car = id; st.pick = false; st.opt = ''; if (!searching) { fresh('car'); $('q').value = ''; panel(); } carUI(); run(true); if (!searching && first && !$('qMsg').querySelector('.ask')) panel('furn', true); }
 const norm = s => s.toLowerCase().replace(/[\s·\-()]/g, '');
 const among = (q, names) => { const all = norm(names.filter(Boolean).join('|')); return q.trim().split(/\s+/).every(w => all.includes(norm(w))); };
@@ -361,7 +365,7 @@ async function lookup() {
   if (!cars.length) { box.innerHTML = '<p>차 데이터를 아직 불러오지 못했어요. 잠시 뒤에도 그대로면 새로고침해 주세요.</p>'; return; }
   const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!r.rest && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && !!r.rest };
   if (need.car && need.furn && !both(q)) need[kind === 'car' ? 'furn' : 'car'] = false; // 둘 다 모르는 이름이고 "무엇에 무엇" 꼴이 아니면 지금 연 칸의 것으로 본다
-  box.innerHTML = '';
+  box.innerHTML = ''; seeking = need;
   const line = (html, cls) => { const e = document.createElement('div'); e.className = cls || ''; e.innerHTML = html; box.append(e); return e; };
   let hold = true; // 차와 가구를 모두 처리할 때까지 판을 닫지 않는다
   const arrive = () => { if (!hold && !box.querySelector('.ask,.wait,.fail,.old') && me === asked) { $('q').value = ''; panel(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); if (!chosen()) panel(st.car ? 'furn' : 'car', true); } };
@@ -379,7 +383,7 @@ async function lookup() {
     hold = true; box.querySelectorAll('.wait').forEach(e => e.remove());
     if (need.furn) { if (a.items.length) useItems(a.items); else if (a.furnError) { line(`<p><b>가구를 특정하지 못했어요.</b> ${esc(a.furnError)}</p><p>브랜드와 모델명, 품번을 더 적거나 가로x세로x높이를 적어 주세요. 비슷한 제품으로 대신하지 않았어요.${keep()}</p>`, 'fail'); } else if (!need.car) arrive(); }
     if (need.car) { if (a.cars.length) useCars(a.cars); else if (a.carName) newCar(a.carName); else line(`<p>차 이름을 찾지 못했어요.${keep()}</p>`, 'fail'); }
-    hold = false; arrive();
+    need.furn = hold = false; arrive();
   };
   const newCar = async name => { // 목록에 없는 차는 치수까지 찾아 추가한다
     const w = line(`<p>${esc(name)}의 트렁크 치수를 찾고 있어요. 1~2분 걸릴 수 있어요.${keep()}</p>`, 'wait');

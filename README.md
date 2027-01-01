@@ -13,7 +13,7 @@ python3 -m http.server 8000 # http://localhost:8000
 
 - `index.html`, `style.css`, `app.js`: 화면. 색과 글꼴은 `style.css` 맨 위의 변수로 바꾼다. 화면 전체가 "쏘렌토에 말름 6칸 서랍장, 뒷좌석을 접으면 들어가요." 같은 한 문장이고, 문장 속 흰 칸이 입력, 색면이 답이다. `body`의 `data-s`가 판정이며 색을 정한다. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`
 - `fit.js`: 판정(화면과 무관), `view.js`: 3D 화면과 실내, `carbody.js`: 치수로 만드는 공용 차체 모형(외부 모델이나 이미지를 쓰지 않는다), `carmodel.js`: 차급 기본값과 검사, `finder.js`: 입력한 글에서 차와 가구 알아보기, AI 요청문과 답 검사
-- `carshapes.js`: 실제 사진에 맞춘 차종별 차체 값(모델 3 하이랜드, 쏘렌토 MQ4, 카니발 KA4, 아반떼 CN7, 싼타페 MX5, 스포티지 NQ5, 그랜저 GN7, 투싼 NX4, 쏘나타 DN8, K5 DL3, 셀토스 1세대. 사진 출처와 이용 조건은 파일 안에 적는다), `carform.js`: 그 값으로 표면을 계산하고 창과 램프를 잘라 내는 계산(화면과 무관), `carshell.js`: 표면에 도장, 유리, 바퀴를 입히기. `carshapes.js`에 없는 차는 `carbody.js`의 공용 모형으로 그린다. 모두 화면용이고 판정에는 쓰지 않는다
+- `carshapes.js`: 실제 사진에 맞춘 차종별 차체 값(모델 3 하이랜드, 쏘렌토 MQ4, 카니발 KA4, 아반떼 CN7, 싼타페 MX5, 스포티지 NQ5, 그랜저 GN7, 투싼 NX4, 쏘나타 DN8, K5 DL3, 셀토스 1세대, 팰리세이드 LX2, 그랜저 IG, G80 RG3, 레이, 모델 Y. 사진 출처와 이용 조건은 파일 안에 적는다), `carform.js`: 그 값으로 표면을 계산하고 창과 램프를 잘라 내는 계산(화면과 무관), `carshell.js`: 표면에 도장, 유리, 바퀴를 입히기. `carshapes.js`에 없는 차는 `carbody.js`의 공용 모형으로 그린다. 모두 화면용이고 판정에는 쓰지 않는다
 - `carcolors.js`: 차 색 고르기. 고른 색은 브라우저에 남는다
 - `connect.js`: 사이트에서 쓸 AI를 고르고 부르는 공통 자리. AI는 `Connect.add`로 붙는다
 - `vendor/three-r128.min.js`: three.js r128(npm `three@0.128.0`, MIT). 연결 키가 있는 화면에 외부 스크립트를 들이지 않으려고 함께 둔다

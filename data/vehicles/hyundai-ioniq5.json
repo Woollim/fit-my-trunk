@@ -10,16 +10,16 @@
   ],
   "dims": {
     "floorWidth": {
-      "value": 1000,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://myride.tistory.com/1138"
+      "value": 1040,
+      "tol": 40,
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/ioniq5/spec"
     },
     "ceilingHeight": {
-      "value": 738,
-      "tol": 20,
-      "source": "measured",
-      "url": "https://myride.tistory.com/1138"
+      "value": 710,
+      "tol": 30,
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/ioniq5/spec"
     },
     "sillAboveFloor": {
       "value": 30,
@@ -34,10 +34,10 @@
       "url": "https://carwiki.de/hyundai-ioniq-5-kofferraumvolumen/"
     },
     "lengthUp": {
-      "value": 973,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://myride.tistory.com/1138"
+      "value": 1015,
+      "tol": 45,
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/ioniq5/spec"
     },
     "openingWidth": {
       "value": 985,

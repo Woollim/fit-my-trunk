@@ -9,21 +9,21 @@
   "dims": {
     "floorWidth": {
       "value": 1040,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://myride.tistory.com/1838"
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/kona/spec"
     },
     "ceilingHeight": {
-      "value": 710,
+      "value": 705,
       "tol": 20,
-      "source": "measured",
-      "url": "https://myride.tistory.com/1838"
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/kona/spec"
     },
     "lengthUp": {
-      "value": 830,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://myride.tistory.com/1838"
+      "value": 865,
+      "tol": 35,
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/kona/spec"
     }
   },
   "body": {

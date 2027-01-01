@@ -8,10 +8,10 @@
   "aliases": [],
   "dims": {
     "floorWidth": {
-      "value": 1060,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://myride.tistory.com/1724"
+      "value": 1066,
+      "tol": 20,
+      "source": "official",
+      "url": "https://brochures.renault.com.gh/brochures/Koleos-brochure-EN.pdf"
     },
     "ceilingHeight": {
       "value": 760,
@@ -19,11 +19,23 @@
       "source": "measured",
       "url": "https://myride.tistory.com/1724"
     },
+    "openingWidth": {
+      "value": 1034,
+      "tol": 20,
+      "source": "official",
+      "url": "https://brochures.renault.com.gh/brochures/Koleos-brochure-EN.pdf"
+    },
     "lengthUp": {
-      "value": 820,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://myride.tistory.com/1724"
+      "value": 973,
+      "tol": 155,
+      "source": "official",
+      "url": "https://brochures.renault.com.gh/brochures/Koleos-brochure-EN.pdf"
+    },
+    "lengthFolded": {
+      "value": 1889,
+      "tol": 120,
+      "source": "official",
+      "url": "https://brochures.renault.com.gh/brochures/Koleos-brochure-EN.pdf"
     }
   },
   "body": {

@@ -10,10 +10,10 @@
   ],
   "dims": {
     "floorWidth": {
-      "value": 1000,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://myride.tistory.com/733"
+      "value": 991,
+      "tol": 20,
+      "source": "official",
+      "url": "https://projekt-renault.de/images/pdf/040321_new_arkana_dimensions_technical%20data.pdf"
     },
     "ceilingHeight": {
       "value": 620,
@@ -21,11 +21,23 @@
       "source": "measured",
       "url": "https://myride.tistory.com/733"
     },
+    "sillAboveGround": {
+      "value": 767,
+      "tol": 20,
+      "source": "official",
+      "url": "https://projekt-renault.de/images/pdf/040321_new_arkana_dimensions_technical%20data.pdf"
+    },
     "lengthUp": {
       "value": 950,
       "tol": 15,
       "source": "measured",
       "url": "https://myride.tistory.com/733"
+    },
+    "lengthFolded": {
+      "value": 1872,
+      "tol": 125,
+      "source": "official",
+      "url": "https://projekt-renault.de/images/pdf/040321_new_arkana_dimensions_technical%20data.pdf"
     }
   },
   "body": {

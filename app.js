@@ -18,7 +18,8 @@ const vehicle = () => CarModel.complete(rec(), own[rec().id]);
 const label = c => [c.maker, c.model].join(' ');
 const trust = c => { const d = Object.assign({}, c.dims, own[c.id]), n = ['openingWidth', 'openingHeight', 'floorWidth', 'ceilingHeight', 'lengthUp', 'lengthFolded'].filter(k => d[k] && d[k].source !== 'estimated').length; return n >= 5 ? '실측' : n >= 2 ? '일부 추정' : '추정'; };
 const chosen = () => !!st.car && st.parts.length > 0;
-const save = () => store.set('state2', st);
+const save = () => { if (chosen()) store.set('state2', st); }; // 비어 있는 첫 화면이 지난번에 본 것을 지우지 않게 한다
+let last = null; // 지난번에 본 차와 가구. 처음에는 비워 두고, 누르면 이어서 본다
 
 // ---- 판정
 let timer = 0;
@@ -27,7 +28,7 @@ const filled = p => p.w > 0 && p.d > 0 && p.h > 0;
 function compute() {
   if (!chosen()) { forms = null; ask(); return; }
   const v = vehicle(), modes = ['up', 'folded'];
-  if (!st.parts.every(filled) || (st.form === 'apart' && !list().every(filled))) { forms = null; blank(); $('formWrap').hidden = $('seatWrap').hidden = true; say('', '', '치수를 넣어 주세요.', '가로, 세로, 높이가 모두 있어야 계산할 수 있어요.'); act([['치수 넣기', 'dims']]); return; }
+  if (!st.parts.every(filled) || (st.form === 'apart' && !list().every(filled))) { forms = null; blank(); $('formWrap').hidden = $('seatWrap').hidden = true; say('', '', '치수를 넣어 주세요.', '가로, 세로, 높이가 모두 있어야 계산할 수 있어요.'); act([['치수 넣기', 'dims']]); bare(); return; }
   const opt = { upright: st.upright, soft: st.soft }, each = f => Object.fromEntries(modes.map(m => [m, f(m)]));
   forms = { whole: each(m => { const items = st.parts.map(p => Fit.judge(v, [p.w, p.d, p.h], m, opt)); return { items, status: items.map(r => r.status).reduce((a, b) => RANK[b] > RANK[a] ? b : a) }; }) };
   const a = st.apart && st.apart.parts; if (a && a.length && a.every(filled)) forms.apart = each(m => Fit.judgeParts(v, a, m, { upright: st.upright, estimated: st.apart.source === 'estimated' }));
@@ -74,13 +75,26 @@ function say(status, word, gap, how) {
   const t = `${status ? word : ''} ${gap || how || ''}`.trim(); if ($('live').textContent !== t) $('live').textContent = t; // 화면 낭독기가 판정부터 읽는다
 }
 const act = list => { $('do').innerHTML = list.filter(Boolean).slice(0, 2).map(([t, a]) => `<button type="button" data-a="${a}">${t}</button>`).join(''); };
-function blank() { asking = null; stop(); for (const id of ['warns', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts']) $(id).innerHTML = ''; $('measure').hidden = $('cuts').hidden = $('more').hidden = true; if (view) view.mark([], []); }
+function blank() { asking = reshoot = null; stop(); for (const id of ['warns', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts']) $(id).innerHTML = ''; $('measure').hidden = $('cuts').hidden = $('more').hidden = true; if (view) view.mark([], []); }
 function slot(id, name, sub) { $(id + 'Name').textContent = name; const s = $(id === 'car' ? 'carGen' : 'furnSize'); s.textContent = sub || ''; s.hidden = !sub; }
 function ask() { // 차나 가구를 아직 고르지 않은 화면. 예시를 내 결과처럼 보이지 않는다
   blank(); $('formWrap').hidden = $('seatWrap').hidden = true;
   say('', '', '', st.car ? '이제 실을 가구를 골라 주세요.' : st.parts.length ? '이제 내 차를 골라 주세요.' : '차와 가구를 고르면 트렁크에 실리는지, 어떻게 넣는지 알려 줘요.');
-  act(st.car || st.parts.length ? [] : [['쏘렌토와 말름 서랍장으로 해 보기', 'sample']]);
-  if (view) { const v = vehicle(); view.camera('iso'); view.show(v, Fit.space(v, 'folded', 0), null, null); view.time(0); }
+  act(st.car || st.parts.length ? [] : [last ? ['지난번 결과 다시 보기', 'last'] : ['쏘렌토와 말름 서랍장으로 해 보기', 'sample']]);
+  bare();
+}
+function bare() { // 가구 없이 고른 차만 보여 준다. 차도 고르지 않았으면 그림을 두지 않는다
+  $('scene').hidden = !st.car; if (!view || !st.car) return;
+  paintUI(); press2('iso'); const v = vehicle(); view.camera('iso'); view.show(v, Fit.space(v, 'folded', 0), null, null); view.time(0);
+}
+// 보는 각도와 차 색. 색은 지금 차에 나온 것만 보여 준다
+const press2 = c => { for (const x of $('cams').children) x.setAttribute('aria-pressed', x.dataset.c === c); };
+let paleNow = false, paintsOf = '', reshoot = null; // reshoot: 색이 바뀌면 순서 그림도 새로 뽑는다. 보던 각도는 그대로 둔다
+function paintUI(light) {
+  paleNow = !!light; const now = CarColors.now(st.car, paleNow), box = $('carColors');
+  if (paintsOf !== st.car) { paintsOf = st.car; box.innerHTML = CarColors.list(st.car).map(c => `<button type="button" data-c="${esc(c.id)}" title="${esc(c.name)}" aria-label="${esc(c.name)}" style="--c:${esc(c.hex)}"></button>`).join(''); $('paintNote').textContent = CarColors.known(st.car) ? '' : '실제 출시 색은 아직 확인하지 못했어요.'; }
+  for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.c === now.id);
+  $('paintName').textContent = $('paintFull').textContent = now.name; $('paintBtn').setAttribute('aria-label', `차 색, ${now.name}`); $('paintBtn').style.setProperty('--c', now.hex); if (view) view.paint(now);
 }
 // 가장 빠듯한 곳을 3D에 긋는다. 남으면 남는 틈을, 모자라면 차와 가구의 길이를 나란히 보여 준다
 function measured(m, v, sp, o) {
@@ -150,20 +164,21 @@ function draw(reset) {
   if (many || f.stack) $('partPick').innerHTML = (f.stack ? [-1] : []).concat(f.items.map((x, i) => i)).map(i => { const p = i < 0 ? { w: f.box[0], d: f.box[1], h: f.box[2] } : list()[i]; return `<button type="button" data-p="${i}" aria-pressed="${i === st.part}">${i < 0 || !off ? '' : `<i style="background:${COLORS[i % 12]}"></i>`}<span>${esc(partName(i))}${i >= 0 && p.count > 1 ? ' ×' + p.count : ''}<small>${[p.w, p.d, p.h].map(cm).join('×') + 'cm, '}${STATUS[(i < 0 ? f.stack : f.items[i]).status]}</small></span></button>`; }).join('');
 
   // 3D와 이어지는 컷
-  const parts = off ? drawn(pile) : { part: list()[st.part] }, shape = looks(), auto = CarColors.auto(pale(shape.color)), place = (o2, mode) => { view.show(v, mode === st.mode ? sp : Fit.space(v, mode, 0), o2, o2.pose, { ...parts, shape, apart: off }); };
-  const cam = !ok && show.id === 'openW' ? 'rear' : 'iso';
+  const parts = off ? drawn(pile) : { part: list()[st.part] }, shape = looks(), light = pale(shape.color), place = (o2, mode) => { view.show(v, mode === st.mode ? sp : Fit.space(v, mode, 0), o2, o2.pose, { ...parts, shape, apart: off }); };
+  $('scene').hidden = false; const cam = !ok && show.id === 'openW' ? 'rear' : 'iso';
   steps = ok ? loading(o, off) : blocks(v, r, o, up);
   if (RANK[now] > 1 && RANK[there] <= 2 && RANK[there] < RANK[now]) { const c2 = { text: `뒷좌석을 ${other === 'up' ? '세우면' : '접으면'} ${STATUS[there]}.`, seat: other, tone: there }; steps = ok ? steps : [...steps, c2]; }
   $('cuts').className = steps.length === 2 ? 'two' : ''; $('cuts').setAttribute('aria-label', ok ? '싣는 순서' : '안 들어가는 이유와 다른 방법');
   $('cuts').innerHTML = steps.map((c, i) => `<li><button type="button" data-i="${i}"${c.tone ? ` class="to-${c.tone}"` : ''}><span class="pic"><canvas width="1" height="1" aria-hidden="true"></canvas></span><span class="t">${ok ? `<span class="n">${i + 1}</span>` : ''}${c.text}</span></button></li>`).join(''); $('cuts').hidden = false;
   step = ok ? steps.length - 1 : Math.max(0, steps.findIndex(c => c.o === o)); press();
   if (view) {
-    view.paint(auto); view.camera(cam); for (const x of $('cams').children) x.setAttribute('aria-pressed', x.dataset.c === cam); place(o, st.mode); view.mark(...(vague ? [[], []] : measured(show, v, sp, o))); view.marks(true); view.time(ok ? END : 0);
+    paintUI(light); view.camera(cam); press2(cam); place(o, st.mode); view.mark(...(vague ? [[], []] : measured(show, v, sp, o))); view.marks(true); view.time(ok ? END : 0);
     const mine = steps; setTimeout(() => { // 답을 먼저 보여 준 뒤 같은 장면을 작은 그림으로 뽑는다
       if (mine !== steps || playing) { if (mine === steps) later = shoot; return; } shoot(); }, 30);
     const shoot = () => { const c = [...$('cuts').querySelectorAll('canvas')]; if (mine !== steps) return; view.marks(false);
       steps.forEach((x, i) => { if (ok) return view.snap(c[i], x.t); if (x.seat) { const k = forms[st.form][x.seat], q = (pile ? k.stack || k.items[0] : k.items[Math.max(0, st.part)]).options[0]; view.camera('iso'); place(q, x.seat); view.snap(c[i], q.pose ? END : 0); } else { view.camera(x.cam); place(x.o, st.mode); view.snap(c[i], 0); } });
       if (!ok) { view.camera(cam); place(o, st.mode); } view.marks(ok ? step === steps.length - 1 : true); };
+    reshoot = () => { if (playing) { later = reshoot; return; } const was = view.look; view.camera(cam); shoot(); view.look = was; };
   }
 
   // 물어볼 만한 것들
@@ -432,6 +447,7 @@ $('do').onclick = e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const [a, k] = b.dataset.a.split(':');
   if (a === 'retry') location.reload(); if (a === 'seat') { flip(); $('seatBtn').focus({ preventScroll: true }); } if (a === 'car') panel('car', true); if (a === 'apart') { if (forms && forms.apart) $('formBtn').click(); else return lookupApart(b); if (!$('formWrap').hidden) $('formBtn').focus({ preventScroll: true }); }
   if (a === 'dims') { panel('furn', true); $('mine').open = $('dimBox').open = true; $('inW').focus(); }
+  if (a === 'last') { resume(last); fillForm(); carUI(); run(true); $('carBtn').focus({ preventScroll: true }); }
   if (a === 'sample') { const f = furniture.find(x => x.id === SAMPLE.item) || furniture[0]; st.car = SAMPLE.car; carUI(); setFurniture(f); $('furnBtn').focus({ preventScroll: true }); }
   if (a === 'measure') { const m = $('measure'), d = CarModel.DIMS[k], on = m.hidden || m.dataset.k !== k; m.hidden = !on; b.setAttribute('aria-expanded', on); if (!on) return; m.dataset.k = k; $('mName').textContent = d[0]; $('mHelp').textContent = d[3] + '을 줄자로 재요.'; $('mErr').textContent = ''; $('mIn').value = vehicle().dims[k].value / 10; $('mIn').focus({ preventScroll: true }); $('mIn').select(); m.scrollIntoView({ block: 'nearest' }); }
 };
@@ -464,8 +480,14 @@ $('carExport').onclick = () => { const c = rec(), { origin, ...x } = c; exportJs
 const solid = a => a && [a, ...a.parts].every(x => ['official', 'measured'].includes(x.source)); // 추정이나 직접 넣은 분해 정보는 내보내지 않는다
 $('furnExport').onclick = () => { const f = st.furn || {}; exportJson({ id: f.id || 'item-' + Date.now().toString(36), name: f.name || '가구', ...Object.fromEntries(['brand', 'model', 'aliases', 'url'].filter(k => f[k] && f[k].length).map(k => [k, f[k]])), source: f.edited ? 'user' : f.source || 'user', keepUpright: st.upright, ...(solid(st.apart) ? { detachable: true, apart: st.apart } : { detachable: false }), parts: st.parts, ...(f.shape && { shape: f.shape }) }, '가구'); };
 $('cams').innerHTML = [['iso', '비스듬히'], ['rear', '뒤쪽'], ['car', '차 전체'], ['side', '옆'], ['top', '위']].map(([k, n]) => `<button type="button" data-c="${k}" aria-pressed="${k === 'iso'}">${n}</button>`).join('');
+const paints = on => { $('paints').hidden = !on; $('paintBtn').setAttribute('aria-expanded', on); if (on) $('paints').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
+$('paintBtn').onclick = () => paints($('paints').hidden);
+$('scene').onkeydown = e => { if (e.key === 'Escape' && !$('paints').hidden) { paints(false); $('paintBtn').focus(); } };
+document.addEventListener('pointerdown', e => { if (!$('paints').hidden && matchMedia('(min-width:1080px)').matches && !e.target.closest('#paints,#paintBtn,#view,#cams,#zoom')) paints(false); }); // 컴퓨터에서는 순서 그림 위에 떠 있으므로 바깥을 누르면 닫는다
+$('carColors').onclick = e => { const b = e.target.closest('[data-c]'); if (b && CarColors.pick(st.car, b.dataset.c)) { paintUI(paleNow); clearTimeout(shotTimer); shotTimer = setTimeout(() => { if (reshoot) reshoot(); }, 80); } }; // 차 색을 먼저 바꾸고 작은 그림은 뒤이어 바꾼다
+let shotTimer = 0;
 $('zoom').onclick = e => { const b = e.target.closest('[data-z]'); if (b && view) view.zoom(+b.dataset.z); };
-$('cams').onclick = e => { const b = e.target.closest('button'); if (!b || !view) return; for (const x of $('cams').querySelectorAll('[data-c]')) x.setAttribute('aria-pressed', x === b); view.camera(b.dataset.c); };
+$('cams').onclick = e => { const b = e.target.closest('button'); if (!b || !view) return; press2(b.dataset.c); view.camera(b.dataset.c); };
 
 async function openDb() { // 추가한 차를 다른 기기에서도 쓰도록 보관
   if (!(window.claude && claude.use)) return; const d = await claude.use('db'); if (!d) return; db = d;
@@ -474,19 +496,22 @@ async function openDb() { // 추가한 차를 다른 기기에서도 쓰도록 �
   if (n && $('sheet').open && kind === 'car') listCars();
   for (const x of (await d.collection('furniture').get()).docs) try { const g = JSON.parse(x.data().json), f = g.detachable && !g.apart ? { ...g, detachable: false } : g; if (!CarModel.checkFurniture(f).length && !furniture.some(y => y.id === f.id)) furniture.push(f); } catch (e) {}
 }
+function resume(prev) { // 저장한 차와 가구를 되살린다. 그사이 목록에서 빠진 차는 비운다
+  Object.assign(st, prev); if (!cars.some(c => c.id === st.car)) st.car = '';
+  if (!prev.apart && st.furn) { const f = furniture.find(x => x.id === st.furn.id); st.apart = f && f.apart ? JSON.parse(JSON.stringify(f.apart)) : null; }
+  if (st.apart) st.apart.parts = st.apart.parts.filter(filled); if (st.form === 'apart' && !(st.apart && st.apart.parts.length)) st.form = 'whole'; if (!(st.part >= 0 && list()[st.part])) st.part = 0;
+}
 async function start(old) {
   try { view = View($('view')); } catch (e) { view = null; }
-  if (view) view.paint(CarColors.mount($('carColors'), c => view.paint(c)));
-  if (!view) { document.body.classList.add('flat'); $('view').innerHTML = '<p>이 브라우저에서는 3D 그림을 볼 수 없어요. 결과는 그대로 맞습니다.</p>'; } else view.onturn = () => { for (const x of $('cams').querySelectorAll('[data-c]')) x.setAttribute('aria-pressed', false); };
-  try { [cars, furniture] = await Promise.all(['vehicles', 'furniture'].map(n => fetch('data/' + n + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }))); } catch (e) { say('', '', '차 자료를 불러오지 못했어요.', '인터넷 연결을 확인하고 다시 불러와 주세요.'); act([['다시 불러오기', 'retry']]); document.querySelector('.scene').hidden = true; return; }
+  if (!view) { document.body.classList.add('flat'); $('view').innerHTML = '<p>이 브라우저에서는 3D 그림을 볼 수 없어요. 결과는 그대로 맞습니다.</p>'; } else view.onturn = () => press2();
+  try { [cars, furniture] = await Promise.all(['vehicles', 'furniture'].map(n => fetch('data/' + n + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }))); } catch (e) { say('', '', '차 자료를 불러오지 못했어요.', '인터넷 연결을 확인하고 다시 불러와 주세요.'); act([['다시 불러오기', 'retry']]); return; }
   for (const id of ['go', 'carBtn', 'furnBtn']) $(id).disabled = false;
   const order = ['테슬라', '현대', '기아', '제네시스', '쉐보레', '르노코리아', 'KGM'], rk = c => (order.indexOf(c.maker) + 1) || 99;
   cars.sort((a, b) => rk(a) - rk(b) || a.maker.localeCompare(b.maker) || a.model.localeCompare(b.model, 'ko')); cars = [...added.filter(c => !cars.some(x => x.id === c.id)), ...cars];
   const legacy = f => f && f.detachable && !f.apart ? { ...f, detachable: false } : f; // 분해 정보가 생기기 전에 저장한 가구
-  const prev = (old && old.parts) ? old : store.get('state2', null); furniture.push(...store.get('furniture', []).map(legacy).filter(f => !CarModel.checkFurniture(f).length && !furniture.some(x => x.id === f.id)));
-  if (prev && prev.v === 2 && Array.isArray(prev.parts) && (prev.parts.length || prev.car)) Object.assign(st, prev);
-  if (st.demo) Object.assign(st, { car: '', parts: [], furn: null, apart: null, form: 'whole' }); delete st.demo; if (!cars.some(c => c.id === st.car)) st.car = ''; if (prev && !prev.apart && st.furn) { const f = furniture.find(x => x.id === st.furn.id); st.apart = f && f.apart ? JSON.parse(JSON.stringify(f.apart)) : null; }
-  if (st.apart) st.apart.parts = st.apart.parts.filter(filled); if (st.form === 'apart' && !(st.apart && st.apart.parts.length)) st.form = 'whole'; if (!(st.part >= 0 && list()[st.part])) st.part = 0;
+  furniture.push(...store.get('furniture', []).map(legacy).filter(f => !CarModel.checkFurniture(f).length && !furniture.some(x => x.id === f.id)));
+  const good = p => p && p.v === 2 && !p.demo && Array.isArray(p.parts) && (p.parts.length || p.car) ? p : null, prev = good(store.get('state2', null));
+  if (good(old)) resume(old); else if (prev && prev.parts.length && prev.parts.every(filled) && cars.some(c => c.id === prev.car)) last = prev; // 열 때는 늘 아무것도 고르지 않은 화면이다
   fillForm(); carUI(); run(true); openDb().catch(() => {});
 }
 const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => st);

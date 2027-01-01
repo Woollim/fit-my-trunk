@@ -1,15 +1,16 @@
-// 차 색 고르기. 고른 색은 이 기기에 남겨 다음에도 쓴다. 제조사의 색 이름이 아니라 흔한 색을 일반 이름으로 적는다
+// 차 색 고르기. 그 차로 국내에 나온 색(carpaints.js)만 보여 주고, 아직 확인하지 못한 차는 기본 색 몇 가지만 둔다.
+// 고른 색은 이 기기에 남긴다: fit.colors는 차마다 고른 색, fit.color는 마지막에 고른 색의 계열(다른 차로 바꾸면 비슷한 색을 이어 준다)
 (function (g) {
-const COLORS = [
-  { id: 'white', name: '흰색', hex: '#f1f2f3' }, { id: 'silver', name: '은색', hex: '#b4b8bd', metal: true }, { id: 'gray', name: '회색', hex: '#5d6167', metal: true }, { id: 'black', name: '검은색', hex: '#111215' },
-  { id: 'blue', name: '파란색', hex: '#17408f', metal: true }, { id: 'red', name: '빨간색', hex: '#a3121c', metal: true }, { id: 'green', name: '짙은 초록색', hex: '#2c4639', metal: true }, { id: 'beige', name: '베이지색', hex: '#c9bda6' },
-];
-const KEY = 'fit.color', read = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, keep = id => { try { localStorage.setItem(KEY, id); } catch (e) {} };
-function mount(el, pick) { // 지금 색을 돌려주고, 바꾸면 pick을 부른다
-  let chosen = !!read(), now = COLORS.find(c => c.id === read()) || COLORS[0]; g.CarColors.auto = pale => { if (!chosen) now = COLORS.find(c => c.id === (pale ? 'gray' : 'white')); draw(); return now; }; if (!el) return now;
-  el.setAttribute('role', 'group'); el.setAttribute('aria-label', '차 색'); el.classList.add('colors');
-  const draw = () => { if (el) for (const b of el.children) b.setAttribute('aria-pressed', String(b.dataset.c === now.id)); };
-  el.replaceChildren(...COLORS.map(c => { const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c.id; b.title = c.name; b.setAttribute('aria-label', c.name); b.style.setProperty('--c', c.hex); b.addEventListener('click', () => { now = c; chosen = true; keep(c.id); draw(); pick(c); }); return b; })); draw(); return now;
+const BASIC = [{ id: 'white', name: '흰색', hex: '#f1f2f3', tone: 'white' }, { id: 'silver', name: '은색', hex: '#b4b8bd', metal: true, tone: 'silver' }, { id: 'gray', name: '회색', hex: '#5d6167', metal: true, tone: 'gray' }, { id: 'black', name: '검은색', hex: '#111215', tone: 'black' }];
+const read = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const saved = () => { try { const o = JSON.parse(read('fit.colors', '{}')); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+const known = car => { const l = g.CarPaints && g.CarPaints.of(car); return l && l.length ? l : null; };
+const list = car => known(car) || BASIC;
+// 이 차에서 고른 색, 없으면 마지막에 고른 계열, 그것도 없으면 가구가 묻히지 않는 색. 밝은 가구면 어두운 차로 보여 준다
+function now(car, pale) {
+  const l = list(car), tone = t => l.find(c => c.tone === t), mine = saved()[car];
+  return l.find(c => c.id === mine) || tone(read('fit.color', '')) || (pale ? ['gray', 'black', 'blue', 'green', 'red', 'brown'] : ['white', 'silver', 'gray']).map(tone).find(Boolean) || l[0];
 }
-g.CarColors = { COLORS, mount, auto: () => COLORS[0] }; // auto: 아직 고르지 않았으면 밝은 가구가 묻히지 않게 회색 차로 보여 준다
-})(window);
+function pick(car, id) { const c = list(car).find(x => x.id === id); if (!c) return null; keep('fit.colors', JSON.stringify({ ...saved(), [car]: id })); keep('fit.color', c.tone); return c; }
+g.CarColors = { list, now, pick, known: car => !!known(car) };
+})(typeof window === 'undefined' ? globalThis : window);

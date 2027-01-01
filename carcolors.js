@@ -6,10 +6,10 @@ const COLORS = [
 ];
 const KEY = 'fit.color', read = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } }, keep = id => { try { localStorage.setItem(KEY, id); } catch (e) {} };
 function mount(el, pick) { // 지금 색을 돌려주고, 바꾸면 pick을 부른다
-  let now = COLORS.find(c => c.id === read()) || COLORS[0]; if (!el) return now;
+  let chosen = !!read(), now = COLORS.find(c => c.id === read()) || COLORS[0]; g.CarColors.auto = pale => { if (!chosen) now = COLORS.find(c => c.id === (pale ? 'gray' : 'white')); draw(); return now; }; if (!el) return now;
   el.setAttribute('role', 'group'); el.setAttribute('aria-label', '차 색'); el.classList.add('colors');
-  const draw = () => { for (const b of el.children) b.setAttribute('aria-pressed', String(b.dataset.c === now.id)); };
-  el.replaceChildren(...COLORS.map(c => { const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c.id; b.title = c.name; b.setAttribute('aria-label', c.name); b.style.setProperty('--c', c.hex); b.addEventListener('click', () => { now = c; keep(c.id); draw(); pick(c); }); return b; })); draw(); return now;
+  const draw = () => { if (el) for (const b of el.children) b.setAttribute('aria-pressed', String(b.dataset.c === now.id)); };
+  el.replaceChildren(...COLORS.map(c => { const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c.id; b.title = c.name; b.setAttribute('aria-label', c.name); b.style.setProperty('--c', c.hex); b.addEventListener('click', () => { now = c; chosen = true; keep(c.id); draw(); pick(c); }); return b; })); draw(); return now;
 }
-g.CarColors = { COLORS, mount };
+g.CarColors = { COLORS, mount, auto: () => COLORS[0] }; // auto: 아직 고르지 않았으면 밝은 가구가 묻히지 않게 회색 차로 보여 준다
 })(window);

@@ -22,7 +22,8 @@
       </span>
       <span class="verdict" id="verdict"><span>실릴까요?</span></span>
     </h1>
-    <div id="tell" aria-live="polite">
+    <p id="live" class="sr" role="status"></p>
+    <div id="tell" tabindex="-1">
       <p class="gap" id="gap" hidden></p>
       <p class="how" id="how">차 자료를 불러오고 있어요.</p>
       <div id="warns"></div>
@@ -70,7 +71,7 @@
 </main>
 <footer>차와 가구 치수는 자료마다 조금씩 달라요. 큰돈이나 먼 길이 걸렸다면 출발하기 전에 입구를 한 번 재 보세요.</footer>
 
-<dialog id="sheet" aria-labelledby="sheetTitle">
+<dialog id="sheet" tabindex="-1" aria-labelledby="sheetTitle">
 <form id="form" autocomplete="off" novalidate>
   <div class="head"><label for="q" id="sheetTitle">어떤 차예요?</label><button type="button" id="close" aria-label="닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
   <div class="ask-row"><textarea id="q" rows="1" maxlength="1000" enterkeyhint="search"></textarea><button type="submit" class="primary" id="go" disabled>찾기</button></div>

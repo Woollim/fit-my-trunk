@@ -180,7 +180,7 @@ function View(host) {
   return Object.assign(api, {
     show(v, sp, o, p, x) { build(v, sp); setBox(o, p, x); ask(); },
     time(x) { t = x; ask(); },
-    paint(o) { paint = o; if (car && !car.setPaint(o)) { key = ''; build(V, S); } ask(); }, // 색만 바꾼다. 공용 모형은 색을 그림에 칠하므로 다시 만든다
+    paint(o) { if (o === paint) return; paint = o; if (car && !car.setPaint(o)) { key = ''; build(V, S); } ask(); }, // 색만 바꾼다. 공용 모형은 색을 그림에 칠하므로 다시 만든다
     zoom(k) { zoom = Math.max(.6, Math.min(4, zoom * k)); ask(); },
     camera(n) { preset = n; [az, el] = VIEW[n]; zoom = 1; cutaway(); ask(); },
     get at() { return t; },

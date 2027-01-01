@@ -391,10 +391,11 @@ async function lookup() {
     busy(); try { const t = await Finder.ask(Finder.carPrompt(name)); if (me === asked) add(t); } catch (e) { if (me === asked) lost(e.message); }
     if (me === asked) ready();
   };
-  const prompt = Finder.askPrompt(q || '아래 주소의 제품', need, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : ''), other = (w, m) => { w.className = 'old'; manual(w, prompt, finish2(w), `목록에서 ${what}를 찾지 못했어요. ${Connect.on() || window.claude ? m : '이름을 더 적거나 쓰던 AI에 물어보세요.'}`); }, finish2 = w => t => { Finder.toAnswer(t, need, cars); w.remove(); finish(t); };
-  const what = need.car && need.furn ? '차와 가구' : need.car ? '차' : '가구', w = line(`<p>AI가 정확한 ${what} 모델을 찾고 있어요. ${Connect.note()} 1분 안팎 걸려요. 화면을 열어 두세요.${keep()}</p>`, 'wait');
+  const job = need.furn ? { q: r.cars.length ? r.rest : q, url: urls[0] } : undefined;
+  const prompt = Finder.askPrompt(q || '아래 주소의 제품', need, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : ''), other = (w, m) => { w.className = 'old'; manual(w, prompt, finish2(w), `목록에서 ${what}를 찾지 못했어요. ${Connect.on(job) || window.claude ? m : '이름을 더 적거나 쓰던 AI에 물어보세요.'}`); }, finish2 = w => t => { Finder.toAnswer(t, need, cars); w.remove(); finish(t); };
+  const what = need.car && need.furn ? '차와 가구' : need.car ? '차' : '가구', w = line(`<p>AI가 정확한 ${what} 모델을 찾고 있어요. ${Connect.note(job)} 1분 안팎 걸려요. 화면을 열어 두세요.${keep()}</p>`, 'wait');
   busy(); let text;
-  try { text = await Finder.ask(prompt); } catch (e) { if (me === asked) { ready(); other(w, e.message); } return; }
+  try { text = await Finder.ask(prompt, undefined, job); } catch (e) { if (me === asked) { ready(); other(w, e.message); } return; }
   if (me !== asked) return; ready();
   try { finish(text); } catch (e) { other(w, e.message); }
 }

@@ -21,6 +21,7 @@ python3 -m http.server 8000 # http://localhost:8000
 - `shape.js`: 가구 생김새(`shape`)의 형식과 검사, 이름과 크기로 짐작하기. `furnmodel.js`: 생김새와 바깥 치수로 만드는 3D 가구와 분해 부품. 외부 모델이나 이미지를 쓰지 않고, 판정한 크기를 넘지 않는다. 판정에는 쓰지 않는다
 - `items.js`: 데이터 한 건의 중복, 출처, 개인정보 검사
 - `local.js`, `local/bridge.js`: 사이트에서 내 컴퓨터의 Claude Code와 Codex를 부르기. `bridge.js`는 주인의 컴퓨터에서 켜 두는 연결 프로그램이고, 쓰는 법과 규정은 [docs/local-ai.md](docs/local-ai.md)
+- `free.js`, `api/find.mjs`: 무료 AI로 가구 치수 찾기(휴대폰에서도 된다). 키 등록과 한도는 [docs/free-ai.md](docs/free-ai.md)
 - `worker/`: ChatGPT, Codex, Claude가 붙는 연결 서버(MCP). 새 차와 가구를 PR로 올린다
 - `check-pr.js`: 데이터 PR의 규칙 검사, `verify/`: 데이터 PR의 AI 검증과 자동 합치기
 - `data/vehicles/*.json`, `data/furniture/*.json`: 한 건에 파일 하나. 단위는 mm

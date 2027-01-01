@@ -5,6 +5,7 @@
   "installCommand": "",
   "buildCommand": "node build-data.js && node build-site.js",
   "outputDirectory": "dist",
+  "functions": { "api/find.mjs": { "maxDuration": 60 } },
   "headers": [
     {
       "source": "/(.*)",

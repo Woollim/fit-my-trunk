@@ -42,8 +42,7 @@
     "rake": {
       "value": 335,
       "tol": 80,
-      "source": "measured",
-      "url": "https://commons.wikimedia.org/wiki/File:0_Hyundai_Tucson_(NX4)_2.jpg"
+      "source": "estimated"
     },
     "lengthUp": {
       "value": 910,

@@ -74,7 +74,10 @@ test('무료 GLM이 막히면 다른 무료 모델로 바꾸고, 유료 모델�
   const a = net(); await run(a); assert.deepEqual(models(a), ['glm-4.7-flash', 'glm-4.6v-flash']);
   const b = net({ glm: m => m === 'glm-4.7-flash' && busy.clone() }); assert.equal((await run(b)).status, 200); assert.deepEqual(models(b), ['glm-4.7-flash', 'glm-4.6v-flash', 'glm-4.6v-flash']);
   const c = net({ glm: busy }); assert.equal((await run(c)).status, 503); assert.deepEqual(models(c), ['glm-4.7-flash', 'glm-4.6v-flash', 'glm-4.7-flash']);
-  const d = net({ glm: json({}, 500) }); assert.equal((await run(d)).status, 502); assert.equal(models(d).length, 1);
+  const d = net({ glm: json({}, 500) }); assert.equal((await run(d)).status, 502); assert.equal(models(d).length, 2);
+  const late = net({ glm: m => { if (m === 'glm-4.7-flash') throw new DOMException('', 'TimeoutError'); } }); assert.equal((await run(late)).status, 200);
+  const poor = net({ glm: json({ error: { code: '1113' } }, 429) }); assert.equal((await run(poor)).status, 502); assert.equal(models(poor).length, 1);
+  const bad = net({ glm: json({ error: { code: '1211' } }, 400) }); assert.equal((await run(bad)).status, 502); assert.equal(models(bad).length, 1);
   const f = JSON.parse(a.seen.find(x => x.url.includes('z.ai')).body); assert.equal(typeof f.messages[0].content, 'string'); assert.equal(f.response_format.type, 'json_object');
 });
 test('제품 주소를 주면 그 페이지만 읽는다', async () => { const n = net(); assert.equal((await run(n, req('url=' + encodeURIComponent(U)))).status, 200); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes(U))); });

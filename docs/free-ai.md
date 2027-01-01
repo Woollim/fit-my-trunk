@@ -3,7 +3,7 @@
 목록에 없는 가구를 사이트가 직접 조사한다. 설치나 로그인이 없어 휴대폰과 PC에서 똑같이 된다. 차의 치수는 찾지 않는다.
 
 1. `free.js`가 가구 이름이나 제품 주소를 `/api/find`로 보낸다.
-2. `api/find.mjs`가 [Tavily](https://docs.tavily.com/documentation/api-credits)로 웹을 찾고, [Z.ai의 무료 GLM](https://docs.z.ai/guides/overview/pricing)(`glm-4.7-flash`)에 찾은 글을 줘 모델, 치수, 분해 부품을 고르게 한다. 붐비면 다른 무료 모델(`glm-4.6v-flash`)로 바꿔 부른다.
+2. `api/find.mjs`가 [Tavily](https://docs.tavily.com/documentation/api-credits)로 웹을 찾고, [Z.ai의 무료 GLM](https://docs.z.ai/guides/overview/pricing)(`glm-4.7-flash`)에 찾은 글을 줘 모델, 치수, 분해 부품을 고르게 한다. 붐비거나 늦으면 다른 무료 모델(`glm-4.6v-flash`)로 바꿔 부른다.
 3. 찾은 페이지의 제품 사진 주소를 사진을 볼 수 있는 `glm-4.6v-flash`에 줘 3D로 그릴 생김새를 적게 한다. 사진을 못 읽으면 화면이 이름으로 짐작한다.
 4. 치수와 모델명은 그 페이지에 실제로 적힌 것만 쓴다. 단위를 맞춰 보고, 세 변이 가까이 적혀 있어야 하며, 포장 크기는 뺀다. 분해 정보는 페이지에 적혀 있지 않으면 추정으로 표시한다. 못 찾으면 쓰던 AI에 물어보는 칸을 보여 준다.
 
@@ -52,4 +52,5 @@ Tavily 대신 [Exa](https://exa.ai/pricing)도 매달 10달러어치를 주지�
 
 - [Z.ai 약관](https://docs.z.ai/legal-agreement/terms-of-use)(2026-12-05)은 API를 자기 서비스에 넣어 쓰는 것을 허용하고, API로 보낸 이용자의 글을 모델 학습에 쓰지 않는다고 한다. 남용 방지와 문제 해결은 예외다.
 - [개인정보 처리 문서](https://docs.z.ai/legal-agreement/privacy-policy)는 API로 보낸 글을 보관하지 않고 주로 싱가포르에서 처리한다고 하지만, 약관은 서비스 제공, 남용 탐지, 법 준수에 필요한 만큼 보관할 수 있다고 한다. 개인 개발자에게 똑같이 적용되는지는 적혀 있지 않다.
+- 18세 미만은 보호자 허락이 필요하다. 화면에 적어 둔다.
 - 이용자에게 알릴 책임은 우리에게 있다. 그래서 어느 회사로 무엇이 가는지 화면에 적고, 연락처를 적지 말라고 알린다.

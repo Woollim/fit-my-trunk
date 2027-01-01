@@ -11,5 +11,5 @@ async function ask(prompt, job) {
   if (job.size && !o.apart) throw fail('분해할 수 있다는 자료를 찾지 못했어요.');
   return JSON.stringify(o);
 }
-Connect.add({ name: '무료 AI', ask, note: '무료 AI로 찾고', about: '목록에 없는 가구는 무료 AI(중국 Z.ai의 GLM)와 웹 검색(Tavily)으로 찾아요. 적은 가구 이름과 주소가 싱가포르 등 해외의 두 회사로 가니 이름이나 연락처는 적지 마세요.' });
+Connect.add({ name: '무료 AI', ask, note: '무료 AI로 찾고', about: '목록에 없는 가구는 무료 AI(중국계 회사 Z.ai의 GLM)와 웹 검색(Tavily)으로 찾아요. 적은 가구 이름과 주소가 싱가포르 등 해외의 두 회사로 가니 이름이나 연락처는 적지 마세요. 만 18세 미만은 보호자 허락을 받고 쓰세요.' });
 })(window);

@@ -20,7 +20,8 @@ async function call(url, key, body, ms, get = fetch) {
   if (!r.ok) {
     let code = ''; try { code = Number((await r.json()).error.code) || ''; } catch (e) {}
     console.error('free-ai', new URL(url).hostname, r.status, code); // 찾은 말과 키는 남기지 않는다
-    throw [429, 432, 433].includes(r.status) ? stop(503, 'out') : stop(502, 'fail');
+    if (![1113, 1309, 1311].includes(code) && [429, 432, 433].includes(r.status)) throw stop(503, 'out'); // 세 번호는 잔액이나 이용권이 없다는 뜻이라 기다려도 풀리지 않는다
+    throw Object.assign(stop(502, 'fail'), { down: r.status >= 500 });
   }
   return r.json();
 }
@@ -158,7 +159,7 @@ async function ask(parts, env, get, until, { models = [TEXT, LOOK, TEXT], max = 
     const left = until - Date.now(), model = models[i]; if (left < 5000) throw stop(504, 'slow');
     const content = model === TEXT ? parts.map(p => p.text).join('\n') : parts;
     try { r = await call(GLM, { Authorization: 'Bearer ' + env.ZAI_API_KEY }, { model, messages: [{ role: 'user', content }], thinking: { type: 'disabled' }, temperature: 0.1, max_tokens: max, ...(model === TEXT && { response_format: { type: 'json_object' } }) }, Math.min(ms, left), get); }
-    catch (e) { if (e.why !== 'out' || i + 1 >= models.length) throw e; }
+    catch (e) { const next = e.why === 'out' || ((e.down || e.name === 'TimeoutError') && i === 0); if (!next || i + 1 >= models.length) throw e; } // 늦거나 고장 나면 다른 모델로 한 번만 바꾼다
   }
   const text = String((((r.choices || [])[0] || {}).message || {}).content || '');
   try { const o = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); if (o && typeof o === 'object') return o; } catch (e) {}

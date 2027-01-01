@@ -16,6 +16,7 @@ for (const f of ['index.html', ...files, 'data/furniture.json']) {
 }
 fs.writeFileSync(path.join(out, 'data/vehicles.json'), text);
 // 무료 AI는 Tavily 키와 AI 키 하나 이상가 등록된 배포에서만 켠다. 키 값은 사이트에 넣지 않는다
-const free = process.env.TAVILY_API_KEY ? [process.env.ZAI_API_KEY && 'glm', process.env.GEMINI_API_KEY && 'gemini'].filter(Boolean).join(' ') : ''; // 글이 가는 회사를 화면에 알린다
+const has = k => /^(?!PASTE_)\S+$/i.test((process.env[k] || '').trim()); // 자리만 만들어 둔 임시 글자(PASTE_KEY_HERE)는 키가 아니다. api/find.mjs의 keys와 같은 규칙
+const free = has('TAVILY_API_KEY') ? [has('ZAI_API_KEY') && 'glm', has('GEMINI_API_KEY') && 'gemini'].filter(Boolean).join(' ') : ''; // 글이 가는 회사를 화면에 알린다
 if (free) fs.writeFileSync(path.join(out, 'index.html'), html.replace('<meta name="description"', '<meta name="free-ai" content="' + free + '">\n<meta name="description"'));
 console.log(`dist: 파일 ${files.length + 3}개, 차 ${vehicles.length}대, 무료 AI ${free ? '켬(' + free + ')' : '끔'}`);

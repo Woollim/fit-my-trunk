@@ -218,7 +218,10 @@ export async function find({ q, link, size, only }, env, now = Date.now(), get =
 }
 
 const ours = (h, url) => h('sec-fetch-site') ? h('sec-fetch-site') === 'same-origin' : h('referer').startsWith(url.origin + '/'); // 예전 사파리는 sec-fetch-site를 보내지 않는다
-export async function handle(request, env = process.env, get = fetch, now = Date.now()) {
+// 빈 값과 자리만 만들어 둔 임시 글자(PASTE_KEY_HERE)는 키가 없는 것으로 본다
+export const keys = env => Object.fromEntries(['ZAI_API_KEY', 'GEMINI_API_KEY', 'TAVILY_API_KEY', 'FREE_AI'].map(k => [k, String(env[k] || '').trim()]).filter(([, v]) => /^(?!PASTE_)\S+$/i.test(v)));
+export async function handle(request, given = process.env, get = fetch, now = Date.now()) {
+  const env = keys(given);
   const fail = (s, why) => reply(s, { error: SAY[why] });
   if (request.method !== 'GET') return fail(405, 'site');
   if (!env.TAVILY_API_KEY || !(env.ZAI_API_KEY || env.GEMINI_API_KEY)) return fail(503, 'off');

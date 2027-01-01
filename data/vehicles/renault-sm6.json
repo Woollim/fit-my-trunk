@@ -8,10 +8,10 @@
   "aliases": [],
   "dims": {
     "floorWidth": {
-      "value": 1110,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://myride.tistory.com/1013"
+      "value": 1142,
+      "tol": 35,
+      "source": "official",
+      "url": "https://cdn.group.renault.com/ren/ma/brochure/brochure_talisman.pdf"
     },
     "ceilingHeight": {
       "value": 490,
@@ -19,11 +19,29 @@
       "source": "measured",
       "url": "https://myride.tistory.com/1013"
     },
+    "openingWidth": {
+      "value": 1038,
+      "tol": 20,
+      "source": "official",
+      "url": "https://cdn.group.renault.com/ren/ma/brochure/brochure_talisman.pdf"
+    },
+    "sillAboveGround": {
+      "value": 718,
+      "tol": 20,
+      "source": "official",
+      "url": "https://cdn.group.renault.com/ren/ma/brochure/brochure_talisman.pdf"
+    },
     "lengthUp": {
-      "value": 1200,
-      "tol": 15,
-      "source": "measured",
-      "url": "https://myride.tistory.com/1013"
+      "value": 1204,
+      "tol": 20,
+      "source": "official",
+      "url": "https://cdn.group.renault.com/ren/ma/brochure/brochure_talisman.pdf"
+    },
+    "lengthFolded": {
+      "value": 2076,
+      "tol": 75,
+      "source": "official",
+      "url": "https://cdn.group.renault.com/ren/ma/brochure/brochure_talisman.pdf"
     }
   },
   "body": {

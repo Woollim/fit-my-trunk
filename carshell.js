@@ -46,8 +46,8 @@ function build(T, v, sp, opt, S, LIP) {
   const sh = new T.Shape(); [[-.012, .03], [-.016, rr * .42], [-.052, rr - .012], [.034, rr - .012], [.018, rr * .42], [.012, .03]].forEach((q, i) => i ? sh.lineTo(q[0], q[1]) : sh.moveTo(q[0], q[1])); sh.closePath(); const spoke = new T.ExtrudeGeometry(sh, { depth: .016, bevelEnabled: true, bevelSize: .003, bevelThickness: .005, bevelSegments: 1 });
   const wr = S.archR + .012, tub = (f, r) => new T.CylinderGeometry(wr, wr, .30, 36, 1, true, Math.PI * .5 - f, Math.PI + f + r).rotateX(Math.PI / 2), cap = (f, r) => new T.CircleGeometry(wr, 36, -f, Math.PI + f + r);
   // 바퀴집은 그 자리 차체 아랫선까지만 내린다. 더 내려오면 바퀴 뒤로 검은 판이 삐져나와 보인다
-  const dip = (X, z, s) => { let d = .9; for (; d > 0; d -= .02) { const q = F.cast([X + s * (wr * Math.cos(d) + .01), -.5, z], [0, 1, 0], 1.5); if (q && R - wr * Math.sin(d) > q[1] - .005) break; } return Math.max(0, d); };
-  for (const X of S.axle) { const zw = F.zAt(X, R + S.archR + .03), f = dip(X, zw - .06, 1), r = dip(X, zw - .06, -1); for (const z of [1, -1]) {
+  const dip = (X, z, s) => { let d = .9; for (; d > 0; d -= .02) { const x = X + s * wr * Math.cos(d), q = [.02, .06, .12].flatMap(i => [0, .05].map(o => F.cast([x + s * o, -.5, z - i], [0, 1, 0], 1.5))).filter(Boolean); if (q.length && R - wr * Math.sin(d) > Math.min(...q.map(p => p[1])) - .01) break; } return Math.max(0, d); };
+  for (const X of S.axle) { const zw = F.zAt(X, R + S.archR + .03), f = dip(X, zw, 1), r = dip(X, zw, -1); for (const z of [1, -1]) {
     const w = new T.Group(); w.position.set(X, R, z * (W.face - h)); w.scale.z = z; for (const [ge, m] of [[tyre, rubber], [rim, alloy], [barrel, dark], [disc, dark], [hub, dark]]) { const q = new T.Mesh(ge, m); q.castShadow = m === rubber; if (ge === hub) q.position.z = h - .026; if (ge === disc) q.position.z = -.02; w.add(q); }
     for (let k = 0; k < W.spokes; k++) { const q = new T.Mesh(spoke, alloy); q.rotation.z = W.twin ? ((k >> 1) + (k & 1 ? W.twin : -W.twin)) * Math.PI * 4 / W.spokes : (k + .5) * Math.PI * 2 / W.spokes; /* twin: 둘씩 모은 살 */ q.position.z = h - .042; w.add(q); } root.add(w);
     // 바퀴집 안쪽은 어둡게 막는다

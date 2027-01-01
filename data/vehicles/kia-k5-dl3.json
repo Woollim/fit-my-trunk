@@ -19,6 +19,16 @@
       "source": "measured",
       "url": "https://rartez.co.kr/1849"
     },
+    "openingHeight": {
+      "value": 390,
+      "tol": 60,
+      "source": "estimated"
+    },
+    "rake": {
+      "value": 310,
+      "tol": 80,
+      "source": "estimated"
+    },
     "lengthUp": {
       "value": 1101,
       "tol": 15,

@@ -470,7 +470,7 @@ $('furnExport').onclick = () => { const f = st.furn || {}; exportJson({ id: f.id
 $('cams').innerHTML = [['iso', '비스듬히'], ['rear', '뒤쪽'], ['car', '차 전체'], ['side', '옆'], ['top', '위']].map(([k, n]) => `<button type="button" data-c="${k}" aria-pressed="${k === 'iso'}">${n}</button>`).join('');
 const paints = on => { $('paints').hidden = !on; $('paintBtn').setAttribute('aria-expanded', on); if (on) $('paints').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
 $('paintBtn').onclick = () => paints($('paints').hidden);
-$('tools').onkeydown = e => { if (e.key === 'Escape' && !$('paints').hidden) { paints(false); $('paintBtn').focus(); } };
+$('scene').onkeydown = e => { if (e.key === 'Escape' && !$('paints').hidden) { paints(false); $('paintBtn').focus(); } };
 document.addEventListener('pointerdown', e => { if (!$('paints').hidden && matchMedia('(min-width:1080px)').matches && !e.target.closest('#paints,#paintBtn,#view,#cams,#zoom')) paints(false); }); // 컴퓨터에서는 순서 그림 위에 떠 있으므로 바깥을 누르면 닫는다
 $('carColors').onclick = e => { const b = e.target.closest('[data-c]'); if (b && CarColors.pick(st.car, b.dataset.c)) { paintUI(paleNow); clearTimeout(shotTimer); shotTimer = setTimeout(() => { if (reshoot) reshoot(); }, 80); } }; // 차 색을 먼저 바꾸고 작은 그림은 뒤이어 바꾼다
 let shotTimer = 0;

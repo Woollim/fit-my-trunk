@@ -21,6 +21,11 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/kia/stinger/2018/estandar/mediciones-propias/detalle"
     },
+    "rake": {
+      "value": 600,
+      "tol": 80,
+      "source": "estimated"
+    },
     "lengthUp": {
       "value": 1010,
       "tol": 15,

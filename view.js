@@ -39,6 +39,8 @@ function View(host) {
     const inner = (x, y) => Math.max(hw + .02, sf.zAt(x + g.CarBody.LIP, y + p.G) - .085); // 차체 안쪽 벽
     // 트렁크 바닥과 턱
     { const s = new T.Shape(), n = 40, e = L0 - .005, r = p.R + .09, half = 2 * p.R + .085 - p.G > .03 ? Math.sqrt(Math.max(0, r * r - (p.R - p.G) ** 2)) : 0, edge = x => Math.abs(x - xa) < half ? hw + .02 : inner(x, .1); /* 바퀴집 자리는 비운다 */ s.moveTo(.02, -ow); for (let i = 0; i <= n; i++) { const x = .02 + (e - .02) * i / n; s.lineTo(x, -edge(x)); } for (let i = n; i >= 0; i--) { const x = .02 + (e - .02) * i / n; s.lineTo(x, edge(x)); } const f = new T.ExtrudeGeometry(s, { depth: .035, bevelEnabled: false }); f.rotateX(Math.PI / 2); put(G, f, carpet, 0, 0, 0); }
+    // 범퍼와 바닥 사이는 비어 있어, 가까운 쪽을 자르면 차 밑이 들여다보인다. 범퍼 안쪽까지 바닥을 이어 막는다. 공용 모형은 범퍼 겉면이 계산값보다 안쪽이라 판이 밖으로 나오므로 뺀다
+    if (sf.well) { const y = -.04, P = []; for (let x = -1; x < .03; x += .025) { const z = sf.zAt(x + g.CarBody.LIP, y + p.G) - .04; if (z > .1) P.push([x, z]); } if (P.length > 1) { const s = new T.Shape(); P.forEach(([x, z], i) => i ? s.lineTo(x, -z) : s.moveTo(x, -z)); [...P].reverse().forEach(([x, z]) => s.lineTo(x, z)); const f = new T.ShapeGeometry(s); f.rotateX(Math.PI / 2); put(G, f, std(0x4a505c, { side: T.DoubleSide }), 0, y, 0).castShadow = false; } }
     put(G, pad(.06, Math.max(.05, sill + .05), ow * 2 - .12, .02), plate, -.018, sill / 2 - .025, 0);
     // 옆 내장재와 바퀴집. 차체가 바깥 바퀴집을 따로 가지면(surf.well) 그 안쪽까지만 만든다
     const well = Math.min(sf.well || 9, inner(xa, .1) + .02);

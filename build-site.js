@@ -15,7 +15,7 @@ for (const f of ['index.html', ...files, 'data/furniture.json']) {
   fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(root, f), to);
 }
 fs.writeFileSync(path.join(out, 'data/vehicles.json'), text);
-// 무료 AI는 키 두 개가 등록된 배포에서만 켠다. 키 값은 사이트에 넣지 않는다
-const free = !!(process.env.ZAI_API_KEY && process.env.TAVILY_API_KEY);
-if (free) fs.writeFileSync(path.join(out, 'index.html'), html.replace('<meta name="description"', '<meta name="free-ai" content="on">\n<meta name="description"'));
-console.log(`dist: 파일 ${files.length + 3}개, 차 ${vehicles.length}대, 무료 AI ${free ? '켬' : '끔'}`);
+// 무료 AI는 Tavily 키와 AI 키 하나 이상가 등록된 배포에서만 켠다. 키 값은 사이트에 넣지 않는다
+const free = process.env.TAVILY_API_KEY ? [process.env.ZAI_API_KEY && 'glm', process.env.GEMINI_API_KEY && 'gemini'].filter(Boolean).join(' ') : ''; // 글이 가는 회사를 화면에 알린다
+if (free) fs.writeFileSync(path.join(out, 'index.html'), html.replace('<meta name="description"', '<meta name="free-ai" content="' + free + '">\n<meta name="description"'));
+console.log(`dist: 파일 ${files.length + 3}개, 차 ${vehicles.length}대, 무료 AI ${free ? '켬(' + free + ')' : '끔'}`);

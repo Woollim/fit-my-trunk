@@ -32,7 +32,7 @@ function field(S) {
   const pn = pow(nc), pt = pow(tc), ph = pow(hc), pd = pow(deckCrown), pc = pow(hoodCrown), ln = lean(nc), lt = lean(tc);
   const wall = (x, y) => { // 옆면의 반폭
     const w = T.width(x), ys = T.shoulder(x); let z = w - (y > ys ? T.fall(x) * (y - ys) * (y - ys) : 0);
-    if (y <= ys) { const m = smooth((x - S.axle[0] - .42) / .30) * smooth((S.axle[1] - .42 - x) / .30); z -= T.belly(y) * m + .10 * (1 - m) * Math.max(0, .62 - y) * Math.max(0, .62 - y); }
+    if (y <= ys) { /* 어깨선에서 0이 되게 해 단차가 얼룩으로 보이지 않게 한다 */ const m = smooth((x - S.axle[0] - .42) / .30) * smooth((S.axle[1] - .42 - x) / .30); z -= T.belly(y) * smooth((ys - y) / .08) * m + .10 * (1 - m) * Math.max(0, .62 - y) * Math.max(0, .62 - y); }
     for (const c of S.axle) { const d = len(x - c, y - S.tyre) - S.archR; if (d > -.06 && d < .16 && y > .15) z += arch * Math.exp(-((d - .012) * (d - .012)) / .0028); }
     return z;
   };

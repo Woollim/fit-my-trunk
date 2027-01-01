@@ -41,9 +41,10 @@ test('페이지를 글로 바꾸고 원문을 찾는다', async () => {
 test('모두 맞는 새 데이터만 자동으로 합친다', async () => {
   const input = await make(); assert.deepEqual(input.rules, []); assert.deepEqual(input.evidence[0].missing, []);
   const d = decide(input, ai()); assert.equal(d.final, 'pass');
-  assert.equal(canMerge(input, d, true), true); assert.equal(canMerge(input, d, false), false);
+  const own = { author_association: 'OWNER' }; assert.equal(canMerge(input, d, true, own), true); assert.equal(canMerge(input, d, false, own), false);
+  for (const a of ['NONE', 'CONTRIBUTOR', 'FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER', undefined]) assert.equal(canMerge(input, d, true, { author_association: a }), false, a); // 외부인과 봇
   const old = { ...record, dims: { ...record.dims, openingWidth: dim(990) } }, edit = await make({ old, files: [{ ...file[0], status: 'modified' }] });
-  const e = decide(edit, ai({ items: ai().items })); assert.equal(e.final, 'pass'); assert.equal(canMerge(edit, e, true), false);
+  const e = decide(edit, ai({ items: ai().items })); assert.equal(e.final, 'pass'); assert.equal(canMerge(edit, e, true, own), false);
 });
 test('AI가 통과라고 해도 프로그램이 본 사실은 뒤집지 못한다', async () => {
   const f = async (o, fetcher, a = ai()) => decide(await make(o, fetcher), a).final;

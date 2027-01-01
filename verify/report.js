@@ -25,7 +25,9 @@ function decide(input, ai) {
   for (const k in NAMES) if (input.claims[NAMES[k]].result === '확인 못 함') lower(k, '제출한 AI가 확인하지 못했다고 적었어요: ' + plain(input.claims[NAMES[k]].why, 150));
   return { final: worst(Object.values(rows).map(r => r.verdict)), notes: [], rows };
 }
-const canMerge = (input, d, on) => on && d.final === 'pass' && input.isNew === true;
+// 저장소가 공개라 누구나 PR을 올린다. 꾸민 페이지를 출처로 대면 AI도 속을 수 있어 외부인과 봇의 PR은 통과해도 주인이 합친다
+const trusted = pr => ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(pr.author_association);
+const canMerge = (input, d, on, pr) => on && d.final === 'pass' && input.isNew === true && trusted(pr);
 function comment(input, d, merge) {
   const head = { pass: merge ? '모든 기준을 통과해서 자동으로 합쳐요.' : '모든 기준을 통과했어요. 합치기는 저장소 주인이 해요.', check: '사람이 확인해야 해요.', reject: '고칠 점이 있어요. PR을 고치면 다시 검증해요.' }[d.final];
   const table = Object.keys(d.rows).length ? '\n\n| 기준 | 결과 | 이유 |\n| --- | --- | --- |\n' + Object.keys(NAMES).filter(k => d.rows[k]).map(k => `| ${NAMES[k]} | ${ICON[d.rows[k].verdict]} ${LABEL[d.rows[k].verdict].slice(3)} | ${d.rows[k].reason} |`).join('\n') : '';
@@ -39,7 +41,7 @@ if (require.main === module) (async () => {
   let ai = null; try { const v = JSON.parse(fs.readFileSync('verdict.json', 'utf8')); ai = v.ai; input.evidence = v.evidence; } catch (e) {}
   const pr = (await api(`${repo}/pulls/${n}`)).data;
   if (pr.head.sha !== input.sha || pr.state !== 'open') return console.log('그사이 PR이 바뀌어 결과를 남기지 않음');
-  const d = decide(input, ai), merge = canMerge(input, d, process.env.AUTO_MERGE === 'true') && pr.base.ref === 'main' && !pr.draft;
+  const d = decide(input, ai), merge = canMerge(input, d, process.env.AUTO_MERGE === 'true', pr) && pr.base.ref === 'main' && !pr.draft;
   for (const k in LABEL) await api(`${repo}/labels`, 'POST', { name: LABEL[k], color: COLOR[k] }, [422]);
   for (const k in LABEL) if (k !== d.final && pr.labels.some(l => l.name === LABEL[k])) await api(`${repo}/issues/${n}/labels/${encodeURIComponent(LABEL[k])}`, 'DELETE', null, [404]);
   await api(`${repo}/issues/${n}/labels`, 'POST', { labels: [LABEL[d.final]] });

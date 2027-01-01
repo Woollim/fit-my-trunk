@@ -61,13 +61,13 @@ function field(S) {
   return { f, grad, settle, cast, zAt, yT, wall, side, belt: () => S.beltY, bottom: T.bottom };
 }
 
-// 표면을 삼각형으로 바꾼다(surface nets). 표면에서 먼 덩어리는 건너뛴다
+// 표면을 삼각형으로 바꾼다(surface nets). 표면에서 먼 덩어리는 건너뛴다. 거리 값이 실제 거리의 두 배 가까이 나오는 모서리가 있어, 기준을 줄이면 그 자리에 구멍이 난다
 function mesh(F, S, h) {
   const B = 4, X0 = -.12, Y0 = .08, nx = Math.ceil((S.length + .24) / h / B) * B, ny = Math.ceil((S.height + .06 - Y0) / h / B) * B, nz = Math.ceil(1.08 / h / B) * B, sx = nx + 1, sy = ny + 1, V = new Float32Array(sx * sy * (nz + 1)).fill(1), at = (i, j, k) => i + sx * (j + sy * k), Z0 = -h / 2;
   const near = [];
   for (let k = 0; k < nz; k += B) for (let j = 0; j < ny; j += B) for (let i = 0; i < nx; i += B) {
     const m = B / 2, v = F.f(X0 + (i + m) * h, Y0 + (j + m) * h, Math.max(0, Z0 + (k + m) * h));
-    if (Math.abs(v) > h * B * 1.25) { if (v < 0) for (let c = 0; c <= B; c++) for (let b = 0; b <= B; b++) for (let a = 0; a <= B; a++) V[at(i + a, j + b, k + c)] = -1; } else near.push(i, j, k);
+    if (Math.abs(v) > h * B * 2.2) { if (v < 0) for (let c = 0; c <= B; c++) for (let b = 0; b <= B; b++) for (let a = 0; a <= B; a++) V[at(i + a, j + b, k + c)] = -1; } else near.push(i, j, k);
   }
   for (let q = 0; q < near.length; q += 3) for (let c = 0; c <= B; c++) for (let b = 0; b <= B; b++) for (let a = 0; a <= B; a++) { const i = near[q] + a, j = near[q + 1] + b, k = near[q + 2] + c, o = at(i, j, k); if (V[o] === 1 || V[o] === -1) V[o] = F.f(X0 + i * h, Y0 + j * h, Z0 + k * h); }
   const id = new Map(), pos = [], nor = [], idx = [], E = [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]], cell = new Float64Array(8), n = [0, 0, 0];

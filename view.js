@@ -21,8 +21,8 @@ function View(host) {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 80);
   View.light(T, ren, scene, phone);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('aria-hidden', 'true'); host.appendChild(svg);
-  let marks = { lines: [], tags: [] }, hide = false; // 치수선과 이름표. 자리는 mm로 받아 화면에 옮겨 그린다
-  let car = null, cabin = null, key = '', box = null, bits = [], far = 0, side = 0, S = null, V = null, pose = null, opt = null, t = 1, az = -.95, el = .34, zoom = 1, preset = 'iso', dirty = false, paint = null;
+  let low = 0, marks = { lines: [], tags: [] }, hide = false; // 치수선과 이름표. 자리는 mm로 받아 화면에 옮겨 그린다
+  let plan = null, whole3 = null, pieces = [], seats = [], base = 0, wide = 1, rise = 0, arms = null, car = null, cabin = null, key = '', box = null, bits = [], far = 0, side = 0, S = null, V = null, pose = null, opt = null, t = 1, az = -.95, el = .34, zoom = 1, preset = 'iso', dirty = false, paint = null;
 
   const std = (c, o) => car.M(Object.assign({ color: c, roughness: .9, envMapIntensity: .6, clippingPlanes: [] }, o), T.MeshStandardMaterial);
   // 둥근 모서리 상자
@@ -33,7 +33,7 @@ function View(host) {
   const clampv = (x, a, b) => Math.max(a, Math.min(b, x)), LEAN = Math.atan(1 / 4.7);
 
   function interior() {
-    const G = new T.Group(), p = car.plan, sf = car.surf, sp = S, L0 = sp.L0 * M, L = sp.L * M, W = sp.floorW * M, hw = W / 2, H = sp.H * M, sill = sp.sill * M, step = sp.step * M, oh = sp.oh * M, rake = sp.rake * M, ow = sp.openW * M / 2;
+    seats = []; const G = new T.Group(), p = car.plan, sf = car.surf, sp = S, L0 = sp.L0 * M, L = sp.L * M, W = sp.floorW * M, hw = W / 2, H = sp.H * M, sill = sp.sill * M, step = sp.step * M, oh = sp.oh * M, rake = sp.rake * M, ow = sp.openW * M / 2;
     const xa = p.a - g.CarBody.LIP, L1 = V.seatModes[1].floorLength.value * M; // 뒤차축 위치
     const carpet = std(0x4a505c, { roughness: 1 }), trim = std(0x6a717f), cloth = std(0xe9ebf0, { roughness: .62 }), cloth2 = std(0xd4d8e0, { roughness: .7 }), dark = std(0x22262e), rubber = std(0x15181d, { roughness: .8 }), plate = std(0xaeb5c1, { roughness: .4, metalness: .5 });
     const inner = (x, y) => Math.max(hw + .02, sf.zAt(x + g.CarBody.LIP, y + p.G) - .085); // 차체 안쪽 벽
@@ -62,7 +62,9 @@ function View(host) {
     const headrest = (grp, x, y, z) => { put(grp, slabSeat([[-.05, 0], [.045, 0], [.04, .17], [-.03, .18]], .25, .045), cloth, x, y + .05, z); for (const d of [-.05, .05]) put(grp, new T.CylinderGeometry(.006, .006, .09, 8), plate, x, y + .025, z + d); };
     if (sp.folded) {
       const len = Math.min(.66, L - L0 - .04);
-      split.forEach(([a, b]) => { put(G, slabSeat([[0, -.13], [len, -.13], [len, .0], [0, 0]], b - a - .012, .03), carpet, L0 + .01, step, (a + b) / 2); put(G, slabSeat([[0, -.12], [len - .03, -.12], [len - .03, .0], [0, 0]], b - a - .03, .03), cloth, L0 + .025, step - .035, (a + b) / 2); });
+      // 등받이는 접는 모습을 보여 주려고 따로 돌린다(recline). 세우면 높이 bh, 접으면 길이 len
+      const pad2 = put(G, slabSeat([[0, -.20], [.50, -.17], [.52, .02], [.44, .055], [0, -.02]], seatW, .06), cloth2, L0 + .07, .02, 0);
+      split.forEach(([a, b]) => { const q = new T.Group(), z = (a + b) / 2; put(q, slabSeat([[0, -.13], [len, -.13], [len, .0], [0, 0]], b - a - .012, .03), carpet, 0, 0, 0); put(q, slabSeat([[0, -.12], [len - .03, -.12], [len - .03, .0], [0, 0]], b - a - .03, .03), cloth, .015, -.035, 0); const h = new T.Group(); h.position.set(len - .02, -.06, 0); h.rotation.z = -Math.PI / 2; headrest(h, 0, 0, 0); q.add(h); q.position.set(L0 + .01, step, z); G.add(q); seats.push({ q, h, len, bh, x: L0 + .01, step, pad: pad2 }); });
       const x1 = L0 + len; if (L - x1 > .06) put(G, slabSeat([[0, -.15], [L - x1 - .02, -.15], [L - x1 - .02, 0], [0, 0]], seatW - .02, .05), cloth, x1 + .01, step - .02, 0);
       if (p.sedan) { put(G, slabSeat([[0, 0], [.23, 0], [.20, .035], [.02, .045]], seatW + .06, .01), std(0x30353f, clipT), L0 - .15, step + sp.passH * M, 0).castShadow = false; }
     } else {
@@ -106,40 +108,76 @@ function View(host) {
     if (real) q.add(rim(l * M, h * M, w * M, color)); // 판정에 쓴 바깥 치수
     else q.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(l * M, h * M, w * M)), new T.LineBasicMaterial({ color: 0x3a2c00, transparent: true, opacity: .7 }))); return q;
   }
-  // x.part는 고른 부품(조립한 가구면 그 바깥 크기). 나머지는 분해한 부품을 그릴 때만 준다. color는 고른 부품의 색, pieces는 함께 싣는 덩어리 속 부품들, rest는 바닥에 남겨 두는 무더기들(저마다 { box, pieces })
+  // x.part는 고른 부품(조립한 가구면 그 바깥 크기). 나머지는 분해한 부품을 그릴 때만 준다. color는 고른 부품의 색, pieces는 함께 싣는 덩어리 속 부품들(LoadPlan.order로 싣는 순서대로 세운 것), rest는 바닥에 남겨 두는 무더기들(저마다 { box, pieces }), whole은 떼기 전의 가구
+  // x.plan은 loadplan.js가 나눈 단계. 없으면 들어가지 않는 가구를 차 뒤에 세워 둔다
   function setBox(o, p, x) {
-    if (box) { g.FurnModel && g.FurnModel.dispose(box); free(box); box = null; } look = x || null; bits = []; far = side = 0;
-    opt = o; pose = p; if (!o) return; x = x || {}; box = new T.Group(); scene.add(box);
-    const gx = -o.l / 2 - 300, ground = -car.plan.G / M, turn = v => [v[o.axes[1]], v[o.axes[2]], v[o.axes[0]]]; // 덩어리의 가로/세로/높이를 차의 앞뒤/위/좌우로
-    if (pose && x.pieces) far = (o.l + 330) * M; // 차 뒤 바닥에 둔 부품이 닿는 곳
+    if (box) { g.FurnModel && g.FurnModel.dispose(box); free(box); box = arms = null; } look = x || null; bits = []; pieces = []; whole3 = null; far = side = 0;
+    opt = o; pose = p; plan = p && x && x.plan || null; [wide, rise] = plan ? (hinge(0), roomy()) : [1, 0]; if (!o) return; x = x || {}; box = new T.Group(); scene.add(box); arms = null;
+    if (rise) { arms = new T.Group(); arms.position.setFromMatrixPosition(car.gate.matrixWorld); arms.position.y = car.gateY - car.plan.G - .02; for (const z of [-1, 1]) { const a = new T.Mesh(new T.BoxGeometry(.03, 1, .018), new T.MeshStandardMaterial({ color: 0x1b1f27, roughness: .6 })); a.position.set(0, .5, z * .42); arms.add(a); } box.add(arms); } // 들어 올린 뚜껑을 받치는 경첩
+    const gx = plan ? plan.path[0].x : -o.l / 2 - 300, ground = base = -car.plan.G / M, turn = v => [v[o.axes[1]], v[o.axes[2]], v[o.axes[0]]], Y = new T.Vector3(0, 1, 0), tip = v => new T.Quaternion().setFromUnitVectors(v, Y); // turn: 덩어리의 가로/세로/높이를 차의 앞뒤/위/좌우로. tip: 그 방향이 위로 오게 세우는 회전
     if (x.pieces) {
-      const k = o.axes.indexOf(2); // 쌓은 방향이 놓인 축(0 좌우, 1 앞뒤, 2 위). 위로 쌓을 때는 바닥에서 거꾸로 쌓아 먼저 실을 부품이 위에 온다
-      bits = x.pieces.map(q => { const s = turn(q.size), at = turn(q.at), wait = at.slice(), m = makeBox(...s, q.color, { part: q.source, index: q.index, axes: o.axes.map(i => q.axes[i]) }); if (k === 2) wait[1] *= -1; box.add(m); return { m, at, layer: q.layer, wait: [gx + wait[0], ground + o.h / 2 + 6 + wait[1], wait[2]] }; });
-      bits.sort((a, b) => (k === 1 ? 0 : a.layer - b.layer) || b.at[0] - a.at[0]); // 아래층부터, 같은 층은 안쪽부터. 층이 앞뒤로 늘어서면 가장 안쪽부터
+      const k = o.axes.indexOf(2), lie = tip(new T.Vector3(k === 1 ? 1 : 0, k === 2 ? 1 : 0, k === 0 ? 1 : 0)); // 쌓은 방향이 놓인 축(0 좌우, 1 앞뒤, 2 위)
+      const tall = [o.w, o.l, o.h][k]; bits = x.pieces.map(q => { const s = turn(q.size), at = turn(q.at), m = makeBox(...s, q.color, { part: q.source, index: q.index, axes: o.axes.map(i => q.axes[i]) }); box.add(m); const w = new T.Vector3(...at).applyQuaternion(lie); if (k !== 1) w.y *= -1; /* 바닥에는 납작하게, 먼저 실을 부품이 위에 오게 쌓아 둔다 */ return { m, s, at, lie, wait: w.multiplyScalar(M).add(new T.Vector3(gx * M, (ground + tall / 2 + 6) * M, 0)) }; });
+      pieces = [...bits].reverse().map(b => ({ m: b.m, s: b.s, p: b.wait, q: b.lie }));
     } else {
-      const m = makeBox(o.l, o.h, o.w, x.color || 0x141b3c, { part: x.part, index: 0, axes: o.axes }); box.add(m); bits = [{ m, at: [0, 0, 0] }];
+      const m = makeBox(o.l, o.h, o.w, x.color || 0x141b3c, { part: x.part, index: 0, axes: o.axes }), s = [o.l, o.h, o.w]; box.add(m); let lie = new T.Quaternion();
+      if (plan && plan.turn === 'yaw') lie.setFromAxisAngle(Y, Math.PI / 2);
+      else if (plan && plan.turn) { const real = look.shape && !look.apart && m.children[0].children[0], v = new T.Vector3(); if (real) v.copy(Y).applyQuaternion(real.quaternion).round(); else { const i = look.apart ? s.indexOf(Math.min(...s)) : [1, 2, 0].find(i => [o.axes[1], o.axes[2], o.axes[0]][i] === 2) || 0; v.setComponent(i, i ? 1 : -1); } lie = tip(v); } // 가구의 위쪽(부품은 얇은 쪽)이 위로 오게 놓고 시작한다
+      const b = { m, s, at: [0, 0, 0], lie }, e = reach(s, lie); bits = [b];
+      // 트렁크 문이 열리며 지나가는 자리 밖에 세워 둔다
+      b.wait = new T.Vector3(look.apart || !plan ? gx * M : Math.min(gx * M, -swing() - .1 - e.x), ground * M + e.y + .006, 0); b.near = new T.Vector3(gx * M, 0, 0);
+      pieces = [];
       // 나머지 부품은 싣는 길 옆 바닥에 무더기로 두고, 옆으로 셋이 차면 뒤로 줄을 바꾼다
       let z = o.w / 2 + 120, back = 150, deep = 0; (x.rest || []).forEach((y, i) => {
         if (i && i % 3 === 0) { z = o.w / 2 + 120; back += deep + 60; deep = 0; } const [W, L, H] = y.box;
-        for (const q of y.pieces) { const r = makeBox(q.size[1], q.size[2], q.size[0], q.color, { part: q.source, index: q.index, axes: q.axes }); r.position.set((q.at[1] - back - L / 2) * M, (ground + 6 + H / 2 + q.at[2]) * M, (z + W / 2 + q.at[0]) * M); box.add(r); }
+        for (const q of y.pieces) { const r = makeBox(q.size[1], q.size[2], q.size[0], q.color, { part: q.source, index: q.index, axes: q.axes }); r.position.set((q.at[1] - back - L / 2) * M, (ground + 6 + H / 2 + q.at[2]) * M, (z + W / 2 + q.at[0]) * M); box.add(r); pieces.push({ m: r, s: [q.size[1], q.size[2], q.size[0]], p: r.position.clone(), q: r.quaternion.clone() }); }
         z += W + 60; deep = Math.max(deep, L); far = Math.max(far, (back + L + 30) * M); side = Math.max(side, z * M);
       });
+      pieces.push({ m, s, p: b.wait, q: b.lie });
+    }
+    if (plan && x.whole) { // 떼기 전의 가구. 부품을 놓을 자리 뒤에 세우고 위에서부터 잘라 지운다
+      const { part, size } = x.whole, was = look, cut = new T.Plane(new T.Vector3(0, -1, 0), 0); look = { shape: x.shape, apart: false }; const m = makeBox(size[1], size[2], size[0], 0xd9dde6, { part, index: 0, axes: [0, 1, 2] }); look = was;
+      const e = reach(bits[0].s, bits[0].lie), x0 = Math.min(...pieces.map(q => q.p.x - reach(q.s, q.q).x), bits[0].wait.x - e.x); m.position.set(x0 - .2 - size[1] / 2 * M, (ground + size[2] / 2 + 6) * M, 0); box.add(m);
+      m.traverse(q => { if (q.material) { q.material.clippingPlanes = [cut]; q.material.clipShadows = true; } }); whole3 = { m, cut, s: [size[1], size[2], size[0]], h: size[2] * M };
     }
   }
-  function place() { // 앞 88%는 싣는 과정, 나머지는 트렁크 문 닫기
-    if (car) car.openGate(pose ? 1 - Math.max(0, (t - .90) / .10) : 1);
-    if (!box) return;
-    const n = bits.length, run = Math.min(1, t / .88) * n;
-    bits.forEach((b, i) => { const f = clampv(run - i, 0, 1), lift = b.wait ? .3 : 0; if (pose && f < lift) carry(b, 0, f / lift); else carry(b, (f - lift) / (1 - lift), 1); });
+  function reach(s, q) { const e = new T.Matrix4().makeRotationFromQuaternion(q).elements, f = i => (Math.abs(e[i]) * s[0] + Math.abs(e[i + 4]) * s[1] + Math.abs(e[i + 8]) * s[2]) / 2 * M; return new T.Vector3(f(0), f(1), f(2)); } // 돌린 상자를 감싸는 크기의 절반
+  function swing() { // 트렁크 문이 열리며 턱 뒤로 나오는 거리
+    const was = car.gate.rotation.z; let x = 0; for (let k = 0; k <= 8; k++) { hinge(k / 8); for (const p of lid()) x = Math.max(x, -p.x); } hinge(0); car.gate.rotation.z = was; return x;
   }
-  function carry(b, u, up) { // u: 길을 따라간 정도, up: 바닥에서 들어 올린 정도
-    const at = new T.Vector3(...b.at).multiplyScalar(M);
-    if (!pose) { b.m.quaternion.identity(); b.m.position.set((-opt.l / 2 - 260) * M, (S.sill + opt.h / 2 + 10) * M, 0).add(at); return; }
-    const P = pose.path, f = u * (P.length - 1), i = Math.min(P.length - 1, Math.floor(f)), k = f - i, A = P[i], B = P[Math.min(P.length - 1, i + 1)], mix = q => A[q] + (B[q] - A[q]) * k;
-    const e = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), mix('a'));
-    e.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), pose.roll)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), pose.yaw));
-    const to = at.applyQuaternion(e).add(new T.Vector3(mix('x') * M, mix('z') * M, 0));
-    if (up < 1) { const w = new T.Vector3(...b.wait).multiplyScalar(M), k = up * up * (3 - 2 * up); to.lerpVectors(w, to, k); e.slerp(new T.Quaternion(), 1 - k); }
+  // 짐이 지나갈 때 열린 문에 닿으면 문을 조금 더 연다. 세단 트렁크 뚜껑은 기본 각도로는 입구 위를 가린다. 지나는 짐에 문이 얼마나 파고드는지(m)를 재서 닿지 않는 첫 각도를 쓴다
+  const hinge = k => { const q = car.gate; if (car.gateY === undefined) car.gateY = q.position.y; car.openGate(k * wide); q.position.y = car.gateY + rise * k; if (arms) { arms.visible = rise * k > .005; arms.scale.y = Math.max(.01, rise * k + .03); } }; // k: 트렁크 문을 연 정도
+  function roomy() {
+    const q = car.gate, was = q.rotation.z, P = [], v = new T.Vector3(), W = pose.W / 2 * M, n = plan.path.length, L = pose.L / 2 * M, H = pose.H / 2 * M, seen = new Set(); q.updateWorldMatrix(true, true); const inv = q.matrixWorld.clone().invert(), o = new T.Vector3().setFromMatrixPosition(q.matrixWorld);
+    q.traverse(m => { if (!m.geometry) return; const a = m.geometry.attributes.position, ix = m.geometry.index, c = ix ? ix.count : a.count; for (let i = 0; i < c; i++) { v.fromBufferAttribute(a, ix ? ix.getX(i) : i).applyMatrix4(m.matrixWorld); if (Math.abs(v.z) > W) continue; v.applyMatrix4(inv); const k = Math.round(v.x * 50) + ',' + Math.round(v.y * 50); if (!seen.has(k)) { seen.add(k); P.push([v.x, v.y]); } } });
+    const deep = (k, up) => { car.openGate(k); const c = Math.cos(q.rotation.z), s = Math.sin(q.rotation.z); let d = 0;
+      for (let i = 0; i < n; i += i < n - 4 ? 3 : 1) { const w = plan.path[i], ca = Math.cos(w.a), sa = Math.sin(w.a); for (const [x, y] of P) { const X = x * c - y * s + o.x - w.x * M, Y = x * s + y * c + o.y + up - w.z * M, l = L - Math.abs(X * ca + Y * sa), h = H - Math.abs(Y * ca - X * sa); if (l > 0 && h > 0) d = Math.max(d, Math.min(l, h)); } } return d; };
+    let best = 1, least = Infinity, up = 0; for (let k = 1; k <= 1.36 && least > .002; k += .04) { const d = deep(k, 0); if (d < least - .002) { least = d; best = k; } }
+    while (least > .002 && up < .2) least = deep(best, up += .02); // 그래도 닿으면 실제 경첩처럼 뚜껑을 통째로 조금 들어 올린다
+    q.rotation.z = was; return [best, up];
+  }
+  const ease = k => g.LoadPlan.ease(k);
+  function place() {
+    const now = plan ? g.LoadPlan.at(plan, t) : null;
+    if (car) hinge(now ? now.gate : 1);
+    seats.forEach((s, i) => { const k = now ? ease(now.seat * 1.5 - i * .5) : 1; s.q.rotation.z = (Math.PI / 2 + LEAN) * (1 - k); s.q.scale.x = lerp(s.bh / s.len, 1, k); s.q.position.y = s.step * k; s.h.visible = k < .999; s.h.scale.setScalar(Math.max(.01, 1 - Math.max(0, k - .5) * 2)); if (!i) s.pad.position.y = .02 - .16 * k; s.pad.visible = k < .999; });
+    if (!box) return;
+    if (!now) { for (const b of bits) { b.m.quaternion.identity(); b.m.position.set((-opt.l / 2 - 260) * M, (S.sill + opt.h / 2 + 10) * M, 0).addScaledVector(new T.Vector3(...b.at), M); } return; }
+    bits.forEach((b, i) => carry(b, now.bits[i]));
+    if (whole3) { // 가구를 위에서부터 지우며 부품이 하나씩 나와 제자리로 간다
+      const u = now.detach, n = pieces.length, w = whole3, c = w.m.position; w.m.visible = u < 1; const run = clampv((u - .12) / .88, 0, 1) * (n + 1); w.cut.constant = base * M + w.h * 1.02 * (1 - clampv(run / n, 0, 1)) + (u < .12 ? .05 : 0);
+      if (u < 1) pieces.forEach((q, i) => { const k = ease((run - i) / 1.6); q.m.visible = k > 0; if (!k) return; const y = base * M + w.h * (1 - (i + .5) / n); q.m.position.set(lerp(c.x, q.p.x, k), lerp(y, q.p.y, k) + Math.sin(k * Math.PI) * .25, lerp(c.z, q.p.z, k)); q.m.quaternion.copy(q.q); q.m.scale.setScalar(lerp(.35, 1, Math.min(1, k * 2))); });
+      else pieces.forEach(q => { q.m.visible = true; q.m.scale.setScalar(1); if (!bits.some(b => b.m === q.m)) { q.m.position.copy(q.p); q.m.quaternion.copy(q.q); } });
+    }
+  }
+  function carry(b, f) { // f: { turn 바닥에서 돌린 정도, up 들어 올린 정도, at 판정이 찾은 길 위의 자리 }
+    const e = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), f.at.a).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), pose.roll)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), pose.yaw));
+    const to = new T.Vector3(...b.at).multiplyScalar(M).applyQuaternion(e).add(new T.Vector3(f.at.x * M, f.at.z * M, 0));
+    if (f.up < 1) { // 바닥에 놓인 자세에서 시작한다. 하나만 실을 때는 바닥에서 먼저 돌리고, 돌리는 동안에도 늘 바닥에 닿아 있다
+      const q0 = b.lie.clone(), p0 = b.wait.clone(); if (b.near) { q0.slerp(new T.Quaternion(), f.turn); p0.x = lerp(b.wait.x, b.near.x, plan.turn ? f.turn : f.up); p0.y = base * M + .006 + reach(b.s, q0).y; }
+      to.lerpVectors(p0, to, f.up); e.slerp(q0, 1 - f.up);
+      to.y = Math.max(to.y, base * M + .006 + reach(b.s, e).y);
+    }
     b.m.quaternion.copy(e); b.m.position.copy(to);
   }
   function lid() { // 지금 열린 트렁크 문의 여덟 모서리. 화면 밖으로 잘리지 않게 맞출 때 쓴다
@@ -154,14 +192,17 @@ function View(host) {
     dirty = false; const w = host.clientWidth, h = host.clientHeight; if (!w || !h || !car) return;
     if (ren.domElement.width !== Math.floor(w * ren.getPixelRatio()) || ren.domElement.height !== Math.floor(h * ren.getPixelRatio())) ren.setSize(w, h, false);
     place(); ren.shadowMap.needsUpdate = true;
-    const p = car.plan, tail = far * (1 - clampv((t - .7) / .18, 0, 1) * (bits.length && bits[0].wait ? 1 : 0)), asp = w / h, tan = Math.tan(cam.fov * Math.PI / 360), load = Math.max(0, ...bits.map(b => (opt ? opt.l / 2 * M : 0) - b.m.position.x)), slant = preset === 'iso' || preset === 'rear', whole = preset === 'front' || preset === 'car' || preset === 'side';
+    const H0 = Math.max(80, h - low), out = plan ? clampv(plan.done - t, 0, 1) : 1; // out: 마지막 짐이 들어가면 차가 크게 보이도록 다가간다
+    const p = car.plan, tail = far && plan && !(look.rest && look.rest.length) ? far * out : far, asp = w / H0, shown = [...bits.filter(b => b.m.visible).map(b => [b.m, b.s]), ...(whole3 && whole3.m.visible ? [[whole3.m, whole3.s]] : [])].map(([m, s]) => [m.position, reach(s, m.quaternion)]), near0 = whole3 ? 1 - ease(t - .6) : 0, /* 부품을 떼는 동안은 가구 쪽을 크게 본다 */ tan = Math.tan(cam.fov * Math.PI / 360), load = Math.max(0, ...shown.map(([c, e]) => e.x - c.x)), slant = preset === 'iso' || preset === 'rear', whole = preset === 'front' || preset === 'car' || preset === 'side';
     // 짐이 차 뒤에 있으면 짐 끝까지, 들어가면 차가 크게 보이도록 화면 범위가 짐을 따라간다
-    const x0 = preset === 'back' ? -.4 : -Math.max(.45, load + .05, tail), near = S.L * M + (preset === 'top' ? 1.1 : 1.35), x1 = whole ? p.L - .1 : preset === 'back' ? near : Math.max(near, Math.min(p.L - .1, x0 + 4.7)), y0 = -p.G, y1 = p.H - p.G + .06, c = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0), hz = p.W / 2;
+    const x0 = preset === 'back' ? -.4 : -Math.max(.45, load + .05, tail), near = S.L * M + (preset === 'top' ? 1.1 : 1.35), x1 = lerp(whole ? p.L - .1 : preset === 'back' ? near : Math.max(near, Math.min(p.L - .1, x0 + 4.7)), .9, near0), y0 = -p.G, y1 = p.H - p.G + .06, c = new T.Vector3((x0 + x1) / 2, (y0 + y1) / 2, 0), hz = p.W / 2;
     const dir = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), up = new T.Vector3(0, 1, 0), right = new T.Vector3().crossVectors(up, dir).normalize(), u2 = new T.Vector3().crossVectors(dir, right);
     // 화면에 실제로 보이는 테두리를 재서 가운데로 옮기고, 가로세로 중 먼저 닿는 쪽에 꽉 차게 다가간다
     const pts = [], push = (X, Y, Z) => { for (const z of [-Z, Z]) pts.push(new T.Vector3(X, Y, z)); }, fit = asp < 1.2 && !tail ? 1.02 : .95; for (const X of [x0, x1]) for (const Y of [y0, whole || slant ? p.cowl - p.G : y1]) push(X, Y, hz); if (whole) { push(p.a - .3, y1 - .12, hz * .66); push(p.f - 1.2, y1, hz * .66); push(x0, y1 - .1, hz * .7); } if (side > hz) pts.push(new T.Vector3(x0, y0, side), new T.Vector3(-.2, y0, side)); /* 옆 바닥에 둔 부품 */ if (slant) { push(p.a - .3, y1, hz * .66); push(Math.min(x1, p.f - 1.2), y1, hz * .66); for (const q of lid()) pts.push(q); } if (preset === 'back') push(0, y1 + (p.sedan ? .2 : .35), hz * .7); /* 열린 트렁크 문 */
+    for (const [c, e] of shown) for (const X of [-e.x, e.x]) for (const Y of [-e.y, e.y]) for (const Z of [-e.z, e.z]) pts.push(new T.Vector3(c.x + X, c.y + Y, c.z + Z));
     let dist = 6; for (let i = 0; i < 6; i++) { let l = 9, r = -9, b = 9, u = -9; for (const q of pts) { const v = q.clone().sub(c), z = dist - v.dot(dir), X = v.dot(right) / z / (tan * asp), Y = v.dot(u2) / z / tan; l = Math.min(l, X); r = Math.max(r, X); b = Math.min(b, Y); u = Math.max(u, Y); } c.addScaledVector(right, (l + r) / 2 * dist * tan * asp).addScaledVector(u2, (b + u) / 2 * dist * tan); dist = Math.max(3, dist * Math.max((r - l) / 2, (u - b) / 2) / fit); }
-    dist /= zoom; cam.aspect = asp; cam.position.copy(c).addScaledVector(dir, dist); cam.lookAt(c); cam.updateProjectionMatrix();
+    dist /= zoom; cam.aspect = asp; cam.position.copy(c).addScaledVector(dir, dist); cam.lookAt(c); if (low) cam.setViewOffset(w, H0, 0, 0, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); // 아래쪽 low만큼은 재생 줄이 덮으므로 비워 둔다
+   
     ren.render(scene, cam);
     draw(w, h);
   }
@@ -196,9 +237,11 @@ function View(host) {
     get at() { return t; },
     get look() { return [preset, az, el, zoom]; }, set look(x) { [preset, az, el, zoom] = x; cutaway(); ask(); }, // 보던 각도와 크기
     mark(lines, tags) { for (const q of marks.tags) q.e.remove(); marks = { lines, tags: tags.map(q => { const e = document.createElement('div'); e.className = 'tag'; e.textContent = q.text; host.appendChild(e); return { e, p: q.p, dy: q.dy || 0 }; }) }; ask(); },
+    get plan() { return plan; },
+    low(px) { if (px !== low) { low = px; ask(); } },
     marks(on) { hide = !on; ask(); },
     // 지금 장면을 시각 x로 그려 작은 그림에 담는다. 보던 각도와 시각은 되돌린다
-    snap(canvas, x) { const was = [t, az, el, zoom]; [az, el] = VIEW[preset]; zoom = 1; t = x; render(); const d = ren.domElement, h = Math.min(300, d.height), w = Math.round(h * d.width / d.height), c = canvas.getContext('2d'); canvas.width = w; canvas.height = h; if (w && h) c.drawImage(d, 0, 0, w, h); [t, az, el, zoom] = was; ask(); },
+    snap(canvas, x) { const was = [t, az, el, zoom, low]; [az, el] = VIEW[preset]; zoom = 1; low = 0; t = x; render(); const d = ren.domElement, h = Math.min(300, d.height), w = Math.round(h * d.width / d.height), c = canvas.getContext('2d'); canvas.width = w; canvas.height = h; if (w && h) c.drawImage(d, 0, 0, w, h); [t, az, el, zoom, low] = was; ask(); },
   }));
 }
 })(window);

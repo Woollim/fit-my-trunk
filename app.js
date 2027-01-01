@@ -75,7 +75,7 @@ function say(status, word, gap, how) {
   const t = `${status ? word : ''} ${gap || how || ''}`.trim(); if ($('live').textContent !== t) $('live').textContent = t; // 화면 낭독기가 판정부터 읽는다
 }
 const act = list => { $('do').innerHTML = list.filter(Boolean).slice(0, 2).map(([t, a]) => `<button type="button" data-a="${a}">${t}</button>`).join(''); };
-function blank() { asking = reshoot = null; stop(); for (const id of ['warns', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts']) $(id).innerHTML = ''; $('measure').hidden = $('cuts').hidden = $('more').hidden = true; if (view) view.mark([], []); }
+function blank() { asking = reshoot = null; stop(); for (const id of ['warns', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts']) $(id).innerHTML = ''; $('play').hidden = $('measure').hidden = $('cuts').hidden = $('more').hidden = true; if (view) view.mark([], []); }
 function slot(id, name, sub) { $(id + 'Name').textContent = name; const s = $(id === 'car' ? 'carGen' : 'furnSize'); s.textContent = sub || ''; s.hidden = !sub; }
 function ask() { // 차나 가구를 아직 고르지 않은 화면. 예시를 내 결과처럼 보이지 않는다
   blank(); $('formWrap').hidden = $('seatWrap').hidden = true;
@@ -164,20 +164,24 @@ function draw(reset) {
   if (many || f.stack) $('partPick').innerHTML = (f.stack ? [-1] : []).concat(f.items.map((x, i) => i)).map(i => { const p = i < 0 ? { w: f.box[0], d: f.box[1], h: f.box[2] } : list()[i]; return `<button type="button" data-p="${i}" aria-pressed="${i === st.part}">${i < 0 || !off ? '' : `<i style="background:${COLORS[i % 12]}"></i>`}<span>${esc(partName(i))}${i >= 0 && p.count > 1 ? ' ×' + p.count : ''}<small>${[p.w, p.d, p.h].map(cm).join('×') + 'cm, '}${STATUS[(i < 0 ? f.stack : f.items[i]).status]}</small></span></button>`; }).join('');
 
   // 3D와 이어지는 컷
-  const parts = off ? drawn(pile) : { part: list()[st.part] }, shape = looks(), light = pale(shape.color), place = (o2, mode) => { view.show(v, mode === st.mode ? sp : Fit.space(v, mode, 0), o2, o2.pose, { ...parts, shape, apart: off }); };
+  const parts = off ? drawn(pile) : { part: list()[st.part] }, shape = looks(), light = pale(shape.color), plot = (o2, mode) => { // 이 방향으로 싣는 단계와 그릴 것
+    const x = { ...parts, shape, apart: off }; if (x.pieces) x.pieces = LoadPlan.order(o2, x.pieces); if (!o2.pose) return x;
+    const one = off && st.parts.length === 1, n = one ? list().reduce((n, p) => n + (p.count || 1), 0) : 0, p = st.parts[0]; if (one) x.whole = { part: p, size: [p.w, p.d, p.h] };
+    x.plan = LoadPlan.make(o2, { seat: mode === 'folded', detach: n, flat: off, bits: x.pieces && x.pieces.map(q => q.part), left: !!(x.rest && x.rest.length) }); return x;
+  }, place = (o2, mode) => { view.show(v, mode === st.mode ? sp : Fit.space(v, mode, 0), o2, o2.pose, plot(o2, mode)); };
   $('scene').hidden = false; const cam = !ok && show.id === 'openW' ? 'rear' : 'iso';
-  steps = ok ? loading(o, off) : blocks(v, r, o, up);
+  const plan = plot(o, st.mode).plan; steps = ok ? loading(o, off, plan) : blocks(v, r, o, up);
   if (RANK[now] > 1 && RANK[there] <= 2 && RANK[there] < RANK[now]) { const c2 = { text: `뒷좌석을 ${other === 'up' ? '세우면' : '접으면'} ${STATUS[there]}.`, seat: other, tone: there }; steps = ok ? steps : [...steps, c2]; }
-  $('cuts').className = steps.length === 2 ? 'two' : ''; $('cuts').setAttribute('aria-label', ok ? '싣는 순서' : '안 들어가는 이유와 다른 방법');
+  $('cuts').className = steps.length === 2 ? 'two' : steps.length > 3 ? 'many' : ''; $('cuts').scrollLeft = 0; $('cuts').setAttribute('aria-label', ok ? '싣는 순서' : '안 들어가는 이유와 다른 방법');
   $('cuts').innerHTML = steps.map((c, i) => `<li><button type="button" data-i="${i}"${c.tone ? ` class="to-${c.tone}"` : ''}><span class="pic"><canvas width="1" height="1" aria-hidden="true"></canvas></span><span class="t">${ok ? `<span class="n">${i + 1}</span>` : ''}${c.text}</span></button></li>`).join(''); $('cuts').hidden = false;
-  step = ok ? steps.length - 1 : Math.max(0, steps.findIndex(c => c.o === o)); press();
+  step = ok ? plan.done - 1 : Math.max(0, steps.findIndex(c => c.o === o)); press(); $('play').hidden = !ok || !view; if (view) view.low(ok ? 56 : 0); if (ok) tellStep();
   if (view) {
-    paintUI(light); view.camera(cam); press2(cam); place(o, st.mode); view.mark(...(vague ? [[], []] : measured(show, v, sp, o))); view.marks(true); view.time(ok ? END : 0);
+    paintUI(light); view.camera(cam); press2(cam); place(o, st.mode); view.mark(...(vague ? [[], []] : measured(show, v, sp, o))); view.marks(true); view.time(ok ? plan.done : 0);
     const mine = steps; setTimeout(() => { // 답을 먼저 보여 준 뒤 같은 장면을 작은 그림으로 뽑는다
       if (mine !== steps || playing) { if (mine === steps) later = shoot; return; } shoot(); }, 30);
     const shoot = () => { const c = [...$('cuts').querySelectorAll('canvas')]; if (mine !== steps) return; view.marks(false);
-      steps.forEach((x, i) => { if (ok) return view.snap(c[i], x.t); if (x.seat) { const k = forms[st.form][x.seat], q = (pile ? k.stack || k.items[0] : k.items[Math.max(0, st.part)]).options[0]; view.camera('iso'); place(q, x.seat); view.snap(c[i], q.pose ? END : 0); } else { view.camera(x.cam); place(x.o, st.mode); view.snap(c[i], 0); } });
-      if (!ok) { view.camera(cam); place(o, st.mode); } view.marks(ok ? step === steps.length - 1 : true); };
+      steps.forEach((x, i) => { if (ok) return view.snap(c[i], i + x.pic); if (x.seat) { const k = forms[st.form][x.seat], q = (pile ? k.stack || k.items[0] : k.items[Math.max(0, st.part)]).options[0]; view.camera('iso'); place(q, x.seat); view.snap(c[i], view.plan ? view.plan.done : 0); } else { view.camera(x.cam); place(x.o, st.mode); view.snap(c[i], 0); } });
+      if (!ok) { view.camera(cam); place(o, st.mode); } view.marks(ok ? view.at >= plan.done : true); };
     reshoot = () => { if (playing) { later = reshoot; return; } const was = view.look; view.camera(cam); shoot(); view.look = was; };
   }
 
@@ -196,14 +200,22 @@ function draw(reset) {
     + (off && packed() ? ' 부품마다의 치수는 공개되지 않아 새 제품 포장 묶음으로 그렸어요. 부품을 재서 넣으면 하나하나 그려요.' : forms.apart ? '' : ` 분해한 모습은 아직 그릴 수 없어요. ${!ap ? '분해할 수 있는지와 부품 치수를 몰라요.' : ap.parts.length ? '치수를 다 넣지 않은 부품이 있어요.' : '분해할 수 있지만 부품 치수를 몰라요.'}`);
   $('more').hidden = false;
 }
-const END = .88; // 다 밀어 넣고 문은 아직 열린 순간
 const tilt = o => { const p = o.pose.path; return [p.reduce((m, q) => Math.abs(q.a) > Math.abs(m) ? q.a : m, 0) * 57.3, p[p.length - 1].a * 57.3]; }; // 가장 많이 기울인 각도와 마지막 각도
 const pale = c => { const n = parseInt(String(c || '').slice(1), 16); return n >= 0 && [n >> 16, n >> 8 & 255, n & 255].every(x => x > 205); }; // 흰 차에 묻히는 밝은 가구인지
-function loading(o, off) { // 싣는 순서 세 컷
-  const [maxTilt, end] = tilt(o), seat = st.mode === 'folded' ? '뒷좌석을 접고 짐을 비워요.' : '짐을 비우고 선반을 빼요.';
-  return [{ t: 0, text: off ? `${st.apart.tools ? `공구(${esc(st.apart.tools)})로 ` : ''}부품을 떼고, ${seat}` : seat },
-    { t: END * (st.part < 0 ? .5 : .42), text: `${lay(o)} 입구에 맞춰요.${o.pose.roll ? ` 한쪽을 약 ${Math.round(o.pose.roll * 57.3)}도 들어요.` : o.pose.yaw ? ` 약 ${Math.round(o.pose.yaw * 57.3)}도 틀어 대각선으로 둬요.` : ''}` },
-    { t: END, text: Math.abs(maxTilt) > 2 ? `앞쪽을 ${Math.abs(maxTilt) < 12 ? '살짝' : Math.round(Math.abs(maxTilt)) + '도까지'} ${maxTilt > 0 ? '들며' : '낮추며'} 끝까지 밀${Math.abs(end) > 2 ? '고 고정해요' : '어요'}.` : '수평으로 끝까지 밀고 문을 천천히 닫아요.' }];
+function loading(o, off, plan) { // 싣는 단계마다 한 문장. 단계와 움직임은 loadplan.js가 판정이 찾은 길에서 나눈다
+  const deg = x => Math.round(Math.abs(x) * 57.3), tools = st.apart && st.apart.tools ? `공구(${esc(st.apart.tools)})로 ` : '', whole = plan.steps[0].id === 'detach', most = plan.top || 0, tip = Math.abs(most) > .035, lean = `앞쪽을 ${deg(most) < 12 ? '살짝' : deg(most) + '도까지'} ${most > 0 ? '들며' : '낮추며'}`, fixed = Math.abs(plan.last || 0) > .035;
+  const say = {
+    detach: () => `${tools}부품을 떼요.`,
+    open: () => `${off && !whole ? tools + '부품을 떼고, ' : ''}트렁크를 열고 ${st.mode === 'folded' ? '뒷좌석을 접어요' : '짐과 선반을 빼요'}.`,
+    turn: () => plan.turn === 'yaw' ? `${cm(o.l)}cm 쪽이 앞뒤로 가게 돌려요.` : { '옆으로 눕혀': '옆으로 눕혀요.', '뒤로 눕혀': '뒤로 눕혀요.', '길게 세워': '길게 세워요.', '옆으로 세워': '옆으로 세워요.' }[lay(o)] || '방향을 돌려요.',
+    rest: () => o.pose.roll ? `한쪽을 약 ${deg(o.pose.roll)}도 들어 입구에 걸쳐요.` : o.pose.yaw ? `약 ${deg(o.pose.yaw)}도 틀어 입구에 걸쳐요.` : '들어서 앞쪽 끝을 입구에 걸쳐요.',
+    tilt: () => `${lean} 밀어요.`,
+    level: () => fixed ? '기울기를 줄이며 끝까지 밀고 고정해요.' : '다시 수평으로 맞추며 끝까지 밀어요.',
+    push: () => `${tip ? lean : '수평으로'} 끝까지 밀${fixed ? '고 고정해' : '어'}요.`,
+    load: s => { const name = plain(partName(s.part)), n = s.to - s.from; return s.part < 0 ? `부품 ${s.to}개를 하나씩 실어요.` : `${esc(name)}${n > 1 ? ` ${n}개를` : eul(name)} 실어요.`; },
+    shut: () => '트렁크 문을 천천히 닫아요.',
+  };
+  return plan.steps.map(s => ({ ...s, text: say[s.id](s) }));
 }
 function blocks(v, r, o, up) { // 안 될 때는 눕힌 경우와 세운 경우를 견준다
   const pick = [r.options[0]], alt = r.options.find(x => x.axes[2] !== pick[0].axes[2]); if (alt) pick.push(alt); if (!pick.includes(o)) pick[0] = o;
@@ -235,20 +247,39 @@ function heaps(L) { // 바닥에 둘 부품을 무더기로 나눈다. 세워서
   end(); return out;
 }
 
-// ---- 싣는 과정. 컷을 누르면 그 순간까지 움직인다
-let later = null;
+// ---- 싣는 과정. 컷을 누르면 그 단계만, 재생을 누르면 처음부터 끝까지 움직인다
+let later = null, film = null; // film: 보고 있는 단계 { i, u 그 단계의 정도, chain 다음 단계로 이어 가는지, hold 단계 사이에 쉬는 시간(초) }
 const press = () => [...$('cuts').querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-pressed', i === step && !steps[i].seat));
-function stop() { cancelAnimationFrame(playing); playing = 0; }
-function go(i, from, done) {
-  stop(); step = i; press(); const to = steps[i].t, a = from === undefined ? view ? view.at : to : from, last = i === steps.length - 1, land = () => { if (!view) return; view.time(to); view.marks(last); };
-  if (!view) return; view.marks(false); if (calm || a === to) { land(); if (done) done(); return; }
-  const n = st.part < 0 ? list().reduce((n, p) => n + (p.count || 1), 0) : 1, span = Math.abs(to - a) / END * Math.min(14000, 1300 + 1300 * n); let t0 = 0; // 부품이 많으면 천천히
-  const tick = t => { t0 = t0 || t; const k = Math.min(1, (t - t0) / span); if (k >= 1) { playing = 0; land(); if (done) done(); if (!playing && later) { const f = later; later = null; f(); } return; } view.time(a + (to - a) * (n > 1 ? k : k * k * (3 - 2 * k))); playing = requestAnimationFrame(tick); }; playing = requestAnimationFrame(tick);
+const PLAY = '<path d="M6 3.5v13l11-6.5z"/>', PAUSE = '<path d="M5 3.5h3.6v13H5zM11.4 3.5H15v13h-3.6z"/>';
+function tellStep() { // 그림 아래 재생 줄. 움직이는 동안 무엇을 하는지 적는다
+  const on = !!film, c = steps[step], n = on && c.id === 'load' && c.to - c.from > 1 ? ` ${Math.min(c.to - c.from, Math.floor(film.u * (c.to - c.from)) + 1)}/${c.to - c.from}` : '', text = on ? `<b>${step + 1}</b> ${c.text}${n}` : '싣는 순서 보기', key = `${playing ? 1 : 0}${text}`;
+  if ($('play').dataset.k !== key) { $('play').dataset.k = key; $('playBtn').innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true">${playing ? PAUSE : PLAY}</svg><span>${text}</span>`; $('playBtn').setAttribute('aria-label', `${playing ? '멈추기' : on ? step === steps.length - 1 && film.u === 1 ? '처음부터 보기' : '이어서 보기' : '싣는 순서 보기'}${on ? `. ${step + 1}단계, ${$('playBtn').textContent.replace(/^\d+ /, '')}` : ''}`); $('prev').disabled = on && !step; $('next').disabled = on && step === steps.length - 1; }
+  if ($('bar').children.length !== steps.length) $('bar').innerHTML = steps.map(() => '<i></i>').join(''); [...$('bar').children].forEach((e, i) => e.style.setProperty('--u', !on ? 0 : i < film.i ? 1 : i > film.i ? 0 : film.u));
 }
-function intro() { // 처음 한 번만 세 단계를 차례로 보여 준다
-  if (introduced || !view || !steps.length || steps[0].t !== 0) return; introduced = true; if (calm) return;
-  go(1, 0, () => go(2));
+function stop() { cancelAnimationFrame(playing); clearTimeout(nap); playing = 0; film = null; }
+let nap = 0;
+function halt() { cancelAnimationFrame(playing); clearTimeout(nap); playing = 0; if (view) view.marks(view.at >= view.plan.done); tellStep(); if (later) { const f = later; later = null; f(); } } // 멈춘 자리에 그대로 둔다
+function go(i, chain, u = 0) {
+  if (!view || !view.plan) return; stop(); film = { i, u, chain, hold: 0 }; let t0 = 0;
+  const enter = k => { step = k; press(); view.marks(false); const c = $('cuts'), li = c.children[k]; if (li && c.scrollWidth > c.clientWidth) c.scrollTo({ left: li.offsetLeft - (c.clientWidth - li.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); };
+  enter(i);
+  if (calm) { // 움직임 줄이기: 단계의 끝 모습만 차례로 보여 준다
+    const show = () => { film.u = 1; view.time(film.i + 1); if (chain && film.i < steps.length - 1) { playing = 1; nap = setTimeout(() => { film.i++; enter(film.i); show(); }, 1800); tellStep(); } else halt(); }; show(); return;
+  }
+  const tick = t => {
+    const dt = t0 ? Math.min(.1, (t - t0) / 1000) : 0; t0 = t; playing = requestAnimationFrame(tick);
+    if (film.hold > 0) { film.hold -= dt; if (film.hold <= 0) { film.i++; film.u = 0; enter(film.i); } tellStep(); return; }
+    film.u = Math.min(1, film.u + dt / steps[film.i].sec); view.time(film.i + film.u);
+    if (film.u === 1) { if (film.chain && film.i < steps.length - 1) film.hold = .4; else return halt(); } tellStep();
+  };
+  playing = requestAnimationFrame(tick); view.time(i + u); tellStep();
 }
+function intro() { // 처음 한 번만 모든 단계를 차례로 보여 준다
+  if (introduced || !view || !view.plan || !steps.length || !steps[0].sec) return; introduced = true; if (!calm) go(0, true);
+}
+$('playBtn').onclick = () => { if (playing) return halt(); const more = film && !(film.i === steps.length - 1 && film.u === 1); if (!more) return go(0, true); if (film.u < 1) go(film.i, true, film.u); else go(film.i + 1, true); };
+$('prev').onclick = () => go(film ? Math.max(0, film.i - (film.u > .3 && playing ? 0 : 1)) : steps.length - 1);
+$('next').onclick = () => go(film ? Math.min(steps.length - 1, film.i + 1) : 0);
 
 // ---- 입력
 const packed = () => st.apart.parts.some(p => /포장 크기/.test(p.name));

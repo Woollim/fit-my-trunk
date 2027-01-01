@@ -28,7 +28,7 @@ const filled = p => p.w > 0 && p.d > 0 && p.h > 0;
 function compute() {
   if (!chosen()) { forms = null; ask(); return; }
   const v = vehicle(), modes = ['up', 'folded'];
-  if (!st.parts.every(filled) || (st.form === 'apart' && !list().every(filled))) { forms = null; blank(); $('formWrap').hidden = $('seatWrap').hidden = true; say('', '', '치수를 넣어 주세요.', '가로, 세로, 높이가 모두 있어야 계산할 수 있어요.'); act([['치수 넣기', 'dims']]); return; }
+  if (!st.parts.every(filled) || (st.form === 'apart' && !list().every(filled))) { forms = null; blank(); $('formWrap').hidden = $('seatWrap').hidden = true; say('', '', '치수를 넣어 주세요.', '가로, 세로, 높이가 모두 있어야 계산할 수 있어요.'); act([['치수 넣기', 'dims']]); bare(); return; }
   const opt = { upright: st.upright, soft: st.soft }, each = f => Object.fromEntries(modes.map(m => [m, f(m)]));
   forms = { whole: each(m => { const items = st.parts.map(p => Fit.judge(v, [p.w, p.d, p.h], m, opt)); return { items, status: items.map(r => r.status).reduce((a, b) => RANK[b] > RANK[a] ? b : a) }; }) };
   const a = st.apart && st.apart.parts; if (a && a.length && a.every(filled)) forms.apart = each(m => Fit.judgeParts(v, a, m, { upright: st.upright, estimated: st.apart.source === 'estimated' }));
@@ -81,16 +81,20 @@ function ask() { // 차나 가구를 아직 고르지 않은 화면. 예시를 �
   blank(); $('formWrap').hidden = $('seatWrap').hidden = true;
   say('', '', '', st.car ? '이제 실을 가구를 골라 주세요.' : st.parts.length ? '이제 내 차를 골라 주세요.' : '차와 가구를 고르면 트렁크에 실리는지, 어떻게 넣는지 알려 줘요.');
   act(st.car || st.parts.length ? [] : [last ? ['지난번 결과 다시 보기', 'last'] : ['쏘렌토와 말름 서랍장으로 해 보기', 'sample']]);
-  $('scene').hidden = !st.car; if (view && st.car) { paintUI(); press2('iso'); const v = vehicle(); view.camera('iso'); view.show(v, Fit.space(v, 'folded', 0), null, null); view.time(0); }
+  bare();
+}
+function bare() { // 가구 없이 고른 차만 보여 준다. 차도 고르지 않았으면 그림을 두지 않는다
+  $('scene').hidden = !st.car; if (!view || !st.car) return;
+  paintUI(); press2('iso'); const v = vehicle(); view.camera('iso'); view.show(v, Fit.space(v, 'folded', 0), null, null); view.time(0);
 }
 // 보는 각도와 차 색. 색은 지금 차에 나온 것만 보여 준다
 const press2 = c => { for (const x of $('cams').children) x.setAttribute('aria-pressed', x.dataset.c === c); };
 let paleNow = false, paintsOf = '', reshoot = null; // reshoot: 색이 바뀌면 순서 그림도 새로 뽑는다. 보던 각도는 그대로 둔다
 function paintUI(light) {
   paleNow = !!light; const now = CarColors.now(st.car, paleNow), box = $('carColors');
-  if (paintsOf !== st.car) { paintsOf = st.car; box.innerHTML = CarColors.list(st.car).map(c => `<button type="button" data-c="${esc(c.id)}" title="${esc(c.name)}" aria-label="${esc(c.name)}" style="--c:${esc(c.hex)}"></button>`).join(''); $('paintNote').textContent = CarColors.known(st.car) ? '' : '이 차에 실제로 나온 색은 아직 확인하지 못했어요.'; }
+  if (paintsOf !== st.car) { paintsOf = st.car; box.innerHTML = CarColors.list(st.car).map(c => `<button type="button" data-c="${esc(c.id)}" title="${esc(c.name)}" aria-label="${esc(c.name)}" style="--c:${esc(c.hex)}"></button>`).join(''); $('paintNote').textContent = CarColors.known(st.car) ? '' : '실제 출시 색은 아직 확인하지 못했어요.'; }
   for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.c === now.id);
-  $('paintName').textContent = now.name; $('paintBtn').style.setProperty('--c', now.hex); if (view) view.paint(now);
+  $('paintName').textContent = $('paintFull').textContent = now.name; $('paintBtn').setAttribute('aria-label', `차 색, ${now.name}`); $('paintBtn').style.setProperty('--c', now.hex); if (view) view.paint(now);
 }
 // 가장 빠듯한 곳을 3D에 긋는다. 남으면 남는 틈을, 모자라면 차와 가구의 길이를 나란히 보여 준다
 function measured(m, v, sp, o) {
@@ -464,8 +468,12 @@ $('carExport').onclick = () => { const c = rec(), { origin, ...x } = c; exportJs
 const solid = a => a && [a, ...a.parts].every(x => ['official', 'measured'].includes(x.source)); // 추정이나 직접 넣은 분해 정보는 내보내지 않는다
 $('furnExport').onclick = () => { const f = st.furn || {}; exportJson({ id: f.id || 'item-' + Date.now().toString(36), name: f.name || '가구', ...Object.fromEntries(['brand', 'model', 'aliases', 'url'].filter(k => f[k] && f[k].length).map(k => [k, f[k]])), source: f.edited ? 'user' : f.source || 'user', keepUpright: st.upright, ...(solid(st.apart) ? { detachable: true, apart: st.apart } : { detachable: false }), parts: st.parts, ...(f.shape && { shape: f.shape }) }, '가구'); };
 $('cams').innerHTML = [['iso', '비스듬히'], ['rear', '뒤쪽'], ['car', '차 전체'], ['side', '옆'], ['top', '위']].map(([k, n]) => `<button type="button" data-c="${k}" aria-pressed="${k === 'iso'}">${n}</button>`).join('');
-$('paintBtn').onclick = () => { const on = $('paints').hidden; $('paints').hidden = !on; $('paintBtn').setAttribute('aria-expanded', on); if (on) $('tools').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
-$('carColors').onclick = e => { const b = e.target.closest('[data-c]'); if (b && CarColors.pick(st.car, b.dataset.c)) { paintUI(paleNow); if (reshoot) reshoot(); } };
+const paints = on => { $('paints').hidden = !on; $('paintBtn').setAttribute('aria-expanded', on); if (on) $('paints').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
+$('paintBtn').onclick = () => paints($('paints').hidden);
+$('tools').onkeydown = e => { if (e.key === 'Escape' && !$('paints').hidden) { paints(false); $('paintBtn').focus(); } };
+document.addEventListener('pointerdown', e => { if (!$('paints').hidden && matchMedia('(min-width:1080px)').matches && !e.target.closest('#paints,#paintBtn,#view,#cams,#zoom')) paints(false); }); // 컴퓨터에서는 순서 그림 위에 떠 있으므로 바깥을 누르면 닫는다
+$('carColors').onclick = e => { const b = e.target.closest('[data-c]'); if (b && CarColors.pick(st.car, b.dataset.c)) { paintUI(paleNow); clearTimeout(shotTimer); shotTimer = setTimeout(() => { if (reshoot) reshoot(); }, 80); } }; // 차 색을 먼저 바꾸고 작은 그림은 뒤이어 바꾼다
+let shotTimer = 0;
 $('zoom').onclick = e => { const b = e.target.closest('[data-z]'); if (b && view) view.zoom(+b.dataset.z); };
 $('cams').onclick = e => { const b = e.target.closest('button'); if (!b || !view) return; press2(b.dataset.c); view.camera(b.dataset.c); };
 
@@ -491,7 +499,7 @@ async function start(old) {
   const legacy = f => f && f.detachable && !f.apart ? { ...f, detachable: false } : f; // 분해 정보가 생기기 전에 저장한 가구
   furniture.push(...store.get('furniture', []).map(legacy).filter(f => !CarModel.checkFurniture(f).length && !furniture.some(x => x.id === f.id)));
   const good = p => p && p.v === 2 && !p.demo && Array.isArray(p.parts) && (p.parts.length || p.car) ? p : null, prev = good(store.get('state2', null));
-  if (good(old)) resume(old); else if (prev && prev.parts.length && cars.some(c => c.id === prev.car)) last = prev; // 열 때는 늘 아무것도 고르지 않은 화면이다
+  if (good(old)) resume(old); else if (prev && prev.parts.length && prev.parts.every(filled) && cars.some(c => c.id === prev.car)) last = prev; // 열 때는 늘 아무것도 고르지 않은 화면이다
   fillForm(); carUI(); run(true); openDb().catch(() => {});
 }
 const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => st);

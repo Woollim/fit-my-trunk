@@ -72,7 +72,7 @@ body:has(#pending.wait:not([hidden])) :is(.verdict,#tell,.do,.scene){opacity:.5}
 #tools{display:flex;flex-wrap:wrap;gap:8px;padding:4px var(--pad) 16px}#tools button{border:0}
 #cams{flex:1 0 100%;display:flex;background:#fff;border-radius:8px}#cams button{flex:1 1 auto;padding:6px 4px;background:none;white-space:nowrap}#cams button[aria-pressed=true]{background:var(--ink)}
 #paintBtn{flex:1 1 0;display:flex;align-items:center;gap:10px;text-align:start;font-weight:500;line-height:1.25;padding:6px 12px}#paintBtn span{flex:1}#paintBtn .ar{width:12px;height:17px;stroke-width:2.2;transition:transform .2s}#paintBtn[aria-expanded=true] .ar{transform:rotate(180deg)}
-#paintBtn i,#carColors button::before{content:'';flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--soft)}#paintBtn i{width:22px;height:22px}
+#paintBtn em{font-style:normal}#paintFull{display:none}#paintBtn i,#carColors button::before{content:'';flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--soft)}#paintBtn i{width:22px;height:22px}
 #zoom{display:flex;gap:2px}#zoom button{width:44px;padding:0;display:grid;place-items:center}#zoom button:first-child{border-radius:8px 0 0 8px}#zoom button:last-child{border-radius:0 8px 8px 0}#zoom svg{width:18px;height:18px;stroke-width:2.6}
 #paints{flex:1 0 100%;background:#fff;color:var(--ink);border-radius:8px;padding:6px 8px}#paints :focus-visible,#cams :focus-visible{outline-color:var(--ink);outline-offset:-3px}#paintNote{font-size:16px;padding:2px 6px 6px}#paintNote:empty{display:none}
 #carColors{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}#carColors button{min-height:46px;padding:0;background:none;display:grid;place-items:center}#carColors button[aria-pressed=true]::before{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
@@ -128,9 +128,9 @@ textarea:not(#q){min-height:110px;font:500 15px/1.5 ui-monospace,monospace}
   .bar{min-height:56px;padding-block:8px 4px}#brand{font-size:20px}
   .top{min-height:max(560px,calc(100svh - var(--cut) - 4px));padding-bottom:28px}body:has(#cuts[hidden]) .top{min-height:max(560px,calc(100svh - 96px))}
   .slot{padding:6px 18px 9px 20px;border-radius:12px;gap:16px;box-shadow:0 4px 0 var(--ink)}.slot.flip{min-height:calc(var(--t-name)*1.25 + 38px)}.slot.empty{min-height:calc(var(--t-name)*1.25 + 30px)}.slot .ar{width:15px;height:21px}
-  .say{gap:12px .35em}.verdict{margin-top:.1em}.gap{margin-top:12px}.how,#warns,.gap{max-width:min(23em,46vw)}.gap{max-width:48vw}.how,#warns p{margin-top:10px}.do,#partPick{margin-top:16px;max-width:44vw}.do button{min-height:50px;padding:8px 20px}
+  .say{gap:12px .35em}.verdict{margin-top:.1em}.gap{margin-top:12px}.how,#warns,.gap{max-width:min(23em,46vw)}.gap{max-width:48vw}.how,#warns p{margin-top:10px}.do,#partPick{margin-top:16px;max-width:42vw}.do button{min-height:50px;padding:8px 20px}
   .scene{position:absolute;inset:auto 0 0 auto;width:57vw;height:min(80%,50vw);display:flex;flex-direction:column}#view{flex:1;height:auto}
-  #tools{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,max-content) max-content;padding-block:4px 20px}#cams{justify-self:end}#cams button{min-width:max-content}#cams button{padding-inline:clamp(8px,1.1vw,16px)}#paintBtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#paints{grid-column:1/-1;justify-self:end}#carColors{display:flex;flex-wrap:wrap}#carColors button{width:46px}
+  #tools{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,max-content) max-content;padding-block:4px 20px}#cams{justify-self:end}#cams button{min-width:max-content}#cams button{padding-inline:clamp(8px,1.1vw,16px)}#paintBtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tools{position:relative}#paints{position:absolute;inset:calc(100% - 12px) var(--pad) auto auto;width:max-content;max-width:calc(100% - var(--pad)*2);border:2px solid var(--ink);padding:10px}#paintFull{display:block;padding:0 6px 4px}.top{overflow:visible}#carColors{display:flex;flex-wrap:wrap}#carColors button{width:46px}
   .tag{font-size:18px;padding:4px 11px}#view line{stroke-width:5}#view line.halo{stroke-width:9}
   #cuts{height:calc(var(--cut) + 4px)}#cuts button{flex-direction:row;align-items:center;gap:20px;padding:0 48px 0 60px}#cuts li:first-child button{padding-inline-start:var(--pad)}#cuts li:last-child button{padding-inline-end:var(--pad)}
   #cuts .pic{order:2;flex:1 1 54%}#cuts .t{flex:1 1 46%;font-size:19px}#cuts .n{font-size:30px}#cuts :is(canvas,.pic){height:136px}#cuts canvas,#cuts.two canvas{height:136px;object-position:50% 50%;margin:0}
@@ -139,4 +139,5 @@ textarea:not(#q){min-height:110px;font:500 15px/1.5 ui-monospace,monospace}
   dialog{position:fixed;margin:0;left:var(--x);top:var(--y);width:min(520px,calc(100vw - var(--x) - 24px));height:auto;max-height:calc(100dvh - var(--y) - 20px);border-radius:12px;border:2px solid var(--ink)}dialog::backdrop{background:transparent}dialog[open]{animation:none}
   #form{padding:16px 24px 28px}
 }
+@media(min-width:1080px) and (max-width:1439px){#paintBtn em{display:none}}
 @media(prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}

@@ -2,7 +2,7 @@
 // 키는 이 서버에만 있다. 누구나 부를 수 있으므로 정해진 일만 하고, 무료 한도를 넘으면 멈춘다. 설정은 docs/free-ai.md
 import '../shape.js';
 const { Shape } = globalThis;
-const TEXT = 'glm-4.7-flash', LOOK = 'glm-4.6v-flash', GEM = 'gemini-3.5-flash-lite', SEARCH = 'https://api.tavily.com', GLM = 'https://api.z.ai/api/paas/v4/chat/completions', GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${GEM}:generateContent`; // 모두 무료 모델이다. 이름이 비슷한 FlashX와 GLM-5.3-Flash는 유료다
+const TEXT = 'glm-4.7-flash', LOOK = 'glm-4.6v-flash', GEM = 'gemini-3.5-flash-lite', SEARCH = 'https://api.tavily.com', GLM = 'https://api.z.ai/api/paas/v4/chat/completions', GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${GEM}:generateContent`; // 모두 무료 모델이다. 단, Gemini는 결제를 연결한 Google 프로젝트의 키를 넣으면 요금이 나온다. 이름이 비슷한 FlashX와 GLM-5.3-Flash는 유료다
 const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', many: '잠시 뒤에 다시 찾아 주세요. 한 사람이 10분에 5번까지 찾을 수 있어요.', out: '무료 AI를 쓸 수 있는 양을 잠시 다 썼어요. 조금 뒤나 내일 다시 찾아 주세요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
 const reply = (status, body, cache) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', Vary: 'x-vercel-ip-country, sec-fetch-site', 'Cache-Control': cache ? 'public, max-age=0, s-maxage=86400' : 'no-store' } });
 const stop = (status, why) => Object.assign(new Error(why), { status, why });
@@ -164,13 +164,13 @@ function request(model, parts, env, max) {
 const answer = (model, r) => model === GEM ? ((((r.candidates || [])[0] || {}).content || {}).parts || []).filter(p => !p.thought).map(p => p.text || '').join('') : String((((r.choices || [])[0] || {}).message || {}).content || '');
 // 무료 모델은 한꺼번에 받는 요청이 적고 붐빌 때가 있어, 막히거나 늦으면 다음 모델로 바꾼다
 async function ask(parts, env, get, until, models, { max = 6000, ms = 50000 } = {}) {
-  let r, model;
+  let r, model, late = 0;
   for (let i = 0; !r; i++) {
     if (i && models.indexOf(models[i]) < i) await new Promise(ok => setTimeout(ok, memo.pause));
     const left = until - Date.now(); if (left < 5000 || !models[i]) throw stop(504, 'slow'); model = models[i];
     const [url, key, body] = request(model, parts, env, max);
     try { r = await call(url, key, body, Math.min(ms, left), get); }
-    catch (e) { const next = e.why === 'out' || ((e.down || e.name === 'TimeoutError') && i === 0) || (e.why === 'fail' && models[i + 1] && (model === GEM) !== (models[i + 1] === GEM)); if (!next || i + 1 >= models.length) throw e; } // 늦거나 고장 나면 한 번만, 키나 요청이 틀렸으면 다른 회사로만 바꾼다
+    catch (e) { const next = e.why === 'out' || ((e.down || e.name === 'TimeoutError') && !late++) || (e.why === 'fail' && models[i + 1] && (model === GEM) !== (models[i + 1] === GEM)); if (!next || i + 1 >= models.length) throw e; } // 늦거나 고장 나면 한 번만, 키나 요청이 틀렸으면 다른 회사로만 바꾼다
   }
   const text = answer(model, r);
   try { const o = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); if (o && typeof o === 'object') return { ...o, ai: model }; } catch (e) {}

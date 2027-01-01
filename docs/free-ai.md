@@ -4,7 +4,7 @@
 
 1. `free.js`가 가구 이름이나 제품 주소를 `/api/find`로 보낸다.
 2. `api/find.mjs`가 [Tavily](https://docs.tavily.com/documentation/api-credits)로 웹을 찾고, [Z.ai의 무료 GLM](https://docs.z.ai/guides/overview/pricing)(`glm-4.7-flash`)에 찾은 글을 줘 모델, 치수, 분해 부품을 고르게 한다. Gemini 키도 넣으면 GLM이 막히거나 늦을 때 [Gemini](https://aistudio.google.com/docs/pricing) 무료 모델(`gemini-3.5-flash-lite`)로 넘어간다.
-3. 찾은 페이지의 제품 사진 주소를 사진을 볼 수 있는 `glm-4.6v-flash`에 줘 3D로 그릴 생김새를 적게 한다. 사진을 못 읽으면 화면이 이름으로 짐작한다.
+3. 찾은 페이지의 제품 사진 주소를 사진을 볼 수 있는 `glm-4.6v-flash`나 Gemini에 줘 3D로 그릴 생김새를 적게 한다. 사진을 못 읽으면 화면이 이름으로 짐작한다.
 4. 치수와 모델명은 그 페이지에 실제로 적힌 것만 쓴다. 단위를 맞춰 보고, 세 변이 가까이 적혀 있어야 하며, 포장 크기는 뺀다. 분해 정보는 페이지에 적혀 있지 않으면 추정으로 표시한다. 못 찾으면 쓰던 AI에 물어보는 칸을 보여 준다.
 
 "분해 부품 찾기"를 누르면 조립 설명서를 한 번 더 찾는다.
@@ -27,7 +27,7 @@
 2027-01-02에 확인한 값이다.
 
 - Tavily 무료는 한 달 1,000번이고 한 번 조사할 때 1번을 쓴다. 하루 33번 정도이고, 먼저 바닥나는 쪽이다.
-- 무료 GLM의 한도는 공개돼 있지 않고 로그인한 뒤 Z.ai 콘솔에서만 보인다. 한꺼번에 받는 요청이 적고 붐비면 거절할 때가 있다([오류 1302와 1305](https://docs.z.ai/api-reference/api-code)). 그래서 막히면 다른 무료 모델로, 그다음에는 잠깐 쉬고 한 번 더 부른다.
+- 무료 GLM의 한도는 공개돼 있지 않고 로그인한 뒤 Z.ai 콘솔에서만 보인다. 한꺼번에 받는 요청이 적고 붐비면 거절할 때가 있다([오류 1302와 1305](https://docs.z.ai/api-reference/api-code)). 그래서 막히면 다른 무료 모델로 넘어간다. AI 키가 하나뿐이면 잠깐 쉬고 한 번 더 부른다.
 - Gemini 무료는 하루 500번 안팎이다. Google이 수치를 공개하지 않아 [다른 사람이 자기 계정에서 읽은 값](https://www.aifreeapi.com/en/posts/google-gemini-api-free-tier)이다.
 - 코드는 무료 GLM 모델 두 개만 부른다. 이름이 비슷한 `GLM-4.7-FlashX`, `GLM-4.6V-FlashX`, `GLM-5.3-Flash`는 유료다.
 - 한 달치를 날짜에 맞춰 나눠 쓰므로, 누가 하루에 몰아 써도 다음 날 다시 쓸 수 있다.

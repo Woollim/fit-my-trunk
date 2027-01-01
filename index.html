@@ -37,9 +37,14 @@
     </form>
     <div id="partPick" role="group" aria-label="보고 있는 부품"></div>
   </div>
-  <div class="scene">
+  <div class="scene" id="scene" hidden>
     <div id="view" tabindex="0" role="img" aria-label="트렁크를 연 차와 가구를 보여 주는 3D 그림. 끌거나 화살표 키로 돌려 볼 수 있어요."></div>
-    <details id="look"><summary>차 색과 보는 방향</summary><div><p>차 색</p><div id="carColors"></div><p>보는 방향</p><div id="cams" class="chips" role="group" aria-label="보는 방향"></div><div id="zoom" class="chips"><button type="button" data-z="1.25">크게</button><button type="button" data-z="0.8">작게</button></div></div></details>
+    <div id="tools">
+      <div id="cams" role="group" aria-label="보는 각도"></div>
+      <button type="button" id="paintBtn" aria-expanded="false" aria-controls="paints"><i></i><span>차 색 <b id="paintName"></b></span><svg class="ar" viewBox="0 0 10 14" aria-hidden="true"><path d="M1 5l4 4 4-4"/></svg></button>
+      <div id="zoom" role="group" aria-label="그림 크기"><button type="button" data-z="0.8" aria-label="작게 보기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button><button type="button" data-z="1.25" aria-label="크게 보기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button></div>
+      <div id="paints" hidden><div id="carColors" role="group" aria-label="차 색"></div><p id="paintNote"></p></div>
+    </div>
   </div>
 </section>
 <ol id="cuts" hidden></ol>

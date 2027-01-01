@@ -482,7 +482,7 @@ g.CarShapes = {
       { seam: [[2.545, .831, .916], [2.75, .83, .914], [2.785, .799, .921], [2.582, .797, .923], [2.545, .831, .916]], from: 'side', r: .008, w: .003 },
     ],
   },
-  // 사진: Wikimedia Commons "0 Hyundai Tucson (NX4)", "0 Hyundai Tucson (NX4)" 1, 2(Benespit)와 "Hyundai Tucson NX4 1.6 GLS HEV Pine Green Matte - rear"(Ethan Llamas). 모두 CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  // 사진: Wikimedia Commons "0 Hyundai Tucson (NX4)", "0 Hyundai Tucson (NX4)" 1, 2(Benespit)와 "Hyundai Tucson NX4 1.6 GLS HEV Pine Green Matte - rear"(Ethan Llamas, 사양이 달라 램프와 장식 모양은 쓰지 않음). 모두 CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
   'hyundai-tucson-nx4': {
     length: 4.64,
     height: 1.655,
@@ -651,7 +651,7 @@ g.CarShapes = {
       { seam: [[1.352, .866, .905], [1.509, .89, .899], [1.627, .855, .9], [1.505, .823, .902], [1.352, .866, .905]], from: 'side', r: .01, w: .003 },
     ],
   },
-  // 사진: Wikimedia Commons "0 Kia K5 Hybrid (DL3) 1", "0 Kia K5 (DL3)" 2, 3, "2024 Kia K5 (DL3) 2". Benespit, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  // 사진: Wikimedia Commons "0 Kia K5 Hybrid (DL3) 1", "0 Kia K5 (DL3)" 2, 3, "2024 Kia K5 (DL3) 2"(부분 변경 뒤 차라 램프와 장식 모양은 쓰지 않음). Benespit, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
   'kia-k5-dl3': {
     length: 4.905,
     height: 1.445,

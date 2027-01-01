@@ -50,7 +50,7 @@ function build(T, v, sp, opt, S, LIP) {
     for (let k = 0; k < W.spokes; k++) { const q = new T.Mesh(spoke, alloy); q.rotation.z = W.twin ? ((k >> 1) + (k & 1 ? W.twin : -W.twin)) * Math.PI * 4 / W.spokes : (k + .5) * Math.PI * 2 / W.spokes; /* twin: 둘씩 모은 살 */ q.position.z = h - .042; w.add(q); } root.add(w);
     // 바퀴집 안쪽은 어둡게 막는다
     const y0 = Math.max(R, 0), t = new T.Mesh(tub.clone(), void_), zt = F.zAt(X, R + S.archR + .03) - .165, q = t.geometry.attributes.position; t.position.set(X, y0, z * zt);
-    for (let i = 0; i < q.count; i++) if (q.getZ(i) * z > 0) q.setZ(i, z * (F.zAt(X + q.getX(i), Math.max(y0 + q.getY(i), .2)) - .006 - zt)); // 바깥 끝을 차 옆면에 맞춰 틈으로 안쪽이 비치지 않게 한다
+    for (let i = 0; i < q.count; i++) if (q.getZ(i) * z > 0) q.setZ(i, z * (g.CarForm.wellZ(F, X + q.getX(i), y0 + q.getY(i), zt - .15) - zt)); // 바깥 끝을 차 옆면에 맞춰 틈으로 안쪽이 비치지 않게 한다
     const c = new T.Mesh(cap, void_); c.position.set(X, y0, z * (F.zAt(X, R + S.archR + .03) - .315)); root.add(t, c);
   }
   // 루프랙: 지붕 옆선을 따라가는 막대

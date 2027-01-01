@@ -143,5 +143,7 @@ function inset(F, sp, LIP) {
   for (const [x, y] of ys) for (const z of [0, w * .5, w * .85, w]) { const q = F.cast([-1, base + y / 1e3, z], [1, 0, 0], 3); if (q) E = Math.max(E, q[0] + .05 - LIP - x / 1e3); }
   return E;
 }
-g.CarForm = { inset, build, field, table, DIR };
+// 바퀴집 벽의 바깥 끝. 차 옆면 바로 안쪽이고, 바닥 아래처럼 옆면이 없는 높이는 바닥 바로 위에서 잰다. in_은 벽의 안쪽 끝
+function wellZ(F, x, y, in_) { return Math.max(F.zAt(x, Math.max(y, F.bottom(x) + .08)) - .006, in_ + .2); }
+g.CarForm = { wellZ, inset, build, field, table, DIR };
 })(typeof window === 'undefined' ? globalThis : window);

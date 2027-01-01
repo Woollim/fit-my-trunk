@@ -15,3 +15,10 @@ for (const id in CarShapes) test(id + ': 차체 값이 정상이고, 문을 닫�
     }
   }
 });
+
+for (const id in CarShapes) test(id + ': 바퀴집 벽의 바깥 끝이 차 옆면을 따라간다', () => {
+  const S = CarShapes[id], F = CarForm.field(S), r = S.archR + .012;
+  for (const X of S.axle) { const in_ = F.zAt(X, S.tyre + S.archR + .03) - .315;
+    for (let a = -.9; a <= Math.PI + .9; a += .1) { const x = X + r * Math.cos(a), y = S.tyre + r * Math.sin(a), z = CarForm.wellZ(F, x, y, in_), s = F.zAt(x, Math.max(y, F.bottom(x) + .08));
+      assert.ok(s > .5 && z <= s && z > s - .01, `축 ${X}, 높이 ${y.toFixed(2)}: 벽 ${z.toFixed(3)}, 옆면 ${s.toFixed(3)}`); } }
+});

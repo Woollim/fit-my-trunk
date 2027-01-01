@@ -19,17 +19,6 @@
       "source": "measured",
       "url": "https://rartez.co.kr/1849"
     },
-    "openingHeight": {
-      "value": 390,
-      "tol": 60,
-      "source": "estimated"
-    },
-    "rake": {
-      "value": 310,
-      "tol": 80,
-      "source": "measured",
-      "url": "https://commons.wikimedia.org/wiki/File:0_Kia_K5_(DL3)_2.jpg"
-    },
     "lengthUp": {
       "value": 1101,
       "tol": 15,

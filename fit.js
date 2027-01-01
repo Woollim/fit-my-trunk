@@ -143,7 +143,7 @@ function search(f, lo, hi, n) { for (let i = 0; i < n; i++) { const m = (lo + hi
 const FURN_TOL = 10; // 가구 치수도 ±1cm 틀릴 수 있다고 본다
 function margins(sp, o, pose, upright) {
   // 여유 = 다른 치수를 그대로 두고 그 방향만 키우거나 줄여서 들어가는 한계
-  const lim = (fn, cur) => { const ok = d => cur + d > 0 && !!fn(d); return ok(0) ? Math.max(0, search(ok, 0, 400, 6)) : -search(d => !ok(-d), 0, Math.min(1500, cur - 1), 8); };
+  const lim = (fn, cur) => { const ok = d => cur + d > 0 && !!fn(d); return ok(0) ? Math.max(0, search(ok, 0, 400, 6)) : -search(d => !ok(-d), 0, cur - 1, 9); };
   const W = pose ? pose.W : o.w, L = pose ? pose.L : o.l, H = pose ? pose.H : o.h, need = pose ? pose.needPass : o.l > sp.L0 - 20 && sp.folded;
   const out = [
     { id: 'openW', group: 'opening', label: '입구 폭', gap: sp.openW - W },
@@ -197,6 +197,12 @@ function details(v, modeId, option, upright) {
   const list = margins(sp, option, option.pose, upright);
   return { list, tightest: list.reduce((a, b) => b.gap < a.gap ? b : a), openingOk: list.filter(m => m.group === 'opening').every(m => m.gap >= 0), insideOk: list.filter(m => m.group === 'inside').every(m => m.gap >= 0) };
 }
+// 입구는 지나는데 안 들어갈 때 높이와 길이 가운데 어느 쪽이 모자란지 고른다. 절반 넘게 줄여야 하는 변은 이유로 보지 않는다.
+// 너무 긴 가구는 높이를 아무리 줄여도 안 들어가는데, 그때 높이의 모자란 값이 길이보다 작게 나오기 때문이다
+function shortfall(list, o) {
+  const part = m => -m.gap / (m.id === 'height' ? o.h : o.l), bad = list.filter(m => (m.id === 'height' || m.id === 'length') && m.gap < 0), can = bad.filter(m => part(m) <= .5);
+  return can.length ? can.reduce((a, b) => b.gap > a.gap ? b : a) : bad.length ? bad.reduce((a, b) => part(b) < part(a) ? b : a) : undefined;
+}
 // 분해한 부품들. 하나씩 들어가는지 보고, 모두 납작하게 포갠 한 덩어리로도 본다.
 // 덩어리가 들어가면 한꺼번에 실린다. 안 들어가도 다르게 쌓으면 될 수 있으므로 'each'(하나씩만 확인됨)로 둔다.
 // 부품마다 가장 얇은 변을 위로 눕혀 층층이 쌓는다. 같은 층에 자리가 남으면 다리처럼 작은 부품을 나란히 놓는다.
@@ -237,5 +243,5 @@ function deciding(v, remake, size, modeId, opt) {
     .filter(k => { const d = v.dims[k], t = d.tol * (est(k) ? 2 : 1); return [t, -t].some(x => fits(remake(k, Math.max(0, d.value + x))) !== now); })
     .sort((a, b) => est(b) - est(a) || v.dims[b].tol - v.dims[a].tol);
 }
-g.Fit = { space, interval, judge, judgeParts, pile, details, deciding, route, passOpening, boxAt, NAMES };
+g.Fit = { space, interval, judge, judgeParts, pile, details, shortfall, deciding, route, passOpening, boxAt, NAMES };
 })(typeof window === 'undefined' ? globalThis : window);

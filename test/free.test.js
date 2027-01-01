@@ -1,22 +1,23 @@
 // 무료 AI(api/find.mjs)가 자료에 없는 값을 걸러 내고, 정해진 요청만 받고, 한도에서 멈추는지 본다. 밖으로 나가는 요청은 모두 흉내 낸다
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
-const env = { GEMINI_API_KEY: 'g-key', TAVILY_API_KEY: 't-key' }, U = 'https://www.hansam.com/p/1', NOW = Date.UTC(2027, 0, 15);
-const page = { url: U, title: '한샘 샘책장 SB-100', content: '크기 가로 80cm 세로 30cm 높이 1,990mm', raw_content: '품번 SB-100 조립식 가구입니다.' + ' '.repeat(3) + '설명 '.repeat(80) + '\n선반 764 x 280 x 18mm 5개', images: ['https://cdn.hansam.com/logo.png', 'https://cdn.hansam.com/a.jpg', { url: 'https://cdn.hansam.com/b.webp' }, 'http://x.com/c.jpg', 'https://x.com/d.svg'] };
+const env = { ZAI_API_KEY: 'z-key', TAVILY_API_KEY: 't-key' }, U = 'https://www.hansam.com/p/1', NOW = Date.UTC(2027, 0, 15);
+const page = { url: U, title: '한샘 샘책장 SB-100', content: '크기 가로 80cm 세로 30cm 높이 1,990mm', raw_content: '품번 SB-100 조립식 가구입니다.' + ' '.repeat(3) + '설명 '.repeat(80) + '\n선반 764 x 280 x 18mm 5개', images: ['https://cdn.hansam.com/logo.png', 'https://cdn.hansam.com/a.jpg', { url: 'https://cdn.hansam.com/b.png' }, 'http://x.com/c.jpg', 'https://x.com/d.svg', 'https://x.com/e.webp'] };
 const apart = { source: 'official', url: U, tools: '드라이버', parts: [{ name: '선반', w: 764, d: 280, h: 18, count: 5, source: 'official', url: U }, { name: '옆판', w: 18, d: 300, h: 1990, count: 2, source: 'official', url: U }] };
 const item = { id: 'hansam-sb-100', name: '샘책장', brand: '한샘', model: 'SB-100', url: U, parts: [{ name: '본체', w: 800, d: 300, h: 1990 }], apart }, look = { type: 'shelf', front: ['O', 'O'], color: '#ffffff', source: 'photo' };
-const json = (o, status = 200) => new Response(JSON.stringify(o), { status }), said = o => json({ candidates: [{ content: { parts: [{ text: JSON.stringify(o) }] } }] });
-function net({ items = [item], error = '', used = 10, gemini, tavily, pages = [page], shape = look, photo = said } = {}) {
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status }), said = o => json({ choices: [{ message: { content: '```json\n' + JSON.stringify(o) + '\n```' } }] });
+function net({ items = [item], error = '', used = 10, glm, tavily, pages = [page], shape = look, photo = said } = {}) {
   const seen = [], get = async (url, o) => {
     seen.push({ url, ...o });
     if (url.endsWith('/usage')) return json({ account: { plan_usage: used, plan_limit: 1000 } });
     if (url.includes('tavily')) return tavily || json({ results: pages });
-    if (o.body.includes('file_uri')) return photo({ shapes: [{ i: 0, shape }] });
-    return gemini || said(o.body.includes('조립한 크기') ? { apart } : { items, error });
+    if (o.body.includes('image_url')) return photo({ shapes: [{ i: 0, shape }] });
+    if (glm) { const r = typeof glm === 'function' ? glm(JSON.parse(o.body).model) : glm.clone(); if (r) return r; }
+    return said(o.body.includes('조립한 크기') ? { apart } : { items, error });
   };
   return { seen, get };
 }
 const req = (q = 'q=' + encodeURIComponent('한샘 샘책장'), h = {}, method = 'GET') => new Request('https://fit.test/api/find?' + q, { method, headers: { 'sec-fetch-site': 'same-origin', 'x-vercel-ip-country': 'KR', 'x-real-ip': '1.1.1.1', ...h } });
-const run = async (n, r = req(), e = env) => { const m = await import('../api/find.mjs'); m.reset(); const res = await m.handle(r, e, n.get, NOW); return { status: res.status, cache: res.headers.get('cache-control'), body: await res.json() }; };
+const run = async (n, r = req(), e = env) => { const m = await import('../api/find.mjs'); m.reset(0); const res = await m.handle(r, e, n.get, NOW); return { status: res.status, cache: res.headers.get('cache-control'), body: await res.json() }; };
 const items = async (over, text) => (await run(net({ items: [{ ...item, ...over }], pages: [{ ...page, ...(text && { content: text, raw_content: 'SB-100' }) }] }))).body.furniture.items;
 const size = (w, d, h) => ({ parts: [{ name: '본체', w, d, h }] });
 
@@ -25,7 +26,7 @@ test('치수, 분해 부품, 생김새를 한 번에 돌려주고 화면의 검�
   assert.equal(r.status, 200); assert.deepEqual(o.parts, item.parts); assert.match(r.cache, /s-maxage/);
   assert.equal(o.apart.source, 'official'); assert.equal(o.apart.parts[0].source, 'official'); assert.equal(o.apart.parts[1].source, 'estimated'); // 옆판은 세 변이 한자리에 적혀 있지 않다
   assert.equal(o.shape.source, 'photo'); assert.ok(!JSON.stringify(r.body).includes('-key')); assert.ok(n.seen.every(x => !x.url.includes('-key')));
-  const sent = n.seen.find(x => x.body && x.body.includes('file_uri')).body; assert.ok(sent.includes('a.jpg') && sent.includes('b.webp')); for (const no of ['logo.png', 'c.jpg', 'd.svg']) assert.ok(!sent.includes(no), no);
+  const sent = n.seen.find(x => x.body && x.body.includes('image_url')).body; assert.ok(sent.includes('a.jpg') && sent.includes('b.png')); for (const no of ['logo.png', 'c.jpg', 'd.svg', 'e.webp']) assert.ok(!sent.includes(no), no);
   require('../carmodel.js'); const ctx = { CarModel: globalThis.CarModel, Shape: globalThis.Shape }; ctx.window = ctx; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../finder.js'), 'utf8'), ctx);
   const a = ctx.Finder.toAnswer(JSON.stringify(r.body), { furn: true }, []).items; assert.equal(a.length, 1); assert.equal(a[0].url, U); assert.equal(a[0].detachable, true); assert.equal(a[0].shape.type, 'shelf');
 });
@@ -47,7 +48,7 @@ test('근거 없는 분해 정보는 추정으로 낮추고, 가구보다 큰 �
   assert.equal(await of({ source: 'estimated', parts: [{ name: '판', w: 3000, d: 300, h: 18 }] }), undefined); assert.deepEqual((await of({ parts: [{ name: '판', w: 3000, d: 300, h: 18 }] })).parts, []);
 });
 test('사진을 못 읽거나 없어도 치수는 돌려준다', async () => {
-  const bad = net({ photo: () => json({}, 400) }), r = await run(bad); assert.equal(r.status, 200); assert.equal(r.body.furniture.items[0].shape, undefined); assert.equal(bad.seen.filter(x => x.body && x.body.includes('file_uri')).length, 2);
+  const bad = net({ photo: () => json({}, 400) }), r = await run(bad); assert.equal(r.status, 200); assert.equal(r.body.furniture.items[0].shape, undefined); assert.equal(bad.seen.filter(x => x.body && x.body.includes('image_url')).length, 2);
   assert.equal((await run(net({ pages: [{ ...page, images: undefined }] }))).status, 200); assert.equal((await run(net({ shape: { type: 'nope' } }))).body.furniture.items[0].shape, undefined);
 });
 test('분해 부품만 따로 찾는다', async () => {
@@ -63,10 +64,21 @@ test('우리 사이트에서 한국으로 부른 짧은 요청만 받는다', as
 test('한도를 넘으면 멈추고 검색량을 헛되이 쓰지 않는다', async () => {
   const over = net({ used: 600 }); assert.equal((await run(over)).status, 503); assert.equal(over.seen.length, 1);
   assert.equal((await run(net({ tavily: json({}, 432) }))).status, 503);
-  const m = await import('../api/find.mjs'), n = net({ gemini: json({}, 429) }); m.reset();
+  const m = await import('../api/find.mjs'), n = net({ glm: json({}, 429) }); m.reset(0);
   assert.equal((await m.handle(req(), env, n.get, NOW)).status, 503); const was = n.seen.length; assert.equal((await m.handle(req(), env, n.get, NOW + 1000)).status, 503); assert.equal(n.seen.length, was);
-  m.reset(); const ok = net(), s = []; for (let i = 0; i < 6; i++) s.push((await m.handle(req(), env, ok.get, NOW + i)).status); assert.deepEqual(s, [200, 200, 200, 200, 200, 429]);
+  m.reset(0); const ok = net(), s = []; for (let i = 0; i < 6; i++) s.push((await m.handle(req(), env, ok.get, NOW + i)).status); assert.deepEqual(s, [200, 200, 200, 200, 200, 429]);
   assert.ok(m.paced(0, 1000, Date.UTC(2027, 0, 1))); assert.ok(!m.paced(90, 1000, Date.UTC(2027, 0, 1))); assert.ok(!m.paced(996, 1000, Date.UTC(2027, 0, 31)));
+});
+test('무료 GLM이 막히면 다른 무료 모델로 바꾸고, 유료 모델은 부르지 않는다', async () => {
+  const models = n => n.seen.filter(x => x.url.includes('z.ai')).map(x => JSON.parse(x.body).model), busy = json({ error: { code: '1305' } }, 429);
+  const a = net(); await run(a); assert.deepEqual(models(a), ['glm-4.7-flash', 'glm-4.6v-flash']);
+  const b = net({ glm: m => m === 'glm-4.7-flash' && busy.clone() }); assert.equal((await run(b)).status, 200); assert.deepEqual(models(b), ['glm-4.7-flash', 'glm-4.6v-flash', 'glm-4.6v-flash']);
+  const c = net({ glm: busy }); assert.equal((await run(c)).status, 503); assert.deepEqual(models(c), ['glm-4.7-flash', 'glm-4.6v-flash', 'glm-4.7-flash']);
+  const d = net({ glm: json({}, 500) }); assert.equal((await run(d)).status, 502); assert.equal(models(d).length, 2);
+  const late = net({ glm: m => { if (m === 'glm-4.7-flash') throw new DOMException('', 'TimeoutError'); } }); assert.equal((await run(late)).status, 200);
+  const poor = net({ glm: json({ error: { code: '1113' } }, 429) }); assert.equal((await run(poor)).status, 502); assert.equal(models(poor).length, 1);
+  const bad = net({ glm: json({ error: { code: '1211' } }, 400) }); assert.equal((await run(bad)).status, 502); assert.equal(models(bad).length, 1);
+  const f = JSON.parse(a.seen.find(x => x.url.includes('z.ai')).body); assert.equal(typeof f.messages[0].content, 'string'); assert.equal(f.response_format.type, 'json_object');
 });
 test('제품 주소를 주면 그 페이지만 읽는다', async () => { const n = net(); assert.equal((await run(n, req('url=' + encodeURIComponent(U)))).status, 200); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes(U))); });
 test('긴 페이지는 치수가 적힌 둘레를 남기고, 괴롭히는 글에도 금방 끝난다', async () => {

@@ -321,9 +321,10 @@ function pickCar(id, searching) { const first = !st.parts.length; st.car = id; s
 const norm = s => s.toLowerCase().replace(/[\s·\-()]/g, '');
 const among = (q, names) => { const all = norm(names.filter(Boolean).join('|')); return q.trim().split(/\s+/).every(w => all.includes(norm(w))); };
 const both = q => /\S에\s+\S/.test(q); // "쏘렌토에 말름 6칸"처럼 둘을 함께 적었는지
+const itemNames = f => [f.brand, /^ikea$/i.test(f.brand) && '이케아', f.name, f.model, ...(f.aliases || [])];
 function filter() { kind === 'car' ? listCars() : listItems(); }
 function listItems() {
-  const q = $('q').value, hit = furniture.filter(f => among(q, [f.brand, f.name, f.model, ...(f.aliases || [])])), now = (st.furn || {}).id;
+  const q = $('q').value, hit = furniture.filter(f => among(q, itemNames(f))), now = (st.furn || {}).id;
   $('mine').hidden = !st.parts.length || !!q.trim();
   $('furnList').innerHTML = hit.map(f => `<button type="button" data-id="${esc(f.id)}"${f.id === now ? ' aria-current="true"' : ''}><span>${esc([f.brand, f.name].filter(Boolean).join(' '))}</span><small>${f.parts.map(p => [p.w, p.d, p.h].map(cm).join('×')).slice(0, 2).join(', ')}cm</small></button>`).join('') || both(q) && '<p>찾기를 누르면 차와 가구를 함께 찾아요.</p>' || '<p>목록에 없어요. 찾기를 누르면 정확한 모델을 찾아요. 크기를 알면 80x48x123처럼 적어도 돼요.</p>';
 }
@@ -359,15 +360,17 @@ function keepFurniture(f) { // AI가 찾은 가구를 이 기기와 계정에 �
   if (db) db.doc('furniture/' + f.id).set({ json: JSON.stringify(f) }).catch(() => {});
 }
 const ready = () => { $('go').disabled = false; $('go').textContent = '찾기'; }, busy = () => { $('go').disabled = true; $('go').textContent = '찾는 중'; };
-async function lookup(skip) { // skip: 목록에서 보여 준 가구 가운데 없다고 한 뒤 다시 찾을 때
-  const full = $('q').value.trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked; if (cars.length) ready();
+async function lookup(skip) { // skip: 목록에서 보여 준 가구 가운데 없다고 했을 때, 그때 찾던 글
+  const full = (skip || $('q').value).trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked; if (cars.length) ready();
   if (!full) { box.innerHTML = `<p><b>${kind === 'car' ? '차' : '가구'} 이름을 적어 주세요.</b> 예: 쏘렌토에 이케아 말름 6칸 서랍장</p>`; $('q').focus(); return; }
   if (!cars.length) { box.innerHTML = '<p>차 데이터를 아직 불러오지 못했어요. 잠시 뒤에도 그대로면 새로고침해 주세요.</p>'; return; }
   const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!r.rest && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && !!r.rest };
   if (need.car && need.furn && !both(q)) need[kind === 'car' ? 'furn' : 'car'] = false; // 둘 다 모르는 이름이고 "무엇에 무엇" 꼴이 아니면 지금 연 칸의 것으로 본다
   if (r.dims && r.dims.some(x => x < 10 || x > 4000)) { box.innerHTML = '<p><b>가구 크기를 다시 봐 주세요.</b> 한 변은 1cm에서 400cm 사이여야 해요. 예: 80x48x123</p>'; $('q').focus(); return; }
   // 이름이 모자라 하나로 정하지 못했어도, 적은 말이 모두 맞는 가구가 목록에 있으면 먼저 보여 준다
-  const near = need.furn && !skip && !urls.length ? furniture.filter(f => among(r.rest, [f.brand, f.name, f.model, ...(f.aliases || [])])).slice(0, 8) : []; if (near.length) need.furn = false;
+  const tail = need.car ? r.rest.replace(/^.*?\S에\s+/, '') : r.rest, words = tail.split(/\s+/).filter(norm); // "포터에 말름"처럼 차를 모르면 뒤쪽만 가구로 본다
+  const near = need.furn && !skip && !urls.length && words.some(w => norm(w).length > 1) ? furniture.filter(f => among(words.join(' '), itemNames(f))) : [];
+  if (near.length) { need.furn = false; if (tail === r.rest) need.car = false; }
   if (skip && r.cars.some(c => c.id === st.car)) r.cars = r.cars.filter(c => c.id === st.car); // 방금 고른 세대를 다시 묻지 않는다
   box.innerHTML = ''; seeking = need;
   const line = (html, cls) => { const e = document.createElement('div'); e.className = cls || ''; e.innerHTML = html; box.append(e); return e; };
@@ -380,7 +383,7 @@ async function lookup(skip) { // skip: 목록에서 보여 준 가구 가운데 
   if (r.furn) { setFurniture(r.furn); got = true; }
   if (r.dims) { setFurniture({ name: need.car ? '직접 넣은 가구' : r.rest.replace(/[\d.]+x[\d.]+x[\d.]+\s*(mm|cm)?/, '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: [{ name: '', w: r.dims[0], d: r.dims[1], h: r.dims[2] }] }); got = true; }
   if (r.cars.length) useCars(r.cars);
-  if (near.length) choose('목록에 있는 이 가구인가요?', [...near, null], f => f ? `${esc([f.brand, f.name].filter(Boolean).join(' '))}<small>${f.parts.map(p => [p.w, p.d, p.h].map(cm).join('×')).slice(0, 2).join(', ')}cm</small>` : '여기 없어요. 다른 방법으로 찾기', f => f ? setFurniture(f) : lookup(true), 'furn');
+  if (near.length) choose('목록에 있는 이 가구인가요?', [...near, null], f => f ? `${esc([f.brand, f.name].filter(Boolean).join(' '))}<small>${f.parts.map(p => [p.w, p.d, p.h].map(cm).join('×')).slice(0, 2).join(', ')}cm</small>` : '여기 없어요. 다른 방법으로 찾기', f => { if (f) return setFurniture(f); panel('furn', true); $('q').value = full; filter(); lookup(full); }, 'furn');
   if (urls.length && !r.furn && !r.dims) need.furn = true;
   if (!need.car && !need.furn) { hold = false; if (!r.cars.length && !got && !near.length) line('<p>이름을 알아보지 못했어요. 조금 더 적어 주세요.</p>', 'fail'); else arrive(); return; }
   const finish = text => {

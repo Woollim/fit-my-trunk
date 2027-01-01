@@ -28,6 +28,12 @@
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6424-kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer/kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer.pdf"
     },
+    "rake": {
+      "value": 280,
+      "tol": 80,
+      "source": "measured",
+      "url": "https://commons.wikimedia.org/wiki/File:2020_Kia_Sorento_4_HEV_AWD_Automatic_1.6_Rear_(1).jpg"
+    },
     "lengthUp": {
       "value": 1070,
       "tol": 15,

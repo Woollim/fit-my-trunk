@@ -33,6 +33,12 @@
       "source": "measured",
       "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
     },
+    "rake": {
+      "value": 320,
+      "tol": 80,
+      "source": "measured",
+      "url": "https://commons.wikimedia.org/wiki/File:00_Kia_Sportage_(NQ5)_2.jpg"
+    },
     "lengthUp": {
       "value": 900,
       "tol": 15,

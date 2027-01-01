@@ -22,6 +22,17 @@
       "source": "measured",
       "url": "https://myride.tistory.com/1662"
     },
+    "openingHeight": {
+      "value": 340,
+      "tol": 50,
+      "source": "estimated"
+    },
+    "rake": {
+      "value": 390,
+      "tol": 80,
+      "source": "measured",
+      "url": "https://commons.wikimedia.org/wiki/Category:Hyundai_Avante_(CN7)"
+    },
     "lengthUp": {
       "value": 1000,
       "tol": 15,

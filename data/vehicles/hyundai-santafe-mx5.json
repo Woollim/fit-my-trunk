@@ -22,6 +22,12 @@
       "source": "measured",
       "url": "https://myride.tistory.com/2067"
     },
+    "rake": {
+      "value": 300,
+      "tol": 80,
+      "source": "measured",
+      "url": "https://commons.wikimedia.org/wiki/Category:Hyundai_Santa_Fe_(MX5)"
+    },
     "lengthUp": {
       "value": 1050,
       "tol": 15,

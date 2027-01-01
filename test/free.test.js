@@ -91,6 +91,14 @@ test('키를 둘 다 넣으면 GLM부터 부르고 막히면 Gemini로 넘어간
   const c = mix(0), rc = await run(c, req('ai=gemini&q=' + encodeURIComponent('한샘 샘책장')), both); assert.equal(rc.body.ai, G); assert.ok(!c.seen.some(x => x.url.includes('z.ai')));
   assert.equal((await run(net(), req('ai=gemini&q=abc'))).status, 400); assert.equal((await run(net(), req('ai=gpt&q=abc'), both)).status, 400);
 });
+test('빈 값과 임시 글자는 키로 보지 않는다', async () => {
+  const P = 'PASTE_KEY_HERE', { keys } = await import('../api/find.mjs'), { execFileSync } = require('child_process');
+  assert.deepEqual(keys({ ZAI_API_KEY: P, GEMINI_API_KEY: ' ', TAVILY_API_KEY: ' t-key\n' }), { TAVILY_API_KEY: 't-key' });
+  for (const e of [{ ...env, TAVILY_API_KEY: P }, { ...env, ZAI_API_KEY: P, GEMINI_API_KEY: P }]) { const n = net(), r = await run(n, req(), e); assert.equal(r.status, 503); assert.equal(n.seen.length, 0); }
+  const n = net(); await run(n, req(), { ...env, GEMINI_API_KEY: P }); assert.ok(n.seen.every(x => !x.url.includes('google')));
+  const build = e => execFileSync(process.execPath, [path.join(__dirname, '../build-site.js')], { env: { PATH: process.env.PATH, ...e }, cwd: path.join(__dirname, '..') }).toString();
+  assert.match(build({ ZAI_API_KEY: 'z', GEMINI_API_KEY: P, TAVILY_API_KEY: 't' }), /켬\(glm\)/); assert.match(build({ ZAI_API_KEY: P, GEMINI_API_KEY: P, TAVILY_API_KEY: P }), /무료 AI 끔/);
+});
 test('제품 주소를 주면 그 페이지만 읽는다', async () => { const n = net(); assert.equal((await run(n, req('url=' + encodeURIComponent(U)))).status, 200); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes(U))); });
 test('긴 페이지는 치수가 적힌 둘레를 남기고, 괴롭히는 글에도 금방 끝난다', async () => {
   const { excerpt } = await import('../api/find.mjs'), t = excerpt('가'.repeat(9000) + ' 가로 80cm ' + '나'.repeat(9000)); assert.ok(t.length <= 6000); assert.match(t, /가로 80cm/);

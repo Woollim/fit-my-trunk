@@ -24,9 +24,11 @@ Vercel의 GitHub 연결을 쓴다. 따로 등록할 비밀값은 없다.
 
 ## 공개하기
 
-치수 출처 정리가 끝난 뒤 프로젝트의 Settings > Deployment Protection에서 **Standard Protection**으로 바꾸면 사이트 주소가 누구에게나 열린다.
+웹사이트 프로젝트(`fit-my-trunk`)의 Settings > Deployment Protection에서 **Standard Protection**으로 바꾸면 사이트 주소가 누구에게나 열린다.
 
-RiDC 값은 저장소에 남아 있어도 `items.js`의 `publishable`이 사이트에서 뺀다. 다른 출처의 이용 조건은 따로 확인해야 한다.
+- 저장소도 함께 공개한다. 사이트 아래쪽의 신고 링크가 저장소의 이슈로 이어져, 저장소가 비공개면 열리지 않는다.
+- 연결 서버 프로젝트(`fit-my-trunk-mcp`)는 따로 잠겨 있다. 함께 바꾸지 않는다.
+- RiDC 값은 저장소에서 뺐고, 다시 들어와도 `items.js`의 `publishable`이 사이트에서 뺀다.
 
 ## 비공개 저장소의 제한
 

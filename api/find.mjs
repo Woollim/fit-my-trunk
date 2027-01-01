@@ -8,8 +8,8 @@ const reply = (status, body, cache) => new Response(JSON.stringify(body), { stat
 const stop = (status, why) => Object.assign(new Error(why), { status, why });
 
 // 서버 하나가 기억하는 만큼만 세는 거친 제한이다. 확실한 제한은 Vercel 방화벽 규칙이 맡는다
-const WINDOW = 600000, hits = new Map(), memo = { at: 0, ok: true, rest: 0 };
-export const reset = () => { hits.clear(); Object.assign(memo, { at: 0, ok: true, rest: 0 }); };
+const WINDOW = 600000, hits = new Map(), memo = { at: 0, ok: true, rest: 0, wait: 0 };
+export const reset = () => { hits.clear(); Object.assign(memo, { at: 0, ok: true, rest: 0, wait: 0 }); };
 function limited(ip, now) {
   if (hits.size > 5000) hits.clear();
   const list = (hits.get(ip) || []).filter(t => now - t < WINDOW); if (list.length >= 5) return true;
@@ -46,31 +46,42 @@ const same = u => { try { const x = new URL(u); return x.hostname.replace(/^www\
 const pageOf = (u, pages) => same(u) && pages.find(p => same(p.url) === same(u));
 const num = v => Number(String(v === undefined || v === null ? '' : v).replace(/,/g, '').replace(/\s*mm$/i, '')), UNIT = { mm: 1, '㎜': 1, cm: 10, '㎝': 10, 센티: 10, 센치: 10, m: 1000 };
 const sizeOf = p => p && [num(p.w), num(p.d), num(p.h)];
+const GLUE = /^(?:[\s|x×*,·:：()\[\]/~-]|가로|세로|너비|폭|깊이|높이|길이|width|depth|height|[wdhl])*$/i; // 한 제품의 세 변 사이에 오는 글자
 // 글에 적힌 수를 mm로 바꾼다. "120x60x74cm"처럼 단위가 끝에만 있으면 앞의 수에도 쓴다. 단위를 모르는 수는 bare에 둔다
 function numbers(text) {
   const mm = new Set(), bare = new Set(); let run = [], end = -1;
   const put = (set, v, k) => set.add(Math.round(v * k));
   for (const m of text.matchAll(/(\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:\.\d+)?)\s?(mm|㎜|cm|㎝|센티|센치|m(?![a-z²³]))?/gi)) {
     const gap = end < 0 ? '' : text.slice(end, m.index); end = m.index + m[0].length;
-    if (!/^[^\d\n]{0,14}$/.test(gap)) { run.forEach(v => bare.add(v)); run = []; }
+    if (!GLUE.test(gap)) { run.forEach(v => bare.add(v)); run = []; }
     const all = [Number(m[1].replace(/,/g, '')), ...(m[1].includes(',') ? m[1].split(',').map(Number) : [])], k = m[2] && UNIT[m[2].toLowerCase()];
     if (!k) { run.push(...all); continue; }
     for (const v of [...run, ...all]) put(mm, v, k); run = [];
   }
   run.forEach(v => bare.add(v)); return { mm, bare };
 }
-// 세 변이 모두 그 글에 있는가. 단위가 없는 수는 세 변에 같은 단위를 대 보고, 400이 넘는 수가 있으면 mm, 아니면 cm로 본다
-function written(size, text) {
-  if (!size || !size.every(v => v > 0 && v < 5000)) return false;
-  const { mm, bare } = numbers(text), big = Math.max(...size); return [1, 10].some(k => (k === 1 ? big > 400 : big <= 4000) && size.every(v => mm.has(Math.round(v)) || bare.has(v / k))) || size.every(v => mm.has(Math.round(v)));
+// 세 변이 모두 그 글에 있는가. 단위가 없는 수는 세 변에 같은 단위를 대 보고, 가구로 보기에 너무 큰 cm면 mm로 본다
+function written(size, text, mmPage) {
+  const { mm, bare } = numbers(text), big = Math.max(...size), small = Math.min(...size);
+  return size.every(v => mm.has(Math.round(v))) || [1, 10].some(k => (mmPage || big / k > 400 || small / k > 150 ? k === 1 : k === 10) && size.every(v => mm.has(Math.round(v)) || bare.has(v / k)));
 }
-const together = (size, text) => { for (let i = 0; i < text.length; i += 80) if (written(size, text.slice(i, i + 200))) return true; return false; }; // 부품은 수가 많아 우연히 맞기 쉬우니 세 변이 가까이 적혀 있어야 한다
+// 다른 옵션이나 부품의 수가 섞이지 않게, 세 변이 가까이 적힌 곳이 있어야 한다
+function together(size, text, span) {
+  if (!size || !size.every(v => v > 0 && v < 5000)) return false;
+  const mmPage = /단위\s?[:：(]?\s?(?:mm|㎜|밀리)/i.test(text);
+  for (let i = 0; i < text.length; i += span / 2) {
+    let t = text.slice(i, i + span); if (i) t = t.replace(/^[\d.,]+/, ''); if (i + span < text.length) t = t.replace(/[\d.,]+\s?[a-z㎜㎝]{0,2}$/i, ''); // 잘린 수는 뺀다
+    if (written(size, t, mmPage)) return true;
+  }
+  return false;
+}
+const unboxed = t => t.replace(/(?:포장|배송|(?:박스|상자)\s?(?:크기|사이즈|규격|치수))[^\d\n]{0,16}\d[\d.,]*(?:[^\d\n]{1,8}\d[\d.,]*){1,2}\s?(?:mm|cm|㎜|㎝)?/gi, ' | '); // 포장 상자 크기는 제품 크기가 아니다
 const all = p => (p.title + '\n' + p.text).normalize('NFC'), APART = /분해|조립|해체|탈부착|탈착|assembl|knock.?down/i;
 // 분해 정보. 자료에 없는 것은 추정으로 낮추고, 부품이 조립한 가구보다 크면 부품을 비운다
 export function apartOf(a, whole, pages) {
   if (!a || typeof a !== 'object' || !whole) return null;
   const p = pageOf(a.url, pages), told = a.source === 'official' && p && APART.test(all(p)), up = l => [...l].sort((x, y) => x - y), box = up(whole);
-  let parts = (Array.isArray(a.parts) ? a.parts : []).slice(0, 13).map(x => { const size = sizeOf(x) || [], from = pageOf(x && x.url, pages) || p, seen = x && x.source === 'official' && from && together(size, all(from)), n = Math.round(Number(x && x.count)); return { name: String((x && x.name) || '').slice(0, 20), w: Math.round(size[0]), d: Math.round(size[1]), h: Math.round(size[2]), count: n > 1 ? Math.min(20, n) : 1, source: seen ? 'official' : 'estimated', url: seen ? from.url : '' }; });
+  let parts = (Array.isArray(a.parts) ? a.parts : []).slice(0, 13).map(x => { const size = sizeOf(x) || [], from = pageOf(x && x.url, pages) || p, seen = x && x.source === 'official' && from && together(size, all(from), 200), n = Math.round(Number(x && x.count)); return { name: String((x && x.name) || '').slice(0, 20), w: Math.round(size[0]), d: Math.round(size[1]), h: Math.round(size[2]), count: n > 1 ? Math.min(20, n) : 1, source: seen ? 'official' : 'estimated', url: seen ? from.url : '' }; });
   if (parts.length > 12 || !parts.every(x => { const s = up([x.w, x.d, x.h]); return s[0] > 0 && s.every((v, i) => v <= box[i] * 1.1 + 20); })) parts = [];
   if (!told && !parts.length) return null;
   return { source: told ? 'official' : 'estimated', url: told ? p.url : '', tools: String(a.tools || '').slice(0, 40), parts };
@@ -78,7 +89,7 @@ export function apartOf(a, whole, pages) {
 export function grounded(items, pages) {
   return (Array.isArray(items) ? items : []).slice(0, 5).flatMap(o => {
     const p = o && pageOf(o.url, pages); if (!p || !Array.isArray(o.parts) || !o.parts.length || o.parts.length > 8) return [];
-    const text = all(p); if (!o.parts.every(x => { const s = sizeOf(x); return written(s, text) && Math.max(...s) >= 150; })) return [];
+    const text = all(p), sizes = unboxed(text); if (!o.parts.every(x => { const s = sizeOf(x); return together(s, sizes, 400) && Math.max(...s) >= 150; })) return [];
     if (flat(o.model).length < 2 || !flat(text).includes(flat(o.model))) return [];
     const parts = o.parts.map(x => { const [w, d, h] = sizeOf(x); return { name: x.name, w, d, h }; }), apart = parts.length === 1 ? apartOf(o.apart, sizeOf(parts[0]), pages) : null;
     return [{ id: o.id, name: o.name, brand: o.brand, model: o.model, aliases: o.aliases, url: p.url, keepUpright: o.keepUpright === true, parts, ...(apart && { apart }) }];
@@ -136,8 +147,9 @@ ${Shape.RULES}
 
 형식:
 {"shapes":[{"i":0,"shape":${Shape.FORM}}]}`;
-async function gemini(parts, env, get, now, max = 6000) {
-  let r; try { r = await call(GEMINI, { 'x-goog-api-key': env.GEMINI_API_KEY }, { contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: max, thinkingConfig: { thinkingLevel: 'low' } } }, 35000, get); } catch (e) { if (e.why === 'out') memo.rest = now + 60000; throw e; } // 검색량까지 헛되이 쓰지 않게 1분 쉰다
+async function gemini(parts, env, get, now, max = 6000, ms = 35000) {
+  let r; try { r = await call(GEMINI, { 'x-goog-api-key': env.GEMINI_API_KEY }, { contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: max, thinkingConfig: { thinkingLevel: 'low' } } }, ms, get); } catch (e) { if (e.why === 'out') { memo.wait = Math.min(3600000, memo.wait * 2 || 60000); memo.rest = now + memo.wait; } throw e; } // 검색량까지 헛되이 쓰지 않게 1분부터 한 시간까지 늘려 가며 쉰다
+  memo.wait = 0;
   const text = ((((r.candidates || [])[0] || {}).content || {}).parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
   try { const o = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); if (o && typeof o === 'object') return o; } catch (e) {}
   throw stop(502, 'fail');
@@ -158,10 +170,10 @@ async function shapes(items, pages, env, get, now) {
   for (const n of [items.length > 2 ? 1 : 3, 1]) { // 못 읽는 사진이 끼면 한 장씩만으로 한 번 더
     const list = pics(n); if (!list.length) return;
     try {
-      const o = await gemini([{ text: shapePrompt(items) }, ...list], env, get, now, 3000);
+      const o = await gemini([{ text: shapePrompt(items) }, ...list], env, get, now, 3000, 15000);
       for (const x of Array.isArray(o.shapes) ? o.shapes : []) { const it = x && items[x.i], s = it && Shape.clean(x.shape); if (s) it.shape = s; }
       return;
-    } catch (e) { if (e.why === 'out' || n === 1) return; } // 생김새는 없어도 된다. 화면이 이름으로 짐작한다
+    } catch (e) { if (e.why !== 'fail' || n === 1) return; } // 생김새는 없어도 된다. 화면이 이름으로 짐작한다
   }
 }
 export async function find({ q, link, size }, env, now = Date.now(), get = fetch) {

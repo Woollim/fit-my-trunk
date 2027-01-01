@@ -8,6 +8,7 @@ async function ask(prompt, job) {
   let r, o; try { r = await fetch('/api/find?' + p, { signal: AbortSignal.timeout(115000) }); o = await r.json(); } catch (e) { throw fail('무료 AI에 닿지 못했어요.'); }
   if (!r.ok) throw fail(o.error || '무료 AI에 문제가 생겼어요.');
   if (o.furniture && !o.furniture.items.length) throw fail(o.furniture.error); // 못 찾으면 쓰던 AI에 물어보는 칸으로 넘긴다
+  if (job.size && !o.apart) throw fail('분해할 수 있다는 자료를 찾지 못했어요.');
   return JSON.stringify(o);
 }
 Connect.add({ name: '무료 AI', ask, note: '무료 AI로 찾고', about: '목록에 없는 가구는 무료 AI(Google Gemini)와 웹 검색(Tavily)으로 찾아요. 적은 글이 두 회사로 가고 사람이 볼 수 있으니 이름이나 연락처는 적지 마세요. 만 18세 이상만 쓸 수 있어요.' });

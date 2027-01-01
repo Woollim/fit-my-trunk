@@ -37,6 +37,10 @@ test('단위를 맞춰 보고, 여러 표기를 읽는다', async () => {
   assert.equal((await items(size('1,200', '600mm', 740), '1200x600x740mm')).length, 1); assert.equal((await items(size(805, 400, 740), '80.5x40x74cm')).length, 1);
   for (const [s, t] of [[[120, 60, 74], '120x60x74cm'], [[120, 60, 74], '120x60x74'], [[4500, 4000, 4800], '450x400x480mm'], [[4500, 4000, 4800], '450x400x480'], [[2000, 3000, 1000], '2인용 3단 1개'], [[3000, 3000, 3000], '300x300x300mm']]) assert.equal((await items(size(...s), t)).length, 0, t);
 });
+test('뒤에 적힌 다른 치수, 포장 크기, 흩어진 수를 제품 크기로 보지 않는다', async () => {
+  const desk = '160 x 60 x 74, 상판 두께 18mm', mm = '1600 x 600 x 740, 다리 3cm', box = '포장 크기 1700x700x150mm, 제품 160x60x74cm', far = '가로 1200mm' + ' 설명'.repeat(300) + ' 세로 600mm 높이 740mm';
+  for (const [s, t, ok] of [[[1600, 600, 740], desk, 1], [[160, 60, 74], desk, 0], [[200, 90, 45], '200x90x45 매트리스 두께 10mm', 0], [[1600, 600, 740], mm, 1], [[1600, 600, 740], 'W1600 D600 H740 / 선반 간격 30cm', 1], [[1600, 600, 740], box, 1], [[1700, 700, 150], box, 0], [[1200, 600, 740], far, 0], [[350, 300, 380], '350x300x380', 1], [[3500, 3000, 3800], '350x300x380', 0], [[350, 100, 380], '단위 mm 350x100x380', 1], [[1600, 600, 740], '가'.repeat(198) + ' 1600 x 600 x 740mm ' + '나'.repeat(900), 1], [[1600, 600, 740], '| 가로 | 1600mm |\n| 세로 | 600mm |\n| 높이 | 740mm |', 1]]) assert.equal((await items(size(...s), t)).length, ok, s + ' / ' + t.slice(0, 40));
+});
 test('근거 없는 분해 정보는 추정으로 낮추고, 가구보다 큰 부품은 받지 않는다', async () => {
   const of = async (a, text) => { const [o] = await items({ apart: { ...apart, ...a } }, text); return o.apart; }, plain = '80x30x199cm';
   assert.equal((await of({}, plain)).source, 'estimated'); assert.equal((await of({ url: 'https://evil.example/' })).source, 'estimated');

@@ -51,7 +51,7 @@ const GLUE = /^(?:[\s|x×*,·:：()\[\]/~-]|가로|세로|너비|폭|깊이|높�
 function numbers(text) {
   const mm = new Set(), bare = new Set(); let run = [], end = -1;
   const put = (set, v, k) => set.add(Math.round(v * k));
-  for (const m of text.matchAll(/(\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:\.\d+)?)\s?\(?(mm|㎜|cm|㎝|센티|센치|m(?![a-z²³]))?/gi)) {
+  for (const m of text.matchAll(/(\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:\.\d+)?)(?:\s?\(?(mm|㎜|cm|㎝|센티|센치|m(?![a-z²³])))?/gi)) {
     const gap = end < 0 ? '' : text.slice(end, m.index); end = m.index + m[0].length;
     if (!GLUE.test(gap) || (gap.includes('\n') && !/[|wdhl가-힣]/i.test(gap))) { run.forEach(v => bare.add(v)); run = []; }
     const all = [Number(m[1].replace(/,/g, '')), ...(m[1].includes(',') ? m[1].split(',').map(Number) : [])], k = m[2] && UNIT[m[2].toLowerCase()];

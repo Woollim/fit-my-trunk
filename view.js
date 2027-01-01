@@ -173,23 +173,32 @@ function View(host) {
     for (const q of marks.tags) { q.e.hidden = !on; if (!on) continue; const [X, Y] = at(q.p), bw = q.e.offsetWidth; q.e.style.transform = `translate(${Math.max(8, Math.min(w - bw - 8, X - bw / 2)).toFixed(1)}px,${Math.max(4, Math.min(h - 36, Y + q.dy)).toFixed(1)}px)`; }
   }
   const ask = () => { if (!dirty) { dirty = true; requestAnimationFrame(() => { if (dirty) render(); }); } };
-  let drag = null; const api = {};
-  host.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, az, el]; host.setPointerCapture(e.pointerId); });
-  host.addEventListener('pointermove', e => { if (!drag) return; az = drag[2] - (e.clientX - drag[0]) * .008; el = Math.max(.02, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * .006)); if (api.onturn) api.onturn(); ask(); });
-  for (const n of ['pointerup', 'pointercancel']) host.addEventListener(n, () => { drag = null; });
+  // 한 손가락으로 돌리고 두 손가락을 벌려 키운다
+  let drag = null, pinch = null; const api = {}, down = new Map(), size = k => { zoom = Math.max(.6, Math.min(4, k)); ask(); };
+  const grip = () => { const p = [...down.values()]; pinch = p.length > 1 ? [Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) || 1, zoom] : null; drag = p.length === 1 ? [...p[0], az, el] : null; };
+  host.addEventListener('pointerdown', e => { down.set(e.pointerId, [e.clientX, e.clientY]); host.setPointerCapture(e.pointerId); grip(); });
+  host.addEventListener('pointermove', e => {
+    if (!down.has(e.pointerId)) return; down.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch) { const p = [...down.values()]; size(pinch[1] * Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) / pinch[0]); return; }
+    if (Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 4 && !drag[4]) return; drag[4] = true; // 살짝 스친 것은 돌린 것이 아니다
+    az = drag[2] - (e.clientX - drag[0]) * .008; el = Math.max(.02, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * .006)); if (api.onturn) api.onturn(); ask();
+  });
+  for (const n of ['pointerup', 'pointercancel']) host.addEventListener(n, e => { down.delete(e.pointerId); grip(); });
+  host.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false }); // 벌리는 동안 화면이 밀리지 않게 한다
   host.addEventListener('keydown', e => { const k = { ArrowLeft: [.12, 0], ArrowRight: [-.12, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08] }[e.key]; if (!k) return; e.preventDefault(); az += k[0]; el = Math.max(.02, Math.min(1.5, el + k[1])); if (api.onturn) api.onturn(); ask(); });
   const seen = new ResizeObserver(ask); seen.observe(host);
-  return Object.assign(api, {
+  return Object.defineProperties(api, Object.getOwnPropertyDescriptors({ // assign은 get을 그때 값으로 굳혀 버린다
     show(v, sp, o, p, x) { build(v, sp); setBox(o, p, x); ask(); },
     time(x) { t = x; ask(); },
     paint(o) { if (o === paint) return; paint = o; if (car && !car.setPaint(o)) { key = ''; build(V, S); } ask(); }, // 색만 바꾼다. 공용 모형은 색을 그림에 칠하므로 다시 만든다
-    zoom(k) { zoom = Math.max(.6, Math.min(4, zoom * k)); ask(); },
+    zoom(k) { size(zoom * k); },
     camera(n) { preset = n; [az, el] = VIEW[n]; zoom = 1; cutaway(); ask(); },
     get at() { return t; },
+    get look() { return [preset, az, el, zoom]; }, set look(x) { [preset, az, el, zoom] = x; cutaway(); ask(); }, // 보던 각도와 크기
     mark(lines, tags) { for (const q of marks.tags) q.e.remove(); marks = { lines, tags: tags.map(q => { const e = document.createElement('div'); e.className = 'tag'; e.textContent = q.text; host.appendChild(e); return { e, p: q.p, dy: q.dy || 0 }; }) }; ask(); },
     marks(on) { hide = !on; ask(); },
     // 지금 장면을 시각 x로 그려 작은 그림에 담는다. 보던 각도와 시각은 되돌린다
     snap(canvas, x) { const was = [t, az, el, zoom]; [az, el] = VIEW[preset]; zoom = 1; t = x; render(); const d = ren.domElement, h = Math.min(300, d.height), w = Math.round(h * d.width / d.height), c = canvas.getContext('2d'); canvas.width = w; canvas.height = h; if (w && h) c.drawImage(d, 0, 0, w, h); [t, az, el, zoom] = was; ask(); },
-  });
+  }));
 }
 })(window);

@@ -16,14 +16,14 @@ function along(plan, i0, i1, k) {
   const a = path[i], b = path[Math.min(i + 1, path.length - 1)], w = s[i + 1] - s[i], t = w > 0 ? clamp((d - s[i]) / w, 0, 1) : 0, mix = n => a[n] + (b[n] - a[n]) * t; return { x: mix('x'), z: mix('z'), a: mix('a') };
 }
 // 바닥에 놓인 처음 자세에서 어떻게 돌려야 하나. tip 눕히거나 세우기, yaw 세운 채 방향만 돌리기
-function turning(o, flat) { // flat: 분해한 부품은 가장 얇은 쪽이 위로 가게 놓여 있다
-  if (flat) return o.h <= Math.min(o.w, o.l) ? '' : 'tip';
+function turning(o, flat, upright) { // upright: 세워서만 실을 때는 눕혀 두지도 않는다. flat: 분해한 부품은 가장 얇은 쪽이 위로 가게 놓여 있다
+  if (flat && !upright) return o.h <= Math.min(o.w, o.l) ? '' : 'tip';
   return o.axes[2] !== 2 ? 'tip' : o.axes[1] === 0 ? 'yaw' : '';
 }
-// o: 판정이 고른 방향(pose 포함). x.seat 뒷좌석을 접는지, x.detach 떼어 낼 부품 수(없으면 0), x.flat 분해한 부품 하나인지,
+// o: 판정이 고른 방향(pose 포함). x.seat 뒷좌석을 접는지, x.detach 떼어 낼 부품 수(없으면 0), x.flat 분해한 부품 하나인지, x.upright 세워서만 실어야 하는지,
 // x.bits 함께 싣는 부품들의 번호(싣는 순서대로), x.left 바닥에 남는 부품이 있는지
 function make(o, x) {
-  const { pose } = o, path = settle(pose.path), n = path.length, steps = [], add = (id, sec, more) => steps.push({ id, sec, pic: 1, ...more }), plan = { steps, path, s: lengths(path, pose.L), bits: x.bits ? x.bits.length : 1, turn: x.bits ? '' : turning(o, x.flat) };
+  const { pose } = o, path = settle(pose.path), n = path.length, steps = [], add = (id, sec, more) => steps.push({ id, sec, pic: 1, ...more }), plan = { steps, path, s: lengths(path, pose.L), bits: x.bits ? x.bits.length : 1, turn: x.bits ? '' : turning(o, x.flat, x.upright) };
   if (x.detach) add('detach', clamp(1 + .45 * x.detach, 1.6, 5), { pic: .6 });
   add('open', x.seat ? 2.4 : 1.5, { pic: x.seat ? .72 : 1 });
   if (x.bits) { // 같은 부품끼리 한 단계로 묶고, 그래도 많으면 한 단계에서 모두 싣는다

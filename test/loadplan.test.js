@@ -34,6 +34,7 @@ test('눕히거나 돌려야 할 때만 그 단계를 둔다', () => {
   assert.deepEqual(ids(LoadPlan.make(o([0, 1, 2], 800, 400, 900), {})), ['open', 'rest', 'push', 'shut']);
   assert.equal(LoadPlan.make(o([1, 0, 2], 400, 800, 900), {}).turn, 'yaw'); assert.equal(LoadPlan.make(o([0, 2, 1], 800, 900, 400), {}).turn, 'tip');
   assert.equal(LoadPlan.make(o([0, 2, 1], 800, 900, 40), { flat: true }).turn, ''); assert.equal(LoadPlan.make(o([1, 0, 2], 40, 800, 900), { flat: true }).turn, 'tip');
+  assert.equal(LoadPlan.make(o([0, 1, 2], 700, 450, 900), { flat: true, upright: true }).turn, '');
   assert.ok(!ids(LoadPlan.make(o([0, 1, 2], 1, 1, 1), { left: true })).includes('shut')); // 바닥에 부품이 남았으면 문을 닫지 않는다
 });
 test('포갠 부품은 아래층 안쪽부터 하나씩 싣고, 종류가 많으면 한 단계로 묶는다', () => {

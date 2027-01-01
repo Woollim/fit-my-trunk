@@ -128,8 +128,8 @@ function View(host) {
       b.wait = new T.Vector3(look.apart || !plan ? gx * M : Math.min(gx * M, -swing() - .1 - e.x), ground * M + e.y + .006, 0); b.near = new T.Vector3(gx * M, 0, 0);
       pieces = [];
       // 나머지 부품은 싣는 길 옆 바닥에 무더기로 두고, 옆으로 셋이 차면 뒤로 줄을 바꾼다
-      let z = o.w / 2 + 120, back = 150, deep = 0; (x.rest || []).forEach((y, i) => {
-        if (i && i % 3 === 0) { z = o.w / 2 + 120; back += deep + 60; deep = 0; } const [W, L, H] = y.box;
+      const half = Math.max(o.w / 2, e.z / M); /* 눕혀 둔 부품은 실을 때보다 넓을 수 있다 */ let z = half + 120, back = 150, deep = 0; (x.rest || []).forEach((y, i) => {
+        if (i && i % 3 === 0) { z = half + 120; back += deep + 60; deep = 0; } const [W, L, H] = y.box;
         for (const q of y.pieces) { const r = makeBox(q.size[1], q.size[2], q.size[0], q.color, { part: q.source, index: q.index, axes: q.axes }); r.position.set((q.at[1] - back - L / 2) * M, (ground + 6 + H / 2 + q.at[2]) * M, (z + W / 2 + q.at[0]) * M); box.add(r); pieces.push({ m: r, s: [q.size[1], q.size[2], q.size[0]], p: r.position.clone(), q: r.quaternion.clone() }); }
         z += W + 60; deep = Math.max(deep, L); far = Math.max(far, (back + L + 30) * M); side = Math.max(side, z * M);
       });

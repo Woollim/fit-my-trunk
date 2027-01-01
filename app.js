@@ -75,7 +75,7 @@ function say(status, word, gap, how) {
   const t = `${status ? word : ''} ${gap || how || ''}`.trim(); if ($('live').textContent !== t) $('live').textContent = t; // 화면 낭독기가 판정부터 읽는다
 }
 const act = list => { $('do').innerHTML = list.filter(Boolean).slice(0, 2).map(([t, a]) => `<button type="button" data-a="${a}">${t}</button>`).join(''); };
-function blank() { asking = reshoot = null; stop(); for (const id of ['warns', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts']) $(id).innerHTML = ''; $('play').hidden = $('measure').hidden = $('cuts').hidden = $('more').hidden = true; if (view) view.mark([], []); }
+function blank() { asking = reshoot = null; stop(); for (const id of ['warns', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts']) $(id).innerHTML = ''; $('play').hidden = $('measure').hidden = $('cuts').hidden = $('more').hidden = true; if (view) { view.mark([], []); view.low(0); } }
 function slot(id, name, sub) { $(id + 'Name').textContent = name; const s = $(id === 'car' ? 'carGen' : 'furnSize'); s.textContent = sub || ''; s.hidden = !sub; }
 function ask() { // 차나 가구를 아직 고르지 않은 화면. 예시를 내 결과처럼 보이지 않는다
   blank(); $('formWrap').hidden = $('seatWrap').hidden = true;
@@ -167,7 +167,7 @@ function draw(reset) {
   const parts = off ? drawn(pile) : { part: list()[st.part] }, shape = looks(), light = pale(shape.color), plot = (o2, mode) => { // 이 방향으로 싣는 단계와 그릴 것
     const x = { ...parts, shape, apart: off }; if (x.pieces) x.pieces = LoadPlan.order(o2, x.pieces); if (!o2.pose) return x;
     const one = off && st.parts.length === 1, n = one ? list().reduce((n, p) => n + (p.count || 1), 0) : 0, p = st.parts[0]; if (one) x.whole = { part: p, size: [p.w, p.d, p.h] };
-    x.plan = LoadPlan.make(o2, { seat: mode === 'folded', detach: n, flat: off, bits: x.pieces && x.pieces.map(q => q.part), left: !!(x.rest && x.rest.length) }); return x;
+    x.plan = LoadPlan.make(o2, { seat: mode === 'folded', detach: n, flat: off, upright: st.upright, bits: x.pieces && x.pieces.map(q => q.part), left: !!(x.rest && x.rest.length) }); return x;
   }, place = (o2, mode) => { view.show(v, mode === st.mode ? sp : Fit.space(v, mode, 0), o2, o2.pose, plot(o2, mode)); };
   $('scene').hidden = false; const cam = !ok && show.id === 'openW' ? 'rear' : 'iso';
   const plan = plot(o, st.mode).plan; steps = ok ? loading(o, off, plan) : blocks(v, r, o, up);
@@ -222,7 +222,7 @@ function blocks(v, r, o, up) { // 안 될 때는 눕힌 경우와 세운 경우�
   return pick.map(x => { const { show } = reading(v, x, up); return { o: x, cam: show.id === 'openW' ? 'rear' : 'iso', text: `${{ '세운 채': '세우면', '길게 세워': '길게 세우면', '옆으로 세워': '옆으로 세우면', '옆으로 눕혀': '옆으로 눕히면', '뒤로 눕혀': '뒤로 눕히면', '납작하게 눕혀': '납작하게 눕히면' }[lay(x)]} ${josa(spot(show))} ${amount(show.gap)}.` }; });
 }
 const eul = s => josa(s) === s + '이' ? '을' : '를';
-function josa(s, topic) { if (topic === '은는') return s + (josa(s) === s + '이' ? '은' : '는'); const c = (s.replace(/\(.*\)/, '').charCodeAt(s.replace(/\(.*\)/, '').length - 1) - 0xac00) % 28; return s + (topic ? (c ? '으로' : '로') : (c ? '이' : '가')); }
+function josa(s, topic) { if (topic === '은는') return s + (josa(s) === s + '이' ? '은' : '는'); const w = s.replace(/\(.*\)/, '').trim(), d = '013678'.includes(w.slice(-1)) ? 1 : 0, c = /\d$/.test(w) ? d : (w.charCodeAt(w.length - 1) - 0xac00) % 28; /* 숫자는 읽는 소리로 받침을 가린다 */ return s + (topic ? (c ? '으로' : '로') : (c ? '이' : '가')); }
 
 // ---- 가구의 생김새. 기록에 없으면 이름과 크기로 짐작한다
 function looks() { const f = st.furn || {}, same = furniture.find(x => x.id === f.id), p = st.parts[st.form === 'whole' ? st.part : 0] || st.parts[0]; return Shape.of({ ...f, name: [f.name, st.parts.length > 1 && p.name].filter(Boolean).join(' '), shape: f.shape || (same && same.shape) }, [p.w, p.d, p.h]); }
@@ -260,7 +260,7 @@ function stop() { cancelAnimationFrame(playing); clearTimeout(nap); playing = 0;
 let nap = 0;
 function halt() { cancelAnimationFrame(playing); clearTimeout(nap); playing = 0; if (view) view.marks(view.at >= view.plan.done); tellStep(); if (later) { const f = later; later = null; f(); } } // 멈춘 자리에 그대로 둔다
 function go(i, chain, u = 0) {
-  if (!view || !view.plan) return; stop(); film = { i, u, chain, hold: 0 }; let t0 = 0;
+  if (!view || !view.plan) { step = i; press(); return; } stop(); film = { i, u, chain, hold: 0 }; let t0 = 0;
   const enter = k => { step = k; press(); view.marks(false); const c = $('cuts'), li = c.children[k]; if (li && c.scrollWidth > c.clientWidth) c.scrollTo({ left: li.offsetLeft - (c.clientWidth - li.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); };
   enter(i);
   if (calm) { // 움직임 줄이기: 단계의 끝 모습만 차례로 보여 준다
@@ -275,10 +275,11 @@ function go(i, chain, u = 0) {
   playing = requestAnimationFrame(tick); view.time(i + u); tellStep();
 }
 function intro() { // 처음 한 번만 모든 단계를 차례로 보여 준다
-  if (introduced || !view || !view.plan || !steps.length || !steps[0].sec) return; introduced = true; if (!calm) go(0, true);
+  if (introduced || !view || !view.plan || !steps.length || !steps[0].sec) return; const mine = steps; if (calm) { introduced = true; return; }
+  setTimeout(() => { if (mine !== steps || playing || introduced) return; introduced = true; go(0, true); }, 60); // 순서 그림을 먼저 뽑는다
 }
 $('playBtn').onclick = () => { if (playing) return halt(); const more = film && !(film.i === steps.length - 1 && film.u === 1); if (!more) return go(0, true); if (film.u < 1) go(film.i, true, film.u); else go(film.i + 1, true); };
-$('prev').onclick = () => go(film ? Math.max(0, film.i - (film.u > .3 && playing ? 0 : 1)) : steps.length - 1);
+$('prev').onclick = () => go(film ? Math.max(0, film.i - (film.u > .3 && playing && !calm ? 0 : 1)) : steps.length - 1);
 $('next').onclick = () => go(film ? Math.min(steps.length - 1, film.i + 1) : 0);
 
 // ---- 입력

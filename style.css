@@ -140,7 +140,7 @@ textarea:not(#q){min-height:110px;font:500 15px/1.5 ui-monospace,monospace}
   .tag{font-size:18px;padding:4px 11px}#view line{stroke-width:5}#view line.halo{stroke-width:9}
   #cuts{height:calc(var(--cut) + 4px)}#cuts button{flex-direction:row;align-items:center;gap:20px;padding:0 48px 0 60px}#cuts li:first-child button{padding-inline-start:var(--pad)}#cuts li:last-child button{padding-inline-end:var(--pad)}
   #cuts .pic{order:2;flex:1 1 54%}#cuts .t{flex:1 1 46%;font-size:19px}#cuts .n{font-size:30px}#cuts :is(canvas,.pic){height:136px}#cuts canvas,#cuts.two canvas{height:136px;object-position:50% 50%;margin:0}
-  #cuts.many li{flex:1 1 0;width:auto}#cuts.many button{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding-inline:48px 28px}#cuts.many li:first-child button{padding-inline-start:var(--pad)}#cuts.many :is(canvas,.pic){height:80px;flex:none;order:0}#cuts.many canvas{object-position:0 50%}#cuts.many .t{flex:none;font-size:17px}#cuts.many .n{display:inline;font-size:20px;margin-inline-end:6px}
+  #cuts.many li{flex:1 1 0;width:auto}#cuts.many button{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding-inline:48px 40px}#cuts.many li:first-child button{padding-inline-start:var(--pad)}#cuts.many :is(canvas,.pic){height:80px;flex:none;order:0}#cuts.many canvas{object-position:0 50%}#cuts.many .t{flex:none;font-size:17px}#cuts.many .n{display:inline;font-size:20px;margin-inline-end:6px}
   .more{display:grid;grid-template-columns:minmax(260px,5fr) 8fr;gap:0 5vw;padding-block:96px}.more h2{font-size:44px}.more>div>details>summary{font-size:24px;min-height:76px}
   .d{grid-template-columns:minmax(0,1fr) 140px}
   dialog{position:fixed;margin:0;left:var(--x);top:var(--y);width:min(520px,calc(100vw - var(--x) - 24px));height:auto;max-height:calc(100dvh - var(--y) - 20px);border-radius:12px;border:2px solid var(--ink)}dialog::backdrop{background:transparent}dialog[open]{animation:none}
@@ -148,3 +148,4 @@ textarea:not(#q){min-height:110px;font:500 15px/1.5 ui-monospace,monospace}
 }
 @media(min-width:1080px) and (max-width:1439px){#paintBtn em{display:none}}
 @media(prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
+@media(min-width:1080px) and (max-width:1365px){#cuts.many .t{font-size:16px;line-height:1.3}#cuts.many :is(canvas,.pic){height:68px}}

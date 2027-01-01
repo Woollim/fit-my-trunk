@@ -49,7 +49,7 @@ g.CarShapes = {
       { seam: [[.305, .846, .765], [.313, .767, .779], [.314, .699, .804], [.345, .655, .818], [.44, .634, .819], [.728, .599, .863]], from: 'rc', r: .03 },
     ],
   },
-  // 사진: Wikimedia Commons "2020 Kia Sorento 4 HEV AWD Automatic 1.6"(Side, Front, Rear) Vauxford, "Kia Sorento MQ4 white (3)" Damian B Oh, CC BY-SA 4.0
+  // 사진: Wikimedia Commons "2020 Kia Sorento 4 HEV AWD Automatic 1.6"(Side, Front, Rear) Vauxford, "Kia Sorento MQ4 white (3)" Damian B Oh, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
   'kia-sorento-mq4': {
     length: 4.81, height: 1.67, axle: [1.05, 3.865], tyre: .365, archR: .43, arch: .012, beltY: 1.22,
     hood: [[-.1, 1.2063], [.1, 1.1737, .03], [.4, 1.2521, .1], [2.4, 1.251, .3], [3.45, 1.1784, .12], [3.8, 1.1857, .12], [4.1, 1.1581, .1], [4.4, 1.0796, .08], [4.6, 1.0264, .05], [4.72, .9389, .04], [4.95, .6781]],
@@ -109,7 +109,7 @@ g.CarShapes = {
       { seam: [[.327, .834, .86], [.792, .774, .964]], from: 'side', r: .02 },
     ],
   },
-  // 사진: Wikimedia Commons "0 Kia Carnival (KA4)" 1, 2, 3, 5. Benespit, CC BY-SA 4.0
+  // 사진: Wikimedia Commons "0 Kia Carnival (KA4)" 1, 2, 3, 5. Benespit, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
   'kia-carnival-ka4': {
     length: 5.155, height: 1.725, axle: [1.13, 4.22], tyre: .37, archR: .425, arch: .012, beltY: 1.17,
     hood: [[-.1, 1.174], [.1, 1.22, .03], [.4, 1.1466, .1], [2.4, 1.1932, .3], [3.75, 1.1107, .12], [4.1, 1.1683, .12], [4.4, 1.1693, .1], [4.7, 1.1257, .08], [4.95, 1.0339, .05], [5.08, .9705, .04], [5.3, .7]],
@@ -176,7 +176,7 @@ g.CarShapes = {
       { seam: [[2.606, 1.037, .98], [2.534, 1.058, .964], [2.298, 1.06, .969], [2.304, 1.042, .988], [2.373, 1.018, 1.003], [2.603, 1.017, .995], [2.606, 1.037, .98]], from: 'side', r: .01, w: .003 },
     ],
   },
-  // 사진: Wikimedia Commons "Hyundai Avante CN7 White 1.6" (1), (2)와 "Hyundai Avante Hybrid CN7 White 1.6 HEV" (1), (2). Avante2025, CC BY 4.0
+  // 사진: Wikimedia Commons "Hyundai Avante CN7 White 1.6" (1), (2)와 "Hyundai Avante Hybrid CN7 White 1.6 HEV" (1), (2). Avante2025, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
   'hyundai-avante-cn7': {
     length: 4.65, height: 1.42, axle: [1.045, 3.765], tyre: .317, archR: .365, arch: .010, beltY: .99,
     hood: [[-.1, 1.0501], [.05, 1.0502, .02], [.25, 1.0526, .08], [.62, 1.0766, .1], [2.2, 1.0336, .3], [3.45, .9543, .12], [3.8, .9241, .12], [4.1, .8624, .1], [4.4, .7722, .08], [4.55, .7132, .05], [4.65, .6315, .04], [4.85, .4163]],
@@ -234,7 +234,7 @@ g.CarShapes = {
       { seam: [[.35, .835, .828], [.559, .728, .852], [.805, .58, .882]], from: 'side', r: .02 },
     ],
   },
-  // 사진: Wikimedia Commons "2024 Hyundai Santa Fe (MX5)" IMG 5295, 5309(Alexander Migl)와 "2023 Hyundai Santa Fe (MX5)" 1, 2(Benespit). 모두 CC BY-SA 4.0
+  // 사진: Wikimedia Commons "2024 Hyundai Santa Fe (MX5)" IMG 5295, 5309(Alexander Migl)와 "2023 Hyundai Santa Fe (MX5)" 1, 2(Benespit). 모두 CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
   'hyundai-santafe-mx5': {
     length: 4.83, height: 1.72, axle: [1.145, 3.96], tyre: .37, archR: .425, arch: .010, beltY: 1.2,
     hood: [[-.1, 1.2344], [.1, 1.2541, .03], [.4, 1.2474, .1], [2.4, 1.1871, .3], [3.6, 1.1777, .12], [3.95, 1.1617, .12], [4.2, 1.1354, .1], [4.5, 1.1104, .08], [4.68, 1.0479, .05], [4.77, .9974, .04], [5, .779]],
@@ -303,7 +303,7 @@ g.CarShapes = {
       { seam: [[.179, 1.063, .725], [.087, 1.066, .405], [.049, 1.067, -.1]], from: 'rear', r: .01, gate: true },
     ],
   },
-  // 사진: Wikimedia Commons "00 Kia Sportage (NQ5)" 1, 2, "0 Kia Sportage (NQ5) 3", "2023 Kia Sportage (NQ5) in White, rear right". Benespit, CC BY-SA 4.0
+  // 사진: Wikimedia Commons "00 Kia Sportage (NQ5)" 1, 2, "0 Kia Sportage (NQ5) 3", "2023 Kia Sportage (NQ5) in White, rear right". Benespit, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
   'kia-sportage-nq5': {
     length: 4.66, height: 1.65, axle: [1.015, 3.77], tyre: .365, archR: .42, arch: .012, beltY: 1.15,
     hood: [[-.1, 1.1383], [.1, 1.1766, .03], [.4, 1.2074, .1], [2.4, 1.1895, .3], [3.3, 1.1511, .12], [3.7, 1.1206, .12], [4, 1.0665, .1], [4.3, .9902, .08], [4.5, .9309, .05], [4.6, .8623, .04], [4.85, .6039]],

@@ -7,8 +7,9 @@ function build(T, v, sp, opt, S, LIP) {
   const { F, M: mesh, bins, gate: lid, edge, seams } = cache.get(key), dispose = [], clip = [];
   const M = (o, C) => { const m = new (C || T.MeshPhysicalMaterial)(Object.assign({ clippingPlanes: clip, clipIntersection: true, clipShadows: true }, o)); dispose.push(m); return m; };
   const floor = sp.ground / 1e3, sill = floor + sp.sill / 1e3, open = floor + (sp.sill + sp.oh) / 1e3, rake = sp.rake / 1e3, van = v.bodyType === 'van', ow = sp.openW / 2e3;
-  // 입구 턱이 차체 밖으로 비어져 나오지 않게 차체를 E만큼 뒤로 물린다. 바깥에 알려 주는 값(plan, surf)은 E를 뺀 좌표다
-  const skin = (y, z) => { const q = F.cast([-1, y, z], [1, 0, 0], 3); return q ? q[0] : -9; }, E = S.back ? Math.max(0, ...[0, ow * .5, ow - .05].map(z => Math.max(skin(sill, z), skin(sill - .05, z)) + .05 - LIP)) : 0, IN = LIP + E;
+  // 차체를 E만큼 뒤로 물린다(CarForm.inset). 바깥에 알려 주는 값(plan, surf)은 E를 뺀 좌표다
+  const E = g.CarForm.inset(F, sp, LIP);
+  const IN = LIP + E;
   const p = { t: v.bodyType, L: S.length, W: 2 * Math.max(...S.width.map(q => q[1])) + .02, H: S.height, wb: S.axle[1] - S.axle[0], a: S.axle[0] - E, f: S.axle[1] - E, R: S.tyre, cowl: S.cowl, G: floor, sill, open, rake, look: v.look || {}, sedan: v.bodyType === 'sedan', van, box: !!(v.look && v.look.box) };
 
   // 재질
@@ -33,13 +34,11 @@ function build(T, v, sp, opt, S, LIP) {
   for (const s of seams) { const V = []; for (let i = 0; i + 5 < s.pos.length; i += 6) V.push((s.pos[i] + s.pos[i + 3]) / 2, (s.pos[i + 1] + s.pos[i + 4]) / 2, (s.pos[i + 2] + s.pos[i + 5]) / 2); const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(V, 3)); const m = M({ color: 0x33373e, transparent: true, opacity: .55, clippingPlanes: s.gate ? [] : clip }, T.LineBasicMaterial); for (const z of [1, -1]) { const l = new T.Line(q, m); l.scale.z = z; const G = s.gate ? gate : root; if (s.gate) l.position.set(-hx, -hy, 0); G.add(l); } }
 
   // 트렁크 문이 열린 자리: 바깥 철판과 판정에 쓰는 실제 입구 사이를 잇는다
-  { const seen = new Map(), near = (y, z) => { const k = Math.round(y * 50) * 100 + Math.round(z * 50); if (!seen.has(k)) seen.set(k, S.back ? skin(y, z) : -9); return seen.get(k); }; // 입구 틀이 차체 밖으로 나오지 않게
-    const frame = q => { const y = clamp(q[1], sill, open), u = (y - sill) / (open - sill); const z = Math.min(ow, q[2]); return [Math.max(IN + rake * u, near(y, z) + .05), y, z]; }, strip = to => { const V = []; for (let i = 0; i < edge.length; i += 2) { const a = edge[i], b = edge[i + 1], c = to(a), d = to(b); V.push(...a, ...b, ...c, ...b, ...d, ...c); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(V, 3)); q.computeVertexNormals();
-      if (S.back) { const N = q.attributes.normal, my = (sill + open) / 2; for (let i = 0; i < V.length; i += 9) { // 조각마다 밝기가 튀지 않게 안쪽을 보는 고른 방향을 준다
-        const g = [N.getX(i / 3), N.getY(i / 3), N.getZ(i / 3)], c = [-.5, (my - V[i + 1]) * 1.3, -V[i + 2]]; if (g[0] * c[0] + g[1] * c[1] + g[2] * c[2] < 0) for (let k = 0; k < 3; k++) [V[i + 3 + k], V[i + 6 + k]] = [V[i + 6 + k], V[i + 3 + k]];
-        for (let v = i; v < i + 9; v += 3) { const n = [-.5, (my - V[v + 1]) * 1.3, -V[v + 2]], l = Math.hypot(...n); N.setXYZ(v / 3, n[0] / l, n[1] / l, n[2] / l); } } q.setAttribute('position', new T.Float32BufferAttribute(V, 3)); }
+  { const frame = q => { const y = clamp(q[1], sill, open), u = (y - sill) / (open - sill); return [IN + rake * u, y, Math.min(ow, q[2])]; }, strip = to => { const V = []; for (let i = 0; i < edge.length; i += 2) { const a = edge[i], b = edge[i + 1], c = to(a), d = to(b); V.push(...a, ...b, ...c, ...b, ...d, ...c); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(V, 3)); q.computeVertexNormals();
       return q; };
-    const jamb = strip(frame), lip = strip(q => [q[0] + .035, q[1] - .03, q[2] * .94]), mj = M({ color: S.back ? 0x5f6672 : 0x9aa1ad, roughness: .6, side: T.DoubleSide, envMapIntensity: .5 }, T.MeshStandardMaterial), ml = solid({ color: 0x5a606b, roughness: .8, side: T.DoubleSide }); for (const z of [1, -1]) { add(root, jamb, mj, false, z); add(gate, lip, ml, false, z); } }
+    // 가늘고 긴 조각이라 빛을 계산하면 빗살무늬가 생긴다. 입구 가운데를 보는 방향으로 명암을 미리 칠해 둔다
+    const jamb = strip(frame), q = jamb.attributes.position, col = new Float32Array(q.count * 3), my = (sill + open) / 2; for (let i = 0; i < q.count; i++) { const n = [-.5, (my - q.getY(i)) * 1.3, q.getZ(i)], c = .115 + .085 * n[1] / Math.hypot(...n); col.set([c, c * 1.08, c * 1.22], i * 3); } jamb.setAttribute('color', new T.BufferAttribute(col, 3));
+    const lip = strip(q => [q[0] + .035, q[1] - .03, q[2] * .94]), mj = M({ vertexColors: true, side: T.DoubleSide }, T.MeshBasicMaterial), ml = solid({ color: 0x5a606b, roughness: .8, side: T.DoubleSide }); for (const z of [1, -1]) { add(root, jamb, mj, false, z); add(gate, lip, ml, false, z); } }
 
   // 바퀴: 테두리와 살
   const R = S.tyre, W = S.wheel, rr = W.rim, tw = W.width, rubber = solid({ color: 0x131518, roughness: .9, envMapIntensity: .4 }), alloy = solid({ color: 0xdfe3e8, roughness: .32, metalness: .7, envMapIntensity: 1.5 }), dark = solid({ color: 0x14161a, roughness: .5, metalness: .4 }), void_ = M({ color: 0x07090c, side: T.DoubleSide }, T.MeshBasicMaterial), lathe = (a, n) => new T.LatheGeometry(a.map(q => new T.Vector2(q[0], q[1])), n).rotateX(Math.PI / 2), h = tw / 2;
@@ -78,7 +77,7 @@ function build(T, v, sp, opt, S, LIP) {
   function setPaint(c) { const o = typeof c === 'object' && c ? c : { hex: c || '#f2f3f4' }; for (const m of painted) { m.color.set(o.hex).convertSRGBToLinear(); m.metalness = o.metal ? .55 : 0; m.roughness = o.matte ? .6 : o.metal ? .38 : .5; m.clearcoat = o.matte ? 0 : 1; } return true; }
   for (const m of dispose) if (m.color && !painted.includes(m)) m.color.convertSRGBToLinear(); // 화면에서 보이는 색을 그대로 적기 위해
   setPaint(opt && opt.paint); setCut(null);
-  return { root, gate, plan: p, surf: { zAt: (x, y) => F.zAt(x + E, y), yT: x => F.yT(x + E), mouth: (y, z) => skin(y + floor, z) + .04 - IN, belt: F.belt, well: F.zAt(S.axle[0], R + S.archR + .03) - .325 }, setCut, setPaint, M, clip, openGate(t) { gate.rotation.z = -(p.sedan ? 1.18 : 1.42) * t; }, dispose() { dispose.forEach(d => d.dispose()); root.traverse(o => o.geometry && o.geometry.dispose()); } };
+  return { root, gate, plan: p, surf: { zAt: (x, y) => F.zAt(x + E, y), yT: x => F.yT(x + E), belt: F.belt, well: F.zAt(S.axle[0], R + S.archR + .03) - .325 }, setCut, setPaint, M, clip, openGate(t) { gate.rotation.z = -(p.sedan ? 1.18 : 1.42) * t; }, dispose() { dispose.forEach(d => d.dispose()); root.traverse(o => o.geometry && o.geometry.dispose()); } };
 }
 g.CarShell = { build };
 })(window);

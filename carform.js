@@ -137,5 +137,11 @@ function build(S, h, fine) {
     return { pos, idx, gate: !!k.gate }; });
   return { F, M, bins, gate, edge: edge.map(P), seams };
 }
-g.CarForm = { build, field, table, DIR };
+// 판정이 트렁크 문 안쪽 면으로 보는 선(fit.js의 lid)이 차체 밖으로 나오면 실은 가구가 뒷유리를 뚫어 보인다. 그 선이 모두 차체 안에 들게 하려면 차체를 얼마나 뒤로 물려야 하는지 잰다(m)
+function inset(F, sp, LIP) {
+  const base = sp.ground / 1e3, w = sp.openW / 2e3, line = [[0, sp.sill - 50], ...sp.lid], ys = [0, .5].flatMap(t => line.slice(1).map((q, i) => [line[i][0] + (q[0] - line[i][0]) * t, line[i][1] + (q[1] - line[i][1]) * t])).concat([line[3]]); let E = 0;
+  for (const [x, y] of ys) for (const z of [0, w * .5, w * .85, w]) { const q = F.cast([-1, base + y / 1e3, z], [1, 0, 0], 3); if (q) E = Math.max(E, q[0] + .05 - LIP - x / 1e3); }
+  return E;
+}
+g.CarForm = { inset, build, field, table, DIR };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -39,6 +39,12 @@
       "source": "measured",
       "url": "https://willthisfitmycar.com/cars/hyundai/tucson-nx4/"
     },
+    "rake": {
+      "value": 335,
+      "tol": 80,
+      "source": "measured",
+      "url": "https://commons.wikimedia.org/wiki/File:0_Hyundai_Tucson_(NX4)_2.jpg"
+    },
     "lengthUp": {
       "value": 910,
       "tol": 15,

@@ -51,9 +51,9 @@ const GLUE = /^(?:[\s|x×*,·:：()\[\]/~-]|가로|세로|너비|폭|깊이|높�
 function numbers(text) {
   const mm = new Set(), bare = new Set(); let run = [], end = -1;
   const put = (set, v, k) => set.add(Math.round(v * k));
-  for (const m of text.matchAll(/(\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:\.\d+)?)\s?(mm|㎜|cm|㎝|센티|센치|m(?![a-z²³]))?/gi)) {
+  for (const m of text.matchAll(/(\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:\.\d+)?)\s?\(?(mm|㎜|cm|㎝|센티|센치|m(?![a-z²³]))?/gi)) {
     const gap = end < 0 ? '' : text.slice(end, m.index); end = m.index + m[0].length;
-    if (!GLUE.test(gap)) { run.forEach(v => bare.add(v)); run = []; }
+    if (!GLUE.test(gap) || (gap.includes('\n') && !/[|wdhl가-힣]/i.test(gap))) { run.forEach(v => bare.add(v)); run = []; }
     const all = [Number(m[1].replace(/,/g, '')), ...(m[1].includes(',') ? m[1].split(',').map(Number) : [])], k = m[2] && UNIT[m[2].toLowerCase()];
     if (!k) { run.push(...all); continue; }
     for (const v of [...run, ...all]) put(mm, v, k); run = [];
@@ -75,7 +75,7 @@ function together(size, text, span) {
   }
   return false;
 }
-const unboxed = t => t.replace(/(?:포장|배송|(?:박스|상자)\s?(?:크기|사이즈|규격|치수))[^\d\n]{0,16}\d[\d.,]*(?:[^\d\n]{1,8}\d[\d.,]*){1,2}\s?(?:mm|cm|㎜|㎝)?/gi, ' | '); // 포장 상자 크기는 제품 크기가 아니다
+const unboxed = t => t.replace(/(?:포장|배송|박스|상자|패키지)\s?(?:박스|상자)?\s?(?:크기|사이즈|규격|치수)[^\d]{0,16}\d[\d.,]*(?:[^\d\n]{1,8}\d[\d.,]*){1,2}\s?(?:mm|cm|㎜|㎝)?/gi, ' | '); // 포장 상자 크기는 제품 크기가 아니다
 const all = p => (p.title + '\n' + p.text).normalize('NFC'), APART = /분해|조립|해체|탈부착|탈착|assembl|knock.?down/i;
 // 분해 정보. 자료에 없는 것은 추정으로 낮추고, 부품이 조립한 가구보다 크면 부품을 비운다
 export function apartOf(a, whole, pages) {

@@ -41,18 +41,22 @@ function build(T, v, sp, opt, S, LIP) {
     const lip = strip(q => [q[0] + .035, q[1] - .03, q[2] * .94]), mj = M({ vertexColors: true, side: T.DoubleSide }, T.MeshBasicMaterial), ml = solid({ color: 0x5a606b, roughness: .8, side: T.DoubleSide }); for (const z of [1, -1]) { add(root, jamb, mj, false, z); add(gate, lip, ml, false, z); } }
 
   // 바퀴: 테두리와 살
-  const R = S.tyre, W = S.wheel, rr = W.rim, tw = W.width, rubber = solid({ color: 0x131518, roughness: .9, envMapIntensity: .4 }), alloy = solid({ color: 0xdfe3e8, roughness: .32, metalness: .7, envMapIntensity: 1.5 }), dark = solid({ color: 0x14161a, roughness: .5, metalness: .4 }), void_ = M({ color: 0x07090c, side: T.DoubleSide }, T.MeshBasicMaterial), lathe = (a, n) => new T.LatheGeometry(a.map(q => new T.Vector2(q[0], q[1])), n).rotateX(Math.PI / 2), h = tw / 2;
+  const R = S.tyre, W = S.wheel, rr = W.rim, tw = W.width, rubber = solid({ color: 0x131518, roughness: .9, envMapIntensity: .4 }), alloy = solid({ color: 0xdfe3e8, roughness: .32, metalness: .7, envMapIntensity: 1.5 }), dark = solid({ color: 0x14161a, roughness: .5, metalness: .4 }), void_ = M({ color: 0x07090c, side: T.DoubleSide, clippingPlanes: [], polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }, T.MeshBasicMaterial), liner = [T.FrontSide, T.BackSide].map(side => solid({ color: 0x9aa1ad, roughness: .95, envMapIntensity: .5, side, clippingPlanes: [new T.Plane(new T.Vector3(0, 1, 0), floor - S.tyre)] })), lathe = (a, n) => new T.LatheGeometry(a.map(q => new T.Vector2(q[0], q[1])), n).rotateX(Math.PI / 2), h = tw / 2;
   const tyre = lathe([[rr - .01, -h + .012], [rr + .02, -h], [R - .035, -h + .004], [R - .008, -h + .026], [R, -h + .05], [R, h - .05], [R - .008, h - .026], [R - .035, h - .004], [rr + .02, h], [rr - .002, h - .008], [rr - .01, h - .02]], small ? 40 : 64), rim = lathe([[rr - .012, h - .022], [rr, h - .008], [rr - .008, h - .004], [rr - .016, h - .010]], small ? 40 : 64), barrel = lathe([[rr - .012, h - .02], [rr - .03, 0], [rr - .02, -h]], 40), disc = new T.CylinderGeometry(rr * .66, rr * .66, .02, 36).rotateX(Math.PI / 2), hub = new T.CylinderGeometry(.034, .046, .03, 24).rotateX(Math.PI / 2);
   const sh = new T.Shape(); [[-.012, .03], [-.016, rr * .42], [-.052, rr - .012], [.034, rr - .012], [.018, rr * .42], [.012, .03]].forEach((q, i) => i ? sh.lineTo(q[0], q[1]) : sh.moveTo(q[0], q[1])); sh.closePath(); const spoke = new T.ExtrudeGeometry(sh, { depth: .016, bevelEnabled: true, bevelSize: .003, bevelThickness: .005, bevelSegments: 1 });
-  const dip = Math.asin(clamp((R - Math.min(...S.axle.map(x => F.bottom(x))) + .01) / (S.archR + .012), 0, 1)), tub = new T.CylinderGeometry(S.archR + .012, S.archR + .012, .30, 36, 1, true, Math.PI * .5 - dip, Math.PI + 2 * dip).rotateX(Math.PI / 2), cap = new T.CircleGeometry(S.archR + .012, 36, -dip, Math.PI + 2 * dip);
-  for (const X of S.axle) for (const z of [1, -1]) {
+  const wr = S.archR + .012, tub = (f, r) => new T.CylinderGeometry(wr, wr, .30, 36, 1, true, Math.PI * .5 - f, Math.PI + f + r).rotateX(Math.PI / 2), cap = (f, r) => new T.CircleGeometry(wr, 36, -f, Math.PI + f + r);
+  // 바퀴집은 그 자리 차체 아랫선까지만 내린다. 더 내려오면 바퀴 뒤로 검은 판이 삐져나와 보인다
+  const dip = (X, z, s) => { let d = .9; for (; d > 0; d -= .02) { const q = F.cast([X + s * (wr * Math.cos(d) + .01), -.5, z], [0, 1, 0], 1.5); if (q && R - wr * Math.sin(d) > q[1] - .005) break; } return Math.max(0, d); };
+  for (const X of S.axle) { const zw = F.zAt(X, R + S.archR + .03), f = dip(X, zw - .06, 1), r = dip(X, zw - .06, -1); for (const z of [1, -1]) {
     const w = new T.Group(); w.position.set(X, R, z * (W.face - h)); w.scale.z = z; for (const [ge, m] of [[tyre, rubber], [rim, alloy], [barrel, dark], [disc, dark], [hub, dark]]) { const q = new T.Mesh(ge, m); q.castShadow = m === rubber; if (ge === hub) q.position.z = h - .026; if (ge === disc) q.position.z = -.02; w.add(q); }
     for (let k = 0; k < W.spokes; k++) { const q = new T.Mesh(spoke, alloy); q.rotation.z = W.twin ? ((k >> 1) + (k & 1 ? W.twin : -W.twin)) * Math.PI * 4 / W.spokes : (k + .5) * Math.PI * 2 / W.spokes; /* twin: 둘씩 모은 살 */ q.position.z = h - .042; w.add(q); } root.add(w);
     // 바퀴집 안쪽은 어둡게 막는다
-    const y0 = Math.max(R, 0), t = new T.Mesh(tub.clone(), void_), zt = F.zAt(X, R + S.archR + .03) - .165, q = t.geometry.attributes.position; t.position.set(X, y0, z * zt);
+    const y0 = Math.max(R, 0), t = new T.Mesh(tub(f, r), void_), zt = zw - .165, q = t.geometry.attributes.position; t.position.set(X, y0, z * zt);
     for (let i = 0; i < q.count; i++) if (q.getZ(i) * z > 0) q.setZ(i, z * (g.CarForm.wellZ(F, X + q.getX(i), y0 + q.getY(i), zt - .15) - zt)); // 바깥 끝을 차 옆면에 맞춰 틈으로 안쪽이 비치지 않게 한다
-    const c = new T.Mesh(cap, void_); c.position.set(X, y0, z * (F.zAt(X, R + S.archR + .03) - .315)); root.add(t, c);
-  }
+    const c = new T.Mesh(cap(f, r), void_); c.position.set(X, y0, z * (zw - .315)); root.add(t, c);
+    // 실내 쪽에서 보이는 면은 바퀴 가운데보다 위만 내장재 색이다. 단면을 잘라도 통째로 남겨 시커먼 속이 보이지 않게 한다
+    for (const q of [t, c]) { const o = new T.Mesh(q.geometry, q === t || z < 0 ? liner[0] : liner[1]); o.position.copy(q.position); root.add(o); }
+  } }
   // 루프랙: 지붕 옆선을 따라가는 막대
   if (S.rails) { const [x0, x1, z0, up] = S.rails, n = 24, pts = []; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, e = Math.min(1, Math.min(i, n - i) / 2.5), top = F.cast([x, 3, z0], [0, -1, 0], 3); if (top) pts.push(new T.Vector3(x, top[1] - .012 + (up + .012) * e, z0)); }
     const q = new T.TubeGeometry(new T.CatmullRomCurve3(pts), small ? 24 : 40, .013, 6), m = M({ color: S.railColor || 0xaab0b8, roughness: .35, metalness: .7 }, T.MeshStandardMaterial); for (const z of [1, -1]) { const o = new T.Mesh(q, m); o.scale.z = z; root.add(o); } }

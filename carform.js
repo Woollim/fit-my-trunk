@@ -24,7 +24,7 @@ function table(pts, r0) {
 
 // 차체 표면을 나타내는 함수. 안쪽이 음수, 바깥이 양수이고 값은 거리에 가깝다
 function field(S) {
-  const T = {}; for (const k of ['hood', 'roof', 'bottom', 'nose', 'tail', 'width', 'shoulder', 'belly', 'fall', 'cabin']) T[k] = table(S[k], S.soft && S.soft[k] || .06);
+  const T = {}; for (const k of ['hood', 'roof', 'bottom', 'nose', 'tail', 'width', 'shoulder', 'belly', 'fall', 'cabin', 'back']) if (S[k]) T[k] = table(S[k], S.soft && S.soft[k] || .06);
   const { noseCurve: nc, tailCurve: tc, hoodCurve: hc, hoodCrown, deckCrown, roofBow: bow, roofCrown, tumble, arch } = S, xm = (S.hood[0][0] + S.hood[S.hood.length - 1][0]) / 2, R = S.round;
   // 거듭제곱은 느려서 z마다 미리 구해 둔 표에서 읽는다
   const grid = g => { const v = new Float64Array(702); for (let i = 0; i < 702; i++) v[i] = g(i / 500); return z => { const u = z * 500; if (u >= 700) return v[700]; const i = u | 0; return v[i] + (v[i + 1] - v[i]) * (u - i); }; };
@@ -39,12 +39,15 @@ function field(S) {
   const side = (x, y) => { const d = Math.max(y - S.beltY, -.03); return T.cabin(x) - tumble[0] * d - tumble[1] * d * Math.abs(d); };
   const low = (x, z) => { const k = smooth((x - xm) / .9); return T.hood(x + ph(z) * k) - lerp(pd(z), pc(z), k); };
   const roof = (x, z) => { const q = z / .7, b = x > S.roofMid ? bow[0] * smooth((x - S.roofMid) / 1.1) : -bow[1] * smooth((S.roofMid - x) / 1.2); return T.roof(x + b * q * q) - roofCrown * q * q; };
+  // 뒷유리가 서 있는 차(SUV, 승합차)는 back(높이마다의 뒤끝)으로, 세단은 지붕 곡선이 그대로 흘러내려 끝난다
+  const pb = S.back && pow(S.backCurve), lb = S.back && lean(S.backCurve);
+  const tilt = y => { const s = T.back.slope(y); return .95 / Math.sqrt(1 + Math.min(s * s, 9)); };
   const xEnd = S.roof[S.roof.length - 1][0];
   const f = (x, y, z) => {
     if (z < 0) z = -z;
     // 지붕 쪽 함수 G는 아래로 멀어질수록, 차체 쪽 함수 A는 위로 멀어질수록 커진다. 결과에 영향이 없을 만큼 크면 계산을 건너뛴다
     const hs = T.hood.slope(x), dT = (y - low(x, z)) / Math.sqrt(1 + Math.min(hs * hs, 9)), low0 = S.beltY - .30 - y; let G = 1e9;
-    if (low0 < R.belt + .1) { const rs = T.roof.slope(x), dS = (z - side(x, y)) * .9, dU = (y - roof(x, z)) / Math.sqrt(1 + rs * rs); G = smax(dS, dU, R.roof); G = smax(G, S.cabinX[0] - x, .02); G = smax(G, x - xEnd, .02); G = smax(G, low0, .04); if (dT > G + R.belt) return G; }
+    if (low0 < R.belt + .1) { const rs = T.roof.slope(x), dS = (z - side(x, y)) * .9, dU = (y - roof(x, z)) / Math.sqrt(1 + rs * rs); G = smax(dS, dU, R.roof); G = S.back ? smax(G, (T.back(y) + pb(z) - x) * lb(z) * tilt(y), R.back) : smax(G, S.cabinX[0] - x, .02); G = smax(G, x - xEnd, .02); G = smax(G, low0, .04); if (dT > G + R.belt) return G; }
     const fore = x > xm, dW = z - wall(x, y);
     let A = smax(dW, dT, lerp(R.deck, R.hood, smooth(x - xm + .5))); A = smax(A, fore ? (x - T.nose(y) + pn(z)) * ln(z) : (T.tail(y) + pt(z) - x) * lt(z), fore ? R.nose : R.tail); A = smax(A, T.bottom(x) - y, R.bottom);
     return G > A + R.belt ? A : smin(A, G, R.belt);
@@ -55,7 +58,7 @@ function field(S) {
   const cast = (o, d, max) => { let t = 0, a = f(...o); max = max || 30; if (a <= 0) return null; while (t < max) { const s = clamp(a * .6, .004, .5), u = t + s, b = f(o[0] + d[0] * u, o[1] + d[1] * u, o[2] + d[2] * u); if (b <= 0) { let p = t, q = u; for (let i = 0; i < 24; i++) { const m = (p + q) / 2; f(o[0] + d[0] * m, o[1] + d[1] * m, o[2] + d[2] * m) > 0 ? p = m : q = m; } return [o[0] + d[0] * p, o[1] + d[1] * p, o[2] + d[2] * p]; } t = u; a = b; } return null; };
   const zAt = (x, y) => { let a = 0, b = 1.2; if (f(x, y, 0) > 0) return 0; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; f(x, y, m) < 0 ? a = m : b = m; } return a; };
   const yT = x => { let a = .5, b = 2.4; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; f(x, m, 0) < 0 ? a = m : b = m; } return a; };
-  return { f, grad, settle, cast, zAt, yT, wall, side, belt: () => S.beltY };
+  return { f, grad, settle, cast, zAt, yT, wall, side, belt: () => S.beltY, bottom: T.bottom };
 }
 
 // 표면을 삼각형으로 바꾼다(surface nets). 표면에서 먼 덩어리는 건너뛴다
@@ -134,5 +137,11 @@ function build(S, h, fine) {
     return { pos, idx, gate: !!k.gate }; });
   return { F, M, bins, gate, edge: edge.map(P), seams };
 }
-g.CarForm = { build, field, table, DIR };
+// 판정이 트렁크 문 안쪽 면으로 보는 선(fit.js의 lid)이 차체 밖으로 나오면 실은 가구가 뒷유리를 뚫어 보인다. 그 선이 모두 차체 안에 들게 하려면 차체를 얼마나 뒤로 물려야 하는지 잰다(m)
+function inset(F, sp, LIP) {
+  const base = sp.ground / 1e3, w = sp.openW / 2e3, line = [[0, sp.sill - 50], ...sp.lid], ys = [0, .5].flatMap(t => line.slice(1).map((q, i) => [line[i][0] + (q[0] - line[i][0]) * t, line[i][1] + (q[1] - line[i][1]) * t])).concat([line[3]]); let E = 0;
+  for (const [x, y] of ys) for (const z of [0, w * .5, w * .85, w]) { const q = F.cast([-1, base + y / 1e3, z], [1, 0, 0], 3); if (q) E = Math.max(E, q[0] + .05 - LIP - x / 1e3); }
+  return E;
+}
+g.CarForm = { inset, build, field, table, DIR };
 })(typeof window === 'undefined' ? globalThis : window);

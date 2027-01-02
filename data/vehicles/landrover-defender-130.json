@@ -1,0 +1,38 @@
+{
+  "id": "landrover-defender-130",
+  "maker": "랜드로버",
+  "model": "디펜더 130",
+  "generation": "2023~",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "defender 130"
+  ],
+  "note": "3열을 접은 상태예요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1149,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    },
+    "ceilingHeight": {
+      "value": 905,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    },
+    "lengthUp": {
+      "value": 1200,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    },
+    "lengthFolded": {
+      "value": 2072,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    }
+  }
+}

@@ -21,7 +21,8 @@ const BASIS = { known: '출처 있음', some: '일부 추정치', guess: '추정
 const basis = xs => { const g = xs.filter(x => !x || x.source === 'estimated').length; return g === xs.length ? 'guess' : g ? 'some' : xs.every(x => x.source === 'user') ? 'mine' : 'known'; };
 const tagOf = (k, n) => `<span class="src ${k}">${BASIS[k]}${n ? ' ' + n : ''}</span>`;
 const MAIN = ['openingWidth', 'openingHeight', 'floorWidth', 'ceilingHeight', 'lengthUp', 'lengthFolded'];
-const trust = c => { const d = Object.assign({}, c.dims, own[c.id]); return basis(MAIN.map(k => d[k])); };
+const dimsOf = () => CarModel.dimsOf(rec().bodyType); // 픽업은 적재함의 치수 이름을 쓴다
+const trust = c => { const d = Object.assign({}, c.dims, own[c.id]), has = CarModel.dimsOf(c.bodyType); return basis(MAIN.filter(k => has[k]).map(k => d[k])); };
 const chosen = () => !!st.car && st.parts.length > 0;
 const save = () => { if (chosen() && st.parts.every(filled)) store.set('state2', st); }; // 비어 있는 첫 화면이 지난번에 본 것을 지우지 않게 한다
 let last = null; // 지난번에 본 차와 가구. 처음에는 비워 두고, 누르면 이어서 본다
@@ -190,12 +191,12 @@ function reading(v, o, up) { // 이 방향에서 말할 만한 곳 하나를 고
 function draw(reset) {
   const v = vehicle(), a = overall('up'), b = overall('folded'), fixed = b === 'nofold';
   if (reset && !st.pick) st.mode = '';
-  if (!st.mode) st.mode = RANK[a] < RANK[b] || (a === b && RANK[a] <= 1) || fixed ? 'up' : 'folded';
+  if (!st.mode) st.mode = (v.bed && RANK[a] <= 1) || RANK[a] < RANK[b] || (a === b && RANK[a] <= 1) || fixed ? 'up' : 'folded';
   if (fixed && st.mode !== 'up') { st.mode = 'up'; st.opt = ''; }
   const now = overall(st.mode), other = st.mode === 'up' ? 'folded' : 'up', there = overall(other), off = st.form === 'apart', bad = RANK[now] > 2;
   blank(); if (view && !calm && !$('scene').hidden) view.blend(900); const after = (f, ms) => view && view.busy ? view.after(f) : setTimeout(f, ms); // 무거운 일은 움직임이 끝난 뒤에 한다
-  $('seatWrap').hidden = false; $('seatBtn').disabled = fixed; $('seatName').textContent = st.mode === 'up' ? (now === 'ok' ? '안 접어도' : '세우면') : bad && RANK[there] > 2 ? '접어도' : '접으면';
-  $('seatBtn').setAttribute('aria-label', `뒷좌석을 ${$('seatName').textContent}.${fixed ? '' : ` 누르면 ${st.mode === 'up' ? '접은' : '세운'} 상태로 바뀌어요`}`);
+  $('seatWrap').hidden = false; $('seatBtn').disabled = fixed; $('seatWrap').firstElementChild.innerHTML = v.bed ? '뒷문을&nbsp;' : '뒷좌석을&nbsp;'; $('seatName').textContent = v.bed ? (st.mode === 'up' ? '닫고' : '열고') : st.mode === 'up' ? (now === 'ok' ? '안 접어도' : '세우면') : bad && RANK[there] > 2 ? '접어도' : '접으면';
+  $('seatBtn').setAttribute('aria-label', `${v.bed ? '뒷문' : '뒷좌석'}을 ${$('seatName').textContent}.${fixed ? '' : ` 누르면 ${v.bed ? st.mode === 'up' ? '연' : '닫은' : st.mode === 'up' ? '접은' : '세운'} 상태로 바뀌어요`}`);
   $('formWrap').hidden = !forms.apart || (!off && now === 'ok' && !st.pickForm); $('formName').textContent = off ? '분해해서' : '조립한 채'; $('formBtn').setAttribute('aria-label', `가구를 ${$('formName').textContent}. 누르면 ${off ? '조립한' : '분해한'} 상태로 바뀌어요`);
   const { r, o, f } = current(), many = list().length > 1, pile = st.part < 0, up = st.upright && !pile, R = reading(v, o, up), { d, ok, wide, fix, blocked, show, vague } = R, sp = Fit.space(v, st.mode, 0);
 
@@ -204,34 +205,44 @@ function draw(reset) {
   const word = { ok: '가능', tight: '빠듯', no: '안돼요', unknown: '확인 필요', each: '개별 가능', nofold: '2열 접기 불가' }[outcome];
   const clearance = RANK[outcome] <= 2 && ok ? Clearance.final(Fit.space(v, st.mode, o.k || 0), o) : null;
   say(outcome, word, '', '');
+  if (v.bed && ok && RANK[outcome] <= 2) { // 픽업은 위가 뚫려 있어 "가능"만 보고 놓치기 쉬운 것을 답 아래에 한 문장으로 적는다
+    const s = o.pose.raised ? '바퀴집 위에 걸쳐 놓아야 해요.' : clearance && clearance.over >= 300 ? `옆벽보다 ${cm(clearance.over)}cm쯤 높이 올라와요.` : ''; $('how').textContent = s; $('how').hidden = !s;
+  }
   if (clearance) {
     const fmt = mm => mm < 1 ? '0' : cm(Math.floor(mm));
     const scope = (many || off) ? partName(st.part) + ' · ' : '';
     const qualifier = o.k ? '오차가 유리할 때' : '좌우 가운데 배치';
-    const cells = [['왼쪽', clearance.left], ['오른쪽', clearance.right], ['위', clearance.top]];
+    const cells = [['왼쪽', clearance.left], ['오른쪽', clearance.right], v.bed ? ['앞뒤', clearance.along] : ['위', clearance.top]];
     $('clearance').innerHTML = `<div class="clearance-head"><b>남는 공간</b><span>${esc(scope + qualifier)}</span></div><dl>${cells.map(([name, value]) => `<div><dt>${name}</dt><dd>${fmt(value)}<small>cm</small></dd></div>`).join('')}</dl>`;
     $('clearance').hidden = false;
     $('live').textContent = word + ', ' + scope + qualifier + ', ' + cells.map(([name, value]) => name + ' ' + fmt(value) + 'cm').join(', ');
   }
 
   // 이 결과에 쓴 차 치수가 자료에서 본 값인지 추정치인지 답 바로 아래에 적는다
-  const uses = [...new Set([...Object.values(KEY), ...(st.mode === 'folded' ? ['lengthFolded', 'passHeight'] : [])])].filter(k => st.mode === 'folded' ? k !== 'lengthUp' : k !== 'passWidth').map(k => v.dims[k]);
+  const uses = [...new Set([...Object.values(KEY), ...(st.mode === 'folded' ? ['lengthFolded', 'passHeight'] : [])])].filter(k => st.mode === 'folded' ? k !== 'lengthUp' : k !== 'passWidth').filter(k => v.dims[k]).map(k => v.dims[k]);
   const split = ['mine', 'known', 'guess'].map(k => [k, uses.filter(x => basis([x]) === k).length]).filter(x => x[1]);
   $('basis').innerHTML = `계산에 쓴 차 치수 ${split.map(([k, n]) => tagOf(k, n + '개')).join(' ')}`; $('basis').hidden = false; $('live').textContent += `, 차 치수는 ${split.map(([k, n]) => `${BASIS[k]} ${n}개`).join(', ')}`;
 
   // 추정과 주의할 점은 아래쪽에 한 줄씩 적는다
   const warn = [], note = k => { // k: 재 보면 좋은 치수
     const x = k && v.dims[k], t = trust(rec()), guess = x && x.source === 'estimated';
-    $('warns').innerHTML = [t === 'guess' && '<b>이 차는 주요 치수 자료가 없어 같은 차급의 평균으로 계산했어요.</b>', x && (t !== 'guess' || !guess) && `${short(CarModel.DIMS[k][0])} ${cm(x.value)}cm는 ${guess ? '추정치예요' : `오차가 ±${cm(x.tol)}cm예요`}.`, t === 'some' && !guess && '차 치수 일부가 추정치예요.', ...warn].filter(Boolean).map(s => `<p>${s}</p>`).join('');
-    $('fix').innerHTML = k ? `<button type="button" aria-expanded="false" data-k="${k}">${short(CarModel.DIMS[k][0])} 재서 넣기</button>` : '';
+    $('warns').innerHTML = [t === 'guess' && '<b>이 차는 주요 치수 자료가 없어 같은 차급의 평균으로 계산했어요.</b>', x && (t !== 'guess' || !guess) && `${short(dimsOf()[k][0])} ${cm(x.value)}cm는 ${guess ? '추정치예요' : `오차가 ±${cm(x.tol)}cm예요`}.`, t === 'some' && !guess && '차 치수 일부가 추정치예요.', ...warn].filter(Boolean).map(s => `<p>${s}</p>`).join('');
+    $('fix').innerHTML = k ? `<button type="button" aria-expanded="false" data-k="${k}">${short(dimsOf()[k][0])} 재서 넣기</button>` : '';
   };
   if (outcome === 'each') warn.push('함께 실리는지는 확인하지 못했어요.');
+  if (v.bed) {
+    if (ok && o.pose.raised) warn.push('바퀴집 사이보다 넓어서 바퀴집 위에 걸쳐 놓아야 해요.');
+    if (clearance && clearance.over >= 10) warn.push(`짐이 적재함 옆벽보다 ${cm(clearance.over)}cm쯤 높이 올라와요.`);
+    if (ok && st.mode === 'folded') warn.push('뒷문을 열어 눕힌 채 싣는 계산이에요. 그대로 달려도 되는지는 판정하지 않아요.');
+    warn.push('짐이 놓일 자리만 계산했어요. 짐의 무게와 묶는 방법은 따로 확인하세요. <a href="https://easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&csmSeq=684&ccfNo=1&cciNo=2&cnpClsNo=2" target="_blank" rel="noopener">짐 싣기 규정 보기</a>');
+  }
   if (up && !ok) warn.push('눕히면 안 되는 물건이라 세워서만 계산했어요.');
   if (v.foldType === 'trim' && st.mode === 'folded') warn.push('트림이나 옵션에 따라 뒷좌석이 안 접힐 수 있어요.');
   if (off && st.apart.source === 'estimated') warn.push('분해할 수 있는지는 짐작이에요.');
   if (off && packed()) warn.push('부품 치수를 몰라 새 제품 상자 크기로 계산했어요.'); else if (off && list().some(p => p.source === 'estimated')) warn.push('부품 치수에 추정이 있어요.');
   note(ok && d.list.map(m => keyOf(m.id)).find(k => v.dims[k].source === 'estimated'));
-  act(now === 'ok' ? [] : [RANK[there] < RANK[now] && RANK[there] <= 2 && [st.mode === 'up' ? '뒷좌석을 접어서 보기' : '뒷좌석을 세워서 보기', 'seat'], !off && RANK[now] > 1 && [forms.apart ? '분해해서 보기' : '분해할 수 있는지 보기', 'apart'], bad && ['다른 차로 보기', 'car']]);
+  const low = v.bed && ok && st.mode === 'up' && o.h > v.dims.ceilingHeight.value * 2 && RANK[there] <= 1 && (x => x && x.options[0].h < o.h - 200)(pile ? forms.apart.folded.stack : forms[st.form].folded.items[st.part]); // 세워야만 뒷문이 닫히는 긴 짐은 눕히는 방법도 권한다
+  act(low ? [['뒷문을 열고 눕혀 보기', 'seat']] : now === 'ok' ? [] : [RANK[there] < RANK[now] && RANK[there] <= 2 && [v.bed ? st.mode === 'up' ? '뒷문을 열고 보기' : '뒷문을 닫고 보기' : st.mode === 'up' ? '뒷좌석을 접어서 보기' : '뒷좌석을 세워서 보기', 'seat'], !off && RANK[now] > 1 && [forms.apart ? '분해해서 보기' : '분해할 수 있는지 보기', 'apart'], bad && ['다른 차로 보기', 'car']]);
   if (r.status !== 'ok') { // 재 볼 치수는 다시 계산해 찾느라 조금 걸려서 결과를 먼저 보여 준 뒤에 넣는다
     const c = rec(), p = list()[st.part], size = pile ? f.box : [p.w, p.d, p.h], mine = asking = {};
     after(() => {
@@ -244,11 +255,11 @@ function draw(reset) {
   const parts = off ? drawn(pile) : { part: list()[st.part] }, shape = looks(), light = pale(shape.color), plot = (o2, mode) => { // 이 방향으로 싣는 단계와 그릴 것
     const x = { ...parts, shape, apart: off }; if (x.pieces) x.pieces = LoadPlan.order(o2, x.pieces); if (!o2.pose) return x;
     const one = off && st.parts.length === 1, n = one ? list().reduce((n, p) => n + (p.count || 1), 0) : 0, p = st.parts[0]; if (one) x.whole = { part: p, size: [p.w, p.d, p.h] };
-    x.plan = LoadPlan.make(o2, { seat: mode === 'folded', detach: n, flat: off, upright: st.upright, bits: x.pieces && x.pieces.map(q => q.part), left: !!(x.rest && x.rest.length) }); return x;
+    x.plan = LoadPlan.make(o2, { seat: !v.bed && mode === 'folded', keep: v.bed && mode === 'folded', detach: n, flat: off, upright: st.upright, bits: x.pieces && x.pieces.map(q => q.part), left: !!(x.rest && x.rest.length) }); return x;
   }, place = (o2, mode) => { view.show(v, mode === st.mode ? sp : Fit.space(v, mode, 0), o2, o2.pose, plot(o2, mode)); };
   $('scene').hidden = false; const cam = !ok && show.id === 'openW' ? 'rear' : 'iso';
   const plan = plot(o, st.mode).plan; steps = ok ? loading(o, off, plan) : blocks(v, r, o, up);
-  if (RANK[now] > 1 && RANK[there] <= 2 && RANK[there] < RANK[now]) { const c2 = { text: `뒷좌석을 ${other === 'up' ? '세우면' : '접으면'} ${STATUS[there]}.`, seat: other, tone: there }; steps = ok ? steps : [...steps, c2]; }
+  if (RANK[now] > 1 && RANK[there] <= 2 && RANK[there] < RANK[now]) { const c2 = { text: `${v.bed ? '뒷문을' : '뒷좌석을'} ${v.bed ? other === 'up' ? '닫고' : '열고' : other === 'up' ? '세우면' : '접으면'} ${STATUS[there]}.`, seat: other, tone: there }; steps = ok ? steps : [...steps, c2]; }
   $('cuts').className = steps.length === 2 ? 'two' : steps.length > 3 ? 'many' : ''; $('cuts').scrollLeft = 0; $('cuts').setAttribute('aria-label', ok ? '싣는 순서' : '안 들어가는 이유와 다른 방법');
   $('cuts').innerHTML = steps.map((c, i) => `<li><button type="button" data-i="${i}"${c.tone ? ` class="to-${c.tone}"` : ''}><span class="pic"><canvas width="1" height="1" aria-hidden="true"></canvas></span><span class="t">${ok ? `<span class="n">${i + 1}</span>` : ''}${c.text}</span></button></li>`).join(''); $('cuts').hidden = $('cutsWrap').hidden = false; $('cutsTitle').firstChild.textContent = ok ? '적재 과정' : '다른 적재 방법';
   step = ok ? plan.done - 1 : Math.max(0, steps.findIndex(c => c.o === o)); press(); $('play').hidden = !ok || !view; if (view) view.low(ok ? 56 : 0); if (ok) tellStep();
@@ -278,17 +289,17 @@ function draw(reset) {
 const tilt = o => { const p = o.pose.path; return [p.reduce((m, q) => Math.abs(q.a) > Math.abs(m) ? q.a : m, 0) * 57.3, p[p.length - 1].a * 57.3]; }; // 가장 많이 기울인 각도와 마지막 각도
 const pale = c => { const n = parseInt(String(c || '').slice(1), 16); return n >= 0 && [n >> 16, n >> 8 & 255, n & 255].every(x => x > 205); }; // 흰 차에 묻히는 밝은 가구인지
 function loading(o, off, plan) { // 싣는 단계마다 한 문장. 단계와 움직임은 loadplan.js가 판정이 찾은 길에서 나눈다
-  const deg = x => Math.round(Math.abs(x) * 57.3), tools = st.apart && st.apart.tools ? `공구(${esc(st.apart.tools)})로 ` : '', whole = plan.steps[0].id === 'detach', most = plan.top || 0, tip = Math.abs(most) > .035, lean = `앞쪽을 ${deg(most) < 12 ? '살짝' : deg(most) + '도까지'} ${most > 0 ? '들며' : '낮추며'}`, fixed = Math.abs(plan.last || 0) > .035;
+  const deg = x => Math.round(Math.abs(x) * 57.3), tools = st.apart && st.apart.tools ? `공구(${esc(st.apart.tools)})로 ` : '', whole = plan.steps[0].id === 'detach', most = plan.top || 0, tip = Math.abs(most) > .035, lean = `앞쪽을 ${deg(most) < 12 ? '살짝' : deg(most) + '도까지'} ${most > 0 ? '들며' : '낮추며'}`, fixed = Math.abs(plan.last || 0) > .035, bed = vehicle().bed;
   const say = {
     detach: () => `${tools}부품을 떼요.`,
-    open: () => `${off && !whole ? tools + '부품을 떼고, ' : ''}트렁크를 열고 ${st.mode === 'folded' ? '뒷좌석을 접어요' : '짐과 선반을 빼요'}.`,
+    open: () => bed ? `${off && !whole ? tools + '부품을 떼고, ' : ''}뒷문을 열어 눕히고 적재함을 비워요.` : `${off && !whole ? tools + '부품을 떼고, ' : ''}트렁크를 열고 ${st.mode === 'folded' ? '뒷좌석을 접어요' : '짐과 선반을 빼요'}.`,
     turn: () => plan.turn === 'yaw' ? `${cm(o.l)}cm 쪽이 앞뒤로 가게 돌려요.` : { '옆으로 눕혀': '옆으로 눕혀요.', '뒤로 눕혀': '뒤로 눕혀요.', '길게 세워': '길게 세워요.', '옆으로 세워': '옆으로 세워요.' }[lay(o)] || '방향을 돌려요.',
-    rest: () => o.pose.roll ? `한쪽을 약 ${deg(o.pose.roll)}도 들어 입구에 걸쳐요.` : o.pose.yaw ? `약 ${deg(o.pose.yaw)}도 틀어 입구에 걸쳐요.` : '들어서 앞쪽 끝을 입구에 걸쳐요.',
+    rest: () => o.pose.roll ? `한쪽을 약 ${deg(o.pose.roll)}도 들어 입구에 걸쳐요.` : o.pose.yaw ? `약 ${deg(o.pose.yaw)}도 틀어 입구에 걸쳐요.` : bed ? `들어서 앞쪽 끝을 ${o.pose.raised ? '바퀴집' : '적재함 바닥'}에 걸쳐요.` : '들어서 앞쪽 끝을 입구에 걸쳐요.',
     tilt: () => `${lean} 밀어요.`,
     level: () => fixed ? '기울기를 줄이며 끝까지 밀고 고정해요.' : '다시 수평으로 맞추며 끝까지 밀어요.',
     push: () => `${tip ? lean : '수평으로'} 끝까지 밀${fixed ? '고 고정해' : '어'}요.`,
     load: s => { const name = plain(partName(s.part)), n = s.to - s.from; return s.part < 0 ? `부품 ${s.to}개를 하나씩 실어요.` : `${esc(name)}${n > 1 ? ` ${n}개를` : eul(name)} 실어요.`; },
-    shut: () => '트렁크 문을 천천히 닫아요.',
+    shut: () => bed ? '뒷문을 올려 닫아요.' : '트렁크 문을 천천히 닫아요.',
   };
   return plan.steps.map(s => ({ ...s, text: say[s.id](s) }));
 }
@@ -417,7 +428,7 @@ function carUI() {
   const all = Object.values(v.dims), count = k => all.filter(x => basis([x]) === k).length, mine = count('mine');
   $('dimSum').textContent = `치수 ${all.length}개 중 출처가 있는 값이 ${count('known')}개${mine ? `, 직접 잰 값이 ${mine}개` : ''}, 추정치가 ${count('guess')}개예요.${count('guess') ? ' 추정치는 같은 차급의 평균에 가까운 값이라 실제와 다를 수 있어요.' : ''}${c.origin === 'auto' ? ' AI가 찾아 추가한 차예요.' : ''}${c.saved ? ' 다른 사람도 쓸 수 있게 이 차의 등록을 신청했어요.' : ''}`;
   const src = { official: '제조사 자료', measured: '실측 자료' };
-  $('dimRows').innerHTML = Object.entries(CarModel.DIMS).map(([k, d]) => { const x = v.dims[k], url = /^https:\/\//.test(x.url || '') ? x.url : ''; return `<div class="d"><label for="dim-${k}">${d[0]}<small>${d[3]}</small></label><span class="cm"><input id="dim-${k}" data-k="${k}" type="number" inputmode="decimal" step="0.1" value="${x.value / 10}"></span><small>${tagOf(basis([x]))} ${src[x.source] ? src[x.source] + ', ' : ''}오차 ±${cm(x.tol)}cm${url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener">출처 보기</a>` : ''}</small></div>`; }).join('') + (c.note ? `<p class="hint">${esc(c.note)}</p>` : '');
+  $('dimRows').innerHTML = Object.entries(dimsOf()).map(([k, d]) => { const x = v.dims[k], url = /^https:\/\//.test(x.url || '') ? x.url : ''; return `<div class="d"><label for="dim-${k}">${d[0]}<small>${d[3]}</small></label><span class="cm"><input id="dim-${k}" data-k="${k}" type="number" inputmode="decimal" step="0.1" value="${x.value / 10}"></span><small>${tagOf(basis([x]))} ${src[x.source] ? src[x.source] + ', ' : ''}오차 ±${cm(x.tol)}cm${url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener">출처 보기</a>` : ''}</small></div>`; }).join('') + (c.note ? `<p class="hint">${esc(c.note)}</p>` : '');
   $('dimReset').hidden = !own[c.id];
 }
 // 입력 판. 칸을 누르면 열리고, 차와 가구가 같은 입력 칸을 쓴다
@@ -632,9 +643,9 @@ $('do').onclick = e => {
   if (a === 'last') { resume(last); fillForm(); carUI(); run(true); $('carBtn').focus({ preventScroll: true }); }
   if (a === 'sample') { const f = furniture.find(x => x.id === SAMPLE.item) || furniture[0]; st.car = SAMPLE.car; carUI(); setFurniture(f); $('furnBtn').focus({ preventScroll: true }); }
 };
-$('fix').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, m = $('measure'), d = CarModel.DIMS[k], on = m.hidden || m.dataset.k !== k; m.hidden = !on; b.setAttribute('aria-expanded', on); if (!on) return; m.dataset.k = k; $('mName').textContent = d[0]; $('mHelp').textContent = d[3] + '을 줄자로 재요.'; $('mErr').textContent = ''; $('mIn').value = vehicle().dims[k].value / 10; $('mIn').focus({ preventScroll: true }); $('mIn').select(); m.scrollIntoView({ block: 'nearest' }); };
-const measureTo = (k, text) => { const x = Math.round(parseFloat(text) * 10), d = CarModel.DIMS[k], id = rec().id; if (!(x >= d[1] && x <= d[2])) return false; own[id] = { ...own[id], [k]: { value: x, tol: 5, source: 'user' } }; store.set('own', own); carUI(); run(true); return true; };
-$('measure').addEventListener('submit', e => { e.preventDefault(); const k = $('measure').dataset.k, d = CarModel.DIMS[k]; if (measureTo(k, $('mIn').value)) $('tell').focus(); else $('mErr').textContent = `${cm(d[1])}cm에서 ${cm(d[2])}cm 사이로 적어 주세요.`; });
+$('fix').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, m = $('measure'), d = dimsOf()[k], on = m.hidden || m.dataset.k !== k; m.hidden = !on; b.setAttribute('aria-expanded', on); if (!on) return; m.dataset.k = k; $('mName').textContent = d[0]; $('mHelp').textContent = d[3] + '을 줄자로 재요.'; $('mErr').textContent = ''; $('mIn').value = vehicle().dims[k].value / 10; $('mIn').focus({ preventScroll: true }); $('mIn').select(); m.scrollIntoView({ block: 'nearest' }); };
+const measureTo = (k, text) => { const x = Math.round(parseFloat(text) * 10), d = dimsOf()[k], id = rec().id; if (!(x >= d[1] && x <= d[2])) return false; own[id] = { ...own[id], [k]: { value: x, tol: 5, source: 'user' } }; store.set('own', own); carUI(); run(true); return true; };
+$('measure').addEventListener('submit', e => { e.preventDefault(); const k = $('measure').dataset.k, d = dimsOf()[k]; if (measureTo(k, $('mIn').value)) $('tell').focus(); else $('mErr').textContent = `${cm(d[1])}cm에서 ${cm(d[2])}cm 사이로 적어 주세요.`; });
 $('cuts').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i, c = steps[i]; if (c.seat) return flip(); if (c.o) { if (i !== step) { st.opt = c.o.axes.join(''); save(); draw(); $('cuts').querySelectorAll('button')[step].focus({ preventScroll: true }); } } else go(i); const y = $('view').getBoundingClientRect(); if (y.top < 0) $('view').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); };
 $('carList').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -663,7 +674,7 @@ $('form').addEventListener('click', e => { if (e.target.closest('[data-sure]') &
 $('ways').onclick = e => { if (e.target.closest('[data-form]')) { scrollTo(0, 0); $('formBtn').click(); return; } const b = e.target.closest('[data-o]'); if (b) { st.opt = b.dataset.o; save(); draw(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } };
 $('dimRows').onchange = e => { // 넣을 수 없는 값이면 쓰던 값으로 되돌리고 까닭을 알린다
   const k = e.target.dataset.k, typed = e.target.value; if (!k || measureTo(k, typed)) return;
-  const d = CarModel.DIMS[k], row = e.target.closest('.d'), m = row.querySelector('[role=alert]') || document.createElement('small'); e.target.value = vehicle().dims[k].value / 10;
+  const d = dimsOf()[k], row = e.target.closest('.d'), m = row.querySelector('[role=alert]') || document.createElement('small'); e.target.value = vehicle().dims[k].value / 10;
   m.className = 'est'; m.setAttribute('role', 'alert'); if (!m.isConnected) row.append(m); m.textContent = `${typed ? `${typed}cm는 넣을 수 없어요. ` : ''}${cm(d[1])}cm에서 ${cm(d[2])}cm 사이로 적어 주세요.`;
 };
 $('dimReset').onclick = () => { delete own[rec().id]; store.set('own', own); carUI(); run(true); };

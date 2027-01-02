@@ -9,9 +9,10 @@ const carPrompt = q => `자동차 트렁크 치수를 웹에서 찾아 JSON 하�
 
 항목 뜻:
 ${Object.entries(DIMS).map(([k, d]) => `- ${k}: ${d[0]}. ${d[3]}`).join('\n')}
+픽업(bodyType이 pickup)은 트렁크 대신 적재함을 본다. ${Object.entries(CarModel.dimsOf('pickup')).map(([k, d]) => `${k}는 ${d[0]}(${d[3]})`).join(', ')}. 나머지 항목은 비운다. 바퀴집 사이가 아닌 적재함 전체 폭은 floorWidth에 넣지 않는다.
 
 형식:
-{"id":"영문-소문자-세대","maker":"제조사(한글)","model":"모델(한글)","generation":"세대와 연식","bodyType":"sedan|hatch|suv|wagon|van","foldType":"full(2열이 접힘)|trim(트림에 따라 다름)|ski(가운데 구멍만)|none","aliases":["영문명"],"dims":{"floorWidth":{"value":1000,"url":"https://...","official":false},"lengthUp":null}}`;
+{"id":"영문-소문자-세대","maker":"제조사(한글)","model":"모델(한글)","generation":"세대와 연식","bodyType":"sedan|hatch|suv|wagon|van|pickup","foldType":"full(2열이 접힘)|trim(트림에 따라 다름)|ski(가운데 구멍만)|none","aliases":["영문명"],"dims":{"floorWidth":{"value":1000,"url":"https://...","official":false},"lengthUp":null}}`;
 const APART = `- apart는 떼었다가 다시 조립할 수 있는 부품이다. 제조사 조립 설명서, 분해 안내, 제품 페이지를 먼저 볼 것. 다리, 상판, 문짝, 서랍, 등받이처럼 따로 싣게 되는 덩어리로 나누고 남는 몸통까지 모두 적을 것. 같은 부품은 count로 묶을 것. 접착이나 못으로 붙어 떼면 망가지는 곳은 나누지 말 것.
 - 전부 판재로 분해되는 조립식 가구는 부품 치수 대신 제조사 페이지의 포장 상자 치수를 써도 된다. 이때 이름은 "판재 묶음 1(포장 크기)"처럼 쓸 것.
 - 분해할 수 있다는 내용을 자료에서 봤으면 apart.source는 official, url은 그 페이지. 제품 구조만 보고 짐작했으면 estimated, url은 빈 문자열. 부품 치수도 자료에서 본 값이면 official과 그 페이지의 url, 조립 치수로 계산하거나 짐작한 값이면 estimated. 짐작한 것을 official로 적지 말 것.

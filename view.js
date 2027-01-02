@@ -87,10 +87,10 @@ function View(host) {
   function shadowDisc(p) { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.filter = 'blur(9px)'; x.fillStyle = 'rgba(16,20,28,.6)'; x.fillRect(26, 26, 204, 76); const q = new T.Mesh(new T.PlaneGeometry(p.L * 1.24, p.W * 1.62), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); q.rotation.x = -Math.PI / 2; q.position.set(p.L / 2 - g.CarBody.LIP, -p.G + .004, 0); q.name = 'shadow'; return q; }
   function free(o) { scene.remove(o); o.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.name === 'shadow') { q.material.map.dispose(); q.material.dispose(); } }); }
   function build(v, sp) {
-    const k = v.id + '|' + !!(g.CarShapes && g.CarShapes[v.id]) + '|' + ['openW', 'floorW', 'sill', 'oh', 'rake', 'ground'].map(n => sp[n]).join(); S = sp; V = v;
+    const k = v.id + '|' + !!(g.CarShapes && g.CarShapes[v.id]) + '|' + ['openW', 'floorW', 'sill', 'oh', 'rake', 'ground', 'tag'].map(n => sp[n]).join(); S = sp; V = v;
     if (turn && k !== key) settle(); // 차가 바뀌면 이어 갈 것이 없다
     if (k !== key) { if (car) { free(car.root); car.dispose(); free(car.shadow); } key = k; car = g.CarBody.build(T, v, sp, { small: phone, paint, aniso: Math.min(8, ren.capabilities.getMaxAnisotropy()) }); scene.add(car.root); car.shadow = shadowDisc(car.plan); scene.add(car.shadow); }
-    if (cabin && !(turn && turn.rig && turn.rig.cabin === cabin)) free(cabin); cabin = interior(); scene.add(cabin);
+    if (cabin && !(turn && turn.rig && turn.rig.cabin === cabin)) free(cabin); cabin = v.bed ? new T.Group() : interior(); /* 픽업의 적재함은 carbed.js가 차체와 함께 만든다 */ scene.add(cabin);
     if (turn && turn.rig) { if (S.folded) { free(turn.rig.cabin); turn.rig = null; } else cabin.visible = false; } // 세우는 동안은 접힌 좌석을 일으켜 보이고 다 서면 바꾼다
     cutaway();
   }
@@ -117,7 +117,7 @@ function View(host) {
   // x.plan은 loadplan.js가 나눈 단계. 없으면 들어가지 않는 가구를 차 뒤에 세워 둔다
   function setBox(o, p, x) {
     if (box) { g.FurnModel && g.FurnModel.dispose(box); free(box); box = arms = null; } look = x || null; bits = []; pieces = []; whole3 = null; far = side = 0;
-    opt = o; pose = p; plan = p && x && x.plan || null; [wide, rise] = plan ? (hinge(0), roomy()) : [1, 0]; if (!o) return; x = x || {}; box = new T.Group(); scene.add(box); arms = null;
+    opt = o; pose = p; plan = p && x && x.plan || null; [wide, rise] = plan ? (hinge(0), V.bed ? [1, 0] : roomy()) : [1, 0]; if (!o) return; x = x || {}; box = new T.Group(); scene.add(box); arms = null;
     if (rise) { arms = new T.Group(); arms.position.setFromMatrixPosition(car.gate.matrixWorld); arms.position.y = car.gateY - car.plan.G - .02; for (const z of [-1, 1]) { const a = new T.Mesh(new T.BoxGeometry(.03, 1, .018), new T.MeshStandardMaterial({ color: 0x1b1f27, roughness: .6 })); a.position.set(0, .5, z * .42); arms.add(a); } box.add(arms); } // 들어 올린 뚜껑을 받치는 경첩
     const gx = plan ? plan.path[0].x : -o.l / 2 - 300, ground = base = -car.plan.G / M, turn = v => [v[o.axes[1]], v[o.axes[2]], v[o.axes[0]]], Y = new T.Vector3(0, 1, 0), tip = v => new T.Quaternion().setFromUnitVectors(v, Y); // turn: 덩어리의 가로/세로/높이를 차의 앞뒤/위/좌우로. tip: 그 방향이 위로 오게 세우는 회전
     if (x.pieces) {

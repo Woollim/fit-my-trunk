@@ -5,8 +5,24 @@
 const DX = 15, DA = 1.5 * Math.PI / 180, NA = 28, INF = 1e6, LEAN = 4.7; // 등받이 약 12도
 const val = (d, k) => d.value + k * d.tol;
 
+// 픽업 적재함. 지붕이 없고 x = 0은 뒷문 아래쪽, 앞벽은 x = L0이다. 뒷문을 열면 바닥이 뒤로 G만큼 늘어난다
+function bed(v, modeId, k) {
+  const D = v.dims, folded = modeId === 'folded', L0 = val(D.lengthUp, folded ? 0 : k), L = folded ? val(D.lengthFolded, k) : L0, G = D.lengthFolded.value - D.lengthUp.value, H = val(D.ceilingHeight, k), ground = D.sillAboveGround.value, back = folded ? L0 - L : 0;
+  return { bed: true, tag: [D.lengthUp.value, G].join(), floor: [[-9000, back, -ground, -ground], [back, L0, 0, 0], [L0, L0 + 9000, INF, INF]], ceil: [], lid: [[0, 0], [0, H], [0, H]], L, L0, G, sill: 0, oh: H, H, rake: 0, step: 0, folded, ground, openW: val(D.openingWidth, k), floorW: val(D.floorWidth, k), passW: Infinity, passH: 0, cabinH: 0 };
+}
+const WELL = 250; // 바퀴집 위에 걸칠 때 그리는 높이(mm). 위가 뚫려 있어 판정은 바꾸지 않는다
+// 짐은 기울이지 않고 바닥에 다 놓여야 한다. 높이는 막는 것이 없다. 바퀴집 사이보다 넓으면 바퀴집 위에 걸치고(raised), 길면 바닥에서 비스듬히 튼다
+function bedPose(sp, o) {
+  const narrow = Math.min(sp.openW, sp.floorW), raised = o.w > narrow, avail = raised ? sp.openW : narrow; if (o.w > avail) return null;
+  let c = { roll: 0, yaw: 0, W: o.w, L: o.l, H: o.h };
+  if (o.l > sp.L) { const t = raised ? 0 : growAngle(o.l, o.w, avail), L = o.l * Math.cos(t) + o.w * Math.sin(t); if (!t || L > sp.L) return null; c = { roll: 0, yaw: t, W: avail, L, H: o.h }; }
+  const z = o.h / 2 + (raised ? WELL : 0), x0 = -Math.max(0, sp.L - sp.L0) - c.L / 2 - 300, x1 = sp.L0 - c.L / 2 - Math.min(20, Math.max(0, sp.L0 - c.L) / 2), n = Math.ceil((x1 - x0) / DX);
+  return { ...c, path: Array.from({ length: n + 1 }, (_, i) => ({ x: x0 + (x1 - x0) * i / n, z, a: 0 })), avail, needPass: false, raised };
+}
+
 // k: -1 불리하게, 0 표기값, 1 유리하게
 function space(v, modeId, k) {
+  if (v.bed) return bed(v, modeId, k);
   const o = v.opening, m = v.seatModes.find(s => s.id === modeId), up = v.seatModes.find(s => s.id === 'up');
   const sill = Math.max(0, o.sillAboveFloor.value), oh = val(o.height, k), H = val(v.cabin.ceilingHeight, k), rake = o.rake.value;
   const L0 = val(up.floorLength, k), folded = modeId === 'folded', L = folded ? val(m.floorLength, k) : L0;
@@ -121,6 +137,7 @@ function orientations(size, upright) {
   return out;
 }
 function tryPose(sp, o, upright) {
+  if (sp.bed) return bedPose(sp, o);
   const wEnter = Math.min(sp.openW, sp.floorW), needPass = o.l > sp.L0 - 20 && sp.folded;
   const avail = needPass ? Math.min(wEnter, sp.passW) : wEnter;
   const cands = [];
@@ -142,6 +159,7 @@ function search(f, lo, hi, n) { for (let i = 0; i < n; i++) { const m = (lo + hi
 
 const FURN_TOL = 10; // 가구 치수도 ±1cm 틀릴 수 있다고 본다
 function margins(sp, o, pose, upright) {
+  if (sp.bed) { const W = pose ? pose.W : o.w, L = pose ? pose.L : o.l; return [{ id: 'openW', group: 'opening', label: '뒷문 입구 폭', gap: sp.openW - W }, ...(W > sp.floorW ? [] : [{ id: 'floorW', group: 'inside', label: '바퀴집 사이 폭', gap: sp.floorW - W }]) /* 더 넓으면 바퀴집 위에 걸치므로 막는 것은 입구다 */, { id: 'length', group: 'inside', label: '적재함 길이', gap: sp.L - L }]; }
   // 여유 = 다른 치수를 그대로 두고 그 방향만 키우거나 줄여서 들어가는 한계
   const lim = (fn, cur) => { const ok = d => cur + d > 0 && !!fn(d); return ok(0) ? Math.max(0, search(ok, 0, 400, 6)) : -search(d => !ok(-d), 0, cur - 1, 9); };
   const W = pose ? pose.W : o.w, L = pose ? pose.L : o.l, H = pose ? pose.H : o.h, need = pose ? pose.needPass : o.l > sp.L0 - 20 && sp.folded;
@@ -164,13 +182,13 @@ function passOpening(sp, l, h) {
 function judge(v, size, modeId, opt) {
   const upright = !!(opt && opt.upright), soft = (opt && opt.soft) || 0;
   size = size.map(x => Math.max(5, x - soft)); // 눌리는 여유
-  if (modeId === 'folded' && (v.foldType === 'ski' || v.foldType === 'none')) return { mode: modeId, status: 'nofold', options: [] };
+  if (!v.bed && modeId === 'folded' && (v.foldType === 'ski' || v.foldType === 'none')) return { mode: modeId, status: 'nofold', options: [] };
   const sp = { '-1': space(v, modeId, -1), 0: space(v, modeId, 0), 1: space(v, modeId, 1) };
   const grow = (o, d) => ({ ...o, w: o.w + d, l: o.l + d, h: o.h + d });
   const options = orientations(size, upright).map(o => {
     const worst = tryPose(sp[-1], grow(o, FURN_TOL), upright);
     const base = tryPose(sp[0], o, upright);
-    if (worst && base) return { ...o, status: 'ok', pose: base, k: 0 };
+    if (worst && base && !base.raised) return { ...o, status: 'ok', pose: base, k: 0 };
     const best = base || tryPose(sp[1], grow(o, -FURN_TOL), upright);
     return best ? { ...o, status: 'tight', pose: best, k: base ? 0 : 1 } : { ...o, status: 'fail', pose: null, k: 0 };
   });
@@ -178,6 +196,7 @@ function judge(v, size, modeId, opt) {
   const cost = o => rank[o.status] * 1e5 + (o.pose ? (o.k * 5e4 + (o.pose.roll || o.pose.yaw ? 2e4 : 0) + Math.max(...o.pose.path.map(p => Math.abs(p.a))) * 3e3 + o.h) : Math.max(0, o.l - sp[0].L) + Math.max(0, o.w - sp[0].openW) * 2 + Math.max(0, o.h - sp[0].oh) * 2);
   options.sort((a, b) => cost(a) - cost(b));
   let status = options[0].status, reason = '';
+  if (status === 'fail' && v.bed) { status = 'no'; reason = options.some(o => o.w - FURN_TOL <= sp[1].openW) ? 'length' : 'opening'; }
   if (status === 'fail') {
     const s = sp[1], [a, b, c] = size.map(x => x - FURN_TOL).sort((p, q) => p - q);
     // 세워서만 실을 때는 높이가 고정이므로 입구 단면을 따로 본다

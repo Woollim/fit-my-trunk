@@ -267,7 +267,7 @@ async function shapes(items, pages, env, get, until, only) {
     const list = pics(n); if (!list.length) return;
     try {
       const o = await ask([{ type: 'text', text: shapePrompt(items) }, ...list], env, get, until, order(env, only, true), { max: 3000, ms: 20000 });
-      for (const x of Array.isArray(o.shapes) ? o.shapes : []) { const it = x && items[x.i], s = it && Shape.clean(x.shape); if (s) it.shape = s; }
+      for (const x of Array.isArray(o.shapes) ? o.shapes : []) { const it = x && Number.isInteger(x.i) && items[x.i], s = it && Shape.clean(x.shape); if (s) it.shape = s; }
       return;
     } catch (e) { if (!['fail', 'broken'].includes(e.why) || n === 1) return; } // 생김새는 없어도 된다. 화면이 이름으로 짐작한다
   }
@@ -342,6 +342,7 @@ export async function handle(request, given = process.env, get = fetch, now = Da
   if (!ours(h, url)) return fail(403, 'site'); // 다른 사이트가 우리 한도를 쓰지 못하게 한다
   if (h('x-vercel-ip-country') !== 'KR') return fail(403, 'where'); // 한국만 대상이다. 적은 무료 한도를 아낀다
   const q = get1('q').replace(/\s+/g, ' ').trim(), link = get1('url'), dims = get1('size'), size = dims ? dims.split('x').map(Number) : null, only = get1('ai'), car = get1('car').replace(/\s+/g, ' ').trim();
+  if (only && given.FREE_AI_COMPARE !== '1') return fail(400, 'bad'); // 모델을 골라 비교하는 것은 시험할 때만 켠다
   if (car && (car.length < 2 || car.length > 60 || q || link || dims || !['', 'glm', 'gemini'].includes(only) || (only && !order(env, only).length))) return fail(400, 'car');
   if (!car && (q.length > 120 || (!link && q.length < 2) || (size && !(q.length > 1 && /^\d{2,4}x\d{2,4}x\d{2,4}$/.test(dims))) || (only && !order(env, only).length) || !['', 'glm', 'gemini'].includes(only))) return fail(400, 'bad');
   if (link) { try { const u = new URL(link); if (link.length > 500 || u.protocol !== 'https:' || u.username || u.port || !/\.[a-z]{2,}$/i.test(u.hostname)) throw 0; } catch (e) { return fail(400, 'link'); } }

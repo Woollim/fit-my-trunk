@@ -41,12 +41,12 @@ function loop(k, c, px, y0, yu, Z, r, yk, cap = '#cfd1d4') {
 function wall(k, f, c, back, W, y0, y1, yd, zb, depth, o = {}) {
   const x = W / 2, t = 18, zf = zb + depth, h = y1 - yd; if (h < 200) return;
   for (const e of [-1, 1]) k.box(f, c, e < 0 ? -x : x - t, e < 0 ? -x + t : x, y0, y1, zb, zf, { r: o.r || 3, seg: 2, grain: 1 });
-  k.box(f, c, -x + t, x - t, y1 - t, y1, zb, zf, { r: 2 }); k.box(f, shade(c, .97), -x + t, x - t, y0 + 40, y1 - t, zb, zb + 6, { r: .5 });
+  k.box(f, c, -x + t - .4, x - t + .4, y1 - t, y1 - .3, zb + .4, zf - .4, { r: .4 }); k.box(f, shade(c, .97), -x + t, x - t, y0 + 40, y1 - t, zb, zb + 6, { r: .5 });
   const yp = yd + Math.min(480, h * .45), top = h > 700 ? y1 - Math.min(380, h * .3) : y1 - t; // 타공판 위 끝, 위 칸 아래 끝
   k.box('paint', back, -x + t, x - t, yd + 4, yp, zb + 6, zb + 14, { r: 1 }); // 타공판
   const nx = clamp(Math.round(W / 90), 2, 13), ny = clamp(Math.round((yp - yd) / 90), 1, 4); for (let i = 1; i < nx; i++) for (let j = 1; j <= ny; j++) k.disc('dark', shade(back, .55), lerp(-x, x, i / nx), lerp(yd, yp, j / (ny + 1)), zb + 14, 5, 1.2, 'z', 6);
   k.box(f, c, -x + t, x - t, yp, yp + t, zb + 6, zf - 10, { r: 2 });
-  if (top < y1 - t) { k.box(f, c, -x + t, x - t, top, top + t, zb + 6, zf, { r: 2 }); k.box('dark', shade(c, .45), -x + t + 2, x - t - 2, top + t, y1 - t, zf - 24, zf - 20, { r: .5 }); for (const e of [-1, 1]) k.box(o.door ? 'paint' : f, o.door || c, e < 0 ? -x + t + 1 : 2, e < 0 ? -2 : x - t - 1, top + t + 2, y1 - t - 2, zf - 18, zf, { r: 2 }); // 위 칸의 문 둘
+  if (top < y1 - t) { k.box(f, c, -x + t, x - t, top, top + t, zb + 6, zf, { r: 2 }); k.box('paint', shade(o.door || c, .8), -x + t, x - t, top + t, y1 - t, zf - 24, zf - 1.5, { r: .3 }); for (const e of [-1, 1]) k.box(o.door ? 'paint' : f, o.door || c, e < 0 ? -x + t + 1 : 2, e < 0 ? -2 : x - t - 1, top + t + 4, y1 - t - 4, zf - 18, zf, { r: 2 }); // 위 칸의 문 둘
     const ym = (yp + t + top) / 2; if (top - yp > 420) k.box(f, c, -x + t, x - t, ym, ym + t, zb + 6, zf - 10, { r: 2 }); }
   for (const u of [.12, .55]) { const y = lerp(y0, yd, u); if (yd - y0 > 400) k.box(f, c, -x + t, x - t, y, y + t, zb + 6, zf - 10, { r: 2, ao: () => .88 }); }
 }

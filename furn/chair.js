@@ -173,7 +173,7 @@ g.FurnModel.family({ kind: { stool: 'chair', bench: 'chair', rocker: 'chair' }, 
       const hw = lerp(x - 6, x * .84, clamp((u - .45) / .5, 0, 1)) * lerp(u < .5 ? .8 : .62, 1, Math.sin(t * PI / 2)), bump = Math.exp(-Math.pow((u - .55) / (tub ? .3 : .22), 2)), lift = Math.sin(t * PI / 2) * Math.pow(Math.abs(e), tub ? 2 : 2.6) * (tub ? lerp(20, Math.min(150, bh * .42), bump) : lerp(18, 46, bump));
       return [e * hw, p.y + ny * lift, p.z + nz * lift];
     }, nu, nv, 9);
-    if (s.chairSeat === 'cushion' || s.seatColor !== c) k.box(soft(s), s.seatColor, -x * .72, x * .72, ys - 17, ys + 8, -z * .45, z - 46, { r: 11, seg: 2, puff: .25 });
+    if (s.chairSeat === 'cushion' || s.seatColor !== c) k.box(soft(s), s.seatColor, -x * .56, x * .56, ys - 20, ys - 2, -z * .36, z * .5, { r: 9, seg: 2, puff: .25 }); // 오목한 자리에 놓이는 얇은 방석
     const ly = ys - 24, x0 = -x * .8, z0 = -z + D * .16, z1 = z - D * .1; if (L === 'none' || ly + y < 5) return;
     k.box('plastic', DARK, -x * .42, x * .42, ly - 6, ly + 3, -z * .36, z * .36, { r: 4 });
     if (L === 'star' || L === 'caster' || L === 'pedestal') starBase(k, 'metal', s.legColor, 0, 0, -y, ly, Math.min(x, z), L === 'caster');

@@ -1,0 +1,25 @@
+{
+  "id": "chevrolet-colorado-g3",
+  "maker": "쉐보레",
+  "model": "콜로라도",
+  "generation": "3세대 (2024~)",
+  "bodyType": "pickup",
+  "foldType": "full",
+  "aliases": [
+    "colorado"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1156,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://specs2.auto123.com/en/specs/chevrolet/colorado/chevrolet-colorado-2025-4wd-lt-crew-cab-470222"
+    },
+    "lengthUp": {
+      "value": 1567,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://specs2.auto123.com/en/specs/chevrolet/colorado/chevrolet-colorado-2025-4wd-lt-crew-cab-470222"
+    }
+  }
+}

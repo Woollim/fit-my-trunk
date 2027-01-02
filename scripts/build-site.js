@@ -12,7 +12,8 @@ const text = '[\n' + vehicles.map(v => JSON.stringify(v)).join(',\n') + '\n]\n';
 
 fs.rmSync(out, { recursive: true, force: true });
 const share = ['og.png']; // 공유 미리보기 그림. index.html이 전체 주소(og:image)로 불러 위의 목록에 잡히지 않는다
-for (const f of ['index.html', 'privacy.html', ...files, ...share, ...models, 'data/furniture.json']) {
+const fonts = fs.readdirSync(path.join(root, 'vendor/wanted-sans')).filter(f => /\.woff2$|^OFL\.txt$/.test(f)).map(f => 'vendor/wanted-sans/' + f); // 본문 글꼴 조각. wanted-sans.css가 불러 위의 목록에 잡히지 않는다
+for (const f of ['index.html', 'privacy.html', ...files, ...share, ...fonts, ...models, 'data/furniture.json']) {
   const to = path.join(out, f); if (!to.startsWith(out + path.sep)) throw new Error('저장소 밖의 파일: ' + f);
   fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(root, f), to);
 }
@@ -24,4 +25,4 @@ const free = ais.length && webs.length ? [...ais, ...webs].join(' ') : ''; // �
 const log = has('POSTHOG_KEY'); // 이용 기록도 키가 등록된 배포에서만 켠다(api/log.mjs)
 const meta = [free && '<meta name="free-ai" content="' + free + '">', log && '<meta name="log" content="on">'].filter(Boolean);
 if (meta.length) fs.writeFileSync(path.join(out, 'index.html'), html.replace('<meta name="description"', meta.join('\n') + '\n<meta name="description"'));
-console.log(`dist: 파일 ${files.length + share.length + models.length + 4}개, 차 ${vehicles.length}대, 무료 AI ${free ? '켬(' + free + ')' : '끔'}, 이용 기록 ${log ? '켬' : '끔'}`);
+console.log(`dist: 파일 ${files.length + share.length + fonts.length + models.length + 4}개, 차 ${vehicles.length}대, 무료 AI ${free ? '켬(' + free + ')' : '끔'}, 이용 기록 ${log ? '켬' : '끔'}`);

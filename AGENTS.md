@@ -112,11 +112,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 
 ## 고칠 때 자주 놓치는 것
 
-<<<<<<< HEAD
-- 브라우저 파일을 새로 만들면 `index.html`에 `<script>`를 넣어야 화면과 배포에 들어간다. 먼저 쓰이는 파일을 앞에 둔다. 차종별 차체 파일은 예외로 carshapes.js의 목록에 추가하면 된다. 가구 묶음을 새로 만들면 `shapes/`와 `furn/`의 파일을 `index.html`과, `shape.js`와 `furnmodel.js` 맨 끝의 `require` 목록에 함께 넣는다.
-=======
-- 브라우저 파일을 새로 만들면 `index.html`에 `<script>`를 넣어야 화면과 배포에 들어간다. 먼저 쓰이는 파일을 앞에 둔다. `THREE`를 쓰거나 3D에서만 부르는 파일은 `<script type="text/plain" data-3d src="…">`로 적어 첫 화면을 늦추지 않는다. 차종별 차체 파일은 예외로 carshapes.js의 목록에 추가하면 된다.
->>>>>>> origin/main
+- 브라우저 파일을 새로 만들면 `index.html`에 `<script>`를 넣어야 화면과 배포에 들어간다. 먼저 쓰이는 파일을 앞에 둔다. `THREE`를 쓰거나 3D에서만 부르는 파일은 `<script type="text/plain" data-3d src="…">`로 적어 첫 화면을 늦추지 않는다. 차종별 차체 파일은 예외로 carshapes.js의 목록에 추가하면 된다. 가구 묶음을 새로 만들면 `shapes/`의 파일은 `shape.js` 뒤에, `furn/`의 파일은 `data-3d`로 `furnmodel.js` 뒤에 넣고, `shape.js`와 `furnmodel.js` 맨 끝의 `require` 목록에도 넣는다.
 - 사이트는 글꼴(Google Fonts)을 빼면 자기 서버에만 접속한다. 외부 주소를 부르려면 `vercel.json`의 Content-Security-Policy도 바꿔야 하는데, 되도록 `api/`를 거친다.
 - 차 치수나 입구 기울기(`rake`)를 바꾸면 사진에 맞춘 차체와 어긋날 수 있다. `test/carform.test.js`가 가구가 차체 안에 놓이는지 본다.
 - AI가 준 글과 이용자가 적은 글은 화면에 넣기 전에 `esc`를 거친다.

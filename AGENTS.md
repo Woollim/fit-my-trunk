@@ -30,14 +30,14 @@ node --test test/*.test.js    # 화면과 공용 코드, 무료 AI, AI 검증 �
 cd worker && npm ci && npm test   # 연결 서버 테스트
 ```
 
-`python3`으로 띄운 화면에는 `/api`가 없어 무료 AI 조사가 보이지 않는다. 저장된 가구와 직접 넣은 크기로는 판정된다. `api/`는 `test/free.test.js`와 `test/save.test.js`로 본다.
+`python3`으로 띄운 화면에는 `/api`가 없어 무료 AI 조사가 보이지 않는다. 저장된 가구와 직접 넣은 크기로는 판정된다. `api/`는 `test/free.test.js`, `test/source.test.js`, `test/save.test.js`로 본다.
 
 | 바꾼 것 | 돌릴 것 |
 | --- | --- |
 | `data/`, `.agents/skills/` | `node build-data.js` |
 | 화면과 3D | `node --check 파일.js`, `node --test test/*.test.js`, 휴대폰 폭(360px)과 컴퓨터 폭에서 직접 보기 |
 | `carmodel.js`, `fit.js`, `items.js`, `shape.js`, `shapes/` | `node --test test/*.test.js`와 worker 테스트 |
-| `api/` | `node --test test/free.test.js test/save.test.js test/log.test.js` |
+| `api/` | `node --test test/free.test.js test/source.test.js test/save.test.js test/log.test.js` |
 | `worker/` | worker 테스트. `api/save.mjs`가 `worker/src`를 쓰므로 `node --test test/save.test.js test/free.test.js`도 |
 | `verify/`, `check-pr.js` | `node --test test/verify.test.js test/apart.test.js`와 worker 테스트. `verify/PROMPT.md`나 AI를 바꾸면 Actions의 "AI 검증 시험"도 |
 
@@ -94,11 +94,12 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `carpaints.js`: 차마다 국내에 나온 외장 색과 출처. 확인하지 못한 차는 넣지 않는다. `carcolors.js`: 보여 줄 색 목록과 고른 색
 - `furnmodel.js`: 가구 모형의 공통 부분(재질, 조각 통, 앞면, 다리, 분해 부품). 판정한 크기를 넘지 않는다. `furn/<묶음>.js`: 묶음마다 종류를 그리는 함수. `FurnModel.family`로 넣는다. `furn/parts.js`: 분해한 부품(상판, 다리, 서랍, 쿠션, 포장 묶음 등)을 그린다. 부품 이름과 가구 종류로 모양을 고르는 표(`RULES`)가 있고, 가구의 색과 재질을 물려받는다. `shapes/p-<묶음>.js`와 `furn/p-<묶음>.js`: 중고로 많이 나오는 제품의 전용 모형. 제품 이름으로 알아보고(`shape.model`) 공용 모형 대신 그린다.
 - `tools/furn-look/`: 가구 모형을 한 장에 모아 그려 보는 도구. `node tools/furn-look/shot.js out.png [이름]`. 사이트에는 올라가지 않는다.
+- `tools/ikea-index.js`: 이케아 사이트맵에서 `api/_ikea.mjs`(시리즈 이름과 제품 주소)를 만든다. 몇 달에 한 번 돌리고 결과를 커밋한다.
 - `tools/carshot.js`: 차 한 대를 화면과 같은 조명으로 크게 그려 PNG로 남기는 개발용 도구
 - `tools/car-match/`: 3D 차를 사진의 정답 그림과 견줘 점수를 내는 도구. 사이트에는 올라가지 않는다. 쓰는 법과 차별 점수는 [docs/model-audit.md](docs/model-audit.md)
 
 **서버**
-- `api/find.mjs`: 무료 AI로 가구와 차 조사. Tavily로 찾은 글에 실제로 적힌 치수만 쓴다. `api/_car.mjs`: 차의 이름과 치수를 거른다. `api/_market.mjs`: 중고나라와 번개장터 글에서 제목과 크기만 읽는다. `api/save.mjs`: 서버가 서명한 조사 결과만 받아 가구나 차 PR을 올린다. 설명과 한도는 [docs/free-ai.md](docs/free-ai.md)
+- `api/find.mjs`: 무료 AI로 가구와 차 조사. 저장해 둔 답(`api/_shelf.mjs`, Vercel Runtime Cache에 한 달), 이케아·일룸·LG전자 공식 페이지(`api/_maker.mjs`), 웹 검색(TinyFish는 `api/_tiny.mjs`, 그다음 Tavily) 순으로 보고, 찾은 글에 실제로 적힌 치수만 쓴다. `api/_car.mjs`: 차의 이름과 치수를 거른다. `api/_market.mjs`: 중고나라와 번개장터 글에서 제목과 크기만 읽는다. `api/save.mjs`: 서버가 서명한 조사 결과만 받아 가구나 차 PR을 올린다. 설명과 한도는 [docs/free-ai.md](docs/free-ai.md)
 - `api/log.mjs`: 이용 기록을 받아 `logrules.js`로 검사하고 IP 없이 PostHog로 넘긴다. 대시보드는 PostHog에 있고 로그인한 운영자만 본다. 설명은 [docs/logging.md](docs/logging.md)
 - `worker/`: ChatGPT, Codex, Claude가 붙는 연결 서버(MCP). `src/server.js`가 도구, `src/record.js`가 기록과 PR 본문, `src/github.js`가 PR 올리기다. `api/`도 뒤의 두 파일을 쓴다. 설명은 [docs/ai-connect.md](docs/ai-connect.md)
 

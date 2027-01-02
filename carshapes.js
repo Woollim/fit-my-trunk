@@ -62,6 +62,12 @@
     'bmw-x4-g02',
     'bmw-4series-g22',
     'volvo-s90',
+    'kia-niro-de', 'kia-k3-yd', 'kia-pv5-passenger', 'tesla-model-3-2017', 'kia-stonic', 'chevrolet-trax-g1',
+    'mercedes-eqb',
+    'mini-countryman-g3',
+    'landrover-range-rover-g5',
+    'toyota-prius-xw50',
+    'lexus-ux',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

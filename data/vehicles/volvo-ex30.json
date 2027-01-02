@@ -1,0 +1,29 @@
+{
+  "id": "volvo-ex30",
+  "maker": "볼보",
+  "model": "EX30",
+  "generation": "2023~",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 990,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/ex30/2023/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 710,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/ex30/2023/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 780,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/ex30/2023/estandar/mediciones-propias"
+    }
+  }
+}

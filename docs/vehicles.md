@@ -604,4 +604,4 @@
 3. 2016년 국산차: https://biz.newdaily.co.kr/site/data/html/2017/01/02/2017010210157.html
 4. 그 밖의 해: 영어 위키백과의 모델별 문서에 있는 한국 판매표
 
-지원하는 차의 연식 출처는 [caryears.js](../caryears.js), 치수 출처는 [data/vehicles](../data/vehicles)의 차마다 있다. 아직 없는 차의 연식은 영어 위키백과의 모델별 문서를 참고했다.
+지원하는 차의 연식 출처는 [caryears.js](../js/cars/caryears.js), 치수 출처는 [data/vehicles](../data/vehicles)의 차마다 있다. 아직 없는 차의 연식은 영어 위키백과의 모델별 문서를 참고했다.

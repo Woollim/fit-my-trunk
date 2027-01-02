@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 
 const NEW = ['shoecabinet', 'wirerack', 'laddershelf', 'display', 'sideboard', 'slimcabinet', 'openwardrobe', 'plasticdrawers', 'storagebench', 'trolley', 'locker', 'cornershelf'];
 function extent(m) { m.updateMatrixWorld(true); const v = new T.Vector3(), hi = [0, 0, 0]; m.traverse(q => { if (!q.geometry) return; const P = q.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(q.matrixWorld); [v.x, v.y, v.z].forEach((c, a) => { assert.ok(Number.isFinite(c)); hi[a] = Math.max(hi[a], Math.abs(c) * 2000); }); } }); return hi; }

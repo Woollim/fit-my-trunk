@@ -2,9 +2,9 @@
 
 어떤 차와 가구를 많이 찾는지, 무엇을 못 찾는지 보려고 이용 기록을 남긴다. 기록은 [PostHog](https://posthog.com) 무료 요금제에 쌓이고, 대시보드는 PostHog에 로그인한 운영자만 본다. 저장소와 사이트에는 대시보드가 없다.
 
-1. `log.js`가 이벤트를 모아 4초에 한 번, 그리고 화면을 떠날 때 `/api/log`로 보낸다.
-2. `api/log.mjs`가 같은 사이트에서 온 요청인지 보고, `logrules.js`에 적힌 이벤트와 속성만 남기고, 적은 글에서 개인정보를 지운 뒤 PostHog의 `/batch/`로 넘긴다.
-3. `POSTHOG_KEY`가 없는 배포에서는 `build-site.js`가 `log` 메타 태그를 넣지 않아 브라우저가 아무것도 보내지 않는다. 서버도 받은 척만 한다.
+1. `js/app/log.js`가 이벤트를 모아 4초에 한 번, 그리고 화면을 떠날 때 `/api/log`로 보낸다.
+2. `api/log.mjs`가 같은 사이트에서 온 요청인지 보고, `js/core/logrules.js`에 적힌 이벤트와 속성만 남기고, 적은 글에서 개인정보를 지운 뒤 PostHog의 `/batch/`로 넘긴다.
+3. `POSTHOG_KEY`가 없는 배포에서는 `scripts/build-site.js`가 `log` 메타 태그를 넣지 않아 브라우저가 아무것도 보내지 않는다. 서버도 받은 척만 한다.
 
 브라우저가 PostHog에 직접 닿지 않으므로 방문자의 IP와 브라우저 정보가 넘어가지 않고, `vercel.json`의 Content-Security-Policy도 그대로다.
 
@@ -31,7 +31,7 @@
 - 단추에 적힌 글, 중고 거래 글의 주소와 제목을 비롯한 내용, 화면 녹화. 어느 사이트의 글이었는지만 남긴다.
 - 브라우저가 "추적 안 함"(Do Not Track, Global Privacy Control)을 알리면 아무것도 보내지 않는다.
 
-이벤트나 속성을 더하려면 `logrules.js`의 `EVENTS`에 넣고 `privacy.html`의 "이용 기록"과 이 표를 함께 고친다.
+이벤트나 속성을 더하려면 `js/core/logrules.js`의 `EVENTS`에 넣고 `privacy.html`의 "이용 기록"과 이 표를 함께 고친다.
 
 ## 한도와 남용 대책
 

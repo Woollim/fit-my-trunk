@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 const BEDS = ['bed', 'lowbed', 'platformbed', 'stonebed', 'motionbed', 'daybed', 'bunk', 'loftbed', 'crib', 'bumperbed', 'foldbed', 'campcot', 'bedhead', 'topper', 'mattress'];
 // 종류마다 모양을 바꾸는 항목
 const FRAME = ['headStyle', 'headTuft', 'headHeight', 'footboard', 'bedBase', 'bedGuard', 'mattressThick', 'bedding'];

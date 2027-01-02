@@ -1,6 +1,6 @@
 // 기록 한 건의 검사(items.js, carmodel.js)가 이름처럼 보이는 엉뚱한 값과 주소, 연락처를 거르는지 본다
 const test = require('node:test'), assert = require('node:assert/strict');
-require('../carmodel.js'); require('../shape.js'); require('../items.js');
+require('../js/core/carmodel.js'); require('../js/core/shape.js'); require('../js/core/items.js');
 const car = { id: 'a-b', maker: '시험차', model: '원', bodyType: 'suv', foldType: 'full', dims: { floorWidth: { value: 1000, tol: 20, source: 'measured', url: 'https://a.com/1' } } };
 const furn = { id: 'a-b', name: '책장', brand: '나무결', model: 'AB-12', url: 'https://a.com/1', source: 'auto', keepUpright: false, detachable: false, parts: [{ name: '', w: 800, d: 300, h: 1900 }] };
 

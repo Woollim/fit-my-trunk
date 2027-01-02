@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 const TYPES = ['office', 'stool', 'chair', 'barstool', 'bench', 'folding', 'shell', 'floor', 'highchair', 'rocker', 'camping', 'papasan'];
 const PICK = { chairBack: ['none', 'slat', 'spindle', 'panel', 'rattan', 'cushion', 'cross', 'mesh', 'racing', 'rail'], chairSeat: ['flat', 'cushion', 'saddle', 'woven'], chairArm: ['post', 'loop', 'pad', 't'], campStyle: ['quad', 'director', 'relax', 'moon'], legs: Object.keys(Shape.LEGS) };
 const SIZES = [[450, 520, 850], [1500, 500, 800], [400, 400, 400], [450, 80, 900], [900, 450, 90], [60, 700, 1900], [2600, 1500, 850], [120, 90, 60]];

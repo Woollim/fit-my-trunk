@@ -1,6 +1,6 @@
 // 연식 목록이 등록된 차와 맞는지, 더한 세대가 모르는 치수를 적지 않는지 본다
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-require('../carmodel.js'); require('../items.js'); require('../carpicker.js'); require('../caryears.js');
+require('../js/core/carmodel.js'); require('../js/core/items.js'); require('../js/cars/carpicker.js'); require('../js/cars/caryears.js');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), cars = JSON.parse(read('data/vehicles.json')), all = CarYears.apply(cars), P = CarPicker;
 const when = /^(19|20)\d{2}~((19|20)\d{2})?$/;
 test('등록된 차는 모두 연식이 있고, 확인한 문서가 있다', () => {
@@ -21,11 +21,11 @@ test('같은 id가 등록되면 그 기록을 쓰고, 원래 목록은 바꾸지
   assert.equal(out.filter(c => c.id === id).length, 1); assert.equal(out.find(c => c.id === id), mine);
 });
 test('더한 세대의 이름을 함께 적어도 가구를 찾는다', () => {
-  const ctx = { CarModel, CarPicker }, furniture = JSON.parse(read('data/furniture.json')); ctx.window = ctx; vm.runInNewContext(read('finder.js'), ctx);
+  const ctx = { CarModel, CarPicker }, furniture = JSON.parse(read('data/furniture.json')); ctx.window = ctx; vm.runInNewContext(read('js/app/finder.js'), ctx);
   for (const { rec } of CarYears.more) for (const f of furniture) { const q = `${rec.model} ${rec.generation}에 ${f.aliases[0]}`, r = ctx.Finder.split(q, all, furniture); assert.equal(r.furn && r.furn.id, f.id, q); assert.ok(r.cars.some(c => c.id === rec.id), q); }
 });
 test('세대와 연식을 적으면 그 차를 찾는다', () => {
-  const ctx = { CarModel, CarPicker }; ctx.window = ctx; vm.runInNewContext(read('finder.js'), ctx);
+  const ctx = { CarModel, CarPicker }; ctx.window = ctx; vm.runInNewContext(read('js/app/finder.js'), ctx);
   for (const [q, id] of [['쏘나타 2016년식', 'hyundai-sonata-lf'], ['LF 쏘나타', 'hyundai-sonata-lf'], ['그랜져 HG', 'hyundai-grandeur-hg'], ['쏘렌토 R', 'kia-sorento-xm'], ['카니발 2017년식', 'kia-carnival-yp']]) {
     assert.deepEqual(all.filter(c => P.matches(c, q)).map(c => c.id), [id], q); assert.deepEqual([...ctx.Finder.split(q + '에 말름 6칸 서랍장', all, JSON.parse(read('data/furniture.json'))).cars].map(c => c.id), [id], q);
   }

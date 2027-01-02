@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-require('../fit.js'); require('../clearance.js');
+require('../js/core/fit.js'); require('../js/app/clearance.js');
 const fixture = {
   floor: [[0, 2000, 0, 0]],
   ceil: [[0, 2000, 800, 800]],

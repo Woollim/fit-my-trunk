@@ -1,6 +1,6 @@
 // 중고 거래 글에서 제목과 크기만 읽는다(/api/find?url=글 주소). AI와 Tavily를 쓰지 않고, 판매자 이름과 연락처, 설명은 돌려주지도 남기지도 않는다.
 // 주소는 market.js가 글 번호로 다시 만든 것만 받는다. 모르는 사이트에는 접속하지 않고, 사이트가 막으면 돌아가지 않고 제목을 적어 달라고 한다
-import '../market.js';
+import '../js/core/market.js';
 const { Market } = globalThis;
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', times: '×' };
 const plain = s => String(s || '').replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]+));/gi, (m, d, x, n) => { if (n) return ENT[n.toLowerCase()] || ' '; const c = d ? +d : parseInt(x, 16); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ' '; });

@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis; // finder.js는 브라우저 파일이다
-require('../carmodel.js'); require('../shape.js'); require('../items.js'); require('../fit.js'); require('../finder.js');
+require('../js/core/carmodel.js'); require('../js/core/shape.js'); require('../js/core/items.js'); require('../js/core/fit.js'); require('../js/app/finder.js');
 const U = 'https://example.com/a', part = (o = {}) => ({ name: '다리', w: 50, d: 50, h: 700, source: 'official', ...o });
 const item = apart => ({ id: 'b-1', name: '책상', brand: '브랜드', model: 'M1', url: U, source: 'official', keepUpright: false, detachable: !!apart, parts: [{ name: '', w: 1200, d: 600, h: 720 }], ...(apart && { apart }) });
 const errors = a => Items.check('furniture', item(a), []);
@@ -30,7 +30,7 @@ test('분해한 부품은 포갠 덩어리로도 판정한다', () => {
   assert.equal(Fit.judgeParts({ ...v, foldType: 'none' }, flat, 'folded').status, 'nofold');
 });
 test('화면에 넣는 분해 정보는 모두 esc를 거친다', () => {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../js/app/app.js'), 'utf8');
   assert.ok(!/\$\{[^{}]*st\.apart\.tools \+/.test(src)); assert.match(src, /esc\(st\.apart\.tools\)/);
 });
 test('복사하는 요청문에 채우지 못한 자리가 남지 않고, 형식은 올바른 JSON이다', () => {

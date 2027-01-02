@@ -1,6 +1,6 @@
 // 중고 거래 글의 주소에서 가구를 알아내는지, 제목과 크기 말고는 내보내지 않는지 본다. 밖으로 나가는 요청은 모두 흉내 낸다
 const test = require('node:test'), assert = require('node:assert/strict');
-const { of, clean, vague } = require('../market.js');
+const { of, clean, vague } = require('../js/core/market.js');
 const B = 'https://m.bunjang.co.kr/products/123', J = 'https://web.joongna.com/product/456';
 const html = (title, desc, body = '') => new Response(`<html><head><title>${title}</title><meta content="${title}" property="og:title"/><meta property="og:description" content="${desc}"></head><body><script>var x="1x2x3"</script>${body}</body></html>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
 async function ask(url, res) {

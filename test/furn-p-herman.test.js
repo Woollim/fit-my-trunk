@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 
 const NAMES = {
   'hm-aeron': [{ brand: '허먼밀러', name: '에어론 체어 B사이즈' }, { name: 'Herman Miller Aeron Remastered' }, { name: '에어론 풀옵션 세일' }],

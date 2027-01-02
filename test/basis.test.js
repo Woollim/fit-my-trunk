@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-require('../carmodel.js'); require('../fit.js'); require('../basis.js');
+require('../js/core/carmodel.js'); require('../js/core/fit.js'); require('../js/app/basis.js');
 const d = (value, source = 'measured') => ({ value, tol: 5, source });
 const car = dims => CarModel.complete({ id: 'x', bodyType: 'sedan', foldType: 'full', dims });
 const FULL = { openingWidth: d(1000), openingHeight: d(450), floorWidth: d(1000), ceilingHeight: d(500), lengthUp: d(1000) };

@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 const TYPES = ['vanity', 'desk', 'table', 'lowtable', 'foldtable', 'standdesk', 'ldesk', 'hdesk', 'carrel', 'pcdesk', 'consoletable', 'sidetable', 'extable', 'bartable', 'camptable', 'islandtable', 'nesttable'];
 const PICK = ['topShape', 'topLook', 'topEdge', 'tableBase', 'stretcher', 'apron', 'hutch', 'deskSide', 'leaf', 'vanityMirror'];
 const SIZES = [[1200, 600, 740], [1800, 1500, 750], [900, 450, 1500], [450, 450, 550], [1800, 740, 60], [60, 700, 1900], [120, 90, 60], [2600, 1500, 850], [1000, 600, 320]];

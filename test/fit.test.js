@@ -1,6 +1,6 @@
 // 판정을 따로 검산한다. fit.js의 space와 interval을 쓰지 않고, 기록의 치수로 만든 차 안에 실제 상자를 놓아 파고든 깊이를 잰다
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-require('../carmodel.js'); require('../fit.js');
+require('../js/core/carmodel.js'); require('../js/core/fit.js');
 const car = id => CarModel.complete(JSON.parse(fs.readFileSync(path.join(__dirname, '../data/vehicles', id + '.json'), 'utf8')));
 const fits = s => s === 'ok' || s === 'tight';
 
@@ -38,7 +38,7 @@ test('눕히면 안 되는 짐은 기울어진 채로 실리지 않는다', () =
   for (const id of ['hyundai-i30-pd', 'kia-stonic', 'kia-sorento-mq4']) for (const mode of ['up', 'folded']) for (const size of [[300, 300, 780], [400, 500, 600]]) for (const o of Fit.judge(car(id), size, mode, { upright: true }).options) if (o.pose) assert.ok(Math.abs(o.pose.path[o.pose.path.length - 1].a) <= 10.1 * Math.PI / 180, `${id} ${size}`);
 });
 test('추정한 높이는 차 지붕을 뚫지 않는다', () => {
-  require('../caryears.js'); const files = fs.readdirSync(path.join(__dirname, '../data/vehicles')), recs = [...files.map(f => JSON.parse(fs.readFileSync(path.join(__dirname, '../data/vehicles', f), 'utf8'))), ...globalThis.CarYears.more.map(m => m.rec)], guess = x => x.source === 'estimated';
+  require('../js/cars/caryears.js'); const files = fs.readdirSync(path.join(__dirname, '../data/vehicles')), recs = [...files.map(f => JSON.parse(fs.readFileSync(path.join(__dirname, '../data/vehicles', f), 'utf8'))), ...globalThis.CarYears.more.map(m => m.rec)], guess = x => x.source === 'estimated';
   for (const [id, roof] of Object.entries(CarModel.ROOF)) {
     const rec = recs.find(r => r.id === id); assert.ok(rec, id); assert.ok(roof.height > 1300 && roof.height < 2000 && /^https:/.test(roof.url), id);
     const v = CarModel.complete(rec), d = v.dims, ground = d.sillAboveGround.value, bed = ground - d.sillAboveFloor.value; if (guess(d.sillAboveGround) && !guess(d.ceilingHeight)) continue; // 바닥 높이가 짐작이고 천장이 자료면 견줄 바닥이 없다

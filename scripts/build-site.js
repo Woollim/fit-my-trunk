@@ -1,12 +1,12 @@
-// 웹사이트로 내보낼 파일만 dist/에 모은다: node build-data.js && node build-site.js
+// 웹사이트로 내보낼 파일만 dist/에 모은다: node scripts/build-data.js && node scripts/build-site.js
 // index.html이 부르는 파일, 개인정보 안내(privacy.html), 차체 목록의 파일과 데이터 묶음만 넣는다. worker, verify, docs 같은 나머지는 사이트에 올라가지 않는다.
 const fs = require('fs'), path = require('path');
-require('./items.js'); require('./carshapes.js');
-const root = __dirname, out = path.join(root, 'dist');
+require('../js/core/items.js'); require('../js/3d/carshapes.js');
+const root = path.join(__dirname, '..'), out = path.join(root, 'dist');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const files = [...html.matchAll(/<(?:script|link|img)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => !/^(?:[a-z]+:|\/\/|#)/i.test(u));
 
-const models = CarShapeLoader.ids.map(id => 'carshapes/' + id + '.js');
+const models = CarShapeLoader.ids.map(id => 'js/3d/carshapes/' + id + '.js');
 const vehicles = Items.publishable(JSON.parse(fs.readFileSync(path.join(root, 'data/vehicles.json'), 'utf8')));
 const text = '[\n' + vehicles.map(v => JSON.stringify(v)).join(',\n') + '\n]\n';
 

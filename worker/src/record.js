@@ -1,7 +1,7 @@
 // AI가 넘긴 기록을 저장 형식으로 바꾸고, PR 본문을 만든다. 본문의 제목은 .github/PULL_REQUEST_TEMPLATE/의 두 템플릿과 같다.
-import '../../carmodel.js';
-import '../../shape.js';
-import '../../items.js';
+import '../../js/core/carmodel.js';
+import '../../js/core/shape.js';
+import '../../js/core/items.js';
 const { CarModel, Items, Shape } = globalThis;
 
 const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== ''));

@@ -1,7 +1,7 @@
 // 무료 AI가 찾은 차를 거른다(/api/find?car=). 찾은 페이지에 그대로 적힌 문구에서 이름이 맞는 치수만 남긴다. 밑줄로 시작하는 파일이라 Vercel이 주소로 열지 않는다.
 // 틀린 치수 하나가 "들어가요"를 만들 수 있어 애매하면 버린다. 빠진 값은 carmodel.js가 차급 평균으로 채우고 추정으로 표시한다.
-import '../carmodel.js';
-import '../carpicker.js';
+import '../js/core/carmodel.js';
+import '../js/cars/carpicker.js';
 const { CarModel, CarPicker } = globalThis;
 
 // 목록에 쓰는 이름: [id에 쓰는 영문, 그 밖에 부르는 이름]. 여기 없는 제조사는 화면에만 쓰고 저장소에는 올리지 않는다

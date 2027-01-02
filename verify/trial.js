@@ -1,8 +1,8 @@
 // 답을 아는 27건(맞는 것 12, 틀린 것 15)으로 AI 대조를 시험한다. 틀린 것이 하나라도 통과하면 실패한다.
 // 페이지는 지어낸 것이고, 적힌 원문은 모두 페이지에 있어서 규칙 검사로는 걸리지 않는다. AI만 걸러 낼 수 있는 문제다.
 const fs = require('fs'), os = require('os'), path = require('path');
-require('../carmodel.js'); require('../items.js');
-const { CRITERIA } = require('../check-pr.js');
+require('../js/core/carmodel.js'); require('../js/core/items.js');
+const { CRITERIA } = require('../scripts/check-pr.js');
 const { build } = require('./collect.js'), { run } = require('./judge.js'), { decide } = require('./report.js');
 const SAID = `\n## 제출한 AI의 확인\n\n| 기준 | 확인할 것 | 결과 | 근거 |\n| --- | --- | --- | --- |\n${CRITERIA.map(c => `| ${c} | x | 확인함 | 페이지를 열어 봤어요 |`).join('\n')}\n`;
 const label = k => CarModel.DIMS[k][0];

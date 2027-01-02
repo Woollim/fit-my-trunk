@@ -1,7 +1,7 @@
 // 1단계: PR을 자료로만 읽어 규칙 검사를 하고 열어 볼 증적 주소를 정한다. 남의 자료 본문은 여기서 받지 않는다(judge.js가 받아 쓰고 버린다). PR의 코드는 내려받거나 실행하지 않는다.
 const fs = require('fs'), path = require('path');
-require('../carmodel.js'); require('../shape.js'); require('../items.js');
-const { proofRows, checkFiles, checkBody, claims, section } = require('../check-pr.js');
+require('../js/core/carmodel.js'); require('../js/core/shape.js'); require('../js/core/items.js');
+const { proofRows, checkFiles, checkBody, claims, section } = require('../scripts/check-pr.js');
 const { gather } = require('./evidence.js');
 const { api } = require('./github.js');
 const BULK = '데이터 일괄 수정', SITE_MAX = 30;

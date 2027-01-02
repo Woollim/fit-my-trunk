@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 const GEAR = ['stroller', 'wagon', 'bike', 'kickboard', 'babywalker', 'carseat', 'toycar', 'slide', 'cattower', 'petcarrier', 'piano', 'guitar', 'treadmill', 'exbike', 'weightbench', 'dumbbell', 'golfbag', 'cooler', 'longbag', 'sportboard', 'tire'];
 const PICK = { bikeKind: 'bike', strollerKind: 'stroller', carseatKind: 'carseat', petKind: 'petcarrier', pianoStand: 'piano', caseKind: 'guitar', boardKind: 'sportboard' };
 

@@ -1,7 +1,7 @@
 // 가전 제품 전용 모형: 이름으로 알아보는지, 비슷한 다른 이름은 잡지 않는지, 어떤 크기와 방향으로 만들어도 바깥 치수 안에 있는지 본다
 const test = require('node:test'), assert = require('node:assert/strict');
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 
 const HIT = {
   'lg-stanbyme': [{ brand: 'LG', name: '스탠바이미 27인치' }, { name: 'LG StanbyME 27ART10' }, { name: '엘지 스텐바이미' }],

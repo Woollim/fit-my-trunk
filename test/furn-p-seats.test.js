@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 
 // [제품 id, 알아봐야 하는 이름, 브랜드, 표의 크기(가로, 세로, 높이 mm)]
 const ITEMS = [

@@ -1,9 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import '../../carmodel.js';
-import '../../fit.js';
-import '../../shape.js';
-import '../../items.js';
+import '../../js/core/carmodel.js';
+import '../../js/core/fit.js';
+import '../../js/core/shape.js';
+import '../../js/core/items.js';
 import { vehicles, furniture, guides } from './generated.js';
 import { toRecord, evidence, merge, sameItem, describe } from './record.js';
 import { configured, openItemPr, UserError } from './github.js';

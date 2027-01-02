@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { generateKeyPairSync } from 'node:crypto';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import pr from '../../check-pr.js';
+import pr from '../../scripts/check-pr.js';
 import { handle } from '../src/index.js';
 import vercel from '../api/mcp.js';
 

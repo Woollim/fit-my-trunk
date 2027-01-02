@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-const { links } = require('../connect.js');
+const { links } = require('../js/app/connect.js');
 test('글에서 https 주소만 골라내고 붙은 조사를 뗀다', () => {
   const U = 'https://www.example.com/p/desk-1';
   assert.deepEqual(links(`이 책상 ${U}, http://a.com javascript:alert(1) https://x`), [U]);

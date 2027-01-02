@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
-require('../carmodel.js'); require('../fit.js'); require('../loadplan.js');
+require('../js/core/carmodel.js'); require('../js/core/fit.js'); require('../js/core/loadplan.js');
 const read = (dir, id) => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', dir, id + '.json'), 'utf8')), car = id => CarModel.complete(read('vehicles', id)), size = id => { const p = read('furniture', id).parts[0]; return [p.w, p.d, p.h]; };
 const ids = p => p.steps.map(s => s.id), TOL = 10; // TOL은 fit.js의 가구 오차
 

@@ -1,6 +1,6 @@
 // 이용 기록(logrules.js, api/log.mjs)이 아는 것만 남기고, 개인정보를 지우고, 정해진 요청만 받는지 본다. PostHog로 가는 요청은 흉내 낸다
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
-const R = require('../logrules.js'), NOW = Date.UTC(2027, 0, 15), SID = 'abc123def456';
+const R = require('../js/core/logrules.js'), NOW = Date.UTC(2027, 0, 15), SID = 'abc123def456';
 const req = (body, h = {}, method = 'POST') => new Request('https://fit.test/api/log', { method, headers: { 'sec-fetch-site': 'same-origin', 'user-agent': 'Mozilla/5.0 (iPhone)', 'x-real-ip': '1.1.1.1', ...h }, body: method === 'POST' ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined });
 const one = (e, p) => ({ sid: SID, events: [{ e, p, t: NOW - 1000 }] });
 async function run(r, env = { POSTHOG_KEY: 'phc_test' }, keep) {
@@ -65,7 +65,7 @@ test('PostHog가 고장 나도 화면에는 오류를 돌려주지 않는다', a
   try { for (const get of [async () => new Response('', { status: 500 }), async () => { throw new Error('down'); }]) assert.equal((await m.handle(req(one('click', { name: 'a' })), { POSTHOG_KEY: 'k' }, get, NOW)).status, 204); } finally { console.error = quiet; }
 });
 test('화면의 log.js는 메타 태그가 없으면 아무것도 보내지 않고, 있으면 모아서 보낸다', () => {
-  const code = fs.readFileSync(path.join(__dirname, '../log.js'), 'utf8');
+  const code = fs.readFileSync(path.join(__dirname, '../js/app/log.js'), 'utf8');
   const make = (on, nav = {}) => { const sent = [], handlers = {}, w = { LogRules: R, crypto: globalThis.crypto, Uint8Array, location: { hostname: 'fit.test', hash: '#car=kia-ray&item=x' }, innerWidth: 390, innerHeight: 800, localStorage: { getItem: () => null }, navigator: { sendBeacon: (u, b) => { sent.push(JSON.parse(b)); return true; }, ...nav }, matchMedia: () => ({ matches: true }), addEventListener: (k, f) => { handlers[k] = f; }, setTimeout: () => 1, clearTimeout() {}, fetch: async (u, o) => { sent.push(JSON.parse(o.body)); }, URL, Date, JSON, Math, String, Array, Set,
     document: { referrer: 'https://m.search.naver.com/search?q=secret', visibilityState: 'hidden', querySelector: () => on ? {} : null, addEventListener: (k, f) => { handlers['doc:' + k] = f; } } }; w.window = w; vm.runInNewContext(code, w); return { w, sent, handlers }; };
   const off = make(false); off.w.Log.send('click', { name: 'a' }); off.w.Log.flush(true); assert.equal(off.sent.length, 0); assert.equal(off.handlers.pagehide, undefined);
@@ -78,12 +78,12 @@ test('화면의 log.js는 메타 태그가 없으면 아무것도 보내지 않�
 });
 test('index.html이 규칙과 보내는 코드를 app.js보다 먼저 부르고, 개인정보 안내가 이용 기록을 알린다', () => {
   const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'), at = f => html.indexOf(`src="${f}"`);
-  assert.ok(at('logrules.js') > 0 && at('logrules.js') < at('log.js') && at('log.js') < at('app.js'));
+  assert.ok(at('js/core/logrules.js') > 0 && at('js/core/logrules.js') < at('js/app/log.js') && at('js/app/log.js') < at('js/app/app.js'));
   const p = fs.readFileSync(path.join(__dirname, '../privacy.html'), 'utf8'); assert.match(p, /이용 기록/); assert.match(p, /PostHog/); assert.doesNotMatch(p, /방문 분석 도구도 쓰지 않아요/);
 });
 test('중고 거래 글의 제목은 남기지 않는다', () => {
   // app.js를 화면 없이 돌릴 수 없어, 가구를 정하는 곳과 못 찾은 곳의 기록을 떼어 내 돌려 본다
-  const src = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8'), pick = src.match(/log\('furn_pick', (\{.*?\})\);/)[1], miss = src.match(/log\('furn_miss', (\{.*?\})\);/)[1];
+  const src = fs.readFileSync(path.join(__dirname, '../js/app/app.js'), 'utf8'), pick = src.match(/log\('furn_pick', (\{.*?\})\);/)[1], miss = src.match(/log\('furn_miss', (\{.*?\})\);/)[1];
   const picked = f => R.event('furn_pick', new Function('f', 'sizes', 'return ' + pick)(f, () => '800x400x1200')), missed = h => R.event('furn_miss', new Function('h', 'code', 'link', 'return ' + miss)(h, 'none', undefined));
   assert.deepEqual(picked({ market: '당근', name: '이사 가서 급처합니다 원목 책장', source: 'user' }), { source: 'user', market: '당근', size: '800x400x1200' });
   assert.equal(picked({ name: '직접 넣은 가구', source: 'user' }).name, '직접 넣은 가구'); assert.equal(picked({ id: 'ikea-billy', brand: 'IKEA', name: '빌리', source: 'official' }).name, 'IKEA 빌리');

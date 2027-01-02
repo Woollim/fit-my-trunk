@@ -4,7 +4,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { toRecord, sameItem, describe } from '../worker/src/record.js';
 import { openItemPr, configured as ready, UserError } from '../worker/src/github.js';
 import { furniture, vehicles } from '../worker/src/generated.js';
-import '../carpicker.js';
+import '../js/cars/carpicker.js';
 import { makerOf, latin } from './_car.mjs';
 const { Items, CarModel, CarPicker } = globalThis;
 

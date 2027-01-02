@@ -1,5 +1,5 @@
 // 가구 모형 모아 보기를 그림 파일로 찍는다. 사이트에는 올라가지 않는다.
-//   node build-data.js && node tools/furn-look/shot.js out.png [이름에 든 말] [칸 수] [보는 방향 az] [한 칸 크기 px]
+//   node scripts/build-data.js && node tools/furn-look/shot.js out.png [이름에 든 말] [칸 수] [보는 방향 az] [한 칸 크기 px]
 // 예: node tools/furn-look/shot.js /tmp/sofa.png 소파 3
 // Playwright와 Chromium이 깔려 있어야 한다. 끝나면 가구마다 삼각형 수와 만드는 데 걸린 시간을 적는다.
 const http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '../..');

@@ -1,6 +1,6 @@
 // 접은 2열의 단차가 높다고만 알려진 차는 접은 상태를 불리하게 계산하는지 본다
 const test = require('node:test'), assert = require('node:assert/strict');
-require('../carmodel.js'); require('../fit.js');
+require('../js/core/carmodel.js'); require('../js/core/fit.js');
 const dims = { floorWidth: { value: 1290, tol: 20, source: 'user' }, lengthUp: { value: 1240, tol: 71, source: 'user' } };
 const car = (id, more) => CarModel.complete({ id, maker: '기아', model: 'PV5 패신저', bodyType: 'van', foldType: 'full', dims }, more), high = car('kia-pv5-passenger'), plain = car('other-van');
 const folded = v => v.seatModes.find(m => m.id === 'folded');

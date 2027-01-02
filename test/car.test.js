@@ -9,7 +9,7 @@ const net = (answers = [car], pages = [[page]]) => { const seen = []; let a = 0,
 const run = async (n, q = '포드 시험차', e = env) => { const m = await import('../api/find.mjs'); m.reset(0); const r = await m.handle(new Request('https://fit.test/api/find?car=' + encodeURIComponent(q), { headers: { 'sec-fetch-site': 'same-origin', 'x-vercel-ip-country': 'KR', 'x-real-ip': '1' } }), e, n.get, NOW); return { status: r.status, cache: r.headers.get('cache-control'), body: await r.json() }; };
 const page1 = (text, title = '포드 시험차 트렁크') => [[{ ...page, title, content: text, url: 'https://a.example/x' }]];
 const only = async (k, v, text, title, more) => { const r = await run(net([{ ...car, ...more, dims: { [k]: d(v, text) } }], page1(text, title))); return !!(r.body.car && r.body.car.dims[k]); };
-const finder = () => { require('../carmodel.js'); require('../shape.js'); require('../carpicker.js'); const ctx = { CarModel: globalThis.CarModel, Shape: globalThis.Shape, CarPicker: globalThis.CarPicker, URLSearchParams }; ctx.window = ctx; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../finder.js'), 'utf8'), ctx); return ctx.Finder; };
+const finder = () => { require('../js/core/carmodel.js'); require('../js/core/shape.js'); require('../js/cars/carpicker.js'); const ctx = { CarModel: globalThis.CarModel, Shape: globalThis.Shape, CarPicker: globalThis.CarPicker, URLSearchParams }; ctx.window = ctx; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/app/finder.js'), 'utf8'), ctx); return ctx.Finder; };
 
 test('자료에 적힌 차 치수를 찾고 화면의 검사도 통과한다', async () => {
   const n = net(), r = await run(n); assert.equal(r.status, 200); assert.match(r.cache, /s-maxage/); assert.deepEqual(Object.keys(r.body.car.dims).sort(), Object.keys(dims).sort()); assert.equal(n.seen.filter(x => x.url.endsWith('/search')).length, 1);
@@ -38,12 +38,12 @@ test('새 차는 서명한 표로 PR을 올리고 PR 검사도 통과한다. 있
   const r = await run(net(), '포드 시험차', { ...env, ...keys }), { unpack, packCar, save } = await import('../api/save.mjs'), o = unpack(r.body.car.save, keys, NOW + 1000); assert.equal(o.rec.id, 'ford-testcar-2019'); assert.equal(o.kind, 'vehicles'); assert.ok(!('origin' in o.rec));
   const sent = [], real = globalThis.fetch; globalThis.fetch = async (u, q) => { sent.push([q.method, u, q.body && JSON.parse(q.body)]); if (u.includes('access_tokens')) return json({ token: 't' }); if (u.includes('/contents/') && q.method === 'GET') return new Response('{}', { status: 404 }); if (u.includes('/git/ref/')) return json({ object: { sha: 's' } }); if (q.method === 'POST' && u.endsWith('/pulls')) return json({ number: 1, html_url: 'https://github.com/x/1' }); return json([]); };
   try { assert.equal((await save(o, keys)).url, 'https://github.com/x/1'); } finally { globalThis.fetch = real; }
-  const pr = sent.find(x => x[0] === 'POST' && x[1].endsWith('/pulls'))[2]; assert.equal(pr.title, '차 추가: 포드 시험차 U625 (2019~)'); assert.equal(pr.head, 'item/vehicles/ford-testcar-2019'); assert.deepEqual(require('../check-pr.js').checkBody('vehicles', null, o.rec, pr.body), []); assert.match(pr.body, /무료 AI가 조사했어요/);
+  const pr = sent.find(x => x[0] === 'POST' && x[1].endsWith('/pulls'))[2]; assert.equal(pr.title, '차 추가: 포드 시험차 U625 (2019~)'); assert.equal(pr.head, 'item/vehicles/ford-testcar-2019'); assert.deepEqual(require('../scripts/check-pr.js').checkBody('vehicles', null, o.rec, pr.body), []); assert.match(pr.body, /무료 AI가 조사했어요/);
   const found = { ...r.body.car }, pack = (c, q = '포드 시험차') => packCar({ ...found, ...c }, page.title + page.content, q, 'x', keys); assert.ok(pack({ generation: '(2019~)' }));
   for (const bad of [{ maker: '기아', model: '쏘렌토', generation: '4세대 (2020~)' }, { generation: '' }, { maker: '없는차' }, { dims: {} }, { dims: { floorWidth: { ...found.dims.floorWidth, url: 'https://a.tistory.com/1' } } }]) assert.equal(pack(bad), null, JSON.stringify(bad)); assert.equal(pack({ model: '김철수' }, '포드 김철수'), null);
 });
 test('같은 세대는 시작 연도로 알아본다', () => {
-  require('../carpicker.js'); const { twin } = globalThis.CarPicker, cars = [{ id: 'a', maker: '기아', model: '쏘렌토', generation: 'MQ4 (2020~)' }, { id: 'b', maker: '테슬라', model: '모델 Y', generation: '' }];
+  require('../js/cars/carpicker.js'); const { twin } = globalThis.CarPicker, cars = [{ id: 'a', maker: '기아', model: '쏘렌토', generation: 'MQ4 (2020~)' }, { id: 'b', maker: '테슬라', model: '모델 Y', generation: '' }];
   assert.equal(twin(cars, { maker: '기아', model: '소렌토', generation: '4세대 (2021~)' }).id, 'a'); assert.equal(twin(cars, { maker: '기아', model: '쏘렌토', generation: 'UM (2014~2020)' }), undefined); assert.equal(twin(cars, { maker: '테슬라', model: '모델Y', generation: '(2020~)' }).id, 'b');
 });
 test('쓰던 AI에 주는 요청문은 깃허브의 스킬을 가리키고, 스킬의 형식대로 온 답을 읽는다', () => {

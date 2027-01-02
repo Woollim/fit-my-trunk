@@ -1,6 +1,6 @@
 // 픽업 적재함. 지붕이 없고 뒷문이 아래로 열리는 차의 판정, 여유, 싣는 순서, 기록 검사를 본다
 const test = require('node:test'), assert = require('node:assert/strict');
-for (const f of ['carmodel', 'shape', 'items', 'fit', 'clearance', 'loadplan']) require(`../${f}.js`);
+for (const f of ['carmodel', 'shape', 'items', 'fit', 'clearance', 'loadplan']) require(`../js/${f === 'clearance' ? 'app' : 'core'}/${f}.js`);
 const d = (value, tol = 10) => ({ value, tol, source: 'measured', url: 'https://example.com/a' });
 const rec = { id: 'test-pickup', maker: '시험', model: '픽업', generation: '(2025~)', bodyType: 'pickup', foldType: 'full', dims: { floorWidth: d(1180), openingWidth: d(1380), ceilingHeight: d(540), lengthUp: d(1500), lengthFolded: d(2000), sillAboveGround: d(830) } };
 const car = CarModel.complete(rec), judge = (size, mode, opt) => Fit.judge(car, size, mode, opt), end = o => o.pose.path[o.pose.path.length - 1];
@@ -44,7 +44,7 @@ test('기록 검사는 픽업에 트렁크 항목을 받지 않고, 분해한 �
   const r = CarModel.fromSearch({ ...rec, dims: { ...rec.dims, rake: d(200) } }); assert.ok(!r.rec.dims.rake && r.rec.dims.lengthUp);
 });
 test('PR의 증적 표는 적재함 이름으로 읽는다', () => {
-  const { checkBody } = require('../check-pr.js'), one = { ...rec, dims: { floorWidth: d(1180) } }, body = n => `## 치수와 증적\n\n| 항목 | 이전 | 새 값 | 오차 | 출처 | 자료에 적힌 그대로 |\n| --- | --- | --- | --- | --- | --- |\n| ${n} |  | 1180 | 10 | https://example.com/a | 1,180 mm |\n`;
+  const { checkBody } = require('../scripts/check-pr.js'), one = { ...rec, dims: { floorWidth: d(1180) } }, body = n => `## 치수와 증적\n\n| 항목 | 이전 | 새 값 | 오차 | 출처 | 자료에 적힌 그대로 |\n| --- | --- | --- | --- | --- | --- |\n| ${n} |  | 1180 | 10 | https://example.com/a | 1,180 mm |\n`;
   const bad = n => checkBody('vehicles', null, one, body(n)).filter(m => /줄이 없음/.test(m)); assert.equal(bad('바퀴집 사이 폭').length, 0); assert.equal(bad('바닥 폭 (바퀴집 사이)').length, 1);
 });
 test('무료 AI는 바퀴집 사이라고 적힌 폭만 쓴다', async () => {
@@ -52,6 +52,6 @@ test('무료 AI는 바퀴집 사이라고 적힌 폭만 쓴다', async () => {
   assert.ok(run('적재함 휠하우스 사이 폭 1,186mm')); assert.ok(!run('적재함 폭 1,186mm'));
 });
 test('연결 서버가 만드는 PR 본문도 적재함 이름을 쓰고 검사를 통과한다', async () => {
-  const { toRecord, evidence, describe } = await import('../worker/src/record.js'), { checkBody } = require('../check-pr.js'), dims = Object.fromEntries(Object.entries(rec.dims).map(([k, x]) => [k, { ...x, quote: `${x.value} mm` }])), input = { ...rec, dims }, r = toRecord('vehicles', input);
+  const { toRecord, evidence, describe } = await import('../worker/src/record.js'), { checkBody } = require('../scripts/check-pr.js'), dims = Object.fromEntries(Object.entries(rec.dims).map(([k, x]) => [k, { ...x, quote: `${x.value} mm` }])), input = { ...rec, dims }, r = toRecord('vehicles', input);
   const ok = { result: '확인함', why: '페이지를 봤다' }, pr = describe('vehicles', null, r, { ...evidence('vehicles', input), checks: { source: ok, target: ok, method: ok, estimate: ok, privacy: ok } }); assert.match(JSON.stringify(pr), /적재함 깊이/); assert.deepEqual(checkBody('vehicles', null, r, pr.body || String(pr)), []);
 });

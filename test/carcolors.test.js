@@ -2,7 +2,7 @@ const test = require('node:test'), assert = require('node:assert');
 const box = {}; globalThis.localStorage = { getItem: k => box[k] ?? null, setItem: (k, v) => { box[k] = String(v); } };
 const PAINTS = { a: [{ id: 'snow', name: '스노우 화이트 펄', hex: '#fff', tone: 'white' }, { id: 'ink', name: '잉크 블랙', hex: '#000', tone: 'black' }, { id: 'sea', name: '바다 블루', hex: '#00f', tone: 'blue' }], b: [{ id: 'navy', name: '네이비', hex: '#008', tone: 'blue' }, { id: 'w', name: '화이트', hex: '#eee', tone: 'white' }], c: [{ id: 'r', name: '레드', hex: '#f00', tone: 'red' }] };
 globalThis.CarPaints = { of: id => PAINTS[id] || null };
-require('../carcolors.js'); const { CarColors } = globalThis, clear = () => { for (const k in box) delete box[k]; };
+require('../js/cars/carcolors.js'); const { CarColors } = globalThis, clear = () => { for (const k in box) delete box[k]; };
 
 test('확인한 차는 그 차의 색만, 확인하지 못한 차는 기본 색만 보여 준다', () => {
   assert.deepEqual(CarColors.list('a').map(c => c.id), ['snow', 'ink', 'sea']); assert.equal(CarColors.known('a'), true);

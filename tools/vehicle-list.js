@@ -1,7 +1,7 @@
 // 국내 차종과 지원 여부를 판매량순 표로 만든다: node tools/vehicle-list.js → docs/vehicles.md
 // 지원하는 차는 data/vehicles와 caryears.js에서 읽고, 판매량은 carsales.js, 아직 없는 차는 vehicle-list.txt에서 읽는다.
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
-require('../carmodel.js'); require('../items.js'); require('../caryears.js'); require('../carpicker.js'); require('../carsales.js');
+require('../js/core/carmodel.js'); require('../js/core/items.js'); require('../js/cars/caryears.js'); require('../js/cars/carpicker.js'); require('../js/cars/carsales.js');
 const DOMESTIC = ['현대', '기아', '제네시스', 'KGM', '쉐보레', '르노코리아'], { SAME } = CarSales;
 const TOTAL = Object.keys(CarModel.DIMS).length, start = g => (CarPicker.range(g) || [0])[0];
 
@@ -88,7 +88,7 @@ ${body(t.rest, () => [])}
 3. 2016년 국산차: https://biz.newdaily.co.kr/site/data/html/2017/01/02/2017010210157.html
 4. 그 밖의 해: 영어 위키백과의 모델별 문서에 있는 한국 판매표
 
-지원하는 차의 연식 출처는 [caryears.js](../caryears.js), 치수 출처는 [data/vehicles](../data/vehicles)의 차마다 있다. 아직 없는 차의 연식은 영어 위키백과의 모델별 문서를 참고했다.
+지원하는 차의 연식 출처는 [caryears.js](../js/cars/caryears.js), 치수 출처는 [data/vehicles](../data/vehicles)의 차마다 있다. 아직 없는 차의 연식은 영어 위키백과의 모델별 문서를 참고했다.
 `;
 }
 module.exports = { build, page, parse };

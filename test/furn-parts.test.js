@@ -1,6 +1,6 @@
 // 분해한 부품(furn/parts.js): 이름과 가구 종류로 알맞은 모양을 고르는지, 부품 치수를 넘거나 지나치게 작게 그리지 않는지
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
-const T = require('../vendor/three-r128.min.js'); globalThis.THREE = T; globalThis.window = globalThis; require('../shape.js'); require('../furnmodel.js');
+const T = require('../vendor/three-r128.min.js'); globalThis.THREE = T; globalThis.window = globalThis; require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 const { Shape, FurnModel } = globalThis, of = (type, more) => Shape.of({ shape: { type, source: 'photo', ...more } }, [1200, 700, 740]);
 function size(m, lim, msg) { // 모든 꼭짓점이 상자 안에 있는지 보고 실제로 차지한 크기를 준다
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], v = new T.Vector3(); m.updateMatrixWorld(true);

@@ -1,0 +1,32 @@
+{
+  "id": "audi-q8-e-tron",
+  "maker": "아우디",
+  "model": "Q8 e-tron",
+  "generation": "2018~2025",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "이트론",
+    "e-tron"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/e-tron/2019/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1030,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/e-tron/2019/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 830,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/e-tron/2019/mediciones-propias"
+    }
+  }
+}

@@ -27,6 +27,7 @@
     'kia-morning-ta', 'kia-sorento-xm', 'chevrolet-spark-g1', 'kia-k5-g1', 'kia-sportage-sl',
     'bmw-3series-f30', 'vw-golf-g6', 'vw-golf-g7', 'hyundai-nexo-nh2', 'lexus-nx-g1',
     'kia-soul-ps', 'kia-soul-booster', 'mercedes-e-class-w212', 'mercedes-e-class-w214', 'chevrolet-cruze-g1',
+    'kia-ev4', 'vw-tiguan-g1', 'mercedes-glc-x253', 'bmw-x3-f25', 'bmw-x3-g45',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

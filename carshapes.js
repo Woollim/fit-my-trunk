@@ -159,6 +159,14 @@
     'jeep-compass-g2',
     'jeep-renegade',
     'jeep-cherokee-kl',
+    'audi-a4-b9',
+    'audi-a7-g1',
+    'audi-a7-g2',
+    'audi-q8-e-tron',
+    'landrover-discovery-g5',
+    'peugeot-308-g3',
+    'bmw-i3-i01',
+    'citroen-c4-picasso-g2',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

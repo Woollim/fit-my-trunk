@@ -111,10 +111,10 @@ g.FurnModel.family({ models: {
   'steelcase-think'(k, s, W, H, D) {
     const { x, y, z, ys, th, zs0, zs1, sw, R, c, f, lc, armTop } = office(s, W, H, D, 55, 92), z0 = zs0 + 6;
     star(k, -y, R, { color: lc, top: ys - th - 40 }); seat(k, f, c, sw, ys, th, zs0, zs1, lc);
-    const B = backFn({ w: [[0, sw * .8], [.35, sw * .93], [.8, sw * .88], [1, sw * .78]], y0: ys + 60, y1: y - 12, z0, rec: z0 + z - 40, lum: 26, wrap: 26 });
-    k.tube('plastic', lc, ring(4.5, 30, B), 11, { closed: true, tension: .5, n: 84 });
-    for (const dz of [0, -3, -6]) sheet(k, 'glass', shade(c, .4), (u, v) => { const [a, b] = sq(u, v, 4.5); return moved(B(a * .985, b * .985), dz); }, 12, 16); // 비치는 메쉬 세 겹
-    for (let j = 0; j < 9; j++) { const b = lerp(-.78, .8, j / 8), a0 = Math.pow(1 - Math.pow(abs(b), 4.5), 1 / 4.5) * .97; for (let i = 0; i < 4; i++) k.rod('metal', '#2c2e31', moved(B(lerp(-a0, a0, i / 4), b), -9), moved(B(lerp(-a0, a0, (i + 1) / 4), b), -9), 2, 2, 5); }
+    const B = backFn({ w: [[0, sw * .86], [.4, sw * .93], [1, sw * .9]], y0: ys + 60, y1: y - 12, z0, rec: z0 + z - 40, lum: 26, wrap: 26 });
+    k.tube('plastic', lc, ring(8, 30, B), 11, { closed: true, tension: .5, n: 84 });
+    for (const dz of [0, -3, -6]) sheet(k, 'glass', shade(c, .4), (u, v) => { const [a, b] = sq(u, v, 8); return moved(B(a * .985, b * .985), dz); }, 12, 16); // 비치는 메쉬 세 겹
+    for (let j = 0; j < 15; j++) { const b = lerp(-.84, .86, j / 14), a0 = Math.pow(1 - Math.pow(abs(b), 8), 1 / 8) * .97; for (let i = 0; i < 3; i++) k.rod('metal', '#2c2e31', moved(B(lerp(-a0, a0, i / 3), b), -9), moved(B(lerp(-a0, a0, (i + 1) / 3), b), -9), 1.6, 1.6, 4); } // 그물 뒤로 비치는 촘촘한 가로 철선
     sheet(k, 'plastic', lc, (u, v) => moved(B(lerp(-.93, .93, u), lerp(-.56, -.42, v)), -10), 10, 1, 7);
     for (const e of [-1, 1]) {
       k.tube('plastic', lc, [B(e * .99, -.5), [e * (sw + 8), ys - th * .4, zs0 + 36], [e * (sw + 2), ys - th - 8, zs0 + 140], [e * 70, ys - th - 30, 0]], 12, { tension: .45, n: 28 });
@@ -131,21 +131,22 @@ g.FurnModel.family({ models: {
     sheet(k, 'plastic', lc, (u, v) => { const [a, b] = sq(u, v, 5); return moved(B(a * .95, b * .96), -31); }, 10, 12, 6);
     for (let j = 0; j < 8; j++) { const b = lerp(-.72, -.08, j / 7); sheet(k, 'plastic', shade(lc, 2.2), (u, v) => moved(B(lerp(-.74, .74, u), b + lerp(-.02, .02, v)), -37), 8, 1, 4); }
     const p = B(0, -.5); k.strip('plastic', lc, [[-20, ys - th - 36], [zs0 + 10, ys - th - 30], [Math.max(-z + 14, zs0 - 40), ys - 6], [p[2] - 44, p[1]]], -62, 62, 22, { n: 24 });
+    k.tube('metal', '#8d9196', [[-sw * .8, ys - th - 18, zs0 + 70], [-sw - 4, ys - th * .3, zs0 + 30], ...[-1.04, -.6, 0, .6, 1.04].map(a => moved(B(a, -.3), -46 + 40 * a * a)), [sw + 4, ys - th * .3, zs0 + 30], [sw * .8, ys - th - 18, zs0 + 70]], 9, { tension: .5, n: 48 }); // 팔걸이 높이에서 등을 감싸 도는 고리 틀
     k.rod('plastic', '#1e1f22', [sw - 10, ys - th - 24, zs0 + 60], [Math.min(x - 4, sw + 34), ys - th - 24, zs0 + 60], 15, 15, 14); // 허리 세기를 바꾸는 손잡이
     for (const e of [-1, 1]) arm(k, e, { xi: 70, xo: x - 42, y0: ys - th - 30, y1: armTop, z0: 0, zc: 14, col: lc, pad: '#222427', pw: 84, pl: 240, r: 15 });
   },
 
   // 스틸케이스 제스처: 위쪽 천이 뒤로 넘어간 등받이, 뒤에서 좌판 밑으로 이어지는 두 줄 틀, 등 뒤에서 나와 앞으로 뻗는 팔걸이
   'steelcase-gesture'(k, s, W, H, D) {
-    const { x, y, z, ys, th, zs0, zs1, sw, R, c, f, lc } = office(s, W, H, D, 60, 106), z0 = zs0 + 36, hi = shade(lc, 2.1);
-    star(k, -y, R, { color: lc, top: ys - th - 40, flat: true }); seat(k, f, c, sw, ys, th, zs0, zs1, hi);
+    const { x, y, z, ys, th, zs0, zs1, sw, R, c, f, lc } = office(s, W, H, D, 60, 106), z0 = zs0 + 36, hi = shade(lc, 3.3), grey = shade(lc, 2.6), waist = b => ease([[-.93, .72], [-.3, .5], [.52, .86]], b);
+    star(k, -y, R, { color: grey, top: ys - th - 40, flat: true }); seat(k, f, c, sw, ys, th, zs0, zs1, hi);
     const B = backFn({ w: [[0, sw * .84], [.5, sw * .93], [1, sw * .9]], y0: ys + 24, y1: y - 8, z0, rec: z0 + z - 52, lum: 28, wrap: 34 });
     sheet(k, f, c, (u, v) => { const [a, b] = sq(u, v, 7); return B(a, b); }, 14, 18, 44, { grain: 0 });
-    sheet(k, 'plastic', hi, (u, v) => moved(B(lerp(-.84, .84, u), lerp(-.93, .52, v)), -26), 10, 12, 5);
+    sheet(k, 'plastic', hi, (u, v) => { const b = lerp(-.93, .52, v); return moved(B(lerp(-1, 1, u) * waist(b), b), -26); }, 10, 14, 5); // 허리에서 잘록한 뒤 껍데기
     sheet(k, f, c, (u, v) => moved(B(lerp(-.97, .97, u), lerp(.5, .985, v)), -25), 10, 5, 10, { grain: 0 });
-    for (let j = 0; j < 4; j++) for (const e of [-1, 1]) { const b = lerp(-.36, -.06, j / 3); sheet(k, f, c, (u, v) => moved(B(e * lerp(.04, .6, u), b + lerp(-.025, .025, v)), -30), 5, 1, 3); } // 허리께의 가로 틈으로 보이는 색
+    for (let j = 0; j < 4; j++) for (const e of [-1, 1]) { const b = lerp(-.36, -.06, j / 3); sheet(k, f, c, (u, v) => moved(B(e * lerp(.04, .4, u), b + lerp(-.025, .025, v)), -30), 5, 1, 3); } // 허리께의 가로 틈으로 보이는 색
     for (const e of [-1, 1]) {
-      k.tube('plastic', lc, [moved(B(e * .9, .5), -32), moved(B(e * .9, 0), -36), moved(B(e * .74, -.72), -38), [e * sw * .5, ys - th - 14, Math.max(-z + 16, zs0 - 24)], [e * 64, ys - th - 40, zs0 + 80], [e * 52, ys - th - 44, -10]], 13, { tension: .5, n: 44 });
+      k.tube('plastic', grey, [moved(B(e * .9, .5), -32), moved(B(e * .66, .05), -36), moved(B(e * .56, -.4), -38), moved(B(e * .7, -.8), -38), [e * sw * .5, ys - th - 14, Math.max(-z + 16, zs0 - 24)], [e * 64, ys - th - 40, zs0 + 80], [e * 52, ys - th - 44, -10]], 13, { tension: .5, n: 44 });
       const cx = e * (x - 48), top = Math.min(ys + 190, y - 4); // 팔걸이는 등받이 아래 뒤쪽에서 나온다
       k.tube('plastic', '#26282c', [[e * sw * .5, ys - th - 26, zs0 + 30], [e * (sw + 20), ys - th - 6, zs0 + 44], [e * (x - 52), ys + 70, zs0 + 110], [cx, top - 34, -6]], 15, { tension: .5, n: 30 });
       k.box('plastic', '#26282c', cx - 24, cx + 24, top - 46, top - 20, -40, 40, { r: 8 }); k.box('plastic', '#1f2023', cx - 46, cx + 46, top - 24, top, Math.max(-z, -118), Math.min(z, 140), { r: 10, seg: 2 });
@@ -156,7 +157,7 @@ g.FurnModel.family({ models: {
   'ikea-jarvfjallet'(k, s, W, H, D) {
     const { x, y, z, ys, th, zs0, zs1, sw, R, c, f, lc } = office(s, W, H, D, 75, 80, .36), z0 = zs0 + 10, yb = y - Math.min(130, H * .1);
     star(k, -y, R, { color: lc, top: ys - th - 40, flat: true, wheel: '#aeb1b5' }); seat(k, f, c, sw, ys, th, zs0, zs1, lc);
-    const B = backFn({ w: [[0, sw * .84], [.22, sw * .92], [1, sw * .64]], y0: ys + 34, y1: yb, z0, rec: z0 + z - 24, lum: 30, wrap: 30 });
+    const B = backFn({ w: [[0, sw * .84], [.22, sw * .92], [1, sw * .71]], y0: ys + 34, y1: yb, z0, rec: z0 + z - 24, lum: 30, wrap: 30 });
     k.tube('plastic', lc, ring(5, 34, B), 10, { closed: true, tension: .5, n: 100 });
     for (const dz of [0, -3, -6]) sheet(k, 'glass', shade(c, .4), (u, v) => { const [a, b] = sq(u, v, 5); return moved(B(a * .985, b * .985), dz); }, 12, 22); // 비치는 메쉬 세 겹
     sheet(k, 'fabric', shade(lc, .9), (u, v) => moved(B(lerp(-.97, .97, u), lerp(-.66, -.54, v)), 6), 10, 1, 9); // 허리 띠와 받침

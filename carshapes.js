@@ -8,7 +8,7 @@
     'hyundai-santafe-tm', 'kia-sorento-um', 'genesis-gv80', 'genesis-gv70',
     'kia-morning-ja', 'hyundai-avante-ad', 'hyundai-santafe-dm', 'hyundai-tucson-tl',
     'kia-sportage-ql', 'hyundai-casper-g1', 'chevrolet-spark', 'kia-k8',
-    'kgm-tivoli', 'hyundai-kona-os', 'renault-qm6', 'hyundai-ioniq5',
+    'hyundai-santafe-cm', 'kgm-tivoli', 'hyundai-kona-os', 'renault-qm6', 'hyundai-ioniq5',
     'kia-ev6', 'kgm-torres', 'kia-niro-sg2', 'kia-k5-jf',
     'hyundai-kona-sx2', 'chevrolet-trax', 'hyundai-staria', 'renault-koleos',
     'hyundai-venue', 'chevrolet-trailblazer', 'kia-ev3', 'kgm-rexton-y400',

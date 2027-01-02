@@ -126,7 +126,7 @@ export function grounded(items, pages) {
 const plainWord = b => b.length < 2 || PLAIN.test(b) || COUNT.test(b) || /테이블$|책상$|책장$|의자$|체어$|가림판|^tv$|장식장|선반/.test(b), SAME = { 이케아: 'ikea', 데스커: 'desker', 한샘: 'hanssem', 일룸: 'iloom', 시디즈: 'sidiz' }, maker = b => SAME[flat(b)] || flat(b);
 export function known(item, list = furniture) {
   const words = counts([item.model, item.name].join(' ')).split(/[\s,()/]+/).map(flat).filter(b => !plainWord(b));
-  return item.parts.length === 1 && list.find(f => f.parts.length === 1 && maker(f.brand) === maker(item.brand) && ['w', 'd', 'h'].every(k => Math.abs(f.parts[0][k] - item.parts[0][k]) <= 10) && counts([f.model, f.name].join(' ')).split(/[\s,()/]+/).map(flat).some(b => !plainWord(b) && !/^[\d×.]+$/.test(b) && words.includes(b)));
+  return item.parts.length === 1 && list.find(f => f.parts.length === 1 && String(item.brand).split(/[\s()/]+/).some(b => b && maker(b) === maker(f.brand)) && ['w', 'd', 'h'].every(k => Math.abs(f.parts[0][k] - item.parts[0][k]) <= 10) && counts([f.model, f.name].join(' ')).split(/[\s,()/]+/).map(flat).some(b => !plainWord(b) && !/^[\d×.]+$/.test(b) && words.includes(b)));
 }
 
 // ---- AI에 보내는 말

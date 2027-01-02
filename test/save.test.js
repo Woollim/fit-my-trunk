@@ -17,6 +17,8 @@ test('찾은 가구를 저장소 기록으로 바꾸고, 이용자가 적은 말
 test('연락처나 이용자가 적은 말이 남으면 올리지 않는다', async () => {
   const { pack, unpack } = await mod(), none = (o, t = text, q = '책장 김철수') => assert.equal(pack({ ...item, ...o }, t, q, 'glm', env), null);
   none({ url: U + '?userId=1' }); none({ url: U + '?m=kim@example.com' }); none({ parts: [{ ...item.parts[0], name: '김철수' }] }); none({ name: 'https://a.com/1' }, text + 'https://a.com/1'); none({ quote: '문의 010-1234-5678 800 x 300 x 1990mm' }); none({ quote: 'x'.repeat(201) });
+  for (const n of ['0507-1234-5678', '1588-1234', '(02) 123-4567', '+82 10-1234-5678', '010 - 1234 - 5678', '01012345678']) none({ quote: '800 x 300 x 1990mm ' + n });
+  assert.ok(pack({ ...item, quote: '1600 x 1500 x 1990mm' }, text, '', 'glm', env));
   const o = unpack(pack({ ...item, apart: { ...item.apart, quote: '조립 문의 010-1234-5678' }, aliases: '오름' }, text, '', 'glm', env), env); assert.equal(o.rec.apart, undefined); assert.equal(o.rec.detachable, false); assert.deepEqual(o.rec.aliases || [], []);
   const k = unpack(pack({ ...item, id: 'kim-chulsoo', model: '오름책장' }, text, 'kim-chulsoo 책장', 'glm', env), env); assert.match(k.rec.id, /^[0-9a-f]{6}-800x300x1990$/);
 });
@@ -42,6 +44,6 @@ test('PR을 한 번만 올리고, 본문에 무엇이 조사했는지 적는다'
 test('조사한 가구가 이미 있으면 저장된 기록을 알아본다', async () => {
   const { known } = await import('../api/find.mjs'), at = (model, name, w, d, h, brand = /DSAD/.test(model) ? '데스커' : '이케아') => (known({ brand, model, name, parts: [{ w, d, h }] }) || {}).id;
   assert.equal(at('MALM (6 drawers)', '이케아 말름 6칸 서랍장', 800, 480, 1230), 'ikea-malm-chest-6'); assert.equal(at('KALLAX', '칼락스 선반', 770, 390, 1470), 'ikea-kallax-2x4'); assert.equal(at('DSAD112M', '책상', 1200, 700, 720), 'desker-dsad112m');
-  assert.equal(at('MALM', '말름', 800, 480, 780), undefined); assert.equal(at('NB-1', '다른 책상', 1200, 700, 720), undefined);
+  assert.equal(at('MALM', '말름', 800, 480, 1230, '이케아(IKEA)'), 'ikea-malm-chest-6'); assert.equal(at('MALM', '말름', 800, 480, 780), undefined); assert.equal(at('NB-1', '다른 책상', 1200, 700, 720), undefined);
   for (const a of [['원목', '원목 보조테이블', 550, 550, 450, '한샘'], ['P1', '하부가림판 책상', 1200, 700, 720, '퍼시스'], ['L1', '라운지 암체어', 680, 830, 1000, '시디즈'], ['LACKA', '보조테이블', 550, 550, 450, 'IKEA']]) assert.equal(at(...a), undefined, a[1]);
 });

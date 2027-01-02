@@ -1,0 +1,31 @@
+{
+  "id": "jeep-renegade",
+  "maker": "지프",
+  "model": "레니게이드",
+  "generation": "2014~",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "renegade"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jeep/renegade/2015/estandar/longitude/renegade-20-multijet-103-kw-140-cv-longitude-4x4-active-drive/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jeep/renegade/2015/estandar/longitude/renegade-20-multijet-103-kw-140-cv-longitude-4x4-active-drive/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 730,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jeep/renegade/2015/estandar/longitude/renegade-20-multijet-103-kw-140-cv-longitude-4x4-active-drive/mediciones-propias/detalle"
+    }
+  }
+}

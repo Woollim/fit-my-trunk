@@ -1,0 +1,30 @@
+{
+  "id": "audi-q7-g2",
+  "maker": "아우디",
+  "model": "Q7",
+  "generation": "2세대 (2015~2026)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "note": "3열을 접거나 3열이 없는 상태예요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1080,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q7/2015/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1200,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q7/2015/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 790,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q7/2015/estandar/mediciones-propias"
+    }
+  }
+}

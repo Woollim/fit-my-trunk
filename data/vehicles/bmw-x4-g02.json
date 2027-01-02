@@ -1,0 +1,31 @@
+{
+  "id": "bmw-x4-g02",
+  "maker": "BMW",
+  "model": "X4",
+  "generation": "G02 (2018~2025)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "x4"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1090,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x4/2022/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 980,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x4/2022/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 790,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x4/2022/estandar/mediciones-propias"
+    }
+  }
+}

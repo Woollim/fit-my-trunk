@@ -1,0 +1,40 @@
+{
+  "id": "lexus-gs-g4",
+  "maker": "렉서스",
+  "model": "GS",
+  "generation": "4세대 (2012~2020)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "gs350",
+    "gs250",
+    "gs450h",
+    "gs300h"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 800,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/gs/2012/estandar/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 500,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/gs/2012/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/gs/2012/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 690,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/gs/2012/estandar/mediciones-propias"
+    }
+  }
+}

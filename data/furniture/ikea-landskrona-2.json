@@ -1,0 +1,33 @@
+{
+  "id": "ikea-landskrona-2",
+  "name": "란스크로나 2인용 소파 164×89×78",
+  "brand": "IKEA",
+  "model": "LANDSKRONA 792.702.68",
+  "aliases": [
+    "란스크로나 2인용",
+    "란스크로나 2인용 소파",
+    "landskrona 2"
+  ],
+  "url": "https://www.ikea.com/kr/ko/p/landskrona-2-seat-sofa-grann-bomstad-golden-brown-wood-s79270268/",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1640,
+      "d": 890,
+      "h": 780
+    }
+  ],
+  "shape": {
+    "type": "sofa",
+    "seats": 2,
+    "legs": "block",
+    "color": "#2b2a2a",
+    "finish": "leather",
+    "legColor": "#c49a68",
+    "legFinish": "wood",
+    "source": "estimated"
+  }
+}

@@ -32,6 +32,30 @@
       "tol": 20,
       "source": "official",
       "url": "https://polestar.com/uk/polestar-4/specifications"
+    },
+    "openingWidth": {
+      "value": 1070,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6482-polestar-4-long-range-single-motor/polestar-4-long-range-single-motor.pdf"
+    },
+    "openingHeight": {
+      "value": 400,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6482-polestar-4-long-range-single-motor/polestar-4-long-range-single-motor.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 115,
+      "tol": 55,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6482-polestar-4-long-range-single-motor/polestar-4-long-range-single-motor.pdf"
+    },
+    "sillAboveGround": {
+      "value": 765,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6482-polestar-4-long-range-single-motor/polestar-4-long-range-single-motor.pdf"
     }
   }
 }

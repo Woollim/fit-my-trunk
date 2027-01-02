@@ -24,6 +24,36 @@
       "tol": 15,
       "source": "measured",
       "url": "https://myride.tistory.com/1346"
+    },
+    "openingWidth": {
+      "value": 985,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6249-genesis-gv60-sport-plus-awd/genesis-gv60-sport-plus-awd.pdf"
+    },
+    "openingHeight": {
+      "value": 580,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6249-genesis-gv60-sport-plus-awd/genesis-gv60-sport-plus-awd.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 40,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6249-genesis-gv60-sport-plus-awd/genesis-gv60-sport-plus-awd.pdf"
+    },
+    "sillAboveGround": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6249-genesis-gv60-sport-plus-awd/genesis-gv60-sport-plus-awd.pdf"
+    },
+    "lengthFolded": {
+      "value": 1660,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6249-genesis-gv60-sport-plus-awd/genesis-gv60-sport-plus-awd.pdf"
     }
   },
   "body": {

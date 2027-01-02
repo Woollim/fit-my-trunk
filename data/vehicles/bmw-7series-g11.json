@@ -1,0 +1,33 @@
+{
+  "id": "bmw-7series-g11",
+  "maker": "BMW",
+  "model": "7시리즈",
+  "generation": "G11 (2015~2022)",
+  "bodyType": "sedan",
+  "foldType": "ski",
+  "aliases": [
+    "7 series",
+    "g11",
+    "g12"
+  ],
+  "dims": {
+    "sillAboveFloor": {
+      "value": 170,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT5627_BMW_730d_Steptronic/BMW_730d_Steptronic.pdf"
+    },
+    "ceilingHeight": {
+      "value": 540,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-7/2015/batalla-normal/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 700,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-7/2015/batalla-normal/mediciones-propias"
+    }
+  }
+}

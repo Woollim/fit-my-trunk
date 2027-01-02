@@ -26,9 +26,10 @@
       "url": "https://myride.tistory.com/1024"
     },
     "openingHeight": {
-      "value": 400,
-      "tol": 60,
-      "source": "estimated"
+      "value": 285,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6582-genesis-g80-electrified-premium-awd/genesis-g80-electrified-premium-awd.pdf"
     },
     "sillAboveFloor": {
       "value": 160,
@@ -41,6 +42,12 @@
       "tol": 15,
       "source": "measured",
       "url": "https://myride.tistory.com/1024"
+    },
+    "sillAboveGround": {
+      "value": 745,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6582-genesis-g80-electrified-premium-awd/genesis-g80-electrified-premium-awd.pdf"
     }
   },
   "body": {

@@ -42,6 +42,12 @@
       "tol": 60,
       "source": "measured",
       "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "sillAboveGround": {
+      "value": 760,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/tucson/2015/estandar/style/tucson-20-crdi-184-cv-4x4-style-aut/mediciones-propias/detalle"
     }
   },
   "body": {

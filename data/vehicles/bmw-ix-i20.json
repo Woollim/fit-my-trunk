@@ -1,0 +1,31 @@
+{
+  "id": "bmw-ix-i20",
+  "maker": "BMW",
+  "model": "iX",
+  "generation": "I20 (2021~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "ix"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix/2022/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1040,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix/2022/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix/2022/estandar/mediciones-propias"
+    }
+  }
+}

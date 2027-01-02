@@ -36,6 +36,24 @@
       "tol": 15,
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6555-bmw-520i-m-sportpaket-steptronic/bmw-520i-m-sportpaket-steptronic.pdf"
+    },
+    "openingWidth": {
+      "value": 860,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6555-bmw-520i-m-sportpaket-steptronic/bmw-520i-m-sportpaket-steptronic.pdf"
+    },
+    "openingHeight": {
+      "value": 285,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6555-bmw-520i-m-sportpaket-steptronic/bmw-520i-m-sportpaket-steptronic.pdf"
+    },
+    "lengthFolded": {
+      "value": 1920,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6555-bmw-520i-m-sportpaket-steptronic/bmw-520i-m-sportpaket-steptronic.pdf"
     }
   },
   "body": {

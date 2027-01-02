@@ -25,6 +25,30 @@
       "tol": 15,
       "source": "measured",
       "url": "https://m.blog.naver.com/boxriot1/223907724374"
+    },
+    "openingWidth": {
+      "value": 1090,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6530-hyundai-staria-16-t-gdi-hev-signature-automatik/hyundai-staria-16-t-gdi-hev-signature-automatik.pdf"
+    },
+    "openingHeight": {
+      "value": 1190,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6530-hyundai-staria-16-t-gdi-hev-signature-automatik/hyundai-staria-16-t-gdi-hev-signature-automatik.pdf"
+    },
+    "sillAboveGround": {
+      "value": 560,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6530-hyundai-staria-16-t-gdi-hev-signature-automatik/hyundai-staria-16-t-gdi-hev-signature-automatik.pdf"
+    },
+    "lengthFolded": {
+      "value": 1750,
+      "tol": 50,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6530-hyundai-staria-16-t-gdi-hev-signature-automatik/hyundai-staria-16-t-gdi-hev-signature-automatik.pdf"
     }
   },
   "body": {

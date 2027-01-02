@@ -1,0 +1,30 @@
+{
+  "id": "peugeot-5008-g2",
+  "maker": "푸조",
+  "model": "5008",
+  "generation": "2세대 (2017~2024)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "note": "3열을 접은 상태예요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1160,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/peugeot/5008/2017/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1055,
+      "tol": 55,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/peugeot/5008/2017/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 690,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/peugeot/5008/2017/estandar/mediciones-propias"
+    }
+  }
+}

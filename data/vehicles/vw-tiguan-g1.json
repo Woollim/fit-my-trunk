@@ -1,0 +1,25 @@
+{
+  "id": "vw-tiguan-g1",
+  "maker": "폭스바겐",
+  "model": "티구안",
+  "generation": "1세대 (2007~2016)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "tiguan"
+  ],
+  "dims": {
+    "sillAboveFloor": {
+      "value": 230,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT4741_VW_Tiguan_2_0_TDI_Sport_Style_4Motion_DPF/VW_Tiguan_2_0_TDI_Sport_Style_4Motion_DPF.pdf"
+    },
+    "sillAboveGround": {
+      "value": 780,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT4741_VW_Tiguan_2_0_TDI_Sport_Style_4Motion_DPF/VW_Tiguan_2_0_TDI_Sport_Style_4Motion_DPF.pdf"
+    }
+  }
+}

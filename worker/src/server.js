@@ -25,7 +25,7 @@ const dim = z.object({
 const vehicle = z.object({
   id: z.string().describe('영문 소문자, 숫자, 하이픈. 제조사-모델-세대. 예: kia-sorento-mq4'),
   maker: z.string(), model: z.string(), generation: z.string().optional(),
-  bodyType: z.enum(Object.keys(CarModel.BODY)),
+  bodyType: z.enum(Object.keys(CarModel.BODY)).describe(`픽업(bodyType이 pickup)은 트렁크 대신 적재함을 본다. ${Object.entries(CarModel.dimsOf('pickup')).map(([k, d]) => `${k}는 ${d[0]}(${d[3]})`).join(', ')}. 나머지 항목은 비운다. 바퀴집 사이가 아닌 적재함 전체 폭은 floorWidth에 넣지 않는다.`),
   foldType: z.enum(['full', 'trim', 'ski', 'none']).describe('2열이 접힘, 트림에 따라 다름, 가운데 구멍만, 안 접힘'),
   aliases: z.array(z.string()).optional(), note: z.string().optional(),
   dims: z.object(Object.fromEntries(DIM_KEYS.map(k => [k, dim.optional().describe(`${CarModel.DIMS[k][0]}. ${CarModel.DIMS[k][3]}`)]))).describe('자료에서 직접 본 값만. 못 찾은 항목은 뺀다'),
@@ -79,11 +79,11 @@ export function createServer(env) {
     // 남이 잰 차 치수를 모아 내보내는 곳이 되지 않게 숫자는 빼고 돌려준다
     const hit = Items.find(kind === 'vehicles' ? vehicles : furniture, query);
     if (!hit.length) return text('목록에 없어요. 다른 이름(영문명, 세대명)으로도 찾아보고, 그래도 없으면 get_guide를 읽고 치수를 찾아 주세요.');
-    return text({ count: hit.length, items: hit.slice(0, 8).map(({ body, look, dims, ...o }) => dims ? { ...o, knownDims: DIM_KEYS.filter(k => dims[k] && dims[k].source !== 'estimated'), missingDims: DIM_KEYS.filter(k => !dims[k] || dims[k].source === 'estimated') } : o) });
+    return text({ count: hit.length, items: hit.slice(0, 8).map(({ body, look, dims, ...o }) => dims ? { ...o, knownDims: Object.keys(CarModel.dimsOf(o.bodyType)).filter(k => dims[k] && dims[k].source !== 'estimated'), missingDims: Object.keys(CarModel.dimsOf(o.bodyType)).filter(k => !dims[k] || dims[k].source === 'estimated') } : o) });
   });
 
   s.registerTool('check_fit', {
-    title: '실리는지 판정하기', description: '가구가 차에 실리는지 2열을 세웠을 때와 접었을 때로 나눠 판정한다. 목록에 있으면 vehicleId를, 방금 찾은 차면 vehicle을 넣는다. 가구는 목록에 있으면 furnitureId를, 없으면 조립한 크기를 parts에 넣는다. 분해 부품의 치수가 있으면(apartParts나 목록의 기록) 분해한 상태도 판정한다. 이때는 부품을 하나씩, 그리고 포개서 한 덩어리로 넣는 경우만 본다.', annotations: read,
+    title: '실리는지 판정하기', description: '가구가 차에 실리는지 2열을 세웠을 때와 접었을 때로 나눠 판정한다. 픽업은 적재함 뒷문을 닫았을 때와 열었을 때로 나눈다. 목록에 있으면 vehicleId를, 방금 찾은 차면 vehicle을 넣는다. 가구는 목록에 있으면 furnitureId를, 없으면 조립한 크기를 parts에 넣는다. 분해 부품의 치수가 있으면(apartParts나 목록의 기록) 분해한 상태도 판정한다. 이때는 부품을 하나씩, 그리고 포개서 한 덩어리로 넣는 경우만 본다.', annotations: read,
     inputSchema: z.object({ vehicleId: z.string().optional(), vehicle: vehicle.optional(), furnitureId: z.string().optional(), parts: z.array(part).min(1).max(8).optional(), apartParts: z.array(piece.extend({ source: z.enum(['official', 'measured', 'user', 'estimated']) })).min(1).max(12).optional().describe('떼어 낸 뒤의 부품. 짐작한 치수는 source를 estimated로 적는다'), keepUpright: z.boolean().optional() }),
   }, async a => {
     const rec = a.vehicle ? toRecord('vehicles', a.vehicle) : vehicles.find(v => v.id === a.vehicleId);
@@ -92,21 +92,21 @@ export function createServer(env) {
     const item = a.furnitureId ? furniture.find(f => f.id === a.furnitureId) : null, parts = item ? item.parts : a.parts;
     if (a.furnitureId && !item) return fail('furnitureId를 찾지 못했어요. find_item으로 id를 확인해 주세요.');
     if (!parts) return fail('furnitureId나 parts 중 하나를 넣어 주세요.');
-    const upright = a.keepUpright ?? !!(item && item.keepUpright), car = CarModel.complete(rec);
+    const upright = a.keepUpright ?? !!(item && item.keepUpright), car = CarModel.complete(rec), modes = car.bed ? [['up', '뒷문 닫음'], ['folded', '뒷문 엶']] : [['up', '2열 세움'], ['folded', '2열 접음']];
     const results = parts.map(p => {
       const out = { part: p.name || '전체' };
-      for (const [mode, label] of [['up', '2열 세움'], ['folded', '2열 접음']]) {
+      for (const [mode, label] of modes) {
         const r = Fit.judge(car, [p.w, p.d, p.h], mode, { upright }), o = r.options[0], ok = o && o.pose;
         out[label] = { status: r.status, verdict: [VERDICT[r.status], WHY[r.reason]].filter(Boolean).join('. '), ...(ok ? { pose: `차 폭 방향에 가구 ${Fit.NAMES[o.axes[0]]}, 길이 방향에 ${Fit.NAMES[o.axes[1]]}, 위로 ${Fit.NAMES[o.axes[2]]}` } : {}) };
       }
       return out;
     });
     const pieces = a.apartParts || (item && item.apart && item.apart.parts) || [];
-    const taken = pieces.length ? Object.fromEntries([['up', '2열 세움'], ['folded', '2열 접음']].map(([mode, label]) => {
+    const taken = pieces.length ? Object.fromEntries(modes.map(([mode, label]) => {
       const r = Fit.judgeParts(car, pieces, mode, { upright });
       return [label, { status: r.status, verdict: VERDICT[r.status], ...(r.box ? { stackedMm: r.box } : {}), blocked: pieces.filter((p, i) => r.items[i].status === 'no').map(p => p.name) }];
     })) : null;
-    return text({ car: [rec.maker, rec.model, rec.generation].filter(Boolean).join(' '), results, ...(taken ? { apart: { ...taken, estimatedParts: pieces.filter(p => p.source === 'estimated').map(p => p.name) } } : item && item.apart ? { apart: '분해할 수 있지만 부품 치수를 몰라 조립한 상태로만 판정했어요.' } : {}), estimatedDims: DIM_KEYS.filter(k => car.dims[k].source === 'estimated').map(k => CarModel.DIMS[k][0]), ...(rec.foldType === 'trim' ? { caution: '트림에 따라 2열이 안 접힐 수 있어요.' } : {}) });
+    return text({ car: [rec.maker, rec.model, rec.generation].filter(Boolean).join(' '), results, ...(taken ? { apart: { ...taken, estimatedParts: pieces.filter(p => p.source === 'estimated').map(p => p.name) } } : item && item.apart ? { apart: '분해할 수 있지만 부품 치수를 몰라 조립한 상태로만 판정했어요.' } : {}), estimatedDims: Object.keys(car.dims).filter(k => car.dims[k].source === 'estimated').map(k => CarModel.dimsOf(rec.bodyType)[k][0]), ...(car.bed ? { caution: '픽업 적재함의 자리만 봤다. 폭은 바퀴집 사이, 높이는 제한 없음으로 계산했다. 짐을 묶는 방법, 무게, 뒷문을 연 채 달려도 되는지는 판정하지 않았다.' } : {}), ...(!car.bed && rec.foldType === 'trim' ? { caution: '트림에 따라 2열이 안 접힐 수 있어요.' } : {}) });
   });
 
   s.registerTool('submit_item', {
@@ -118,6 +118,7 @@ export function createServer(env) {
     if (!input) return fail(kind === 'vehicles' ? 'vehicle에 차 기록을 넣어 주세요.' : 'furniture에 가구 기록을 넣어 주세요.');
     const next = toRecord(kind, input), errors = Items.check(kind, next, kind === 'vehicles' ? vehicles : furniture);
     const proof = { ...evidence(kind, input), checks: a.checks, by: a.submittedBy }; errors.push(...proof.errors);
+    if (Items.personal([input, a.checks, a.submittedBy || ''])) errors.push('이메일, 전화번호, 로그인 정보가 든 주소는 빼 주세요');
     if (errors.length) return fail('등록하지 않았어요. 고칠 점: ' + errors.join(', ') + '. 숫자를 짐작해서 맞추지 말고 출처를 다시 확인해 주세요. 범위를 벗어났다면 단위가 mm인지 보세요.');
     if (!configured(env)) return fail('등록 기능이 아직 켜지지 않았어요. 등록되지 않았다고 사용자에게 알려 주세요.');
     try {

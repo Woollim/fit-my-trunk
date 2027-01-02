@@ -10,7 +10,7 @@ const BULK = '데이터 일괄 수정', SITE_MAX = 30;
 // 주소는 표가 아니라 파일에 적힌 것을 쓴다. 서로 다른 주소를 적어 검사를 피하지 못하게 한다
 const apartUrl = (a, l) => { if (!a) return ''; if (l === '분해 가능') return a.url; const p = a.parts.find(p => '분해: ' + p.name === l); return p && (p.url || a.url); };
 function rowsOf(kind, body, record) {
-  const key = l => Object.keys(CarModel.DIMS).find(k => CarModel.DIMS[k][0] === l), urlOf = l => (kind === 'vehicles' ? (record.dims[key(l)] || {}).url : apartUrl(record.apart, l) || record.url) || '';
+  const key = l => Object.keys(CarModel.dimsOf(record.bodyType)).find(k => CarModel.dimsOf(record.bodyType)[k][0] === l), urlOf = l => (kind === 'vehicles' ? (record.dims[key(l)] || {}).url : apartUrl(record.apart, l) || record.url) || '';
   const q = kind === 'vehicles' ? 5 : 4;
   return proofRows(body).rows.filter(r => r[0] && r[q]).map(r => ({ label: r[0], value: r[2], url: urlOf(r[0]), quote: r[q].replace(/^`|`$/g, '') }));
 }
@@ -39,7 +39,7 @@ async function build({ pr, files, record, old, others }, fetcher) {
   const crowded = [...new Set(links(record).map(host))].filter(h => hidden(h) || others.filter(o => o.id !== record.id && hosts(o).has(h)).length >= SITE_MAX);
   const want = [...urls.map(url => ({ url, quotes: rows.filter(r => r.url === url).map(r => r.quote) })), ...pics.map(url => ({ url, quotes: [], attached: true }))];
   const evidence = fetcher ? await gather(want, fetcher) : null;
-  return { ...out, kind, record, old, rows, claims: claims(body), extra: extra.slice(0, 1000), want, crowded, evidence, isNew: files[0].status === 'added' && !old, meaning: kind === 'vehicles' ? Object.fromEntries(Object.entries(CarModel.DIMS).map(([k, d]) => [k, `${d[0]}: ${d[3]}`])) : { w: '가로', d: '세로(깊이)', h: '높이', parts: '조립한 상태의 바깥 치수', apart: '분해할 수 있다는 근거와 떼어 낸 부품의 치수. 부품의 가로, 세로, 높이는 자료의 순서와 달라도 된다. 증적 표에는 "분해 가능" 한 줄과 "분해: 부품 이름" 줄로 적힌다', shape: '3D로 그릴 생김새. 화면용이라 자료와 대조하지 않고, 증적이 없어도 된다' } };
+  return { ...out, kind, record, old, rows, claims: claims(body), extra: extra.slice(0, 1000), want, crowded, evidence, isNew: files[0].status === 'added' && !old, meaning: kind === 'vehicles' ? Object.fromEntries(Object.entries(CarModel.dimsOf(record.bodyType)).map(([k, d]) => [k, `${d[0]}: ${d[3]}`])) : { w: '가로', d: '세로(깊이)', h: '높이', parts: '조립한 상태의 바깥 치수', apart: '분해할 수 있다는 근거와 떼어 낸 부품의 치수. 부품의 가로, 세로, 높이는 자료의 순서와 달라도 된다. 증적 표에는 "분해 가능" 한 줄과 "분해: 부품 이름" 줄로 적힌다', shape: '3D로 그릴 생김새. 화면용이라 자료와 대조하지 않고, 증적이 없어도 된다' } };
 }
 module.exports = { build, rowsOf };
 

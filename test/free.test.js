@@ -105,7 +105,7 @@ test('자료 번호와 덧붙인 모델명을 알아듣고, 없는 품번은 버
   assert.equal((await items({ model: 'SB-100 5단 화이트' })).length, 1); assert.equal((await items({ model: 'SB-100 SB-20099' })).length, 0); assert.equal((await items({ model: '1200 책상' })).length, 0);
   for (const u of ['자료 1', '1번', '[1]', '<자료 1>']) assert.equal((await items({ url: u })).length, 1, u);
   const as = async (model, title) => (await run(net({ items: [{ ...item, model }], pages: [{ ...page, title, raw_content: '' }] }))).body.furniture.items.length, H = '한샘 샘책장 SB-100 화이트 책상';
-  for (const [m, t, ok] of [['이즈마인 책상', H, 0], ['M200 화이트', H, 0], ['SB 200 화이트', H, 0], ['B-20 책상', H, 0], ['한샘 X9', H, 0], ['KALLAX 화이트', 'IKEA BILLY 화이트 책장', 0], ['말름 6칸', '이케아 말름 4칸 서랍장', 0], ['MALM 6칸', 'MALM 말름 4칸 서랍장', 0], ['MALM 6 drawer', 'IKEA MALM 4 drawer', 0], ['MALM 6칸 403.546.45', 'MALM 말름 서랍장 403.546.45', 1], ['MALM 말름 6칸 서랍장', 'MALM 말름 6칸서랍장', 1]]) assert.equal(await as(m, t), ok, m);
+  for (const [m, t, ok] of [['이즈마인 책상', H, 0], ['M200 화이트', H, 0], ['SB 200 화이트', H, 0], ['B-20 책상', H, 0], ['한샘 X9', H, 0], ['KALLAX 화이트', 'IKEA BILLY 화이트 책장', 0], ['말름 6칸', '이케아 말름 4칸 서랍장', 0], ['MALM 6칸', 'MALM 말름 4칸 서랍장', 0], ['MALM 6 drawer', 'IKEA MALM 4 drawer', 0], ['MALM 6칸 403.546.45', 'MALM 말름 서랍장 403.546.45', 1], ['MALM 말름 6칸 서랍장', 'MALM 말름 6칸서랍장', 1], ['MALM (6 drawers)', 'MALM 말름 6칸서랍장, 화이트', 1], ['MALM (6 drawers)', 'MALM 말름 4칸서랍장', 0], ['MALM chest of 6 drawers', 'MALM 6단 서랍장', 1], ['하이 3단', '하이 3단계 조절 5단 책장', 0]]) assert.equal(await as(m, t), ok, m);
 });
 test('오류마다 화면이 쓸 종류를 붙인다', async () => {
   const code = async (n, r) => (await run(n, r)).body.code;

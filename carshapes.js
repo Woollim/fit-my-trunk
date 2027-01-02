@@ -68,6 +68,11 @@
     'landrover-range-rover-g5',
     'toyota-prius-xw50',
     'lexus-ux',
+    'mercedes-c-class-w205',
+    'mini-countryman-g1',
+    'bmw-ix-i20',
+    'landrover-range-rover-sport-g3',
+    'tesla-model-s-2012',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

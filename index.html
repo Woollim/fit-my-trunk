@@ -27,7 +27,8 @@
     <div id="tell" tabindex="-1">
       <p class="gap" id="gap" hidden></p>
       <p class="how" id="how">차 자료를 불러오고 있어요.</p>
-      <div id="warns"></div>
+      <div id="clearance" hidden></div>
+      <details id="resultNotes" hidden><summary>치수 확인 필요<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div id="warns"></div></details>
     </div>
     <div id="choose" role="group" aria-label="찾은 가구" hidden></div>
     <button type="button" id="pending" hidden></button>
@@ -50,12 +51,13 @@
     </div>
   </div>
 </section>
-<ol id="cuts" hidden></ol>
+<details id="cutsWrap" hidden><summary id="cutsTitle">적재 과정<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><ol id="cuts" hidden></ol></details>
 <section class="more" id="more" hidden>
-  <div class="about"><h2>이것도<br>궁금하다면</h2><p id="about"></p></div>
+  <div class="about"><h2>자세히 보기</h2><details><summary>계산 조건<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><p id="about"></p></details></div>
   <div>
-    <details id="gapsBox"><summary>다른 곳은 얼마나 남아요?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div id="gaps"></div></details>
-    <details id="waysBox"><summary>다른 방향으로도 넣을 수 있어요?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div><p id="waySum"></p><div id="ways"></div></div></details>
+    <details><summary>남는 공간 기준<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div><p>짐을 좌우 가운데에 놓은 최종 계산 자세의 여유예요. 왼쪽과 오른쪽은 각각의 길이이며, 위는 짐 위에서 천장 또는 등받이까지의 최소 수직 여유예요. 실제 차 내부 모양을 단순화한 계산이라 직접 잰 값과 다를 수 있어요.</p></div></details>
+    <details id="gapsBox"><summary>전체 치수 비교<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div id="gaps"></div></details>
+    <details id="waysBox"><summary>다른 적재 방향<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div><p id="waySum"></p><div id="ways"></div></div></details>
     <details id="dimsBox"><summary><span id="dimAsk">차 치수는 어디서 왔어요?</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div>
       <p id="dimSum"></p>
       <div id="dimRows"></div>
@@ -65,11 +67,11 @@
     </div></details>
     <details id="howBox"><summary>어떻게 판정해요?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div>
       <ul>
-        <li><b>들어가요</b> 차를 오차만큼 작게, 가구를 1cm 크게 잡아도 들어가요.</li>
-        <li><b>빠듯해요</b> 오차가 유리할 때만 들어가요.</li>
-        <li><b>안 들어가요</b> 입구보다 크거나, 차 안보다 길거나, 한 변을 10cm 줄여도 자리가 없어요.</li>
-        <li><b>방법을 못 찾았어요</b> 계산으로 찾지 못했을 뿐, 불가능하다는 뜻은 아니에요.</li>
-        <li><b>하나씩은 들어가요</b> 부품이 각각은 들어가지만, 모두 포갠 묶음으로는 확인하지 못했어요. 묶음은 부품을 납작하게 눕혀 쌓고, 다리처럼 작은 부품은 같은 층에 나란히 놓아 계산해요.</li>
+        <li><b>가능</b> 차를 오차만큼 작게, 가구를 1cm 크게 잡아도 들어가요.</li>
+        <li><b>빠듯</b> 치수 오차를 고려하면 여유가 적거나 유리한 오차에서만 들어가요.</li>
+        <li><b>안돼요</b> 입구보다 크거나, 차 안보다 길거나, 한 변을 10cm 줄여도 자리가 없어요.</li>
+        <li><b>확인 필요</b> 계산으로 찾지 못했을 뿐, 불가능하다는 뜻은 아니에요.</li>
+        <li><b>개별 가능</b> 부품이 각각은 들어가지만, 모두 포갠 묶음으로는 확인하지 못했어요. 묶음은 부품을 납작하게 눕혀 쌓고, 다리처럼 작은 부품은 같은 층에 나란히 놓아 계산해요.</li>
       </ul>
       <p>가구는 딱딱한 상자로, 앞좌석은 평소 위치로 봐요. 뒷문으로 넣거나 트렁크를 연 채 싣는 방법은 계산하지 않아요. 부품 치수에 추정이 섞이면 ‘들어가요’로 판정하지 않아요.</p>
       <p>3D 차 가운데 많이 타는 91대는 실제 사진에 맞췄고, 나머지는 크기와 특징만 맞춘 모형이에요. 판정에는 치수 표의 값만 써요. 사진에 맞춘 차: 모델 3 하이랜드, 모델 Y, 쏘렌토 MQ4와 UM, 싼타페 MX5, TM, DM, 카니발 KA4, 스타리아, 팰리세이드 LX2, 스포티지 NQ5와 QL, 투싼 NX4와 TL, 셀토스 1세대, 아반떼 CN7과 AD, 쏘나타 DN8, K5 DL3와 JF, 그랜저 GN7과 IG, G70, G80 RG3, GV80, GV70, GV60, K8, 레이, 모닝, 캐스퍼, 캐스퍼 일렉트릭, 스파크, 티볼리, 코나 1세대와 2세대, 베뉴, 트랙스 크로스오버, 트레일블레이저, QM6, SM6, XM3, 그랑 콜레오스, 말리부, 트래버스, 토레스, 액티언, 코란도, 렉스턴 Y400, 모하비, 니로 SG2, 아이오닉 5, 아이오닉 6, 아이오닉 9, EV3, EV5, EV6, EV9, BMW 3시리즈 G20, 5시리즈 G30과 G60, X1 U11, X3 G01, X5 G05, 벤츠 C클래스 W206, E클래스 W213, GLB, GLC X254, 폭스바겐 골프 8세대, 티구안 2세대와 3세대, 볼보 XC40, XC60, XC90 2세대, 아우디 A6 C8, Q5 FY, 렉서스 ES300h, NX AZ20, 현대 i30 GD, 토요타 캠리 XV70, RAV4, 미니 컨트리맨 F60, 폭스바겐 ID.4, BYD 아토 3, 돌핀, 씰, 씨라이언 7, 테슬라 모델 X, 현대 그랜드 스타렉스 밴, 토요타 프리우스 XW60, 폴스타 2.</p>
@@ -82,11 +84,11 @@
 <form id="furnForm" novalidate></form>
 <dialog id="sheet" tabindex="-1" aria-labelledby="sheetTitle">
 <form id="form" autocomplete="off" novalidate>
-  <div class="head"><label for="q" id="sheetTitle">어떤 차예요?</label><button type="button" id="close" aria-label="닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
-  <div class="ask-row" id="askRow"><textarea id="q" rows="1" maxlength="1000" enterkeyhint="search"></textarea><button type="submit" class="primary" id="go" disabled>찾기</button></div>
+  <div class="head"><label for="q" id="sheetTitle">차량 선택</label><button type="button" id="close" aria-label="닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
+  <div class="ask-row" id="askRow"><textarea id="q" rows="1" maxlength="1000" enterkeyhint="search" placeholder="제조사, 차종, 연식 검색"></textarea><button type="button" id="carClear" aria-label="검색 지우기" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button><button type="submit" class="primary" id="go" disabled>찾기</button></div>
   <p class="hint" id="qHint">차와 가구를 함께 적어도 돼요. 예: 쏘렌토에 말름 6칸</p>
   <div id="qMsg" role="status"></div>
-  <div id="carBox" hidden><div id="carList" class="list"></div><div id="carAdd" hidden></div></div>
+  <div id="carBox" hidden><nav id="carTrail" aria-label="차량 선택 단계"></nav><h2 id="carListTitle" tabindex="-1"></h2><div id="carList" class="list"></div><div id="carAdd" hidden></div></div>
   <div id="furnBox" hidden>
     <div id="mine">
       <p><b id="mineName"></b></p>
@@ -113,5 +115,5 @@
 </dialog>
 <noscript><p class="nojs">자바스크립트를 켜야 계산할 수 있어요.</p></noscript>
 <script src="vendor/three-r128.min.js"></script>
-<script src="carmodel.js"></script><script src="fit.js"></script><script src="shape.js"></script><script src="furnmodel.js"></script><script src="carform.js"></script><script src="carshapes.js"></script><script src="carshell.js"></script><script src="carbody.js"></script><script src="loadplan.js"></script><script src="view.js"></script><script src="carpaints.js"></script><script src="carcolors.js"></script><script src="finder.js"></script><script src="connect.js"></script><script src="free.js"></script><script src="app.js"></script>
+<script src="carmodel.js"></script><script src="fit.js"></script><script src="clearance.js"></script><script src="shape.js"></script><script src="furnmodel.js"></script><script src="carform.js"></script><script src="carshapes.js"></script><script src="carshell.js"></script><script src="carbody.js"></script><script src="loadplan.js"></script><script src="view.js"></script><script src="carpaints.js"></script><script src="carcolors.js"></script><script src="carpicker.js"></script><script src="finder.js"></script><script src="connect.js"></script><script src="free.js"></script><script src="app.js"></script>
 </body></html>

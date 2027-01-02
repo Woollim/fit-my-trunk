@@ -130,6 +130,7 @@
     'mercedes-eqs-suv-x296',
     'mercedes-eqe-v295',
     'bmw-xm-g09',
+    'hyundai-i30-fd',
     'hyundai-i30-pd',
     'hyundai-i40-saloon',
     'hyundai-i40-wagon',

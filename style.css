@@ -157,3 +157,63 @@ textarea:not(#q){min-height:110px;font:500 15px/1.5 ui-monospace,monospace}
 @media(min-width:1080px) and (max-width:1439px){#paintBtn em{display:none}}
 @media(prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
 @media(min-width:1080px) and (max-width:1365px){#cuts.many .t{font-size:16px;line-height:1.3}#cuts.many :is(canvas,.pic){height:68px}}
+
+/* 결과: 색과 짧은 판정은 유지하고, 적재가 끝난 뒤의 여유만 먼저 보여 준다. */
+body:is([data-s=ok],[data-s=tight],[data-s=no],[data-s=each],[data-s=unknown],[data-s=nofold]) .verdict {
+  font-size:clamp(40px,12vw,84px);line-height:1.16;letter-spacing:-.055em;margin-top:20px;gap:12px
+}
+body:is([data-s=unknown],[data-s=nofold]) .verdict{font-size:clamp(32px,9vw,60px)}
+#clearance{width:100%;max-width:430px;margin-top:20px;color:var(--on-stage)}
+.clearance-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;font-size:16px;line-height:1.4;margin-bottom:10px}
+.clearance-head span{font-size:13px;font-weight:700;opacity:.85}
+#clearance dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border-radius:12px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;color:var(--ink)}
+#clearance dl>div{padding:12px 10px 14px;background:#fff}
+#clearance dt{font-size:14px;color:var(--soft);font-weight:700;line-height:1.3;margin-bottom:3px}
+#clearance dd{font:800 clamp(22px,6.6vw,34px)/1.15 var(--text);letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clearance dd small{font:700 13px/1 var(--text);letter-spacing:0;margin-left:2px;color:var(--soft)}
+#resultNotes{margin-top:8px;max-width:430px;pointer-events:auto}
+#resultNotes summary{justify-content:flex-start;gap:8px;min-height:36px;font-size:14px;font-weight:700}
+#resultNotes summary svg{width:13px;height:13px;stroke-width:2}
+#resultNotes #warns{font-size:15px;line-height:1.5}
+#resultNotes #warns p{margin:4px 0 8px}
+#cutsWrap{border-bottom:1px solid var(--line);background:var(--bg)}
+#cutsWrap>summary{padding:12px var(--pad);min-height:54px;font-size:16px;font-weight:700}
+#cutsWrap>summary svg{width:16px;height:16px;stroke-width:2}
+#cutsWrap[open] #cuts{border-bottom:0}
+.more{padding-block:32px 40px}
+.more .about{margin-bottom:16px}
+.more .about h2{font:800 22px/1.4 var(--display);margin-bottom:6px}
+.more .about details summary{font-size:16px;font-weight:700}
+.more .about details summary svg{width:16px;height:16px}
+.more>div>details>summary{font:700 16px/1.4 var(--text);min-height:54px}
+@media(min-width:1080px){
+  body:is([data-s=ok],[data-s=tight],[data-s=no],[data-s=each],[data-s=unknown],[data-s=nofold]) .verdict{font-size:clamp(60px,min(7.3vw,12vh),122px)}
+  body:is([data-s=unknown],[data-s=nofold]) .verdict{font-size:clamp(42px,4.8vw,78px)}
+  #clearance,#resultNotes{max-width:min(405px,36vw)}
+  #clearance dl>div{padding:16px 14px}
+  #clearance dd{font-size:clamp(26px,2.8vw,38px)}
+  #clearance dt{font-size:16px}
+  .top:has(#scene:not([hidden])){min-height:max(550px,calc(100svh - 56px))}
+  .more{padding-block:48px}
+}
+@media(max-width:359px){#clearance dl>div{padding-inline:7px}#clearance dd{font-size:22px}}
+/* 차량 선택: 텍스트 검색과 제조사 → 차종 → 연식·세대 탐색 */
+#askRow{position:relative;grid-template-columns:minmax(0,1fr) auto}
+#askRow:has(#carClear:not([hidden])) #q{padding-inline-end:44px}
+#askRow #q,#carClear{grid-column:1;grid-row:1}#askRow #go{grid-column:2;grid-row:1}
+#carClear{justify-self:end;align-self:start;margin:4px 4px 0 0;z-index:1;display:grid;place-items:center;width:44px;padding:0;border:0;background:transparent;color:var(--soft)}
+#carClear svg,#carTrail svg,#carList svg{width:18px;height:18px;stroke-width:2.2}
+#carTrail{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:2px 0 10px;color:var(--soft);font-size:14px}
+#carTrail button{background:#fff;border:0;min-height:44px;padding:4px 6px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;font-size:14px}
+#carTrail span{padding:6px 3px}#carTrail [aria-current=step]{color:var(--ink);font-weight:800}
+#carTrail svg{width:14px;height:14px;color:var(--soft)}
+#carListTitle{font:800 18px/1.4 var(--display);margin:4px 0 8px;letter-spacing:-.02em}
+#carListTitle:focus{outline:0}
+#carList{gap:6px}
+#carList button{min-height:56px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;flex-wrap:nowrap;align-items:center;gap:12px}
+#carList button:hover{border-color:var(--ink);background:#f4f6fa}
+#carList button span{display:grid;gap:3px}#carList button span small{display:block;line-height:1.4}
+#carList .car-trust{flex:none;font-size:13px}#carList [aria-current=true]{border:2px solid var(--ink);background:#f1f3f7}
+#carList [aria-current] span::before{display:none}#carList [aria-current=true] b::after{content:' ✓';font-weight:800}
+#carList.car-branches{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:350px){#carList.car-branches{grid-template-columns:1fr}}

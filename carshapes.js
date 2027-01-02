@@ -152,6 +152,13 @@
     'mercedes-cls-c218',
     'mercedes-eqs-v297',
     'mini-clubman-g2',
+    'jaguar-xe',
+    'jaguar-xf-g2',
+    'jaguar-f-pace',
+    'jaguar-i-pace',
+    'jeep-compass-g2',
+    'jeep-renegade',
+    'jeep-cherokee-kl',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

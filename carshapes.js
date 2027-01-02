@@ -107,6 +107,11 @@
     'bmw-8series-g16',
     'mercedes-gla-h247',
     'mercedes-gla-x156',
+    'bmw-ix1-u11',
+    'mercedes-gls-x167',
+    'mercedes-gls-x166',
+    'bmw-1series-f40',
+    'bmw-1series-f20',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

@@ -61,7 +61,7 @@ const BUMP = { fabric: .0013, velvet: .0004, boucle: .006, leather: .0009, ratta
 // 재질마다의 빛 반응. tint가 있으면 받은 색 대신 그 색을 쓴다(크롬, 황동, 무광 검정 철). sheen은 비스듬히 볼 때 밝아지는 벨벳의 결
 const LOOKS = { paint: { roughness: .5 }, wood: { roughness: .62 }, solid: { roughness: .58 }, fabric: { roughness: .95, envMapIntensity: .5 }, velvet: { roughness: 1, envMapIntensity: .2, sheen: 1 }, boucle: { roughness: 1, envMapIntensity: .35 }, leather: { roughness: .4, envMapIntensity: .7 }, rattan: { roughness: .7 }, marble: { roughness: .16, envMapIntensity: .9 },
   metal: { roughness: .34, metalness: .55 }, chrome: { roughness: .08, metalness: .92, envMapIntensity: 1.7, tint: '#eef0f2' }, brass: { roughness: .3, metalness: .82, envMapIntensity: 1.5, tint: '#d6ae5c' }, iron: { roughness: .62, metalness: .3, tint: '#232427' },
-  plastic: { roughness: .42 }, dark: { roughness: .9, envMapIntensity: .3 }, glass: { roughness: .06, transparent: true, opacity: .26, depthWrite: false }, mirror: { roughness: .04, metalness: 1 }, screen: { roughness: .12 } };
+  plastic: { roughness: .42 }, dark: { roughness: .9, envMapIntensity: .3 }, glass: { roughness: .06, transparent: true, opacity: .26, depthWrite: false }, mirror: { roughness: .14, metalness: .3, envMapIntensity: 1.4 }, screen: { roughness: .12 } };
 const SOFT = ['fabric', 'leather', 'velvet', 'boucle'], soft = f => SOFT.includes(f), woody = f => f === 'wood' || f === 'solid';
 function sheen(sh) { sh.fragmentShader = sh.fragmentShader.replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;', 'vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance + diffuseColor.rgb * pow(1.0 - saturate(abs(dot(normalize(normal), normalize(vViewPosition)))), 2.0) * 0.9;'); }
 

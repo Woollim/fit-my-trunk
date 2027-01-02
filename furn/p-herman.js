@@ -149,7 +149,7 @@ g.FurnModel.family({ models: {
       const u = e < 0 ? 0 : 1, at = yy => back(u, clamp((yy - yb0) / (yb1 - yb0), 0, 1)), lo = at(armY - 130 * sc), hi = at(armY + 4 * sc), ax = e * (x - 26 * sc), bez = (a, b, c, t) => a.map((q, i) => (1 - t) * (1 - t) * q + 2 * t * (1 - t) * b[i] + t * t * c[i]);
       const t1 = [ax, armY + 14 * sc, zr + 95 * sc], t2 = [ax, armY - 6 * sc, zr + 270 * sc], b1 = [ax - e * 8 * sc, armY - 92 * sc, zr + 120 * sc];
       k.tube('plastic', fc, [lo, hi, bez(hi, t1, t2, .5), t2, bez(lo, b1, t2, .72), bez(lo, b1, t2, .4)], 11 * sc, { closed: true, n: 56, tension: .5 });
-      sheet(k, 'dark', mc, (p, q) => { const a = bez(lo, b1, t2, p), b = bez(hi, t1, t2, p); return a.map((v, i) => lerp(v, b[i], q)); }, 8, 4);
+      sheet(k, 'fabric', shade(fc, 1.25), (p, q) => { const a = bez(lo, b1, t2, p), b = bez(hi, t1, t2, p); return a.map((v, i) => lerp(v, b[i], q)); }, 8, 4);
     }
   },
   // 엠바디: 폭이 좁고 허리가 잘록한 등판. 앞은 천이고 뒤는 가운데 등뼈에서 갈비뼈처럼 살이 뻗는다. 팔걸이는 좌판 밑에서 바깥으로 휘어 올라온다

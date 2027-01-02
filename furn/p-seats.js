@@ -60,7 +60,7 @@ function office(s, W, H, D, th, armOut, ratio = .455) {
 
 // ---- 임스 플라스틱 쉘 의자. wire가 참이면 철사 다리(DSR), 아니면 나무 다리(DSW)
 function eames(k, s, W, H, D, wire) {
-  const T = g.THREE, x = W / 2, y = H / 2, z = D / 2, plain = s.finish === 'wood' && s.color === '#c79a66', c = plain ? '#f0eee7' : s.color, ys = -y + H * .52, zf = z - 5, L = D - 10;
+  const T = g.THREE, x = W / 2, y = H / 2, z = D / 2, plain = s.finish === 'wood' && s.color === '#c79a66', c = plain ? '#e2dfd6' : s.color, ys = -y + H * .52, zf = z - 5, L = D - 10;
   // 옆에서 본 쉘의 길: 좌판 앞 끝에서 등받이 위까지
   const C = new T.CatmullRomCurve3([[0, -22], [.035, 4], [.2, 0], [.42, -18], [.61, -8], [.74, 38], [.815, H * .15], [.875, H * .285], [.925, H * .39], [.955, H * .462]].map(([a, b]) => new T.Vector3(0, ys + b, zf - a * L)), false, 'catmullrom', .5).getSpacedPoints(240);
   const at = v => { const i = clamp(v, 0, 1) * 240, a = Math.floor(i), b = Math.min(240, a + 1); return [lerp(C[a].y, C[b].y, i - a), lerp(C[a].z, C[b].z, i - a)]; };

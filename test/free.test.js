@@ -113,7 +113,8 @@ test('오류마다 화면이 쓸 종류를 붙인다', async () => {
   const m = await import('../api/find.mjs'), n = net(); m.reset(0); let r; for (let i = 0; i < 11; i++) r = await m.handle(req(), env, n.get, NOW + i); assert.equal((await r.json()).code, 'wait');
 });
 test('고른 자료에 세 변이 없으면 다른 자료를 보고, 그래도 없으면 그 페이지를 깊게 읽는다', async () => {
-  const thin = { ...page, content: '한샘 샘책장 SB-100 80x199 cm', raw_content: '' }, full = { ...page, url: 'https://shop.example.com/2' };
+  const thin = { ...page, content: '한샘 샘책장 SB-100 80x199 cm', raw_content: '' }, full = { ...page, url: 'https://shop.example.com/2' }, list = { ...full, title: '인기 상품 모음', content: 'SB-100 샘책장도 있어요 ' + '설명 '.repeat(200) + ' 다른 책장 80x30x199cm', raw_content: '' };
+  assert.equal((await run(net({ items: [{ ...item, url: '1' }], pages: [thin, list] }))).body.furniture.items.length, 0); assert.equal((await run(net({ items: '없음' }))).status, 200);
   const a = await run(net({ items: [{ ...item, url: '1' }], pages: [thin, full] })); assert.equal(a.body.furniture.items[0].url, full.url);
   const other = await run(net({ items: [{ ...item, url: '1' }], pages: [thin, { ...full, title: '다른 책장 NB-1', raw_content: '' }] })); assert.equal(other.body.furniture.items.length, 0);
   const n = net({ items: [{ ...item, url: '1' }], pages: [thin] }), get = (u, o) => u.endsWith('/extract') ? (n.seen.push({ url: u, ...o }), json({ results: [{ url: U, raw_content: '폭80 cm\n깊이30 cm\n높이199 cm' }] })) : n.get(u, o);

@@ -35,8 +35,11 @@ genesis-gv70|2020~|ko:제네시스_GV70
 genesis-gv80|2020~|ko:제네시스_GV80
 chevrolet-malibu|2016~2023|ko:쉐보레_말리부
 chevrolet-spark|2015~2023|ko:쉐보레_스파크
+chevrolet-trailblazer|2020~|en:Chevrolet_Trailblazer_(crossover)
 chevrolet-trax|2023~|ko:쉐보레_트랙스
-renault-qm6|2016~|ko:르노코리아_QM6
+renault-qm6|2016~2025|https://www.news-wa.com/amp/automobiles/new-car/2025/12/02/20251202500021
+renault-sm6|2016~2025|en:Renault_Talisman
+mini-countryman-f60|2017~2023|en:Mini_Countryman
 renault-xm3|2020~|ko:르노코리아_XM3
 renault-koleos|2024~|ko:르노코리아_QM6
 kgm-torres|2022~|ko:KG모빌리티
@@ -49,6 +52,22 @@ mercedes-c-class-w206|2021~|en:Mercedes-Benz_C-Class
 mercedes-e-class-w213|2016~2023|en:Mercedes-Benz_E-Class
 mercedes-glb|2019~|en:Mercedes-Benz_GLB
 mercedes-glc-x254|2022~|en:Mercedes-Benz_GLC
+audi-a6-c8|2018~2025|en:Audi_A6
+audi-q5-fy|2016~2024|en:Audi_Q5
+chevrolet-traverse|2017~|ko:쉐보레_트래버스
+lexus-es300h-xz10|2018~2025|en:Lexus_ES
+lexus-nx-az20|2021~|en:Lexus_NX
+polestar-2|2020~2026|en:Polestar_2
+tesla-model-y|2020~|en:Tesla_Model_Y
+toyota-camry-xv70|2017~2024|en:Toyota_Camry_(XV70)
+toyota-rav4|2018~2025|en:Toyota_RAV4
+volvo-xc40|2017~|en:Volvo_XC40
+volvo-xc60|2017~|en:Volvo_XC60
+volvo-xc90-g2|2014~|en:Volvo_XC90
+vw-golf-g8|2019~|en:Volkswagen_Golf
+vw-id-4|2020~2026|en:Volkswagen_ID.4
+vw-tiguan-g2|2016~2024|en:Volkswagen_Tiguan
+vw-tiguan-g3|2024~|en:Volkswagen_Tiguan
 `;
 // 더한 세대: id | 제조사 | 모델 | 세대 | 연식 | 차급 | 2열 접힘 | 문서 | 다른 이름들(쉼표)
 const MORE = `
@@ -128,9 +147,27 @@ mercedes-c-class-w205|벤츠|C클래스|W205|2014~2021|sedan|trim|en:Mercedes-Be
 mercedes-e-class-w212|벤츠|E클래스|W212|2009~2016|sedan|trim|en:Mercedes-Benz_E-Class|
 mercedes-e-class-w214|벤츠|E클래스|6세대|2023~|sedan|trim|en:Mercedes-Benz_E-Class|
 mercedes-glc-x253|벤츠|GLC|X253|2015~2022|suv|full|en:Mercedes-Benz_GLC|
+mini-countryman-g1|미니|컨트리맨|1세대|2010~2016|suv|full|en:Mini_Countryman|countryman
+mini-countryman-g3|미니|컨트리맨|3세대|2023~|suv|full|en:Mini_Countryman|countryman
+audi-a6-c7|아우디|A6|C7|2011~2018|sedan|trim|en:Audi_A6|
+audi-a6-c9|아우디|A6|C9|2025~|sedan|trim|en:Audi_A6|
+audi-q5-8r|아우디|Q5|8R|2008~2016|suv|full|en:Audi_Q5|
+audi-q5-g3|아우디|Q5|3세대|2024~|suv|full|en:Audi_Q5|
+bmw-x5-g65|BMW|X5|G65|2026~|suv|full|en:BMW_X5|
+lexus-es-xv60|렉서스|ES|XV60|2012~2018|sedan|trim|en:Lexus_ES|ES300h
+lexus-es-g8|렉서스|ES|8세대|2026~|sedan|trim|en:Lexus_ES|
+lexus-nx-g1|렉서스|NX|1세대|2014~2021|suv|full|en:Lexus_NX|
+tesla-model-3-2017|테슬라|모델 3|초기형|2017~2023|sedan|full|en:Tesla_Model_3|model 3,모델3
+toyota-rav4-xa40|토요타|RAV4|XA40|2012~2018|suv|full|en:Toyota_RAV4|라브4
+toyota-rav4-xa60|토요타|RAV4|XA60|2025~|suv|full|en:Toyota_RAV4|라브4
+volvo-xc60-g1|볼보|XC60|1세대|2008~2017|suv|full|en:Volvo_XC60|
+volvo-xc90-g1|볼보|XC90|1세대|2002~2014|suv|full|en:Volvo_XC90|
+vw-golf-g6|폭스바겐|골프|6세대|2008~2012|hatch|full|en:Volkswagen_Golf|golf
+vw-golf-g7|폭스바겐|골프|7세대|2012~2019|hatch|full|en:Volkswagen_Golf|golf
+vw-tiguan-g1|폭스바겐|티구안|1세대|2007~2016|suv|full|en:Volkswagen_Tiguan|tiguan
 `;
 const rows = t => t.trim().split('\n').map(l => l.trim().split('|').map(s => s.trim()));
-const page = s => WIKI[s.slice(0, 2)] + s.slice(3);
+const page = s => /^https:/.test(s) ? s : WIKI[s.slice(0, 2)] + s.slice(3);
 const years = new Map(rows(KNOWN).map(([id, when, src]) => [id, { when, url: page(src) }]));
 const NOTE = '이 세대의 트렁크 치수 자료를 아직 찾지 못해 같은 차급의 평균으로 계산해요.';
 const more = rows(MORE).map(([id, maker, model, name, when, bodyType, foldType, src, also]) => ({

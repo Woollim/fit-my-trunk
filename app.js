@@ -211,12 +211,12 @@ function draw(reset) {
 
   // 결과를 바꿀 수 있는 것만 짧게 알린다
   const warn = []; let est = ''; if (outcome === 'each') warn.push('각 물건을 따로 실을 수 있는지 확인했어요. 함께 실리는지는 확인하지 못했어요.'); if (o.k) warn.push('입력된 치수 그대로는 실리는지 확인되지 않았어요. 치수 오차가 유리할 때만 가능해요.');
-  if (trust(rec()) !== '실측') { est = d.list.map(m => keyOf(m.id)).find(k => v.dims[k].source === 'estimated') || ''; if (est) warn.push(`<b>이 차는 치수 ${trust(rec()) === '일부 추정' ? '일부가' : '대부분이'} 추정이에요.</b> 싣기 전에 재 보세요.`); }
+  if (trust(rec()) !== '실측') { est = d.list.map(m => keyOf(m.id)).find(k => v.dims[k].source === 'estimated') || ''; if (est) warn.push(trust(rec()) === '차급 평균' ? '<b>이 차는 치수 자료가 없어 같은 차급의 평균으로 계산했어요.</b> 싣기 전에 꼭 재 보세요.' : `<b>이 차는 치수 ${trust(rec()) === '추정' ? '대부분이' : '일부가'} 추정이에요.</b> 싣기 전에 재 보세요.`); }
   if (v.foldType === 'trim' && st.mode === 'folded') warn.push('트림이나 옵션에 따라 뒷좌석이 안 접힐 수 있어요.');
   if (off && st.apart.source === 'estimated') warn.push('분해할 수 있는지는 짐작이에요. 먼저 확인하세요.');
   if (off && list().some(p => p.source === 'estimated')) warn.push('부품 치수에 추정이 있어요. 재 보세요.');
   if (off && packed()) warn.push('<b>새 제품 상자 크기로 계산했어요.</b> 완전히 분해되는지 먼저 확인하세요.');
-  if (trust(rec()) === '차급 평균') $('resultNotes').open = true; // 잰 값이 하나도 없는 차는 확인하라는 말을 접어 두지 않는다
+  const mean = trust(rec()) === '차급 평균', notes = $('resultNotes'); if (mean !== !!notes.dataset.mean) { notes.open = mean; notes.dataset.mean = mean ? 1 : ''; } // 잰 값이 하나도 없는 차는 확인하라는 말을 접어 두지 않는다
   const tell = k => { $('warns').innerHTML = warn.map(t => `<p>${t}</p>`).join(''); $('resultNotes').hidden = !warn.length; const m = k && [`${short(CarModel.DIMS[k][0])} 재서 넣기`, 'measure:' + k];
     act(now === 'ok' ? [m] : [RANK[there] < RANK[now] && RANK[there] <= 2 && [st.mode === 'up' ? '뒷좌석을 접어서 보기' : '뒷좌석을 세워서 보기', 'seat'], m, !off && RANK[now] > 1 && [forms.apart ? '분해해서 보기' : '분해할 수 있는지 보기', 'apart'], bad && ['다른 차로 보기', 'car']]); };
   tell(est);

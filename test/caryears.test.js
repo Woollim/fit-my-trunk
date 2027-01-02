@@ -4,7 +4,7 @@ require('../carmodel.js'); require('../items.js'); require('../carpicker.js'); r
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), cars = JSON.parse(read('data/vehicles.json')), all = CarYears.apply(cars), P = CarPicker;
 const when = /^(19|20)\d{2}~((19|20)\d{2})?$/;
 test('등록된 차는 모두 연식이 있고, 확인한 문서가 있다', () => {
-  for (const [id, y] of CarYears.years) { assert.ok(cars.some(c => c.id === id), id + ': 등록되지 않은 차'); assert.match(y.when, when, id); assert.match(y.url, /^https:\/\/(ko|en)\.wikipedia\.org\/wiki\/\S+$/, id); }
+  for (const [id, y] of CarYears.years) { assert.ok(cars.some(c => c.id === id), id + ': 등록되지 않은 차'); assert.match(y.when, when, id); assert.match(y.url, /^https:\/\/\S+$/, id); }
   assert.deepEqual(all.filter(c => !P.range(c.generation)).map(c => c.id), []);
   for (const c of cars) if (P.range(c.generation)) assert.equal(all.find(x => x.id === c.id).generation, c.generation);
 });
@@ -12,13 +12,17 @@ test('더한 세대는 형식이 맞고 이름이 겹치지 않으며 치수를 
   assert.equal(new Set(all.map(c => c.id)).size, all.length);
   const key = c => [c.maker, c.model, c.generation].join('|'); assert.equal(new Set(all.map(key)).size, all.length);
   for (const { rec, url } of CarYears.more) {
-    assert.deepEqual(CarModel.check(rec), [], rec.id); assert.deepEqual(rec.dims, {}); assert.match(url, /^https:\/\/(ko|en)\.wikipedia\.org\/wiki\/\S+$/, rec.id);
+    assert.deepEqual(CarModel.check(rec), [], rec.id); assert.deepEqual(rec.dims, {}); assert.match(url, /^https:\/\/\S+$/, rec.id);
     const [a, b] = P.range(rec.generation); assert.ok(a >= 2000 && a <= b, rec.id); assert.ok(Object.values(CarModel.complete(rec).dims).every(d => d.source === 'estimated'), rec.id);
   }
 });
 test('같은 id가 등록되면 그 기록을 쓰고, 원래 목록은 바꾸지 않는다', () => {
   const id = CarYears.more[0].rec.id, mine = { ...CarYears.more[0].rec, dims: { floorWidth: { value: 1000, tol: 20, source: 'user' } } }, out = CarYears.apply([mine]);
   assert.equal(out.filter(c => c.id === id).length, 1); assert.equal(out.find(c => c.id === id), mine);
+});
+test('더한 세대의 이름을 함께 적어도 가구를 찾는다', () => {
+  const ctx = { CarModel, CarPicker }, furniture = JSON.parse(read('data/furniture.json')); ctx.window = ctx; vm.runInNewContext(read('finder.js'), ctx);
+  for (const { rec } of CarYears.more) for (const f of furniture) { const q = `${rec.model} ${rec.generation}에 ${f.aliases[0]}`, r = ctx.Finder.split(q, all, furniture); assert.equal(r.furn && r.furn.id, f.id, q); assert.ok(r.cars.some(c => c.id === rec.id), q); }
 });
 test('세대와 연식을 적으면 그 차를 찾는다', () => {
   const ctx = { CarModel, CarPicker }; ctx.window = ctx; vm.runInNewContext(read('finder.js'), ctx);

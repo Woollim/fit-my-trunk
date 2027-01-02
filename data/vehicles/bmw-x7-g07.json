@@ -1,0 +1,26 @@
+{
+  "id": "bmw-x7-g07",
+  "maker": "BMW",
+  "model": "X7",
+  "generation": "G07 (2018~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "x7"
+  ],
+  "note": "3열을 접은 상태예요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x7/2019/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1140,
+      "tol": 40,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x7/2019/estandar/mediciones-propias/detalle"
+    }
+  }
+}

@@ -66,7 +66,7 @@ test('한도를 넘으면 멈추고 검색량을 헛되이 쓰지 않는다', as
   assert.equal((await run(net({ tavily: json({}, 432) }))).status, 503);
   const m = await import('../api/find.mjs'), n = net({ glm: json({}, 429) }); m.reset(0);
   assert.equal((await m.handle(req(), env, n.get, NOW)).status, 503); const was = n.seen.length; assert.equal((await m.handle(req(), env, n.get, NOW + 1000)).status, 503); assert.equal(n.seen.length, was);
-  m.reset(0); const ok = net(), s = []; for (let i = 0; i < 6; i++) s.push((await m.handle(req(), env, ok.get, NOW + i)).status); assert.deepEqual(s, [200, 200, 200, 200, 200, 429]);
+  m.reset(0); const ok = net(), s = []; for (let i = 0; i < 11; i++) s.push((await m.handle(req(), env, ok.get, NOW + i)).status); assert.deepEqual([s.filter(x => x === 200).length, s[10]], [10, 429]);
   assert.ok(m.paced(0, 1000, Date.UTC(2027, 0, 1))); assert.ok(!m.paced(90, 1000, Date.UTC(2027, 0, 1))); assert.ok(!m.paced(996, 1000, Date.UTC(2027, 0, 31)));
 });
 test('무료 GLM이 막히면 다른 무료 모델로 바꾸고, 유료 모델은 부르지 않는다', async () => {
@@ -110,7 +110,7 @@ test('자료 번호와 덧붙인 모델명을 알아듣고, 없는 품번은 버
 test('오류마다 화면이 쓸 종류를 붙인다', async () => {
   const code = async (n, r) => (await run(n, r)).body.code;
   assert.equal(await code(net({ used: 600 })), 'limit'); assert.equal(await code(net({ tavily: json({}, 432) })), 'limit'); assert.equal(await code(net({ glm: json({}, 429) })), 'down'); assert.equal(await code(net(), req('q=a')), 'none');
-  const m = await import('../api/find.mjs'), n = net(); m.reset(0); let r; for (let i = 0; i < 6; i++) r = await m.handle(req(), env, n.get, NOW + i); assert.equal((await r.json()).code, 'wait');
+  const m = await import('../api/find.mjs'), n = net(); m.reset(0); let r; for (let i = 0; i < 11; i++) r = await m.handle(req(), env, n.get, NOW + i); assert.equal((await r.json()).code, 'wait');
 });
 test('제품 주소를 주면 그 페이지만 읽는다', async () => { const n = net(); assert.equal((await run(n, req('url=' + encodeURIComponent(U)))).status, 200); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes(U))); });
 test('긴 페이지는 치수가 적힌 둘레를 남기고, 괴롭히는 글에도 금방 끝난다', async () => {

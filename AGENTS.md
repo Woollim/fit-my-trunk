@@ -13,7 +13,7 @@
 - 모르는 치수를 지어내지 않는다. 비워 두면 `carmodel.js`가 차급 기본값으로 채우고 "추정치"로 표시한다.
 - 차를 추가하거나 고칠 때는 `.agents/skills/add-vehicle/SKILL.md`, 가구는 `.agents/skills/add-furniture/SKILL.md`를 따른다. 두 파일의 "공통" 부분은 똑같이 유지한다. 6번은 사이트의 요청문이 읽는 답 형식이라 `finder.js`와 맞춘다.
 - 데이터는 한 건에 파일 하나다. `data/vehicles.json`, `data/furniture.json`, `worker/src/generated.js`, `dist/`는 만들어지는 파일이라 직접 고치지 않고 커밋하지 않는다.
-- `carmodel.js`, `fit.js`, `items.js`, `shape.js`, `shapes/`는 브라우저, 검사, 서버가 함께 쓴다. 화면 코드(DOM)를 넣지 않는다.
+- `carmodel.js`, `fit.js`, `items.js`, `shape.js`, `shapes/`, `logrules.js`는 브라우저, 검사, 서버가 함께 쓴다. 화면 코드(DOM)를 넣지 않는다.
 - 3D는 판정 결과를 그릴 뿐이다. `carshapes/<차id>.js`, `look`, `body`, `shape` 같은 모양 값을 판정에 쓰지 않는다.
 - 외부 3D 모델, 남의 사진, 로고와 상표를 저장소나 사이트에 넣지 않는다. 차와 가구는 모두 코드로 만든다.
 - `verify/`는 외부인이 낸 데이터 PR을 검증한다. PR 브랜치의 코드를 내려받거나 실행하지 않고, AI에는 도구나 저장소 권한을 주지 않는다.
@@ -37,7 +37,7 @@ cd worker && npm ci && npm test   # 연결 서버 테스트
 | `data/`, `.agents/skills/` | `node build-data.js` |
 | 화면과 3D | `node --check 파일.js`, `node --test test/*.test.js`, 휴대폰 폭(360px)과 컴퓨터 폭에서 직접 보기 |
 | `carmodel.js`, `fit.js`, `items.js`, `shape.js`, `shapes/` | `node --test test/*.test.js`와 worker 테스트 |
-| `api/` | `node --test test/free.test.js test/save.test.js` |
+| `api/` | `node --test test/free.test.js test/save.test.js test/log.test.js` |
 | `worker/` | worker 테스트. `api/save.mjs`가 `worker/src`를 쓰므로 `node --test test/save.test.js test/free.test.js`도 |
 | `verify/`, `check-pr.js` | `node --test test/verify.test.js test/apart.test.js`와 worker 테스트. `verify/PROMPT.md`나 AI를 바꾸면 Actions의 "AI 검증 시험"도 |
 
@@ -73,6 +73,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `finder.js`: 적은 글에서 차와 가구 알아보기(`split`), 다른 AI에 붙여 넣을 요청문(깃허브의 스킬 주소를 준다), 깃허브에 차를 요청하는 주소, AI가 준 답 검사
 - `market.js`: 당근, 중고나라, 번개장터 글의 주소 알아보기(`of`)와 글 제목에서 가구 이름만 남기기(`clean`). 서버의 `api/_market.mjs`도 쓴다. 당근은 자동 접근을 막으므로 읽지 않고 주소에 든 제목만 쓴다. 글을 읽고 이어서 찾는 곳은 `app.js`의 `readDeal`이다.
 - `icon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og.png`: 사이트 아이콘과 카카오톡 같은 곳에 공유할 때 나오는 미리보기 그림. 모두 직접 그렸고 아이콘의 원본은 `icon.svg`, 미리보기 그림의 원본은 `tools/share-image/og.html`이다. 미리보기의 제목과 설명은 `index.html`의 `og:` 메타 태그이고, 그림 주소는 전체 주소로 적어야 해서 `build-site.js`가 `og.png`를 따로 챙긴다.
+- `log.js`: 이용 기록(방문, 고른 차와 가구, 못 찾은 검색어, 판정, 단추 클릭, 오류)을 모아 `/api/log`로 보낸다. `index.html`에 `log` 메타 태그가 있을 때만 켜지고, 그 태그는 `POSTHOG_KEY`가 등록된 배포에서 `build-site.js`가 넣는다. `app.js`는 `log(이벤트, 속성)`로 남긴다. 남길 수 있는 이벤트와 속성, 개인정보 지우기는 `logrules.js`에 있다. 이벤트를 더하거나 바꾸면 `privacy.html`과 [docs/logging.md](docs/logging.md)도 고친다.
 - `connect.js`: 사이트에서 AI를 부르는 공통 자리(`Connect.add`). `free.js`: 무료 AI를 여기에 붙인다. `index.html`에 `free-ai` 메타 태그가 있을 때만 켜지고, 그 태그는 키가 등록된 배포에서 `build-site.js`가 넣는다.
 
 **판정(화면과 무관)**
@@ -97,6 +98,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 
 **서버**
 - `api/find.mjs`: 무료 AI로 가구와 차 조사. Tavily로 찾은 글에 실제로 적힌 치수만 쓴다. `api/_car.mjs`: 차의 이름과 치수를 거른다. `api/_market.mjs`: 중고나라와 번개장터 글에서 제목과 크기만 읽는다. `api/save.mjs`: 서버가 서명한 조사 결과만 받아 가구나 차 PR을 올린다. 설명과 한도는 [docs/free-ai.md](docs/free-ai.md)
+- `api/log.mjs`: 이용 기록을 받아 `logrules.js`로 검사하고 IP 없이 PostHog로 넘긴다. 대시보드는 PostHog에 있고 로그인한 운영자만 본다. 설명은 [docs/logging.md](docs/logging.md)
 - `worker/`: ChatGPT, Codex, Claude가 붙는 연결 서버(MCP). `src/server.js`가 도구, `src/record.js`가 기록과 PR 본문, `src/github.js`가 PR 올리기다. `api/`도 뒤의 두 파일을 쓴다. 설명은 [docs/ai-connect.md](docs/ai-connect.md)
 
 **빌드와 검증**
@@ -118,6 +120,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - 사이트는 글꼴(Google Fonts)을 빼면 자기 서버에만 접속한다. 외부 주소를 부르려면 `vercel.json`의 Content-Security-Policy도 바꿔야 하는데, 되도록 `api/`를 거친다.
 - 차 치수나 입구 기울기(`rake`)를 바꾸면 사진에 맞춘 차체와 어긋날 수 있다. `test/carform.test.js`가 가구가 차체 안에 놓이는지 본다.
 - AI가 준 글과 이용자가 적은 글은 화면에 넣기 전에 `esc`를 거친다.
+- 이용 기록에는 `logrules.js`에 적힌 속성만 남는다. 이용자가 적은 글은 `text` 종류로만 받고, IP, 주소(URL) 전체, 단추에 적힌 글은 남기지 않는다.
 - 화면 읽기 프로그램에는 `#live`(결과)와 `#playLive`(싣는 단계)로 읽어 준다. 보이는 글이 있는 단추의 `aria-label`은 그 글로 시작한다. 누른 단추를 다시 만들면 `app.js`의 `click` 처리가 `data-` 값이 같은 단추로 초점을 돌려준다.
 - 화면 구조는 자주 바뀐다. 이 문서와 코드가 다르면 코드를 따르고 이 문서를 고친다.
 

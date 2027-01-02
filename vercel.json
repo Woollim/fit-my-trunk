@@ -6,7 +6,7 @@
   "buildCommand": "node build-data.js && node build-site.js",
   "outputDirectory": "dist",
   "fluid": true,
-  "functions": { "api/find.mjs": { "maxDuration": 120 }, "api/save.mjs": { "maxDuration": 60 } },
+  "functions": { "api/find.mjs": { "maxDuration": 120 }, "api/save.mjs": { "maxDuration": 60 }, "api/log.mjs": { "maxDuration": 10 } },
   "headers": [
     {
       "source": "/(.*)",

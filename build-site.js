@@ -11,7 +11,8 @@ const vehicles = Items.publishable(JSON.parse(fs.readFileSync(path.join(root, 'd
 const text = '[\n' + vehicles.map(v => JSON.stringify(v)).join(',\n') + '\n]\n';
 
 fs.rmSync(out, { recursive: true, force: true });
-for (const f of ['index.html', ...files, ...models, 'data/furniture.json']) {
+const share = ['og.png']; // 공유 미리보기 그림. index.html이 전체 주소(og:image)로 불러 위의 목록에 잡히지 않는다
+for (const f of ['index.html', ...files, ...share, ...models, 'data/furniture.json']) {
   const to = path.join(out, f); if (!to.startsWith(out + path.sep)) throw new Error('저장소 밖의 파일: ' + f);
   fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(root, f), to);
 }
@@ -20,4 +21,4 @@ fs.writeFileSync(path.join(out, 'data/vehicles.json'), text);
 const has = k => /^(?!PASTE_)\S+$/i.test((process.env[k] || '').trim()); // 자리만 만들어 둔 임시 글자(PASTE_KEY_HERE)는 키가 아니다. api/find.mjs의 keys와 같은 규칙
 const free = has('TAVILY_API_KEY') ? [has('ZAI_API_KEY') && 'glm', has('GEMINI_API_KEY') && 'gemini'].filter(Boolean).join(' ') : ''; // 글이 가는 회사를 화면에 알린다
 if (free) fs.writeFileSync(path.join(out, 'index.html'), html.replace('<meta name="description"', '<meta name="free-ai" content="' + free + '">\n<meta name="description"'));
-console.log(`dist: 파일 ${files.length + models.length + 3}개, 차 ${vehicles.length}대, 무료 AI ${free ? '켬(' + free + ')' : '끔'}`);
+console.log(`dist: 파일 ${files.length + share.length + models.length + 3}개, 차 ${vehicles.length}대, 무료 AI ${free ? '켬(' + free + ')' : '끔'}`);

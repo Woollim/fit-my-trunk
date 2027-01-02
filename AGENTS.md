@@ -68,6 +68,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `carpicker.js`: 등록 차의 제조사, 모델, 연식 탐색과 텍스트·연식 검색. 없는 연식은 추정하지 않는다. `twin`은 같은 세대가 목록에 있는지 본다(`api/`도 쓴다). "그랜져", "모델와이"처럼 다르게 적는 이름은 `MODEL`과 `MAKER`에 넣고, `finder.js`도 `spell`로 함께 쓴다.
 - `clearance.js`: 최종 적재 자세에서 좌·우·위로 남는 길이(mm)를 화면용으로 계산한다. 판정을 바꾸지 않는다.
 - `finder.js`: 적은 글에서 차와 가구 알아보기(`split`), 다른 AI에 붙여 넣을 요청문(깃허브의 스킬 주소를 준다), 깃허브에 차를 요청하는 주소, AI가 준 답 검사
+- `icon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og.png`: 사이트 아이콘과 카카오톡 같은 곳에 공유할 때 나오는 미리보기 그림. 모두 직접 그렸고 아이콘의 원본은 `icon.svg`, 미리보기 그림의 원본은 `tools/share-image/og.html`이다. 미리보기의 제목과 설명은 `index.html`의 `og:` 메타 태그이고, 그림 주소는 전체 주소로 적어야 해서 `build-site.js`가 `og.png`를 따로 챙긴다.
 - `connect.js`: 사이트에서 AI를 부르는 공통 자리(`Connect.add`). `free.js`: 무료 AI를 여기에 붙인다. `index.html`에 `free-ai` 메타 태그가 있을 때만 켜지고, 그 태그는 키가 등록된 배포에서 `build-site.js`가 넣는다.
 
 **판정(화면과 무관)**

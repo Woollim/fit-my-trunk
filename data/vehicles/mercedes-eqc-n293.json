@@ -1,0 +1,31 @@
+{
+  "id": "mercedes-eqc-n293",
+  "maker": "벤츠",
+  "model": "EQC",
+  "generation": "N293 (2019~2023)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "eqc"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1090,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqc/2019/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1000,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqc/2019/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 780,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqc/2019/estandar/mediciones-propias"
+    }
+  }
+}

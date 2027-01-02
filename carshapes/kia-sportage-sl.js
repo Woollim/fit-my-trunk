@@ -3,6 +3,7 @@
 (function (g) {
   // 사진: Wikimedia Commons "Kia Sportage III front 20100805", "Kia Sportage III rear 20100805". M 93, 찍은 사람을 밝히면 자유롭게 쓸 수 있음(Attribution)
   // 카메라를 역산하지 않고 눈으로 견줘 잡은 모양이다. 차체 곡선은 스포티지 QL 것을 전장 4,440mm, 축거 2,640mm에 맞추고 보닛 앞끝을 높여 앞코를 세웠다. 앞뒤 오버행은 사진에서 어림했다.
+  // 제원: 전장 4,440mm, 전고 1,635mm, 축거 2,640mm(영어 위키백과 Kia Sportage의 3세대 제원 칸). 타이어 크기는 QL 값을 그대로 둔 것이라 확인하지 못했다.
   g.CarShapes['kia-sportage-sl'] = {
     length: 4.44,
     height: 1.635,

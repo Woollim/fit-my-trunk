@@ -1,0 +1,29 @@
+{
+  "id": "mercedes-e-class-w214",
+  "maker": "벤츠",
+  "model": "E클래스",
+  "generation": "6세대 (2023~)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2023/berlina/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 400,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2023/berlina/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2023/berlina/mediciones-propias/detalle"
+    }
+  }
+}

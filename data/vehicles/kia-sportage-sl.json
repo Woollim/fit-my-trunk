@@ -1,0 +1,33 @@
+{
+  "id": "kia-sportage-sl",
+  "maker": "기아",
+  "model": "스포티지",
+  "generation": "스포티지 R (2010~2015)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "sportage",
+    "스포티지R",
+    "스포티지 R"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sportage/2010/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 965,
+      "tol": 75,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sportage/2010/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 710,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sportage/2010/estandar/mediciones-propias/detalle"
+    }
+  }
+}

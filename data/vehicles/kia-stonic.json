@@ -1,0 +1,49 @@
+{
+  "id": "kia-stonic",
+  "maker": "기아",
+  "model": "스토닉",
+  "generation": "(2017~2020)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "stonic"
+  ],
+  "dims": {
+    "openingWidth": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stonic/2018/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 210,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stonic/2018/estandar/mediciones-propias/detalle"
+    },
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stonic/2018/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 800,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stonic/2018/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 655,
+      "tol": 35,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stonic/2018/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 780,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stonic/2018/estandar/mediciones-propias/detalle"
+    }
+  }
+}

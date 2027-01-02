@@ -132,6 +132,14 @@ test('저장소에 있는 가구는 페이지에 치수가 다 없어도 저장�
   const n = net({ items: [desk], pages }), [o] = (await run(n)).body.furniture.items; assert.equal(o.id, 'ikea-micke-desk-105'); assert.equal(o.existing, true); assert.ok(!n.seen.some(x => x.url.endsWith('/extract')));
   for (const bad of [size(1400, 500, 750), { brand: '데스커' }, { name: '책상', model: 'XQ-77' }, { parts: [null] }, { parts: 'x' }]) assert.equal((await run(net({ items: [{ ...desk, ...bad }], pages }))).body.furniture.items.length, 0, JSON.stringify(bad));
 });
+test('칸 수나 품번이 찾는 말과 다르면 버리고, 못 찾으면 말을 바꿔 한 번 더 찾는다', async () => {
+  const { asked } = await import('../api/find.mjs');
+  for (const [q, model, ok] of [['데임플러스 3단 800', '데임플러스 6단 800', 0], ['데스커 DSAD112M', 'DSAD112D', 0], ['데스커 DSAD112', 'DSAD112M', 1], ['데스커 DSAD112M-WH', 'DSAD112M', 1], ['책상 NB-100', 'NB-1000', 0], ['말름 서랍장', 'MALM 6칸', 1], ['말름 6단 서랍장', 'MALM 6 drawers', 1], ['이케아 미케 105', 'MICKE 803.542.76', 1]]) assert.equal(asked(q, { model, name: '' }), !!ok, q + ' / ' + model);
+  const thin = { ...page, content: 'SB-100 80x199 cm', raw_content: '' }, n = net({ items: [{ ...item, url: '1' }] }), get = (u, o) => u.endsWith('/extract') ? json({ results: [] }) : u.endsWith('/search') && !o.body.includes('advanced') ? (n.seen.push({ url: u, ...o }), json({ results: [thin] })) : n.get(u, o);
+  const same = await run({ get }); assert.equal(same.body.furniture.items.length, 0); // 같은 페이지만 또 나오면 다시 묻지 않는다
+  const n2 = net({ items: [{ ...item, url: '1' }], pages: [{ ...page, url: 'https://shop.example.com/3' }] }), two = await run({ get: (u, o) => u.endsWith('/extract') ? json({ results: [] }) : u.endsWith('/search') && !o.body.includes('advanced') ? json({ results: [thin] }) : n2.get(u, o) });
+  assert.equal(two.body.furniture.items[0].url, 'https://shop.example.com/3');
+});
 test('제품 주소를 주면 그 페이지만 읽는다', async () => { const n = net(); assert.equal((await run(n, req('url=' + encodeURIComponent(U)))).status, 200); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes(U))); });
 test('긴 페이지는 치수가 적힌 둘레를 남기고, 괴롭히는 글에도 금방 끝난다', async () => {
   const { excerpt } = await import('../api/find.mjs'), t = excerpt('가'.repeat(9000) + ' 가로 80cm ' + '나'.repeat(9000)); assert.ok(t.length <= 6000); assert.match(t, /가로 80cm/);

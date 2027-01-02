@@ -98,6 +98,11 @@
     'audi-q3-g3',
     'bmw-ix2-u10',
     'vw-id-5',
+    'bmw-x2-f39',
+    'bmw-x2-u10',
+    'audi-q8',
+    'bmw-i4-g26',
+    'jeep-wrangler-jl',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

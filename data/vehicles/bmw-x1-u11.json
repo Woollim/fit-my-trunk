@@ -42,6 +42,18 @@
       "tol": 15,
       "source": "measured",
       "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "sillAboveFloor": {
+      "value": 30,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6450-bmw-x1-xdrive30e-xline-steptronic-dkg/bmw-x1-xdrive30e-xline-steptronic-dkg.pdf"
+    },
+    "sillAboveGround": {
+      "value": 715,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6450-bmw-x1-xdrive30e-xline-steptronic-dkg/bmw-x1-xdrive30e-xline-steptronic-dkg.pdf"
     }
   },
   "body": {

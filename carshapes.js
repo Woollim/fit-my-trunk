@@ -35,6 +35,11 @@
     'bmw-7series-g70',
     'kgm-korando-turismo',
     'kia-niro-de', 'kgm-korando-c200', 'kia-k3-yd', 'kia-pv5-passenger', 'tesla-model-3-2017', 'kia-stonic', 'chevrolet-trax-g1',
+    'bmw-x6-f16',
+    'bmw-x6-g06',
+    'mercedes-cle-c236',
+    'toyota-rav4-xa60',
+    'toyota-rav4-xa40',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

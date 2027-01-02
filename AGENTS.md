@@ -88,6 +88,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 
 **빌드와 검증**
 - `build-data.js`: 데이터와 스킬 검사, 묶기. `build-site.js`: `index.html`이 부르는 파일과 차체 목록의 개별 파일을 `dist/`로 모은다.
+- `tools/similarity.js`: 3D 차체를 사진과 같은 각도로 그려 부분별로 겹치는 정도를 재는 개발용 도구. 설명은 [docs/similarity.md](docs/similarity.md)
 - `check-pr.js`: 데이터 PR이 한 건만 담았는지, 바뀐 값마다 증적이 있는지 검사
 - `verify/`: `collect.js`(규칙) → `evidence.js`(출처 열기) → `judge.js`(AI 대조) → `report.js`(의견, 라벨, 자동 합치기). `trial.js`는 답을 아는 27건 시험이다.
 

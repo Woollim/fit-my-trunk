@@ -93,18 +93,21 @@ export function apartOf(a, whole, pages) {
 }
 // 모델명이 자료에 있는가. "MALM 6칸 403.546.45"처럼 덧붙인 말은 봐주되, 품번은 모두 자료에 있어야 한다
 // 색이나 가구 종류만으로는 통과하지 않고, 칸 수는 자료에 칸 수가 아예 없을 때만 봐준다
-const PLAIN = /^(?:화이트|블랙|그레이|브라운|오크|월넛|내추럴|아이보리|white|black|gr[ae]y|brown|oak|walnut|natural|책상|책장|서랍장|옷장|소파|의자|식탁|테이블|침대|선반|수납장|협탁)$/, COUNT = /^\d{1,2}(칸|단|인|인용|도어)$/;
+const PLAIN = /^(?:화이트|블랙|그레이|브라운|오크|월넛|내추럴|아이보리|white|black|gr[ae]y|brown|oak|walnut|natural|책상|책장|서랍장|옷장|소파|의자|식탁|테이블|침대|선반|선반유닛|수납장|장식장|협탁|of|with|and|drawers?|chest|desk|table|chair|armchair|shelf|shelving|unit|bookcase|sofa|bed|cabinet)$/, COUNT = /^\d{1,2}(칸|인|인용|도어)$/;
+const counts = s => String(s || '').replace(/(\d{1,2})[\s-]{0,2}(?:drawers?\b|단(?![가-힣])|단(?=서랍|책|수납|선반)|칸)/gi, '$1칸 '); // "6 drawers", "6단", "6칸서랍장"을 모두 6칸으로 본다
 function named(model, text) {
+  model = counts(model); text = counts(text);
   const t = flat(text), m = flat(model), words = new Set(text.split(/[^0-9a-zA-Z가-힣à-ÿ.-]+/).map(flat));
-  const key = String(model || '').split(/[\s,()/]+/).map(flat).filter(b => b && !PLAIN.test(b)), codes = key.filter(b => /[0-9a-z]/.test(b) && !COUNT.test(b));
-  const has = b => { const n = b.match(COUNT); return (n && !new RegExp('\\d\\s?' + n[1]).test(text)) || (b.length > 4 || !/\d/.test(b) ? t.includes(b) : words.has(b)); }; // 짧은 숫자는 다른 수의 일부일 수 있어 낱말로 비교한다
-  return m.length > 1 && key.length > 0 && (t.includes(m) || (codes.length ? codes.concat(key.filter(b => COUNT.test(b))).every(has) : key.every(has)));
+  const key = model.split(/[\s,()/]+/).map(flat).filter(b => b && !PLAIN.test(b)), codes = key.filter(b => /[0-9a-z]/.test(b) && !COUNT.test(b));
+  const has = b => { const n = b.match(COUNT); return n ? !new RegExp('\\d\\s?' + n[1]).test(text) || words.has(b) : (b.length > 4 || !/\d/.test(b) ? t.includes(b) : words.has(b)); }; // 짧은 숫자는 다른 수의 일부일 수 있어 낱말로 비교한다
+  return m.length > 1 && key.some(b => !COUNT.test(b)) && (t.includes(m) || (codes.length ? codes.concat(key.filter(b => COUNT.test(b))).every(has) : key.every(has)));
 }
+const slug = u => { try { return decodeURIComponent(new URL(u).pathname).replace(/[/_-]+/g, ' '); } catch (e) { return ''; } }; // 주소에만 적힌 모델명도 있다
 export function grounded(items, pages) {
   return (Array.isArray(items) ? items : []).slice(0, 5).flatMap(o => {
     const p = o && pageOf(o.url, pages); if (!p || !Array.isArray(o.parts) || !o.parts.length || o.parts.length > 8) return [];
     const text = all(p), sizes = unboxed(text); if (!o.parts.every(x => { const s = sizeOf(x); return together(s, sizes, 400) && Math.max(...s) >= 150; })) return [];
-    if (!named(o.model, text)) return [];
+    if (!named(o.model, text + ' ' + slug(p.url))) return [];
     const parts = o.parts.map(x => { const [w, d, h] = sizeOf(x); return { name: x.name, w, d, h }; }), apart = parts.length === 1 ? apartOf(o.apart, sizeOf(parts[0]), pages) : null;
     return [{ id: o.id, name: o.name, brand: o.brand, model: o.model, aliases: o.aliases, url: p.url, keepUpright: o.keepUpright === true, parts, ...(apart && { apart }) }];
   });
@@ -126,6 +129,7 @@ ${JSON.stringify(q)}
 규칙:
 - 단위는 mm. parts의 치수는 자료에 적힌 값만 쓰고 짐작하지 말 것. cm로 적혀 있으면 10을 곱할 것.
 - w 가로(너비), d 세로(깊이), h 높이. parts에 포장 상자 치수는 쓰지 말 것.
+- 같은 제품의 자료가 여럿이면 제조사, 판매처, 블로그 순으로 믿을 것.
 - url은 그 치수를 본 자료의 번호(예: 2). model은 그 자료에 적힌 모델명이나 품번 그대로.
 - 하나로 특정되면 items에 1개. 크기가 여럿이면 가능한 것을 최대 5개 넣고 name에 차이를 적을 것. 색만 다르면 하나로 볼 것.
 - 찾는 제품이 자료에 없으면 비슷한 제품으로 대신하지 말고 items를 비우고 error에 무엇을 더 알려 주면 되는지 한국어로 한 문장 쓸 것.

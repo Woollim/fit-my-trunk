@@ -1,0 +1,33 @@
+{
+  "id": "ikea-landskrona-3",
+  "name": "란스크로나 3인용 소파 204×89×78",
+  "brand": "IKEA",
+  "model": "LANDSKRONA 390.317.03",
+  "aliases": [
+    "란스크로나 3인용",
+    "란스크로나 3인용 소파",
+    "landskrona 3"
+  ],
+  "url": "https://www.ikea.com/kr/ko/p/landskrona-three-seat-sofa-grann-bomstad-black-wood-s39031703/",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 2040,
+      "d": 890,
+      "h": 780
+    }
+  ],
+  "shape": {
+    "type": "sofa",
+    "seats": 3,
+    "legs": "block",
+    "color": "#2b2a2a",
+    "finish": "leather",
+    "legColor": "#c49a68",
+    "legFinish": "wood",
+    "source": "estimated"
+  }
+}

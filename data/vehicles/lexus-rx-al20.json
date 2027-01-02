@@ -1,0 +1,26 @@
+{
+  "id": "lexus-rx-al20",
+  "maker": "렉서스",
+  "model": "RX",
+  "generation": "AL20 (2015~2022)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "rx350",
+    "rx450h"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1130,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/rx/2016/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 900,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/rx/2016/estandar/mediciones-propias/detalle"
+    }
+  }
+}

@@ -87,7 +87,7 @@ description: 내차에실릴까(fit-my-trunk)에 없는 시판 가구나 가전�
 `shape`는 3D로 그릴 생김새다. 판정에는 쓰지 않으므로 증적은 필요 없지만, 없으면 이름으로 짐작해 그리고 화면에 추정이라고 표시한다.
 
 - 제품 사진을 열어 보고 적었으면 `source`를 `photo`로, 사진을 보지 못했으면 `estimated`로 한다. 모르는 항목은 뺀다. 사진은 보기만 하고 저장하거나 올리지 않는다.
-- `type`: `shelf` 책장, `drawers` 서랍장, `cabinet` 수납장, `wardrobe` 옷장, `tvbench` 거실장, `desk` 책상, `vanity` 화장대, `table` 식탁과 테이블, `chair`, `office` 바퀴 의자, `stool`, `armchair`, `sofa`, `bed`, `mattress`, `fridge`, `washer` 드럼 세탁기와 건조기, `appliance` 그 밖의 가전, `tv`, `mirror`, `rack` 행거, `box`
+- `type`: `shelf` 책장, `drawers` 서랍장, `cabinet` 수납장, `wardrobe` 옷장, `tvbench` 거실장, `desk` 책상, `vanity` 화장대, `table` 식탁과 테이블, `chair`, `office` 바퀴 의자, `stool`, `armchair`, `sofa`, `bed`, `mattress`, `fridge`, `washer` 드럼 세탁기와 건조기, `appliance` 그 밖의 가전, `tv`, `mirror`, `rack` 행거, `box`. 신발장, 리클라이너, 2층 침대, 통돌이 세탁기, 유모차처럼 더 자세한 종류 140가지와 종류마다의 항목은 `shapes/<묶음>.js`에 있다.
 - `front`: 앞면을 위에서 아래로 한 줄씩 적는다. 칸마다 한 글자로 `D` 서랍, `P` 문, `G` 유리문, `M` 거울문, `O` 뚫린 칸이고, 줄 뒤의 숫자는 높이 비율이다. 작은 서랍 2개 아래 넓은 서랍 4줄이면 `["DD","D","D","D","D"]`. 책상 아래 서랍장은 `left`나 `right`에, 상판 바로 밑 서랍은 `mid`에 적는다.
 - `legs`: `none`, `plinth` 걸레받이, `block` 각진 다리, `taper` 아래로 가늘어지는 다리, `metal` 가는 철제, `sled` ㅁ자 철제, `panel` 판, `pedestal` 가운데 기둥, `caster` 바퀴
 - `handle`: `none`, `gap` 손이 들어가는 틈, `knob`, `bar`. `finish`(상판은 `topFinish`, 다리는 `legFinish`): `paint`, `wood`, `fabric`, `leather`, `metal`

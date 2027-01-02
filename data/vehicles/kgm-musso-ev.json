@@ -1,0 +1,25 @@
+{
+  "id": "kgm-musso-ev",
+  "maker": "KGM",
+  "model": "무쏘 EV",
+  "generation": "(2025~)",
+  "bodyType": "pickup",
+  "foldType": "full",
+  "aliases": [
+    "musso ev"
+  ],
+  "dims": {
+    "ceilingHeight": {
+      "value": 510,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.kgm-motors.co.uk/new-cars/musso-ev/cargo-space/"
+    },
+    "lengthUp": {
+      "value": 1345,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.kgm-motors.co.uk/new-cars/musso-ev/cargo-space/"
+    }
+  }
+}

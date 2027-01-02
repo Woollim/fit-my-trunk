@@ -13,7 +13,7 @@ g.Shape.family({
     'winix-dryer': ['위닉스 미니건조기', /위닉스.*(?:미니|컴팩트|소형)\s?(?:의류\s?)?건조기|winix.*(?:mini|compact).*dryer/, 'washer'],
     'winia-dryer': ['위니아 미니건조기', /위니아.*(?:미니|소형)\s?(?:의류\s?)?건조기|winia.*mini.*dryer/, 'washer'],
     // 머리 손질 기구(에어랩 스타일러 등)와 헷갈리지 않게 회사 이름이나 벌 수가 있을 때만 잡는다
-    'lg-styler': ['LG 스타일러', /(?:lg|엘지|트롬|오브제).*스타일러|스타일러.*(?:lg|엘지|트롬)|스타일러\s?\d\s?벌|lg.*styler/, 'appliance'],
+    'lg-styler': ['LG 스타일러', /(?:lg|엘지|트롬|오브제).*스타일러|스타일러.*(?:lg|엘지|트롬)|스타일러\s?\d\s?벌|lg.*styler/, 'styler'],
     'samsung-window-ac': ['삼성 창문형 에어컨', /(?:삼성|samsung).*(?:창문형|윈도우\s?핏)|윈도우\s?핏|window\s?fit/, 'appliance'],
     'paseco-window-ac': ['파세코 창문형 에어컨', /파세코.*(?:창문형|에어컨)|paseco.*(?:window|air)/, 'appliance'],
   },

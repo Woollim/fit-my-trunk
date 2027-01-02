@@ -146,6 +146,12 @@ test('칸 수나 품번이 찾는 말과 다르면 버리고, 못 찾으면 말�
 test('세워서만 실어야 하는 것은 가전뿐이다', async () => {
   for (const [name, model, said, up] of [['샘책장', 'SB-100', true, false], ['데임플러스 3단 800 반문장', 'SB-100', true, false], ['냉장고 수납장', 'SB-100', true, false], ['세탁기 선반', 'SB-100', true, false], ['냉장고 용량 300L', 'SB-100', false, true], ['드럼 세탁기', 'SB-100', true, true], ['비스포크 4도어', 'SB-100', true, true], ['무언가', 'SB-100', false, false]]) assert.equal((await items({ name, model, keepUpright: said }))[0].keepUpright, up, name);
 });
+test('방화벽이 우리 형식이 아닌 429를 보내도 잠시 뒤에 찾으라고 알린다', async () => {
+  let given; const ctx = { Connect: { add: x => { given = x; } }, document: { querySelector: () => ({ content: 'glm gemini' }) }, URLSearchParams, AbortSignal, fetch: null, Error, Object, JSON }; ctx.window = ctx; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../free.js'), 'utf8'), ctx);
+  const code = async (res) => { ctx.fetch = async () => res; try { await given.ask('', { q: '책상' }); return 'ok'; } catch (e) { return e.code; } };
+  assert.equal(await code(new Response('Too Many Requests', { status: 429 })), 'wait'); assert.equal(await code(json({ error: { code: '429', message: 'x' } }, 429)), 'wait'); assert.equal(await code(json({ error: '한도', code: 'limit' }, 429)), 'limit');
+  assert.equal(await code(new Response('<html>', { status: 502 })), 'down'); assert.equal(await code(new Response('<html>')), 'down'); assert.equal(await code(json({ furniture: { items: [{}] } })), 'ok');
+});
 test('제품 주소를 주면 그 페이지만 읽는다', async () => { const n = net(); assert.equal((await run(n, req('url=' + encodeURIComponent(U)))).status, 200); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes(U))); });
 test('긴 페이지는 치수가 적힌 둘레를 남기고, 괴롭히는 글에도 금방 끝난다', async () => {
   const { excerpt } = await import('../api/find.mjs'), t = excerpt('가'.repeat(9000) + ' 가로 80cm ' + '나'.repeat(9000)); assert.ok(t.length <= 6000); assert.match(t, /가로 80cm/);

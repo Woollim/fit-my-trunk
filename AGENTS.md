@@ -13,7 +13,7 @@
 - 모르는 치수를 지어내지 않는다. 비워 두면 `carmodel.js`가 차급 기본값으로 채우고 "추정치"로 표시한다.
 - 차를 추가하거나 고칠 때는 `.agents/skills/add-vehicle/SKILL.md`, 가구는 `.agents/skills/add-furniture/SKILL.md`를 따른다. 두 파일의 "공통" 부분은 똑같이 유지한다. 6번은 사이트의 요청문이 읽는 답 형식이라 `finder.js`와 맞춘다.
 - 데이터는 한 건에 파일 하나다. `data/vehicles.json`, `data/furniture.json`, `worker/src/generated.js`, `dist/`는 만들어지는 파일이라 직접 고치지 않고 커밋하지 않는다.
-- `carmodel.js`, `fit.js`, `items.js`, `shape.js`는 브라우저, 검사, 서버가 함께 쓴다. 화면 코드(DOM)를 넣지 않는다.
+- `carmodel.js`, `fit.js`, `items.js`, `shape.js`, `shapes/`는 브라우저, 검사, 서버가 함께 쓴다. 화면 코드(DOM)를 넣지 않는다.
 - 3D는 판정 결과를 그릴 뿐이다. `carshapes/<차id>.js`, `look`, `body`, `shape` 같은 모양 값을 판정에 쓰지 않는다.
 - 외부 3D 모델, 남의 사진, 로고와 상표를 저장소나 사이트에 넣지 않는다. 차와 가구는 모두 코드로 만든다.
 - `verify/`는 외부인이 낸 데이터 PR을 검증한다. PR 브랜치의 코드를 내려받거나 실행하지 않고, AI에는 도구나 저장소 권한을 주지 않는다.
@@ -36,7 +36,7 @@ cd worker && npm ci && npm test   # 연결 서버 테스트
 | --- | --- |
 | `data/`, `.agents/skills/` | `node build-data.js` |
 | 화면과 3D | `node --check 파일.js`, `node --test test/*.test.js`, 휴대폰 폭(360px)과 컴퓨터 폭에서 직접 보기 |
-| `carmodel.js`, `fit.js`, `items.js`, `shape.js` | `node --test test/*.test.js`와 worker 테스트 |
+| `carmodel.js`, `fit.js`, `items.js`, `shape.js`, `shapes/` | `node --test test/*.test.js`와 worker 테스트 |
 | `api/` | `node --test test/free.test.js test/save.test.js` |
 | `worker/` | worker 테스트. `api/save.mjs`가 `worker/src`를 쓰므로 `node --test test/save.test.js test/free.test.js`도 |
 | `verify/`, `check-pr.js` | `node --test test/verify.test.js test/apart.test.js`와 worker 테스트. `verify/PROMPT.md`나 AI를 바꾸면 Actions의 "AI 검증 시험"도 |
@@ -81,7 +81,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
   픽업(`bodyType`이 `pickup`)은 `carmodel.js`의 `BED` 여섯 치수만 쓰고, 좌석 상태 `up`은 뒷문을 닫은 때, `folded`는 연 때다. `bedPose`가 바닥에 다 놓이는지만 보고 높이는 막지 않는다. 바퀴집 사이보다 넓어 걸쳐야 하면(`raised`) `tight`다. 치수 이름은 `CarModel.dimsOf(bodyType)`로 읽는다.
 - `loadplan.js`: 판정이 찾은 길을 싣는 단계로 나누고 시각마다의 자리를 준다. 새 길을 만들지 않으며, `test/loadplan.test.js`가 움직이는 동안 차 안쪽을 파고들지 않는지 본다.
 - `items.js`: 기록 한 건의 중복, 출처, 개인정보 검사와 이름 비교. `publishable`은 내보내면 안 되는 출처의 값을 뺀다.
-- `shape.js`: 가구 생김새의 형식, 검사, 이름과 크기로 짐작하기
+- `shape.js`: 가구 생김새의 공통 형식, 검사, 이름과 크기로 짐작하기. `shapes/<묶음>.js`: 종류 묶음(수납, 책상, 의자, 소파, 침대, 가전, 그 밖의 살림, 가구가 아닌 짐)마다의 종류, 변수, 이름으로 알아보는 말, 기본 모양. `Shape.family`로 넣고, AI에 보내는 설명(`Shape.RULES`)도 여기서 만들어진다.
 
 **3D(three.js r128, `vendor/`에 함께 둠)**
 - `view.js`: 장면, 조명, 실내, 카메라, 움직임
@@ -90,7 +90,8 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `carbody.js`: 차체를 만드는 입구(`build`). 차종별 모양이 로드된 차는 `carshell.js`로 넘기고, 없는 차는 치수로 만드는 공용 모형으로 그린다.
 - `carbed.js`: 픽업의 캐빈, 적재함, 아래로 열리는 뒷문. 치수로만 만드는 공용 모형이고 `carbody.js`의 `build`가 부른다.
 - `carpaints.js`: 차마다 국내에 나온 외장 색과 출처. 확인하지 못한 차는 넣지 않는다. `carcolors.js`: 보여 줄 색 목록과 고른 색
-- `furnmodel.js`: 생김새와 바깥 치수로 만드는 가구와 분해 부품. 판정한 크기를 넘지 않는다.
+- `furnmodel.js`: 가구 모형의 공통 부분(재질, 조각 통, 앞면, 다리, 분해 부품). 판정한 크기를 넘지 않는다. `furn/<묶음>.js`: 묶음마다 종류를 그리는 함수. `FurnModel.family`로 넣는다. `shapes/p-<묶음>.js`와 `furn/p-<묶음>.js`: 중고로 많이 나오는 제품의 전용 모형. 제품 이름으로 알아보고(`shape.model`) 공용 모형 대신 그린다.
+- `tools/furn-look/`: 가구 모형을 한 장에 모아 그려 보는 도구. `node tools/furn-look/shot.js out.png [이름]`. 사이트에는 올라가지 않는다.
 - `tools/carshot.js`: 차 한 대를 화면과 같은 조명으로 크게 그려 PNG로 남기는 개발용 도구
 - `tools/car-match/`: 3D 차를 사진의 정답 그림과 견줘 점수를 내는 도구. 사이트에는 올라가지 않는다. 쓰는 법과 차별 점수는 [docs/model-audit.md](docs/model-audit.md)
 
@@ -113,7 +114,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 
 ## 고칠 때 자주 놓치는 것
 
-- 브라우저 파일을 새로 만들면 `index.html`에 `<script>`를 넣어야 화면과 배포에 들어간다. 먼저 쓰이는 파일을 앞에 둔다. `THREE`를 쓰거나 3D에서만 부르는 파일은 `<script type="text/plain" data-3d src="…">`로 적어 첫 화면을 늦추지 않는다. 차종별 차체 파일은 예외로 carshapes.js의 목록에 추가하면 된다.
+- 브라우저 파일을 새로 만들면 `index.html`에 `<script>`를 넣어야 화면과 배포에 들어간다. 먼저 쓰이는 파일을 앞에 둔다. `THREE`를 쓰거나 3D에서만 부르는 파일은 `<script type="text/plain" data-3d src="…">`로 적어 첫 화면을 늦추지 않는다. 차종별 차체 파일은 예외로 carshapes.js의 목록에 추가하면 된다. 가구 묶음을 새로 만들면 `shapes/`의 파일은 `shape.js` 뒤에, `furn/`의 파일은 `data-3d`로 `furnmodel.js` 뒤에 넣고, `shape.js`와 `furnmodel.js` 맨 끝의 `require` 목록에도 넣는다.
 - 사이트는 글꼴(Google Fonts)을 빼면 자기 서버에만 접속한다. 외부 주소를 부르려면 `vercel.json`의 Content-Security-Policy도 바꿔야 하는데, 되도록 `api/`를 거친다.
 - 차 치수나 입구 기울기(`rake`)를 바꾸면 사진에 맞춘 차체와 어긋날 수 있다. `test/carform.test.js`가 가구가 차체 안에 놓이는지 본다.
 - AI가 준 글과 이용자가 적은 글은 화면에 넣기 전에 `esc`를 거친다.

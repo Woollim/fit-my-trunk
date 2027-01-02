@@ -1,0 +1,95 @@
+{
+  "id": "kia-sorento-mq4",
+  "maker": "기아",
+  "model": "쏘렌토",
+  "generation": "MQ4 (2020~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "sorento",
+    "소렌토"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1080,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/838"
+    },
+    "ceilingHeight": {
+      "value": 760,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/838"
+    },
+    "sillAboveGround": {
+      "value": 790,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6424-kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer/kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer.pdf"
+    },
+    "rake": {
+      "value": 280,
+      "tol": 80,
+      "source": "measured",
+      "url": "https://commons.wikimedia.org/wiki/File:2020_Kia_Sorento_4_HEV_AWD_Automatic_1.6_Rear_(1).jpg"
+    },
+    "lengthUp": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/838"
+    },
+    "sillAboveFloor": {
+      "value": 25,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6424-kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer/kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer.pdf"
+    },
+    "openingWidth": {
+      "value": 915,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6424-kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer/kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer.pdf"
+    },
+    "openingHeight": {
+      "value": 695,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6424-kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer/kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer.pdf"
+    },
+    "lengthFolded": {
+      "value": 1965,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6424-kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer/kia-sorento-22-crdi-platinum-awd-dct8-7-sitzer.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4815,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1900,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1700,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2815,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "vertical",
+    "grille": "wide",
+    "rear": "tall"
+  }
+}

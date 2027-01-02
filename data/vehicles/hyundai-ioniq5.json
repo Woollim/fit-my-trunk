@@ -1,0 +1,89 @@
+{
+  "id": "hyundai-ioniq5",
+  "maker": "현대",
+  "model": "아이오닉 5",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "ioniq 5"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1040,
+      "tol": 40,
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/ioniq5/spec"
+    },
+    "ceilingHeight": {
+      "value": 710,
+      "tol": 30,
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/ioniq5/spec"
+    },
+    "sillAboveFloor": {
+      "value": 30,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6502-hyundai-ioniq-5-84-kwh-uniq-2wd/hyundai-ioniq-5-84-kwh-uniq-2wd.pdf"
+    },
+    "sillAboveGround": {
+      "value": 755,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://carwiki.de/hyundai-ioniq-5-kofferraumvolumen/"
+    },
+    "lengthUp": {
+      "value": 1015,
+      "tol": 45,
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/ioniq5/spec"
+    },
+    "openingWidth": {
+      "value": 985,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6502-hyundai-ioniq-5-84-kwh-uniq-2wd/hyundai-ioniq-5-84-kwh-uniq-2wd.pdf"
+    },
+    "openingHeight": {
+      "value": 610,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6502-hyundai-ioniq-5-84-kwh-uniq-2wd/hyundai-ioniq-5-84-kwh-uniq-2wd.pdf"
+    },
+    "lengthFolded": {
+      "value": 1825,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6502-hyundai-ioniq-5-84-kwh-uniq-2wd/hyundai-ioniq-5-84-kwh-uniq-2wd.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4635,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1890,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1605,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 3000,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "bar",
+    "wheel": 0.365
+  }
+}

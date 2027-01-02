@@ -1,0 +1,87 @@
+{
+  "id": "kia-ev9",
+  "maker": "기아",
+  "model": "EV9",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2004"
+    },
+    "ceilingHeight": {
+      "value": 740,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2004"
+    },
+    "openingWidth": {
+      "value": 930,
+      "tol": 130,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6383-kia-ev9-gt-line-awd-6-sitzer/kia-ev9-gt-line-awd-6-sitzer.pdf"
+    },
+    "lengthUp": {
+      "value": 1170,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2004"
+    },
+    "lengthFolded": {
+      "value": 1870,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2004"
+    },
+    "sillAboveGround": {
+      "value": 810,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6383-kia-ev9-gt-line-awd-6-sitzer/kia-ev9-gt-line-awd-6-sitzer.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 5,
+      "tol": 5,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6383-kia-ev9-gt-line-awd-6-sitzer/kia-ev9-gt-line-awd-6-sitzer.pdf"
+    },
+    "openingHeight": {
+      "value": 730,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6383-kia-ev9-gt-line-awd-6-sitzer/kia-ev9-gt-line-awd-6-sitzer.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 5010,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1980,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1755,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 3100,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "vertical",
+    "grille": "none",
+    "rear": "tall",
+    "box": true
+  }
+}

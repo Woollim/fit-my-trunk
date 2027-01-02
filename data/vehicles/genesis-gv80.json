@@ -1,0 +1,56 @@
+{
+  "id": "genesis-gv80",
+  "maker": "제네시스",
+  "model": "GV80",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/779"
+    },
+    "ceilingHeight": {
+      "value": 740,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/779"
+    },
+    "lengthUp": {
+      "value": 1080,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/779"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4940,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1975,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1715,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2955,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
+  }
+}

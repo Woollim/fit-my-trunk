@@ -1,0 +1,53 @@
+{
+  "id": "ikea-kallax-2x4",
+  "name": "칼락스 선반유닛 77×147",
+  "brand": "IKEA",
+  "model": "KALLAX 203.518.84",
+  "aliases": [
+    "칼락스 77x147",
+    "칼락스 2x4",
+    "칼락스 8칸",
+    "kallax 77x147",
+    "kallax 2x4"
+  ],
+  "url": "https://www.ikea.com/kr/en/p/kallax-shelving-unit-white-20351884",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": true,
+  "parts": [
+    {
+      "name": "",
+      "w": 765,
+      "d": 390,
+      "h": 1465
+    }
+  ],
+  "apart": {
+    "source": "official",
+    "url": "https://www.ikea.com/kr/en/p/kallax-shelving-unit-white-20351884",
+    "parts": [
+      {
+        "name": "판재 묶음(포장 크기)",
+        "w": 410,
+        "d": 1510,
+        "h": 170,
+        "source": "official"
+      }
+    ]
+  },
+  "shape": {
+    "type": "shelf",
+    "front": [
+      "OO",
+      "OO",
+      "OO",
+      "OO"
+    ],
+    "openBack": true,
+    "thick": 38,
+    "legs": "none",
+    "color": "#f4f3ef",
+    "finish": "paint",
+    "source": "photo"
+  }
+}

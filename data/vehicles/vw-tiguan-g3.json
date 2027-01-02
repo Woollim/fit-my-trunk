@@ -1,0 +1,88 @@
+{
+  "id": "vw-tiguan-g3",
+  "maker": "폭스바겐",
+  "model": "티구안",
+  "generation": "3세대",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "tiguan"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1005,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "ceilingHeight": {
+      "value": 860,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "openingWidth": {
+      "value": 920,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "openingHeight": {
+      "value": 700,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "lengthUp": {
+      "value": 925,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "lengthFolded": {
+      "value": 1720,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "sillAboveGround": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/tiguan/2024/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6411-vw-tiguan-15-etsi-opf-elegance-dsg/vw-tiguan-15-etsi-opf-elegance-dsg.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4539,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1842,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1658,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2680,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "bar",
+    "grille": "none",
+    "rear": "bar"
+  }
+}

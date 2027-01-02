@@ -1,0 +1,52 @@
+{
+  "id": "ikea-micke-desk-105",
+  "name": "미케 책상 105×50",
+  "brand": "IKEA",
+  "model": "MICKE 803.542.76",
+  "aliases": [
+    "미케 책상 105",
+    "미케 105x50",
+    "micke 105"
+  ],
+  "url": "https://www.ikea.com/kr/ko/p/micke-desk-white-80354276/",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": true,
+  "parts": [
+    {
+      "name": "",
+      "w": 1050,
+      "d": 500,
+      "h": 750
+    }
+  ],
+  "apart": {
+    "source": "official",
+    "url": "https://www.ikea.com/kr/ko/p/micke-desk-white-80354276/",
+    "parts": [
+      {
+        "name": "판재 묶음(포장 크기)",
+        "w": 750,
+        "d": 1140,
+        "h": 100,
+        "source": "official"
+      }
+    ]
+  },
+  "shape": {
+    "type": "desk",
+    "left": [
+      "D",
+      "P5"
+    ],
+    "mid": "D",
+    "handle": "gap",
+    "legs": "sled",
+    "topThick": 30,
+    "color": "#f4f3ef",
+    "finish": "paint",
+    "legColor": "#f1f1f0",
+    "legFinish": "paint",
+    "source": "photo"
+  }
+}

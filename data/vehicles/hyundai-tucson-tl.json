@@ -1,0 +1,80 @@
+{
+  "id": "hyundai-tucson-tl",
+  "maker": "현대",
+  "model": "투싼",
+  "generation": "TL (2015~2020)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1030,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "ceilingHeight": {
+      "value": 760,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "openingWidth": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "openingHeight": {
+      "value": 760,
+      "tol": 60,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "lengthUp": {
+      "value": 835,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "lengthFolded": {
+      "value": 1470,
+      "tol": 60,
+      "source": "measured",
+      "url": "https://github.com/Listen-drim/trunk-fit"
+    },
+    "sillAboveGround": {
+      "value": 760,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/tucson/2015/estandar/style/tucson-20-crdi-184-cv-4x4-style-aut/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4475,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1850,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1645,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2670,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "id": "byd-seal",
+  "maker": "BYD",
+  "model": "씰",
+  "generation": "1세대 (2022~)",
+  "bodyType": "sedan",
+  "foldType": "full",
+  "aliases": [
+    "seal"
+  ],
+  "note": "2열을 접으면 턱이 생기고 등받이가 비스듬히 올라와요.",
+  "dims": {
+    "openingWidth": {
+      "value": 920,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6432-byd-seal-design/byd-seal-design.pdf"
+    },
+    "openingHeight": {
+      "value": 350,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6432-byd-seal-design/byd-seal-design.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 70,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6432-byd-seal-design/byd-seal-design.pdf"
+    },
+    "floorWidth": {
+      "value": 1000,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6432-byd-seal-design/byd-seal-design.pdf"
+    },
+    "ceilingHeight": {
+      "value": 430,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6432-byd-seal-design/byd-seal-design.pdf"
+    },
+    "lengthUp": {
+      "value": 1050,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6432-byd-seal-design/byd-seal-design.pdf"
+    },
+    "lengthFolded": {
+      "value": 1910,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6432-byd-seal-design/byd-seal-design.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4800,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1875,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1460,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2920,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "bar",
+    "roof": "glass"
+  }
+}

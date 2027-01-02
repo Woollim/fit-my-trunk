@@ -1,0 +1,65 @@
+{
+  "id": "hyundai-avante-ad",
+  "maker": "현대",
+  "model": "아반떼",
+  "generation": "AD (2015~2020)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "avante",
+    "elantra"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2048"
+    },
+    "openingWidth": {
+      "value": 1150,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2048"
+    },
+    "openingHeight": {
+      "value": 430,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2048"
+    },
+    "lengthUp": {
+      "value": 990,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2048"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4570,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1800,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1440,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2700,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
+  }
+}

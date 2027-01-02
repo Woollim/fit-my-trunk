@@ -1,0 +1,64 @@
+{
+  "id": "kia-k5-jf",
+  "maker": "기아",
+  "model": "K5",
+  "generation": "JF (2015~2019)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "optima"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1090,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/optima/2016/4-puertas/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 540,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/optima/2016/4-puertas/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1130,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/optima/2016/4-puertas/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 720,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/optima/2016/4-puertas/mediciones-propias"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4855,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1860,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1465,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2805,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "slot",
+    "rear": "bar"
+  }
+}

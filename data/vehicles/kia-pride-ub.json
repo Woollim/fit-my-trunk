@@ -1,0 +1,32 @@
+{
+  "id": "kia-pride-ub",
+  "maker": "기아",
+  "model": "프라이드",
+  "generation": "UB (2011~2017)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "pride"
+  ],
+  "note": "해치백을 잰 값이에요. 세단은 달라요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/rio/2012/5-puertas/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 660,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/rio/2012/5-puertas/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/rio/2012/5-puertas/mediciones-propias/detalle"
+    }
+  }
+}

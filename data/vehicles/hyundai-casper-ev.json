@@ -1,0 +1,87 @@
+{
+  "id": "hyundai-casper-ev",
+  "maker": "현대",
+  "model": "캐스퍼 일렉트릭",
+  "generation": "",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 880,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://carlist.tistory.com/entry/%EC%BA%90%EC%8A%A4%ED%8D%BC-EV-%ED%8A%B8%EB%A0%88%ED%81%AC-%EC%8B%A4%EC%B8%A1-%EB%B0%8F-%EB%A0%88%EC%9D%B4%EC%99%80-%ED%8A%B8%EB%A0%81%ED%81%AC-%EC%82%AC%EC%9D%B4%EC%A6%88-%EB%B9%84%EA%B5%90-%EC%B0%A8%EB%B0%95-%EA%B0%80%EB%8A%A5%ED%95%A0%EA%B9%8C"
+    },
+    "ceilingHeight": {
+      "value": 920,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://carlist.tistory.com/entry/%EC%BA%90%EC%8A%A4%ED%8D%BC-EV-%ED%8A%B8%EB%A0%88%ED%81%AC-%EC%8B%A4%EC%B8%A1-%EB%B0%8F-%EB%A0%88%EC%9D%B4%EC%99%80-%ED%8A%B8%EB%A0%81%ED%81%AC-%EC%82%AC%EC%9D%B4%EC%A6%88-%EB%B9%84%EA%B5%90-%EC%B0%A8%EB%B0%95-%EA%B0%80%EB%8A%A5%ED%95%A0%EA%B9%8C"
+    },
+    "lengthUp": {
+      "value": 615,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://carlist.tistory.com/entry/%EC%BA%90%EC%8A%A4%ED%8D%BC-EV-%ED%8A%B8%EB%A0%88%ED%81%AC-%EC%8B%A4%EC%B8%A1-%EB%B0%8F-%EB%A0%88%EC%9D%B4%EC%99%80-%ED%8A%B8%EB%A0%81%ED%81%AC-%EC%82%AC%EC%9D%B4%EC%A6%88-%EB%B9%84%EA%B5%90-%EC%B0%A8%EB%B0%95-%EA%B0%80%EB%8A%A5%ED%95%A0%EA%B9%8C"
+    },
+    "sillAboveGround": {
+      "value": 780,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/eautos/kofferraum-test-hyundai-inster/"
+    },
+    "sillAboveFloor": {
+      "value": 280,
+      "tol": 30,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6496-hyundai-inster-42-kwh-select/hyundai-inster-42-kwh-select.pdf"
+    },
+    "openingWidth": {
+      "value": 810,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6496-hyundai-inster-42-kwh-select/hyundai-inster-42-kwh-select.pdf"
+    },
+    "openingHeight": {
+      "value": 610,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6496-hyundai-inster-42-kwh-select/hyundai-inster-42-kwh-select.pdf"
+    },
+    "lengthFolded": {
+      "value": 1320,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6496-hyundai-inster-42-kwh-select/hyundai-inster-42-kwh-select.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 3825,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1610,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1575,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2580,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "round",
+    "grille": "slot",
+    "rear": "bar",
+    "clad": true
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "kia-carnival-ka4",
+  "maker": "기아",
+  "model": "카니발",
+  "generation": "KA4 (2020~)",
+  "bodyType": "van",
+  "foldType": "full",
+  "aliases": [
+    "carnival"
+  ],
+  "note": "3열을 접고 2열을 앞으로 민 길이로 추정했어요. 인승에 따라 많이 다릅니다.",
+  "dims": {
+    "floorWidth": {
+      "value": 1270,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://carlist.tistory.com/entry/%EC%B9%B4%EB%8B%88%EB%B0%9C-9%EC%9D%B8%EC%8A%B9-3%EC%97%B4-%EB%B0%8F-%ED%8A%B8%EB%A0%81%ED%81%AC-%EC%8B%A4%EC%B8%A1%EA%B3%BC-7%EC%9D%B8%EC%8A%B9%EA%B3%BC-%EB%B9%84%EA%B5%90-%EB%A6%AC%EB%B7%B0"
+    },
+    "ceilingHeight": {
+      "value": 1080,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://carlist.tistory.com/entry/%EC%B9%B4%EB%8B%88%EB%B0%9C-9%EC%9D%B8%EC%8A%B9-3%EC%97%B4-%EB%B0%8F-%ED%8A%B8%EB%A0%81%ED%81%AC-%EC%8B%A4%EC%B8%A1%EA%B3%BC-7%EC%9D%B8%EC%8A%B9%EA%B3%BC-%EB%B9%84%EA%B5%90-%EB%A6%AC%EB%B7%B0"
+    },
+    "rake": {
+      "value": 360,
+      "tol": 100,
+      "source": "measured",
+      "url": "https://commons.wikimedia.org/wiki/File:0_Kia_Carnival_(KA4)_5.jpg"
+    },
+    "lengthUp": {
+      "value": 1150,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://carlist.tistory.com/entry/%EC%B9%B4%EB%8B%88%EB%B0%9C-9%EC%9D%B8%EC%8A%B9-3%EC%97%B4-%EB%B0%8F-%ED%8A%B8%EB%A0%81%ED%81%AC-%EC%8B%A4%EC%B8%A1%EA%B3%BC-7%EC%9D%B8%EC%8A%B9%EA%B3%BC-%EB%B9%84%EA%B5%90-%EB%A6%AC%EB%B7%B0"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 5155,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1995,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1775,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 3090,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "vertical",
+    "grille": "wide",
+    "rear": "bar"
+  }
+}

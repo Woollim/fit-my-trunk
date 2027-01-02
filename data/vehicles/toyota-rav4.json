@@ -1,0 +1,82 @@
+{
+  "id": "toyota-rav4",
+  "maker": "토요타",
+  "model": "RAV4",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "라브4"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 810,
+      "tol": 50,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias"
+    },
+    "openingWidth": {
+      "value": 910,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias/detalle"
+    },
+    "openingHeight": {
+      "value": 730,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/v1626430090/ADAC-eV/KOR/Text/PDF/Toyota_RAV4_2_5_Plug_in_Hybrid_Technik_Paket_AWD_i_fysail.pdf"
+    },
+    "lengthFolded": {
+      "value": 1925,
+      "tol": 125,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 710,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4600,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1855,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1685,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2690,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "wide"
+  }
+}

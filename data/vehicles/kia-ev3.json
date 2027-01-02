@@ -1,0 +1,86 @@
+{
+  "id": "kia-ev3",
+  "maker": "기아",
+  "model": "EV3",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    },
+    "ceilingHeight": {
+      "value": 824,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    },
+    "lengthUp": {
+      "value": 780,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    },
+    "sillAboveGround": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6480-kia-ev3-583-kwh-earth/kia-ev3-583-kwh-earth.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 180,
+      "tol": 40,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6480-kia-ev3-583-kwh-earth/kia-ev3-583-kwh-earth.pdf"
+    },
+    "openingWidth": {
+      "value": 930,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6480-kia-ev3-583-kwh-earth/kia-ev3-583-kwh-earth.pdf"
+    },
+    "openingHeight": {
+      "value": 590,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6480-kia-ev3-583-kwh-earth/kia-ev3-583-kwh-earth.pdf"
+    },
+    "lengthFolded": {
+      "value": 1610,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6480-kia-ev3-583-kwh-earth/kia-ev3-583-kwh-earth.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4300,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1850,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1560,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2680,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "vertical",
+    "grille": "none",
+    "rear": "tall"
+  }
+}

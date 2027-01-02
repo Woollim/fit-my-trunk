@@ -1,0 +1,32 @@
+{
+  "id": "chevrolet-spark-g1",
+  "maker": "쉐보레",
+  "model": "스파크",
+  "generation": "마티즈 크리에이티브·스파크 (2009~2015)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "spark",
+    "마티즈 크리에이티브"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/chevrolet/spark/2013/5-puertas/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 470,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/chevrolet/spark/2013/5-puertas/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/chevrolet/spark/2013/5-puertas/mediciones-propias/detalle"
+    }
+  }
+}

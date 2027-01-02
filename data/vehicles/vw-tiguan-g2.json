@@ -1,0 +1,89 @@
+{
+  "id": "vw-tiguan-g2",
+  "maker": "폭스바겐",
+  "model": "티구안",
+  "generation": "2세대",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "tiguan"
+  ],
+  "note": "트렁크 바닥판을 위 칸에 둔 상태예요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/tiguan/2016/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 760,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/tiguan/2016/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 790,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/tiguan/2016/estandar/mediciones-propias/detalle"
+    },
+    "openingWidth": {
+      "value": 950,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/tiguan/2016/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 10,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/tiguan/2016/estandar/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1705,
+      "tol": 125,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/tiguan/2016/estandar/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/tiguan/2016/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 760,
+      "tol": 60,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/tiguan/2016/estandar/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4486,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1839,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1643,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2681,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "wide"
+  }
+}

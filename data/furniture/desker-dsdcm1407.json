@@ -1,0 +1,31 @@
+{
+  "id": "desker-dsdcm1407",
+  "name": "모션데스크 플러스 1400×700(가장 낮춘 높이)",
+  "brand": "데스커",
+  "model": "DSDCM1407",
+  "aliases": [
+    "dsdcm1407",
+    "모션데스크 플러스 1400"
+  ],
+  "url": "https://www.desker.co.kr/product/detail/239",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1400,
+      "d": 700,
+      "h": 686
+    }
+  ],
+  "shape": {
+    "type": "desk",
+    "legs": "metal",
+    "color": "#f1efea",
+    "finish": "paint",
+    "legColor": "#e8e8e6",
+    "legFinish": "paint",
+    "source": "estimated"
+  }
+}

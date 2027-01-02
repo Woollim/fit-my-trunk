@@ -1,0 +1,58 @@
+{
+  "id": "ikea-hemnes-tv-148",
+  "name": "헴네스 TV 장식장 148×47×57",
+  "brand": "IKEA",
+  "model": "HEMNES 304.135.27",
+  "aliases": [
+    "헴네스 tv",
+    "hemnes tv"
+  ],
+  "url": "https://www.ikea.com/kr/en/p/hemnes-tv-bench-white-stain-light-brown-30413527",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": true,
+  "parts": [
+    {
+      "name": "",
+      "w": 1480,
+      "d": 470,
+      "h": 570
+    }
+  ],
+  "apart": {
+    "source": "official",
+    "url": "https://www.ikea.com/kr/en/p/hemnes-tv-bench-white-stain-light-brown-30413527",
+    "parts": [
+      {
+        "name": "판재 묶음 1(포장 크기)",
+        "w": 560,
+        "d": 760,
+        "h": 100,
+        "source": "official"
+      },
+      {
+        "name": "판재 묶음 2(포장 크기)",
+        "w": 530,
+        "d": 1530,
+        "h": 80,
+        "source": "official"
+      }
+    ]
+  },
+  "shape": {
+    "type": "tvbench",
+    "front": [
+      "OOO2",
+      "DDD3"
+    ],
+    "handle": "knob",
+    "legs": "block",
+    "legHeight": 130,
+    "topThick": 20,
+    "color": "#f1efe9",
+    "finish": "paint",
+    "topColor": "#c08a52",
+    "topFinish": "wood",
+    "source": "photo"
+  }
+}

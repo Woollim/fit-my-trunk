@@ -1,0 +1,86 @@
+{
+  "id": "audi-q5-fy",
+  "maker": "아우디",
+  "model": "Q5",
+  "generation": "FY",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 900,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q5/2017/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 790,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q5/2017/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 950,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/audi-q5-fy-kofferraum-test/"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/audi-q5-fy-kofferraum-test/"
+    },
+    "openingWidth": {
+      "value": 900,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q5/2017/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 80,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q5/2017/estandar/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1725,
+      "tol": 125,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q5/2017/estandar/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 40,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q5/2017/estandar/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4663,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1893,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1659,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2819,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
+  }
+}

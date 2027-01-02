@@ -1,0 +1,55 @@
+{
+  "id": "hyundai-venue",
+  "maker": "현대",
+  "model": "베뉴",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1278"
+    },
+    "ceilingHeight": {
+      "value": 700,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1278"
+    },
+    "lengthUp": {
+      "value": 640,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1278"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4040,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1770,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1565,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2520,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "round",
+    "grille": "wide"
+  }
+}

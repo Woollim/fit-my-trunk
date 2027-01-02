@@ -1,0 +1,56 @@
+{
+  "id": "hyundai-kona-sx2",
+  "maker": "현대",
+  "model": "코나",
+  "generation": "2세대 (SX2)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1040,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/kona/spec"
+    },
+    "ceilingHeight": {
+      "value": 705,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/kona/spec"
+    },
+    "lengthUp": {
+      "value": 865,
+      "tol": 35,
+      "source": "official",
+      "url": "https://www.hyundai.com/jp/kona/spec"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4350,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1825,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1580,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2660,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "bar",
+    "grille": "none",
+    "rear": "bar"
+  }
+}

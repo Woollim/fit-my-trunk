@@ -1,0 +1,94 @@
+{
+  "id": "hyundai-ioniq6",
+  "maker": "현대",
+  "model": "아이오닉 6",
+  "generation": "",
+  "bodyType": "sedan",
+  "foldType": "full",
+  "aliases": [
+    "ioniq 6"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.encar.com/mg/post.do?method=view&pagetype=review&postid=135210"
+    },
+    "ceilingHeight": {
+      "value": 450,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://m.encar.com/mg/post.do?method=view&pagetype=review&postid=135210"
+    },
+    "lengthUp": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.encar.com/mg/post.do?method=view&pagetype=review&postid=135210"
+    },
+    "lengthFolded": {
+      "value": 1725,
+      "tol": 25,
+      "source": "measured",
+      "url": "https://m.encar.com/mg/post.do?method=view&pagetype=review&postid=135210"
+    },
+    "stepHeight": {
+      "value": 80,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://m.encar.com/mg/post.do?method=view&pagetype=review&postid=135210"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6631-hyundai-ioniq-6-84-kwh-centriq/hyundai-ioniq-6-84-kwh-centriq.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 150,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6631-hyundai-ioniq-6-84-kwh-centriq/hyundai-ioniq-6-84-kwh-centriq.pdf"
+    },
+    "openingWidth": {
+      "value": 945,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6631-hyundai-ioniq-6-84-kwh-centriq/hyundai-ioniq-6-84-kwh-centriq.pdf"
+    },
+    "openingHeight": {
+      "value": 295,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6631-hyundai-ioniq-6-84-kwh-centriq/hyundai-ioniq-6-84-kwh-centriq.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4855,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1880,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1495,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2950,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "bar"
+  }
+}

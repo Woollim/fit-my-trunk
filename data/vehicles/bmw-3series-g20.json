@@ -1,0 +1,80 @@
+{
+  "id": "bmw-3series-g20",
+  "maker": "BMW",
+  "model": "3시리즈",
+  "generation": "G20",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 980,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/reviews/kofferraum-bmw-3er-limousine-g20/"
+    },
+    "lengthUp": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 680,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/reviews/kofferraum-bmw-3er-limousine-g20/"
+    },
+    "openingWidth": {
+      "value": 930,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 170,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 470,
+      "tol": 90,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/reviews/kofferraum-bmw-3er-limousine-g20/"
+    },
+    "stepHeight": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4709,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1827,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1435,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2851,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "kidney",
+    "rear": "wide"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "hyundai-ioniq-ae",
+  "maker": "현대",
+  "model": "아이오닉",
+  "generation": "하이브리드·일렉트릭 (2016~2020)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "ioniq"
+  ],
+  "dims": {
+    "openingWidth": {
+      "value": 910,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/ioniq/2016/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 210,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/ioniq/2016/estandar/mediciones-propias/detalle"
+    },
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/ioniq/2016/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 760,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/ioniq/2016/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 930,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/ioniq/2016/estandar/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/ioniq/2016/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/ioniq/2016/estandar/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1630,
+      "tol": 30,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/v1598273424/ADAC-eV/KOR/Text/PDF/AT5997_Hyundai_IONIQ_Elektro_Style_ycub6j.pdf"
+    }
+  }
+}

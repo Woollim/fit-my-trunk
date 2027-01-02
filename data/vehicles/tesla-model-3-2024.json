@@ -1,0 +1,111 @@
+{
+  "id": "tesla-model-3-2024",
+  "maker": "테슬라",
+  "model": "모델 3",
+  "generation": "하이랜드 (2024~)",
+  "bodyType": "sedan",
+  "foldType": "full",
+  "aliases": [
+    "model 3",
+    "highland",
+    "모델3"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 940,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://teslanorth.com/2023/09/16/new-tesla-model-3-dimensions-vs-original-model-3/"
+    },
+    "ceilingHeight": {
+      "value": 490,
+      "tol": 40,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/tesla/model-3/2024/mediciones-propias/detalle"
+    },
+    "openingWidth": {
+      "value": 980,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6647-tesla-model-3/tesla-model-3.pdf"
+    },
+    "openingHeight": {
+      "value": 390,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6647-tesla-model-3/tesla-model-3.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6647-tesla-model-3/tesla-model-3.pdf"
+    },
+    "sillAboveGround": {
+      "value": 670,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6647-tesla-model-3/tesla-model-3.pdf"
+    },
+    "rake": {
+      "value": 250,
+      "tol": 40,
+      "source": "estimated"
+    },
+    "lengthUp": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://teslanorth.com/2023/09/16/new-tesla-model-3-dimensions-vs-original-model-3/"
+    },
+    "lengthFolded": {
+      "value": 1870,
+      "tol": 25,
+      "source": "measured",
+      "url": "https://teslanorth.com/2023/09/16/new-tesla-model-3-dimensions-vs-original-model-3/"
+    },
+    "stepHeight": {
+      "value": 70,
+      "tol": 15,
+      "source": "estimated"
+    },
+    "passHeight": {
+      "value": 370,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "passWidth": {
+      "value": 945,
+      "tol": 30,
+      "source": "estimated"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4720,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1850,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1441,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2875,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "c",
+    "roof": "glass"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "id": "kia-stinger",
+  "maker": "기아",
+  "model": "스팅어",
+  "generation": "",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "stinger"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 910,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stinger/2018/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 630,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stinger/2018/estandar/mediciones-propias/detalle"
+    },
+    "rake": {
+      "value": 600,
+      "tol": 80,
+      "source": "estimated"
+    },
+    "lengthUp": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stinger/2018/estandar/mediciones-propias/detalle"
+    },
+    "openingWidth": {
+      "value": 900,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stinger/2018/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stinger/2018/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 730,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stinger/2018/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1870,
+      "tol": 110,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stinger/2018/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/stinger/2018/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4830,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1870,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1400,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2905,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "slot",
+    "rear": "bar",
+    "fastback": true
+  }
+}

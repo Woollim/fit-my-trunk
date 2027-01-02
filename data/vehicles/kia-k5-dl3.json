@@ -1,0 +1,66 @@
+{
+  "id": "kia-k5-dl3",
+  "maker": "기아",
+  "model": "K5",
+  "generation": "DL3 (2019~)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1022,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    },
+    "ceilingHeight": {
+      "value": 551,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    },
+    "openingHeight": {
+      "value": 390,
+      "tol": 60,
+      "source": "estimated"
+    },
+    "rake": {
+      "value": 310,
+      "tol": 80,
+      "source": "estimated"
+    },
+    "lengthUp": {
+      "value": 1101,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4905,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1860,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1445,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2850,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "bar"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "mercedes-b-class-w247",
+  "maker": "벤츠",
+  "model": "B클래스",
+  "generation": "W247 (2018~2026)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "b-class",
+    "w247"
+  ],
+  "note": "트렁크 바닥판을 내린 상태예요.",
+  "dims": {
+    "openingWidth": {
+      "value": 940,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-b/2019/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 70,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-b/2019/mediciones-propias/detalle"
+    },
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-b/2019/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 800,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-b/2019/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 770,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-b/2019/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1680,
+      "tol": 120,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-b/2019/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 80,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-b/2019/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 650,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-b/2019/mediciones-propias/detalle"
+    }
+  }
+}

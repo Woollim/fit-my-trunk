@@ -1,0 +1,86 @@
+{
+  "id": "genesis-gv60",
+  "maker": "제네시스",
+  "model": "GV60",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1040,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1346"
+    },
+    "ceilingHeight": {
+      "value": 670,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1346"
+    },
+    "lengthUp": {
+      "value": 890,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1346"
+    },
+    "openingWidth": {
+      "value": 985,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6249-genesis-gv60-sport-plus-awd/genesis-gv60-sport-plus-awd.pdf"
+    },
+    "openingHeight": {
+      "value": 580,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6249-genesis-gv60-sport-plus-awd/genesis-gv60-sport-plus-awd.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 40,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6249-genesis-gv60-sport-plus-awd/genesis-gv60-sport-plus-awd.pdf"
+    },
+    "sillAboveGround": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6249-genesis-gv60-sport-plus-awd/genesis-gv60-sport-plus-awd.pdf"
+    },
+    "lengthFolded": {
+      "value": 1660,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6249-genesis-gv60-sport-plus-awd/genesis-gv60-sport-plus-awd.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4515,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1890,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1580,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2900,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "none",
+    "rear": "wide"
+  }
+}

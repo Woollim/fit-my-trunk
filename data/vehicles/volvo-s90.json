@@ -1,0 +1,35 @@
+{
+  "id": "volvo-s90",
+  "maker": "볼보",
+  "model": "S90",
+  "generation": "2016~",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/s90/2016/estandar/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 480,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/s90/2016/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/s90/2016/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 710,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/s90/2016/estandar/mediciones-propias"
+    }
+  }
+}

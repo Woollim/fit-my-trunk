@@ -1,0 +1,32 @@
+{
+  "id": "landrover-evoque-g2",
+  "maker": "랜드로버",
+  "model": "레인지로버 이보크",
+  "generation": "2세대 (2018~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "evoque",
+    "이보크"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/land-rover/range-rover-evoque/2019/5-puertas/estandar/range-rover-evoque-d165-fwd-s/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 780,
+      "tol": 40,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/land-rover/range-rover-evoque/2019/5-puertas/estandar/range-rover-evoque-d165-fwd-s/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/land-rover/range-rover-evoque/2019/5-puertas/estandar/range-rover-evoque-d165-fwd-s/mediciones-propias"
+    }
+  }
+}

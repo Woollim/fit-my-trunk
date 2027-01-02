@@ -1,0 +1,76 @@
+{
+  "id": "chevrolet-trax",
+  "maker": "쉐보레",
+  "model": "트랙스 크로스오버",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "trax"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1040,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
+    },
+    "openingWidth": {
+      "value": 980,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
+    },
+    "openingHeight": {
+      "value": 660,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
+    },
+    "lengthUp": {
+      "value": 870,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
+    },
+    "ceilingHeight": {
+      "value": 760,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
+    },
+    "lengthFolded": {
+      "value": 1460,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.encar.com/mg/post.do?method=view&pagetype=home&subid=encar-report2&postid=138427"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4540,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1825,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1560,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2700,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "wide"
+  }
+}

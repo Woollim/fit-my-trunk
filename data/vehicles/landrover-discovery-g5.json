@@ -1,0 +1,39 @@
+{
+  "id": "landrover-discovery-g5",
+  "maker": "랜드로버",
+  "model": "디스커버리",
+  "generation": "5세대 (2017~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "discovery",
+    "올 뉴 디스커버리"
+  ],
+  "note": "3열을 접은 상태예요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1200,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Discovery-WLTP-Insert-1L4622350000WGBEN01P.pdf"
+    },
+    "ceilingHeight": {
+      "value": 854,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Discovery-WLTP-Insert-1L4622350000WGBEN01P.pdf"
+    },
+    "lengthUp": {
+      "value": 1101,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Discovery-WLTP-Insert-1L4622350000WGBEN01P.pdf"
+    },
+    "lengthFolded": {
+      "value": 1954,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Discovery-WLTP-Insert-1L4622350000WGBEN01P.pdf"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "tesla-model-3-2017",
+  "maker": "테슬라",
+  "model": "모델 3",
+  "generation": "초기형 (2017~2023)",
+  "bodyType": "sedan",
+  "foldType": "full",
+  "aliases": [
+    "model 3",
+    "모델3"
+  ],
+  "dims": {
+    "openingWidth": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/tesla/model-3/2018/sedan/estandar/model-3-traccion-trasera-autonomia-estandar-plus/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/tesla/model-3/2018/sedan/estandar/model-3-traccion-trasera-autonomia-estandar-plus/mediciones-propias/detalle"
+    },
+    "floorWidth": {
+      "value": 940,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/tesla/model-3/2018/sedan/estandar/model-3-traccion-trasera-autonomia-estandar-plus/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 450,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/tesla/model-3/2018/sedan/estandar/model-3-traccion-trasera-autonomia-estandar-plus/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1040,
+      "tol": 30,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/tesla/model-3/2018/sedan/estandar/model-3-traccion-trasera-autonomia-estandar-plus/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/tesla/model-3/2018/sedan/estandar/model-3-traccion-trasera-autonomia-estandar-plus/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 680,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/tesla/model-3/2018/sedan/estandar/model-3-traccion-trasera-autonomia-estandar-plus/mediciones-propias/detalle"
+    }
+  }
+}

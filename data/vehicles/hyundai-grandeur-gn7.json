@@ -1,0 +1,59 @@
+{
+  "id": "hyundai-grandeur-gn7",
+  "maker": "현대",
+  "model": "그랜저",
+  "generation": "GN7 (2022~)",
+  "bodyType": "sedan",
+  "foldType": "ski",
+  "aliases": [
+    "grandeur",
+    "그렌저"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1771"
+    },
+    "ceilingHeight": {
+      "value": 510,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1771"
+    },
+    "lengthUp": {
+      "value": 1140,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1771"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 5035,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1880,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1460,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2895,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "bar",
+    "grille": "wide",
+    "rear": "bar"
+  }
+}

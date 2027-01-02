@@ -1,0 +1,58 @@
+{
+  "id": "chevrolet-malibu",
+  "maker": "쉐보레",
+  "model": "말리부",
+  "generation": "올 뉴",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "malibu"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.xincheping.com/changce/98520-uc.html"
+    },
+    "ceilingHeight": {
+      "value": 520,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://m.xincheping.com/changce/98520-uc.html"
+    },
+    "lengthUp": {
+      "value": 1120,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.xincheping.com/changce/98520-uc.html"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4935,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1855,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1465,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2830,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "wide"
+  }
+}

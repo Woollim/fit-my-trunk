@@ -1,0 +1,58 @@
+{
+  "id": "kia-niro-sg2",
+  "maker": "기아",
+  "model": "니로",
+  "generation": "SG2 (2022~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "niro"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/niro/2022/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 770,
+      "tol": 35,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/niro/2022/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 850,
+      "tol": 25,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/niro/2022/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4420,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1825,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1545,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2720,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "slot",
+    "rear": "tall"
+  }
+}

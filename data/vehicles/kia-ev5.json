@@ -1,0 +1,87 @@
+{
+  "id": "kia-ev5",
+  "maker": "기아",
+  "model": "EV5",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/carpience/224025493562"
+    },
+    "ceilingHeight": {
+      "value": 800,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/carpience/224025493562"
+    },
+    "lengthUp": {
+      "value": 880,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://m.blog.naver.com/carpience/224025493562"
+    },
+    "openingWidth": {
+      "value": 890,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6614-kia-ev5-814-kwh-gt-line/kia-ev5-814-kwh-gt-line.pdf"
+    },
+    "openingHeight": {
+      "value": 680,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6614-kia-ev5-814-kwh-gt-line/kia-ev5-814-kwh-gt-line.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 20,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6614-kia-ev5-814-kwh-gt-line/kia-ev5-814-kwh-gt-line.pdf"
+    },
+    "sillAboveGround": {
+      "value": 780,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6614-kia-ev5-814-kwh-gt-line/kia-ev5-814-kwh-gt-line.pdf"
+    },
+    "lengthFolded": {
+      "value": 1790,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6614-kia-ev5-814-kwh-gt-line/kia-ev5-814-kwh-gt-line.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4610,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1875,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1675,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2750,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "vertical",
+    "grille": "none",
+    "rear": "tall",
+    "box": true
+  }
+}

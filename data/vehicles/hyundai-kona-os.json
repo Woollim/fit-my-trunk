@@ -1,0 +1,86 @@
+{
+  "id": "hyundai-kona-os",
+  "maker": "현대",
+  "model": "코나",
+  "generation": "1세대 (OS)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/601"
+    },
+    "ceilingHeight": {
+      "value": 700,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/601"
+    },
+    "lengthUp": {
+      "value": 700,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/601"
+    },
+    "openingWidth": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/kona/2018/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/kona/2018/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 680,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/kona/2018/estandar/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1500,
+      "tol": 120,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/kona/2018/estandar/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/kona/2018/estandar/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4165,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1800,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1550,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2600,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
+  }
+}

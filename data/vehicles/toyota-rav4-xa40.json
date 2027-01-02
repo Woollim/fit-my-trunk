@@ -1,0 +1,43 @@
+{
+  "id": "toyota-rav4-xa40",
+  "maker": "토요타",
+  "model": "RAV4",
+  "generation": "XA40 (2012~2018)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "라브4"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://trunk-space.ru/toyota/rav4/4-krossover"
+    },
+    "ceilingHeight": {
+      "value": 935,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://trunk-space.ru/toyota/rav4/4-krossover"
+    },
+    "lengthUp": {
+      "value": 875,
+      "tol": 75,
+      "source": "measured",
+      "url": "https://trunk-space.ru/toyota/rav4/4-krossover"
+    },
+    "lengthFolded": {
+      "value": 1840,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://trunk-space.ru/toyota/rav4/4-krossover"
+    },
+    "sillAboveGround": {
+      "value": 660,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://trunk-space.ru/toyota/rav4/4-krossover"
+    }
+  }
+}

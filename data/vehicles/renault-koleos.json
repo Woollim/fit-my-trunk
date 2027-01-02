@@ -1,0 +1,58 @@
+{
+  "id": "renault-koleos",
+  "maker": "르노코리아",
+  "model": "그랑 콜레오스",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "koleos"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1005,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    },
+    "ceilingHeight": {
+      "value": 744,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    },
+    "lengthUp": {
+      "value": 1032,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://rartez.co.kr/1849"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4780,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1880,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1680,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2820,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "bar"
+  }
+}

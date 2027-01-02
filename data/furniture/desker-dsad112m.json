@@ -1,0 +1,33 @@
+{
+  "id": "desker-dsad112m",
+  "name": "1200×700 하부가림판 책상",
+  "brand": "데스커",
+  "model": "DSAD112M",
+  "aliases": [
+    "dsad112m"
+  ],
+  "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000036687678",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1200,
+      "d": 700,
+      "h": 720
+    }
+  ],
+  "shape": {
+    "type": "desk",
+    "legs": "metal",
+    "topThick": 28,
+    "color": "#f1efea",
+    "finish": "paint",
+    "edgeColor": "#c79a66",
+    "legColor": "#e8e8e6",
+    "legFinish": "paint",
+    "screen": "#d9d6d2",
+    "source": "photo"
+  }
+}

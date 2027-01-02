@@ -1,0 +1,40 @@
+{
+  "id": "landrover-defender-110",
+  "maker": "랜드로버",
+  "model": "디펜더 110",
+  "generation": "2020~",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "디펜더",
+    "defender",
+    "defender 110"
+  ],
+  "note": "3열이 있으면 접은 상태예요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1160,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    },
+    "ceilingHeight": {
+      "value": 904,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    },
+    "lengthUp": {
+      "value": 910,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    },
+    "lengthFolded": {
+      "value": 1776,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    }
+  }
+}

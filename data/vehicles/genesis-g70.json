@@ -1,0 +1,74 @@
+{
+  "id": "genesis-g70",
+  "maker": "제네시스",
+  "model": "G70",
+  "generation": "",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 970,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/genesis-g70-limousine-kofferraum-test/"
+    },
+    "ceilingHeight": {
+      "value": 423,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1039"
+    },
+    "openingWidth": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1039"
+    },
+    "openingHeight": {
+      "value": 380,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1039"
+    },
+    "lengthUp": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/genesis-g70-limousine-kofferraum-test/"
+    },
+    "sillAboveGround": {
+      "value": 710,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/kofferraum-check/genesis-g70-limousine-kofferraum-test/"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4685,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1850,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1400,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2835,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
+  }
+}

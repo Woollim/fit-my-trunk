@@ -1,0 +1,70 @@
+{
+  "id": "hyundai-avante-cn7",
+  "maker": "현대",
+  "model": "아반떼",
+  "generation": "CN7 (2020~2026)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "avante",
+    "elantra"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1662"
+    },
+    "ceilingHeight": {
+      "value": 550,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1662"
+    },
+    "openingHeight": {
+      "value": 340,
+      "tol": 50,
+      "source": "estimated"
+    },
+    "rake": {
+      "value": 390,
+      "tol": 80,
+      "source": "measured",
+      "url": "https://commons.wikimedia.org/wiki/Category:Hyundai_Avante_(CN7)"
+    },
+    "lengthUp": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1662"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4650,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1825,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1420,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2720,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "bar"
+  }
+}

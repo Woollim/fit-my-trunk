@@ -1,0 +1,69 @@
+{
+  "id": "volvo-xc90-g2",
+  "maker": "볼보",
+  "model": "XC90",
+  "generation": "2세대",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "note": "7인승에서 3열을 접은 상태의 길이예요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1130,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/xc90/2015/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 816,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.volvocars.com/us/support/car/xc90/19w46/article/b0804d54c7fc096bc0a81f6f065ad63e/0362eef4c7fc436fc0a81f6f7c27a289/766ee075f0e03896c0a8015109ee0749/"
+    },
+    "lengthUp": {
+      "value": 1260,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.volvocars.com/us/support/car/xc90/19w46/article/b0804d54c7fc096bc0a81f6f065ad63e/0362eef4c7fc436fc0a81f6f7c27a289/766ee075f0e03896c0a8015109ee0749/"
+    },
+    "lengthFolded": {
+      "value": 2040,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.volvocars.com/us/support/car/xc90/19w46/article/b0804d54c7fc096bc0a81f6f065ad63e/0362eef4c7fc436fc0a81f6f7c27a289/766ee075f0e03896c0a8015109ee0749/"
+    },
+    "sillAboveGround": {
+      "value": 760,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/xc90/2015/estandar/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4950,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1923,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1776,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2984,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "tall"
+  }
+}

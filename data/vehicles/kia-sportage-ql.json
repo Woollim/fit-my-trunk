@@ -1,0 +1,88 @@
+{
+  "id": "kia-sportage-ql",
+  "maker": "기아",
+  "model": "스포티지",
+  "generation": "QL (2015~2021)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "sportage"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1030,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/612"
+    },
+    "ceilingHeight": {
+      "value": 730,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/612"
+    },
+    "lengthUp": {
+      "value": 850,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/612"
+    },
+    "openingWidth": {
+      "value": 900,
+      "tol": 90,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sportage/2018/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sportage/2018/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 730,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sportage/2018/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1700,
+      "tol": 120,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sportage/2018/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sportage/2018/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4485,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1855,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1635,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2670,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "bar"
+  }
+}

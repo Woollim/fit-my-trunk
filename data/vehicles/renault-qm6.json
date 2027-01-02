@@ -1,0 +1,86 @@
+{
+  "id": "renault-qm6",
+  "maker": "르노코리아",
+  "model": "QM6",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1066,
+      "tol": 20,
+      "source": "official",
+      "url": "https://brochures.renault.com.gh/brochures/Koleos-brochure-EN.pdf"
+    },
+    "ceilingHeight": {
+      "value": 760,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1724"
+    },
+    "openingWidth": {
+      "value": 1034,
+      "tol": 20,
+      "source": "official",
+      "url": "https://brochures.renault.com.gh/brochures/Koleos-brochure-EN.pdf"
+    },
+    "lengthUp": {
+      "value": 973,
+      "tol": 155,
+      "source": "official",
+      "url": "https://brochures.renault.com.gh/brochures/Koleos-brochure-EN.pdf"
+    },
+    "lengthFolded": {
+      "value": 1889,
+      "tol": 270,
+      "source": "official",
+      "url": "https://brochures.renault.com.gh/brochures/Koleos-brochure-EN.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/renault/koleos/2017/estandar/intens/koleos-intens-dci-130-kw-175-cv-x-tronic/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 760,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/renault/koleos/2017/estandar/intens/koleos-intens-dci-130-kw-175-cv-x-tronic/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 50,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/renault/koleos/2017/estandar/intens/koleos-intens-dci-130-kw-175-cv-x-tronic/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4675,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1845,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1670,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2705,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "bar"
+  }
+}

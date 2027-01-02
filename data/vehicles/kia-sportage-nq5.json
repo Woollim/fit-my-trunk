@@ -1,0 +1,94 @@
+{
+  "id": "kia-sportage-nq5",
+  "maker": "기아",
+  "model": "스포티지",
+  "generation": "NQ5 (2021~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "sportage"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1035,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    },
+    "ceilingHeight": {
+      "value": 830,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    },
+    "openingWidth": {
+      "value": 920,
+      "tol": 30,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    },
+    "openingHeight": {
+      "value": 690,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    },
+    "rake": {
+      "value": 320,
+      "tol": 80,
+      "source": "measured",
+      "url": "https://commons.wikimedia.org/wiki/File:00_Kia_Sportage_(NQ5)_2.jpg"
+    },
+    "lengthUp": {
+      "value": 900,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    },
+    "lengthFolded": {
+      "value": 1685,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/kia/sportage-nq5/"
+    },
+    "sillAboveFloor": {
+      "value": 50,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6566-kia-sportage-16-t-gdi-spirit-2wd-dct/kia-sportage-16-t-gdi-spirit-2wd-dct.pdf"
+    },
+    "sillAboveGround": {
+      "value": 720,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6566-kia-sportage-16-t-gdi-spirit-2wd-dct/kia-sportage-16-t-gdi-spirit-2wd-dct.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4660,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1865,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1660,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2755,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "bar"
+  }
+}

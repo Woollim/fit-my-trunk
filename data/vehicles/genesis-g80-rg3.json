@@ -1,0 +1,80 @@
+{
+  "id": "genesis-g80-rg3",
+  "maker": "제네시스",
+  "model": "G80",
+  "generation": "RG3",
+  "bodyType": "sedan",
+  "foldType": "ski",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 883,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1024"
+    },
+    "ceilingHeight": {
+      "value": 472,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1024"
+    },
+    "openingWidth": {
+      "value": 1085,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1024"
+    },
+    "openingHeight": {
+      "value": 285,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6582-genesis-g80-electrified-premium-awd/genesis-g80-electrified-premium-awd.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 160,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1024"
+    },
+    "lengthUp": {
+      "value": 1077,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1024"
+    },
+    "sillAboveGround": {
+      "value": 745,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6582-genesis-g80-electrified-premium-awd/genesis-g80-electrified-premium-awd.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 5005,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1925,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1465,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 3010,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
+  }
+}

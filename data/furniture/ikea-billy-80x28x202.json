@@ -1,0 +1,51 @@
+{
+  "id": "ikea-billy-80x28x202",
+  "name": "빌리 책장 80×28×202",
+  "brand": "IKEA",
+  "model": "BILLY 005.220.47",
+  "aliases": [
+    "빌리 80x28x202",
+    "빌리 책장 80x202",
+    "billy 80x28x202"
+  ],
+  "url": "https://www.ikea.com/kr/en/p/billy-bookcase-white-00522047/",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": true,
+  "parts": [
+    {
+      "name": "",
+      "w": 800,
+      "d": 280,
+      "h": 2020
+    }
+  ],
+  "apart": {
+    "source": "official",
+    "url": "https://www.ikea.com/kr/en/p/billy-bookcase-white-00522047/",
+    "parts": [
+      {
+        "name": "판재 묶음(포장 크기)",
+        "w": 290,
+        "d": 2060,
+        "h": 130,
+        "source": "official"
+      }
+    ]
+  },
+  "shape": {
+    "type": "shelf",
+    "front": [
+      "O",
+      "O",
+      "O",
+      "O",
+      "O",
+      "O"
+    ],
+    "legs": "plinth",
+    "color": "#f4f3ef",
+    "finish": "paint",
+    "source": "photo"
+  }
+}

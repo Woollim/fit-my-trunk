@@ -1,0 +1,31 @@
+{
+  "id": "bmw-xm-g09",
+  "maker": "BMW",
+  "model": "XM",
+  "generation": "G09 (2022~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "xm"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/xm/2023/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/xm/2023/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 850,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/xm/2023/mediciones-propias/detalle"
+    }
+  }
+}

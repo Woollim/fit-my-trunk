@@ -1,0 +1,71 @@
+{
+  "id": "hyundai-sonata-dn8",
+  "maker": "현대",
+  "model": "쏘나타",
+  "generation": "디 엣지·DN8",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "sonata",
+    "소나타"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1020,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1031"
+    },
+    "ceilingHeight": {
+      "value": 518,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1031"
+    },
+    "openingWidth": {
+      "value": 1170,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1031"
+    },
+    "openingHeight": {
+      "value": 450,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1031"
+    },
+    "lengthUp": {
+      "value": 1103,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1031"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4910,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1860,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1445,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2840,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "bar",
+    "grille": "wide",
+    "rear": "bar"
+  }
+}

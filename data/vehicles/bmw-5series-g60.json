@@ -1,0 +1,86 @@
+{
+  "id": "bmw-5series-g60",
+  "maker": "BMW",
+  "model": "5시리즈",
+  "generation": "G60",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 800,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-5/2024/berlina/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 500,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-5/2024/berlina/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1140,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-5/2024/berlina/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 690,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6555-bmw-520i-m-sportpaket-steptronic/bmw-520i-m-sportpaket-steptronic.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 140,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6555-bmw-520i-m-sportpaket-steptronic/bmw-520i-m-sportpaket-steptronic.pdf"
+    },
+    "openingWidth": {
+      "value": 860,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6555-bmw-520i-m-sportpaket-steptronic/bmw-520i-m-sportpaket-steptronic.pdf"
+    },
+    "openingHeight": {
+      "value": 285,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6555-bmw-520i-m-sportpaket-steptronic/bmw-520i-m-sportpaket-steptronic.pdf"
+    },
+    "lengthFolded": {
+      "value": 1920,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6555-bmw-520i-m-sportpaket-steptronic/bmw-520i-m-sportpaket-steptronic.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 5060,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1900,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1515,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2995,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "kidney",
+    "rear": "wide"
+  }
+}

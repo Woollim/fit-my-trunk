@@ -1,0 +1,58 @@
+{
+  "id": "renault-xm3",
+  "maker": "르노코리아",
+  "model": "XM3·아르카나",
+  "generation": "",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "arkana"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/733"
+    },
+    "ceilingHeight": {
+      "value": 620,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/733"
+    },
+    "lengthUp": {
+      "value": 950,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/733"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4570,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1820,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1570,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2720,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "wide",
+    "rear": "bar"
+  }
+}

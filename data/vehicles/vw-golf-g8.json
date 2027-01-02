@@ -1,0 +1,82 @@
+{
+  "id": "vw-golf-g8",
+  "maker": "폭스바겐",
+  "model": "골프",
+  "generation": "8세대",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "golf"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1003,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "ceilingHeight": {
+      "value": 800,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "openingWidth": {
+      "value": 920,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "openingHeight": {
+      "value": 560,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "lengthUp": {
+      "value": 800,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "lengthFolded": {
+      "value": 1493,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/"
+    },
+    "sillAboveGround": {
+      "value": 650,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/golf/2020/5-puertas/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4284,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1789,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1456,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2636,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "slot",
+    "rear": "wide"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "bmw-x1-u11",
+  "maker": "BMW",
+  "model": "X1",
+  "generation": "U11 (2022~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1005,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "ceilingHeight": {
+      "value": 800,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "openingWidth": {
+      "value": 860,
+      "tol": 30,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "openingHeight": {
+      "value": 655,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "lengthUp": {
+      "value": 900,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "lengthFolded": {
+      "value": 1625,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/bmw/x1-u11/"
+    },
+    "sillAboveFloor": {
+      "value": 30,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6450-bmw-x1-xdrive30e-xline-steptronic-dkg/bmw-x1-xdrive30e-xline-steptronic-dkg.pdf"
+    },
+    "sillAboveGround": {
+      "value": 715,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6450-bmw-x1-xdrive30e-xline-steptronic-dkg/bmw-x1-xdrive30e-xline-steptronic-dkg.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4500,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1835,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1645,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2690,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "kidney",
+    "rear": "wide"
+  }
+}

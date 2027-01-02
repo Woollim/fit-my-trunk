@@ -1,0 +1,34 @@
+{
+  "id": "mercedes-gle-w166",
+  "maker": "벤츠",
+  "model": "GLE",
+  "generation": "W166 (2011~2019)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "gle",
+    "ml",
+    "m클래스",
+    "m-class"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1030,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-m/2012/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-m/2012/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 690,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-m/2012/estandar/mediciones-propias"
+    }
+  }
+}

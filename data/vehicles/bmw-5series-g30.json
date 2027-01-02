@@ -1,0 +1,86 @@
+{
+  "id": "bmw-5series-g30",
+  "maker": "BMW",
+  "model": "5시리즈",
+  "generation": "G30",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 810,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-5/2017/berlina/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 540,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-5/2017/berlina/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1120,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-5/2017/berlina/mediciones-propias/detalle"
+    },
+    "openingWidth": {
+      "value": 920,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-5/2017/berlina/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 160,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-5/2017/berlina/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1935,
+      "tol": 115,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-5/2017/berlina/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 30,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-5/2017/berlina/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 710,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-5/2017/berlina/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4936,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1868,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1479,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2975,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "kidney",
+    "rear": "wide"
+  }
+}

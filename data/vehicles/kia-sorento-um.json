@@ -1,0 +1,65 @@
+{
+  "id": "kia-sorento-um",
+  "maker": "기아",
+  "model": "쏘렌토",
+  "generation": "UM (2014~2020)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "sorento",
+    "소렌토"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/610"
+    },
+    "ceilingHeight": {
+      "value": 770,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/610"
+    },
+    "lengthUp": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/610"
+    },
+    "sillAboveGround": {
+      "value": 760,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sorento/2015/estandar/mediciones-propias"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4780,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1890,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1685,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2780,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "lg-27lx6",
+  "name": "스탠바이미 2",
+  "brand": "LG",
+  "model": "27LX6TPGAA",
+  "aliases": [
+    "스탠바이미 2",
+    "스탠바이미 2세대",
+    "27lx6"
+  ],
+  "url": "https://www.lge.co.kr/stan-by-me/27lx6tpgaa",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": true,
+  "parts": [
+    {
+      "name": "",
+      "w": 623,
+      "d": 398,
+      "h": 1265
+    }
+  ],
+  "apart": {
+    "source": "official",
+    "url": "https://www.lge.co.kr/stan-by-me/27lx6tpgaa",
+    "parts": []
+  },
+  "shape": {
+    "type": "tv",
+    "legs": "pedestal",
+    "color": "#f1f1ef",
+    "finish": "paint",
+    "source": "estimated"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "kia-k8",
+  "maker": "기아",
+  "model": "K8",
+  "generation": "",
+  "bodyType": "sedan",
+  "foldType": "ski",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1030,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1995"
+    },
+    "ceilingHeight": {
+      "value": 520,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1995"
+    },
+    "openingWidth": {
+      "value": 1130,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1995"
+    },
+    "openingHeight": {
+      "value": 440,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1995"
+    },
+    "lengthUp": {
+      "value": 1150,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/1995"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 5050,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1880,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1480,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2895,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "vertical",
+    "grille": "wide",
+    "rear": "bar"
+  }
+}

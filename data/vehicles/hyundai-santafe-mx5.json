@@ -1,0 +1,85 @@
+{
+  "id": "hyundai-santafe-mx5",
+  "maker": "현대",
+  "model": "싼타페",
+  "generation": "MX5 (2023~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "santa fe",
+    "산타페"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2067"
+    },
+    "ceilingHeight": {
+      "value": 810,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2067"
+    },
+    "rake": {
+      "value": 300,
+      "tol": 80,
+      "source": "measured",
+      "url": "https://commons.wikimedia.org/wiki/Category:Hyundai_Santa_Fe_(MX5)"
+    },
+    "lengthUp": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/2067"
+    },
+    "openingHeight": {
+      "value": 812,
+      "tol": 75,
+      "source": "official",
+      "url": "https://www.hyundaimotorgroup.com/ko/story/CONT0000000000106808"
+    },
+    "sillAboveGround": {
+      "value": 760,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6468-hyundai-santa-fe-16-t-gdi-plug-in-hybrid-black-line-4wd-automatik-6-sitzer/hyundai-santa-fe-16-t-gdi-plug-in-hybrid-black-line-4wd-automatik-6-sitzer.pdf"
+    },
+    "lengthFolded": {
+      "value": 1960,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6468-hyundai-santa-fe-16-t-gdi-plug-in-hybrid-black-line-4wd-automatik-6-sitzer/hyundai-santa-fe-16-t-gdi-plug-in-hybrid-black-line-4wd-automatik-6-sitzer.pdf"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4830,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1900,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1720,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2815,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "vertical",
+    "grille": "slot",
+    "rear": "wide",
+    "box": true,
+    "cowl": 1.16
+  }
+}

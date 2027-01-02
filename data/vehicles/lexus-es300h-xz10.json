@@ -1,0 +1,56 @@
+{
+  "id": "lexus-es300h-xz10",
+  "maker": "렉서스",
+  "model": "ES300h",
+  "generation": "XZ10",
+  "bodyType": "sedan",
+  "foldType": "ski",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/lexus/es-2019/"
+    },
+    "ceilingHeight": {
+      "value": 480,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/lexus/es-2019/"
+    },
+    "lengthUp": {
+      "value": 930,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://willthisfitmycar.com/cars/lexus/es-2019/"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4975,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1865,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1445,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2870,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "id": "mini-countryman-f60",
+  "maker": "미니",
+  "model": "컨트리맨",
+  "generation": "F60",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "countryman"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mini/mini-countryman/2017/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 745,
+      "tol": 65,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mini/mini-countryman/2017/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 680,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mini/mini-countryman/2017/estandar/mediciones-propias"
+    },
+    "openingWidth": {
+      "value": 830,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mini/mini-countryman/2017/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 20,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mini/mini-countryman/2017/estandar/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 730,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mini/mini-countryman/2017/estandar/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1570,
+      "tol": 110,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mini/mini-countryman/2017/estandar/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4299,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1822,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1557,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2670,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "round",
+    "grille": "crest",
+    "rear": "tall"
+  }
+}

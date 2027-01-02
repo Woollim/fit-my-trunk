@@ -1,0 +1,29 @@
+{
+  "id": "audi-q5-8r",
+  "maker": "아우디",
+  "model": "Q5",
+  "generation": "8R (2008~2016)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q5/2012/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 890,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q5/2012/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 690,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q5/2012/estandar/mediciones-propias"
+    }
+  }
+}

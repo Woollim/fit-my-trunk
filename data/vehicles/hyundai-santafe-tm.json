@@ -1,0 +1,65 @@
+{
+  "id": "hyundai-santafe-tm",
+  "maker": "현대",
+  "model": "싼타페",
+  "generation": "TM (2018~2023)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "santa fe",
+    "산타페"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/858"
+    },
+    "ceilingHeight": {
+      "value": 770,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://myride.tistory.com/858"
+    },
+    "lengthUp": {
+      "value": 1080,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://myride.tistory.com/858"
+    },
+    "sillAboveGround": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/santa-fe/2018/estandar/mediciones-propias/detalle"
+    }
+  },
+  "body": {
+    "length": {
+      "value": 4770,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "width": {
+      "value": 1890,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "height": {
+      "value": 1680,
+      "tol": 20,
+      "source": "estimated"
+    },
+    "wheelbase": {
+      "value": 2765,
+      "tol": 20,
+      "source": "estimated"
+    }
+  },
+  "look": {
+    "front": "slim",
+    "grille": "crest",
+    "rear": "wide"
+  }
+}

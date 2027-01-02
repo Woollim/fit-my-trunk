@@ -138,7 +138,7 @@ bmw-i4-g26|2022~|2021|https://www.dailian.co.kr/news/view/1097291/
 bmw-i5-g60|2023~|2023|https://biz.newdaily.co.kr/site/data/html/2023/10/05/2023100500082.html
 bmw-ix-i20|2021~|2021|https://www.dailian.co.kr/news/view/1055365/
 bmw-ix1-u11|2023~|2022|https://zdnet.co.kr/view/?no=20230327103018
-bmw-ix2-u10|2024~|2023|https://biz.newdaily.co.kr/site/data/html/2024/05/02/2024050200120.amp.html
+bmw-ix2-u10|2025~|2023|https://zdnet.co.kr/view/?no=20250311144345
 bmw-ix3-na5|2026~|2025|https://www.newsis.com/view/NISX20260618_0003673705
 bmw-x1-f48|2016~2023|2015|https://biz.newdaily.co.kr/site/data/html/2016/02/26/2016022610047.html
 bmw-x2-f39|2018~2024|2017|http://www.autoherald.co.kr/news/articleView.html?idxno=33204
@@ -183,7 +183,7 @@ mercedes-g-class-w463-g2|2019~2024|2018|https://biz.newdaily.co.kr/site/data/htm
 mercedes-g-class-w465|2024~|2024|https://www.autoview.co.kr/ko-kr/articles/93003
 mercedes-gla-x156|2014~2020|2013|https://www.etoday.co.kr/news/view/972987
 mercedes-gla-h247|2020~|2019|https://zdnet.co.kr/view/?no=20200827111118
-mercedes-gle-w166|2012~2019|2011|https://newstomato.com/ReadNews.aspx?no=254128
+mercedes-gle-w166|2012~2019|2011|https://www.koreatimes.co.kr/economy/others/20120628/new-m-class-tops-premium-suv-market
 mercedes-gls-x166|2016~2020|2012|https://www.autoview.co.kr/ko-kr/articles/59875
 mercedes-gls-x167|2020~|2019|https://www.dailian.co.kr/news/view/892289/
 mercedes-s-class-w222|2013~2021|2013|https://www.etnews.com/201311270898
@@ -224,7 +224,7 @@ audi-a7-g2|2020~2025|2018|https://www.dailian.co.kr/news/view/876787/
 audi-q3-g1|2012~2018|2011|https://www.autoview.co.kr/ko-kr/articles/44629
 audi-q8-e-tron|2020~2025|2018|https://www.dailian.co.kr/news/view/901856/
 bmw-i3-i01|2014~2022|2013|https://mydaily.co.kr/page/view/2014042411292404437
-bmw-x4-f26|2014~2018|2014|https://www.khan.co.kr/article/201408181030281
+bmw-x4-f26|2014~2018|2014|https://www.etoday.co.kr/news/view/969099
 citroen-c4-picasso-g2|2014~2022|2013|https://www.autoview.co.kr/ko-kr/articles/53945
 ford-kuga-g2|2015~2019|2012|https://www.etoday.co.kr/news/view/1248432
 jaguar-f-pace|2016~2025|2016|https://www.seoul.co.kr/news/economy/car/2016/08/24/20160824021007

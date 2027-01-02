@@ -140,11 +140,11 @@ function split(q, cars, furniture) {
     words.splice(car.at[0], car.at[1] - car.at[0] + 1);
     // 세대 이름이나 연식이 같이 적혀 있으면 하나로 좁힌다
     const gen = car.length > 1 ? car.filter(c => String(c.generation).split(/[\s()~·]+/).some(g => g.length > 1 && !/^\d+$/.test(g) && words.some(w => flat(w).startsWith(flat(g))))) : [];
-    let year = null; for (const w of words) { const y = w.match(/^(?:20)?(\d\d)년?(?:식|형)?$/); if (y && /^20\d\d|년|식|형/.test(w)) year = 2000 + +y[1]; }
+    let year = null; for (const w of words) { const y = w.match(/^(?:20)?(\d\d)년?(?:식|형)?에?$/); if (y && /^20\d\d|년|식|형/.test(w)) year = 2000 + +y[1]; }
     const byYear = c => { const g = String(c.generation).match(/(\d{4})~(\d{4})?/); return g && year >= +g[1] && (!g[2] || year <= +g[2]); };
     const pick = gen.length ? gen : year && car.length > 1 ? car.filter(byYear) : []; out.cars = pick.length ? pick : car.slice();
     if (!gen.length && year && car.every(c => /\d{4}~/.test(c.generation) && !byYear(c))) { out.cars = []; words.push(car[0].model); } // 목록에 없는 연식
-    if (pick.length) words = words.filter(w => !/^(20)?\d\d년?(식|형)?$/.test(w) && !pick.some(c => String(c.generation).split(/[\s()~·]+/).some(g => g.length > 1 && flat(w).startsWith(flat(g)))));
+    if (pick.length) words = words.filter(w => !/^(20)?\d\d년?(식|형)?에?$/.test(w) && !pick.some(c => String(c.generation).split(/[\s()~·]+/).some(g => g.length > 1 && flat(w).startsWith(flat(g)))));
     words = words.filter(w => !cars.some(c => c.maker === w));
   }
   out.name = (car.length ? words : String(q).trim().split(/\s+/)).filter(w => w && !NOISE.test(w)).join(' '); // 차를 뺀 나머지. 가구를 새로 조사할 때 쓴다

@@ -12,10 +12,11 @@ function range(generation) {
   return m ? [+m[1], m[2] ? +m[2] : Infinity] : null;
 }
 function matches(c, q) {
-  const names = norm(spell([c.maker, c.model, c.generation, ...(c.aliases || [])].filter(Boolean).join('|'))), r = range(c.generation);
+  const raw = spell([c.maker, c.model, c.generation, ...(c.aliases || [])].filter(Boolean).join('|')), names = norm(raw), r = range(c.generation);
   return swap(spell(q), MAKER).replace(/(\d)\s+(?=년)/g, '$1').trim().split(/\s+/).every(w => {
     const m = w.match(/^(?:(19\d{2}|20\d{2})(?:년식|년형|년)?|(\d{2})(?:년식|년형|년|식))$/), y = m && (m[1] ? +m[1] : 2000 + +m[2]); // 2022, 2022년식, 22년형
     if (y) return r ? y >= r[0] && y <= Math.min(r[1], new Date().getFullYear() + 1) : names.includes(String(y));
+    if (/^[a-z]$/i.test(w)) return raw.toLowerCase().split(/[\s|·()]+/).some(t => t.startsWith(w.toLowerCase())); // "쏘렌토 R"의 R이 sorento 안의 글자와 맞지 않게 한다
     return names.includes(norm(w));
   });
 }

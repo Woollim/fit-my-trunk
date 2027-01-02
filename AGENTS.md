@@ -76,7 +76,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `connect.js`: 사이트에서 AI를 부르는 공통 자리(`Connect.add`). `free.js`: 무료 AI를 여기에 붙인다. `index.html`에 `free-ai` 메타 태그가 있을 때만 켜지고, 그 태그는 키가 등록된 배포에서 `build-site.js`가 넣는다.
 
 **판정(화면과 무관)**
-- `carmodel.js`: 치수의 이름과 범위(`DIMS`), 차급 기본값(`BODY`), 접은 단차가 높다고만 알려진 차(`HIGH_STEP`, 가장 높은 단차로 계산), 빈 치수 채우기(`complete`), 기록 검사
+- `carmodel.js`: 치수의 이름과 범위(`DIMS`), 차급 기본값(`BODY`), 접은 단차가 높다고만 알려진 차(`HIGH_STEP`, 가장 높은 단차로 계산), 추정한 높이가 지붕을 뚫지 않게 막는 전고(`ROOF`, 지붕이 낮은 차만), 빈 치수 채우기(`complete`), 기록 검사
 - `fit.js`: 옆에서 본 단면에서 상자를 밀고 기울이며 들어가는 길을 찾고, 좌우 폭은 따로 비교한다. `judge`는 한 덩어리, `judgeParts`는 부품 여럿, `deciding`은 재 보면 결과가 바뀌는 치수를 고른다. 판정은 `ok`, `tight`, `no`, `unknown`, `nofold`, `each`(하나씩은 들어감)다. 추정한 부품이 섞이면 `ok`가 `tight`로 내려간다. `test/fit.test.js`가 `space`를 쓰지 않는 별도 계산으로, 들어간다고 한 자세가 차 안쪽을 파고들지 않는지 본다.
   픽업(`bodyType`이 `pickup`)은 `carmodel.js`의 `BED` 여섯 치수만 쓰고, 좌석 상태 `up`은 뒷문을 닫은 때, `folded`는 연 때다. `bedPose`가 바닥에 다 놓이는지만 보고 높이는 막지 않는다. 바퀴집 사이보다 넓어 걸쳐야 하면(`raised`) `tight`다. 치수 이름은 `CarModel.dimsOf(bodyType)`로 읽는다.
 - `loadplan.js`: 판정이 찾은 길을 싣는 단계로 나누고 시각마다의 자리를 준다. 새 길을 만들지 않으며, `test/loadplan.test.js`가 움직이는 동안 차 안쪽을 파고들지 않는지 본다.

@@ -39,7 +39,7 @@
     mirror: [2.8, 1.12, .93, 1.087, .861],
     cowl: 1.047,
     plate: { rear: .6, front: .42 },
-    grille: { main: 'mesh', pitch: .07, tone: 'black', low: 'mesh', lowPitch: .05 }, headlamp: { unit: 'led', count: 1 }, taillamp: { optic: 'rib' }, // 램프 속과 그릴 무늬(carlamp.js): 크롬 테 안의 굵은 그물
+    grille: { main: 'mesh', pitch: .07, tone: 'black', low: 'mesh', lowPitch: .05 }, headlamp: { unit: 'none' }, taillamp: { optic: 'rib' }, // 램프 속과 그릴 무늬(carlamp.js): 크롬 테 안의 굵은 그물
     lampGlow: .5,
     trim: { handle: { type: 'flush', at: [[2.2, 1, .22, .045, -3], [1.5, 1.03, .22, .045, -3]] }, wiper: { rear: 'none' } }, // 장식(cartrim.js): 매립형 손잡이, 뒤 와이퍼 없음
     wheelLook: { style: 'y', finish: 'cut', spokes: 5, fork: .5, thick: 1.1 }, // 휠 디자인(carwheel.js): 사진의 절삭 마감 Y자 살 다섯

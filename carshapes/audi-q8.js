@@ -40,7 +40,7 @@
     cowl: 1.0753,
     plate: { rear: .85, front: .6 },
     rails: [1, 2.75, .6, .03],
-    grille: { main: 'mesh', pitch: .06, tone: 'black', low: 'hbar', lowPitch: .03 }, headlamp: { unit: 'led', count: 1 }, taillamp: { optic: 'rib' }, // 램프 속과 그릴 무늬(carlamp.js): 팔각 테 안의 그물
+    grille: { main: 'mesh', pitch: .06, tone: 'black', low: 'hbar', lowPitch: .03 }, headlamp: { unit: 'none' }, taillamp: { optic: 'rib' }, // 램프 속과 그릴 무늬(carlamp.js): 팔각 테 안의 그물
     lampGlow: .5,
     trim: { handle: { type: 'bar', at: [[2.32, 1.03, .2, .04, 0], [1.55, 1.045, .2, .04, 0]] }, exhaust: [[.5, .4, .2, .07], [-.5, .4, .2, .07]] }, // 장식(cartrim.js): 막대 손잡이, 범퍼 속 네모 배기구 둘
     wheelLook: { style: 'y', finish: 'cut', spokes: 5, fork: .45, thick: 1 }, // 휠 디자인(carwheel.js): 사진의 절삭 마감 Y자 살 다섯

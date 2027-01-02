@@ -1,0 +1,38 @@
+{
+  "id": "kia-pv5-passenger",
+  "maker": "기아",
+  "model": "PV5 패신저",
+  "generation": "5인승 (2025~)",
+  "bodyType": "van",
+  "foldType": "full",
+  "aliases": [
+    "pv5"
+  ],
+  "note": "2열 5인승(2-3-0) 기준이에요. 6·7인승과 카고는 치수가 달라요. 2열을 접으면 바닥에 높은 단차가 생겨요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1290,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/pv5/2025/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1240,
+      "tol": 71,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/pv5/2025/estandar/mediciones-propias"
+    },
+    "openingWidth": {
+      "value": 1326,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.kia.com/eu/pbv/vehicles/pv5-passenger/discover/"
+    },
+    "sillAboveGround": {
+      "value": 633,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.kia.com/eu/pbv/vehicles/pv5-passenger/discover/"
+    }
+  }
+}

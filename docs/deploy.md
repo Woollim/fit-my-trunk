@@ -22,6 +22,21 @@ Vercel의 GitHub 연결을 쓴다. 비밀값은 무료 AI를 켤 때만 등록�
 
 그래서 `vercel.json`과 `worker/vercel.json`의 `git.deploymentEnabled`에서 `main`만 켰다. 제한에 걸려 빠진 배포는 제한이 풀린 뒤 Vercel의 Deployments에서 다시 하거나, 다음에 `main`에 합칠 때 함께 나간다.
 
+취소한 배포도 횟수에 들어간다. [Ignored Build Step으로 건너뛴 것도 센다](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step).
+
+## 30분마다 배포하기
+
+`.github/workflows/release.yml`이 30분마다 `.github/release.sh`를 돌려, `main`에서 검사를 통과한 가장 최근 내용을 `release` 브랜치에 커밋 하나로 올린다. 온종일 배포해도 두 프로젝트를 합쳐 하루 96번이다.
+
+**지금은 준비 단계라 Vercel은 아직 `main`을 배포한다.** 두 프로젝트(`fit-my-trunk`, `fit-my-trunk-mcp`)의 Settings > Environments > Production > Branch Tracking을 `release`로 바꾼 뒤, `vercel.json`과 `worker/vercel.json`의 `git.deploymentEnabled`에서 `main` 대신 `release`를 켜면 전환이 끝난다. 설정보다 `vercel.json`을 먼저 바꾸면 실제 사이트가 더는 바뀌지 않는다.
+
+- 바로 배포하려면 GitHub의 Actions > 배포 > Run workflow를 누른다. 저장소에 쓰기 권한이 있는 사람만 누를 수 있다. 바뀐 것이 있으면 횟수를 두 번 더 쓴다.
+- 바뀐 것이 없거나 문서, 시험, 개발 도구만 바뀌었으면 올리지 않는다. 배포에 쓰지 않는 파일은 `release.sh`의 `UNUSED`에 있고 `release`에는 넣지 않는다.
+- 봇이 합친 커밋(`AUTO_MERGE`)에는 검사가 돌지 않는다. 합친 지 10분이 지났고 바로 앞의 검사한 커밋이 통과했으면 함께 내보낸다.
+- 횟수 제한에 걸린 배포는 다음 차례에 다시 올린다. 빌드가 실패한 것은 다시 올리지 않는다.
+- GitHub의 예약 실행은 붐빌 때 [늦어지거나 빠질 수 있다](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). 밀린 것은 다음 차례에 함께 나간다. 공개 저장소에 60일 동안 활동이 없으면 예약이 꺼지며, Actions에서 다시 켠다.
+- `release`에는 직접 푸시하거나 PR을 내지 않는다. 다른 커밋이 있으면 배포가 멈춘다.
+
 ## 공개하기
 
 웹사이트 프로젝트(`fit-my-trunk`)의 Settings > Deployment Protection에서 **Standard Protection**으로 바꾸면 사이트 주소가 누구에게나 열린다.

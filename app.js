@@ -92,8 +92,12 @@ function say(status, word, gap, how) {
   $('gap').textContent = gap || ''; $('gap').hidden = !gap; $('how').textContent = how || ''; $('how').hidden = !how;
   const t = `${status ? word : ''} ${gap || how || ''}`.trim(); if ($('live').textContent !== t) $('live').textContent = t; // 화면 낭독기가 판정부터 읽는다
 }
-const act = list => { $('do').innerHTML = list.filter(Boolean).slice(0, 2).map(([t, a]) => `<button type="button" data-a="${a}">${t}</button>`).join(''); };
-function blank() { keep(); asking = reshoot = null; stop(); for (const id of ['warns', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts']) $(id).innerHTML = ''; $('play').hidden = $('measure').hidden = $('cuts').hidden = $('more').hidden = true; if (view) { view.mark([], []); view.low(0); } }
+let acts = '';
+function act(list) { // 그대로인 단추는 다시 만들지 않고, 다시 만들면 초점을 돌려준다
+  const box = $('do'), html = list.filter(Boolean).slice(0, 2).map(([t, a]) => `<button type="button" data-a="${a}">${t}</button>`).join(''); if (html === acts && box.firstChild) return;
+  const on = box.contains(document.activeElement) && document.activeElement.dataset.a; box.innerHTML = acts = html; if (on) ([...box.children].find(b => b.dataset.a === on) || box.firstChild || $('seatBtn')).focus();
+}
+function blank() { keep(); asking = reshoot = null; steps = []; stop(); for (const id of ['warns', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts']) $(id).innerHTML = ''; $('play').hidden = $('measure').hidden = $('cuts').hidden = $('more').hidden = true; if (view) { view.mark([], []); view.low(0); } }
 function slot(id, name, sub) { $(id + 'Name').textContent = name; const s = $(id === 'car' ? 'carGen' : 'furnSize'); s.textContent = sub || ''; s.hidden = !sub; }
 function ask() { // 차나 가구를 아직 고르지 않은 화면. 예시를 내 결과처럼 보이지 않는다
   blank(); $('formWrap').hidden = $('seatWrap').hidden = true;
@@ -195,12 +199,12 @@ function draw(reset) {
   step = ok ? plan.done - 1 : Math.max(0, steps.findIndex(c => c.o === o)); press(); $('play').hidden = !ok || !view; if (view) view.low(ok ? 56 : 0); if (ok) tellStep();
   if (view) {
     paintUI(light); view.camera(cam); press2(cam); place(o, st.mode); view.mark(...(vague ? [[], []] : measured(show, v, sp, o))); view.marks(true); view.time(ok ? plan.done : 0);
-    const mine = steps; after(() => { // 답을 먼저 보여 준 뒤 같은 장면을 작은 그림으로 뽑는다
+    const mine = steps; let drawn = false; after(() => { // 답을 먼저 보여 준 뒤 같은 장면을 작은 그림으로 뽑는다
       if (mine !== steps || playing) { if (mine === steps) later = shoot; return; } shoot(); }, 30);
-    const shoot = () => { const c = [...$('cuts').querySelectorAll('canvas')]; if (mine !== steps) return; view.marks(false);
+    const shoot = () => { const c = [...$('cuts').querySelectorAll('canvas')]; if (mine !== steps) return; drawn = true; const was = view.look; view.camera(cam); view.marks(false); // 그사이 사용자가 돌려 본 각도는 되돌려 놓는다
       steps.forEach((x, i) => { if (ok) return view.snap(c[i], i + x.pic); if (x.seat) { const k = forms[st.form][x.seat], q = (pile ? k.stack || k.items[0] : k.items[Math.max(0, st.part)]).options[0]; view.camera('iso'); place(q, x.seat); view.snap(c[i], view.plan ? view.plan.done : 0); } else { view.camera(x.cam); place(x.o, st.mode); view.snap(c[i], 0); } });
-      if (!ok) { view.camera(cam); place(o, st.mode); } view.marks(ok ? view.at >= plan.done : true); if (!calm) for (const x of c) x.animate({ opacity: [0, 1] }, 250); };
-    reshoot = () => { if (view.busy) return; if (playing) { later = reshoot; return; } const was = view.look; view.camera(cam); shoot(); view.look = was; };
+      if (!ok) { view.camera(cam); place(o, st.mode); } view.look = was; view.marks(ok ? view.at >= plan.done : true); if (!calm) for (const x of c) x.animate({ opacity: [0, 1] }, 250); };
+    reshoot = () => { if (view.busy) { if (drawn) { drawn = false; view.after(shoot); } } else if (playing) later = reshoot; else shoot(); }; // 아직 뽑기 전이면 뽑을 때 새 색으로 나온다
   }
 
   // 물어볼 만한 것들

@@ -223,7 +223,7 @@ function View(host) {
   }
   function render() {
     dirty = false; const w = host.clientWidth, h = host.clientHeight; if (!w || !h || !car) { settle(); return; }
-    if (turn) { const t1 = performance.now(); if (turn.last) turn.at = Math.min(1, turn.at + Math.min(50, t1 - turn.last) / turn.ms); turn.last = t1; } // 느린 기기에서도 건너뛰지 않는다
+    if (turn) { const t1 = performance.now(); if (turn.last) turn.at = Math.min(1, turn.at + Math.min(100, t1 - turn.last) / turn.ms); turn.last = t1; } // 한 번 멈칫해도 건너뛰지 않는다
     if (ren.domElement.width !== Math.floor(w * ren.getPixelRatio()) || ren.domElement.height !== Math.floor(h * ren.getPixelRatio())) ren.setSize(w, h, false);
     place(); ren.shadowMap.needsUpdate = true;
     const H0 = Math.max(80, h - low), out = plan ? clampv(plan.done - t, 0, 1) : 1; // out: 마지막 짐이 들어가면 차가 크게 보이도록 다가간다

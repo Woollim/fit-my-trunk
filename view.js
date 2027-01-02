@@ -2,21 +2,31 @@
 (function (g) {
 const M = .001, VIEW = { iso: [-.95, .34], rear: [-1.28, .36], car: [-.72, .24], side: [0, .05], front: [.80, .20], back: [-Math.PI / 2 + .20, .20], top: [0, 1.5] };
 g.View = View;
-// 스튜디오 조명: 색이 없는 바탕에 큰 확산판을 띄워 도장면에 위는 밝고 허리 아래는 어두운 반사를 만든다. 화면 배경색과는 무관하다
+// 스튜디오 조명: 어두운 방에 길쭉한 조명판을 띄운 자동차 촬영장. 차 길이 방향으로 긴 판이 도장면에 길게 흐르는 하이라이트를 만들고, 밝은 지평선 띠가 옆면 허리선에 맺힌다. 화면 배경색과는 무관하다. tools/carshot.js도 이 함수를 쓴다
 View.light = (T, ren, scene, phone) => {
   ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.0;
   const studio = new T.Scene(), glow = k => new T.MeshBasicMaterial({ color: new T.Color(k, k, k * 1.02), side: T.DoubleSide }), panel = (w, h, x, y, z, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), glow(k)); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); };
-  { const q = new T.SphereGeometry(20, 32, 24), c = [], a = q.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i) / 20, k = y > 0 ? .17 + .16 * Math.min(1, y * 1.6) : Math.max(.05, .12 + y * .35); c.push(k, k, k * 1.03); } q.setAttribute('color', new T.Float32BufferAttribute(c, 3)); studio.add(new T.Mesh(q, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }))); }
-  panel(13, 3.6, 0, 9, 0, 2.3); for (const z of [1, -1]) { panel(13, 1.5, 0, 4.4, 10 * z, 1.5); panel(13, .5, 0, 1.2, 12 * z, .35); } panel(3.5, 4, -12, 4, 2, 1.1); panel(3.5, 4, 12, 4, -2, 1.3);
-  const pm = new T.PMREMGenerator(ren); scene.environment = pm.fromScene(studio, .02).texture; pm.dispose();
+  // 벽과 바닥: 천장은 어둡고, 지평선 바로 위가 가장 밝고, 바닥은 가까울수록 어둡다. y는 -1(바로 아래)에서 1(바로 위)
+  { const q = new T.SphereGeometry(20, 48, 64), c = [], a = q.attributes.position, bell = (y, m, w) => Math.exp(-(((y - m) / w) ** 2)); for (let i = 0; i < a.count; i++) { const y = a.getY(i) / 20, k = y > 0 ? .10 + .16 * Math.min(1, y * 1.6) + .55 * bell(y, .05, .07) + .18 * bell(y, .2, .16) : Math.max(.035, .22 * bell(y, 0, .10) + .10 + y * .30); c.push(k, k, k * 1.03); } q.setAttribute('color', new T.Float32BufferAttribute(c, 3)); studio.add(new T.Mesh(q, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }))); }
+  panel(14, 2.4, 0, 9, 0, 4); for (const z of [1, -1]) { panel(15, .8, 0, 5.6, 8.6 * z, 5); panel(15, 1.4, 0, 3.2, 11 * z, 1.1); } // 차 길이 방향의 긴 판들. 머리 위 판은 보닛과 지붕에, 옆의 밝은 띠는 어깨선과 옆면에 맺힌다
+  panel(3.5, 4, -12, 4, 2, 1.1); panel(3.5, 4, 12, 4, -2, 1.3); for (const x of [-12.5, 12.5]) panel(.5, 5, x, 3.5, x > 0 ? 4 : -4, 3); // 앞뒤
+  const pm = new T.PMREMGenerator(ren); scene.environment = pm.fromScene(studio, .012).texture; pm.dispose(); studio.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
   scene.add(new T.HemisphereLight(0xffffff, 0x9098a8, .10)); const sun = new T.DirectionalLight(0xffffff, 1.1); sun.position.set(-.6, 6.5, 3.4); sun.target.position.set(1.6, 0, 0); sun.castShadow = true; sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -4.2, right: 4.2, top: 3.2, bottom: -3.2, near: .5, far: 14 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .012; sun.shadow.radius = 4; scene.add(sun, sun.target);
+};
+// 바닥 접지 그림자. 멀리 번지는 옅은 그림자, 차체 바로 밑의 짙은 그림자, 타이어가 바닥에 닿는 자리의 가장 짙은 그림자를 겹친다. p는 차체의 plan
+View.shadow = (T, p) => {
+  const c = document.createElement('canvas'), w = c.width = 512, h = c.height = 256, x = c.getContext('2d'), PL = p.L * 1.3, PW = p.W * 1.8, X = u => (u + (PL - p.L) / 2) / PL * w, Z = u => (u + PW / 2) / PW * h, sx = w / PL, sz = h / PW;
+  const blob = (blur, al, x0, z0, lx, lz, r) => { x.filter = `blur(${blur}px)`; x.fillStyle = `rgba(12,15,22,${al})`; x.beginPath(); const a = X(x0), b = Z(z0), ww = lx * sx, hh = lz * sz; r = Math.min(r * sx, ww / 2, hh / 2); x.moveTo(a + r, b); x.arcTo(a + ww, b, a + ww, b + hh, r); x.arcTo(a + ww, b + hh, a, b + hh, r); x.arcTo(a, b + hh, a, b, r); x.arcTo(a, b, a + ww, b, r); x.fill(); };
+  blob(20, .24, -.05, -p.W / 2 - .05, p.L + .1, p.W + .1, .5); blob(9, .42, .10, -p.W / 2 + .10, p.L - .2, p.W - .2, .3); blob(5, .35, p.a - p.R, -p.W / 2 + .06, p.f - p.a + 2 * p.R, p.W - .12, .2);
+  for (const ax of [p.a, p.f]) for (const s of [1, -1]) blob(2.5, .75, ax - p.R * .42, s * (p.W / 2 - .13) - .12, p.R * .84, .24, .08);
+  const t = new T.CanvasTexture(c), q = new T.Mesh(new T.PlaneGeometry(PL, PW), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); q.rotation.x = -Math.PI / 2; q.position.set(p.L / 2 - g.CarBody.LIP, -p.G + .004, 0); q.name = 'shadow'; return q;
 };
 function View(host) {
   if (!g.THREE) return null;
   const T = g.THREE; let ren;
   try { ren = new T.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return null; }
   const phone = Math.min(screen.width, screen.height) < 600;
-  ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); 
+  ren.setPixelRatio(Math.min(2, devicePixelRatio || 1)); ren.debug.checkShaderErrors = false; // 셰이더마다 오류를 물어보며 기다리지 않는다
   ren.localClippingEnabled = true; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false; host.appendChild(ren.domElement);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 80);
   View.light(T, ren, scene, phone);
@@ -84,13 +94,30 @@ function View(host) {
     return G;
   }
   const lerp = (a, b, k) => a + (b - a) * k;
-  function shadowDisc(p) { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.filter = 'blur(9px)'; x.fillStyle = 'rgba(16,20,28,.6)'; x.fillRect(26, 26, 204, 76); const q = new T.Mesh(new T.PlaneGeometry(p.L * 1.24, p.W * 1.62), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); q.rotation.x = -Math.PI / 2; q.position.set(p.L / 2 - g.CarBody.LIP, -p.G + .004, 0); q.name = 'shadow'; return q; }
   function free(o) { scene.remove(o); o.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.name === 'shadow') { q.material.map.dispose(); q.material.dispose(); } }); }
+  const FULL = ren.getPixelRatio(), pace = { n: 0, sum: 0, last: 0, k: FULL, rest: 0 };
+  let stale = [], warming = false, waiting = [], sig = ''; // stale: 새 차를 그린 뒤에 지울 차. 먼저 지우면 같은 셰이더를 처음부터 다시 만든다
+  function warm() { // 재질을 처음 그릴 때마다 셰이더를 만드느라 멈춘다. 한꺼번에 멈추지 않게 재질을 하나씩 그려 보며 사이사이 쉬고, 다 되면 온전히 그린다
+    const seen = new Set(), list = [], lights = []; scene.traverse(o => { if (o.isLight) lights.push(o); else if (o.material && !seen.has(o.material)) { seen.add(o.material); list.push(o); } });
+    const step = () => {
+      const t0 = performance.now(); for (const o of lights) o.layers.enable(1); cam.layers.set(1);
+      while (list.length && performance.now() - t0 < 12) { const o = list.pop(), cull = o.frustumCulled; if (!scene.getObjectById(o.id)) continue; /* 그사이 바뀌어 빠진 것 */ o.layers.enable(1); o.frustumCulled = false; ren.shadowMap.needsUpdate = o.castShadow; ren.render(scene, cam); o.layers.disable(1); o.frustumCulled = cull; }
+      cam.layers.set(0); for (const o of lights) o.layers.disable(1);
+      if (list.length) setTimeout(step); else { warming = false; sig = ''; ask(); }
+    }; setTimeout(step);
+  }
+  function tempo(moving) { // 움직이는 동안 느리면 화소를 줄여 그리고, 멈추면 다시 선명하게 그린다
+    clearTimeout(pace.rest); const now = performance.now(), dt = now - pace.last; pace.last = now;
+    if (!moving) { pace.n = pace.sum = 0; if (ren.getPixelRatio() !== FULL) ren.setPixelRatio(FULL); return; }
+    if (dt < 1000) { pace.n++; pace.sum += dt; } if (pace.n >= 5) { if (pace.sum / pace.n > 34) pace.k = Math.max(1, pace.k * .75); pace.n = pace.sum = 0; }
+    if (ren.getPixelRatio() !== Math.min(FULL, pace.k)) ren.setPixelRatio(Math.min(FULL, pace.k)); if (pace.k < FULL) pace.rest = setTimeout(() => { still = true; ask(); }, 160);
+  }
+  let still = true;
   function build(v, sp) {
-    const k = v.id + '|' + !!(g.CarShapes && g.CarShapes[v.id]) + '|' + ['openW', 'floorW', 'sill', 'oh', 'rake', 'ground'].map(n => sp[n]).join(); S = sp; V = v;
+    const k = v.id + '|' + !!(g.CarShapes && g.CarShapes[v.id]) + '|' + ['openW', 'floorW', 'sill', 'oh', 'rake', 'ground', 'tag'].map(n => sp[n]).join(); S = sp; V = v;
     if (turn && k !== key) settle(); // 차가 바뀌면 이어 갈 것이 없다
-    if (k !== key) { if (car) { free(car.root); car.dispose(); free(car.shadow); } key = k; car = g.CarBody.build(T, v, sp, { small: phone, paint, aniso: Math.min(8, ren.capabilities.getMaxAnisotropy()) }); scene.add(car.root); car.shadow = shadowDisc(car.plan); scene.add(car.shadow); }
-    if (cabin && !(turn && turn.rig && turn.rig.cabin === cabin)) free(cabin); cabin = interior(); scene.add(cabin);
+    if (k !== key) { if (car) { free(car.root); stale.push(car); free(car.shadow); } else warming = true; key = k; sig = ''; car = g.CarBody.build(T, v, sp, { small: phone, paint, aniso: Math.min(8, ren.capabilities.getMaxAnisotropy()) }); scene.add(car.root); car.shadow = View.shadow(T, car.plan); scene.add(car.shadow); }
+    if (cabin && !(turn && turn.rig && turn.rig.cabin === cabin)) free(cabin); cabin = v.bed ? new T.Group() : interior(); /* 픽업의 적재함은 carbed.js가 차체와 함께 만든다 */ scene.add(cabin);
     if (turn && turn.rig) { if (S.folded) { free(turn.rig.cabin); turn.rig = null; } else cabin.visible = false; } // 세우는 동안은 접힌 좌석을 일으켜 보이고 다 서면 바꾼다
     cutaway();
   }
@@ -117,7 +144,7 @@ function View(host) {
   // x.plan은 loadplan.js가 나눈 단계. 없으면 들어가지 않는 가구를 차 뒤에 세워 둔다
   function setBox(o, p, x) {
     if (box) { g.FurnModel && g.FurnModel.dispose(box); free(box); box = arms = null; } look = x || null; bits = []; pieces = []; whole3 = null; far = side = 0;
-    opt = o; pose = p; plan = p && x && x.plan || null; [wide, rise] = plan ? (hinge(0), roomy()) : [1, 0]; if (!o) return; x = x || {}; box = new T.Group(); scene.add(box); arms = null;
+    opt = o; pose = p; plan = p && x && x.plan || null; [wide, rise] = plan ? (hinge(0), V.bed ? [1, 0] : roomy()) : [1, 0]; if (!o) return; x = x || {}; box = new T.Group(); scene.add(box); arms = null;
     if (rise) { arms = new T.Group(); arms.position.setFromMatrixPosition(car.gate.matrixWorld); arms.position.y = car.gateY - car.plan.G - .02; for (const z of [-1, 1]) { const a = new T.Mesh(new T.BoxGeometry(.03, 1, .018), new T.MeshStandardMaterial({ color: 0x1b1f27, roughness: .6 })); a.position.set(0, .5, z * .42); arms.add(a); } box.add(arms); } // 들어 올린 뚜껑을 받치는 경첩
     const gx = plan ? plan.path[0].x : -o.l / 2 - 300, ground = base = -car.plan.G / M, turn = v => [v[o.axes[1]], v[o.axes[2]], v[o.axes[0]]], Y = new T.Vector3(0, 1, 0), tip = v => new T.Quaternion().setFromUnitVectors(v, Y); // turn: 덩어리의 가로/세로/높이를 차의 앞뒤/위/좌우로. tip: 그 방향이 위로 오게 세우는 회전
     if (x.pieces) {
@@ -177,7 +204,7 @@ function View(host) {
     if (was && was.rig && cabin !== was.rig.cabin) cabin.visible = false;
   }
   function settle() { // 전환을 끝낸다
-    const was = turn; turn = null; if (!was) return; if (was.rig && was.rig.cabin !== cabin) free(was.rig.cabin); cabin.visible = true; for (const b of [...bits, ...pieces]) b.m.scale.setScalar(1);
+    const was = turn; turn = null; if (!was) return; sig = ''; if (was.rig && was.rig.cabin !== cabin) free(was.rig.cabin); cabin.visible = true; for (const b of [...bits, ...pieces]) b.m.scale.setScalar(1);
     if (was.sweep) cutaway(); idle = was.after; setTimeout(() => { const list = idle; idle = []; for (const f of list) f(); }); if (!hide) for (const e of [svg, ...marks.tags.map(q => q.e)]) e.animate({ opacity: [0, 1] }, 180); ask();
   }
   let idle = [];
@@ -222,10 +249,11 @@ function View(host) {
     return car.lid.map(p => p.clone().applyMatrix4(q.matrixWorld));
   }
   function render() {
-    dirty = false; const w = host.clientWidth, h = host.clientHeight; if (!w || !h || !car) { settle(); return; }
+    dirty = false; if (warming && !snapping) return; const w = host.clientWidth, h = host.clientHeight; if (!w || !h || !car) { settle(); return; }
     if (turn) { const t1 = performance.now(); if (turn.last) turn.at = Math.min(1, turn.at + Math.min(100, t1 - turn.last) / turn.ms); turn.last = t1; } // 한 번 멈칫해도 건너뛰지 않는다
+    tempo((!still || !!turn) && !snapping); still = true;
     if (ren.domElement.width !== Math.floor(w * ren.getPixelRatio()) || ren.domElement.height !== Math.floor(h * ren.getPixelRatio())) ren.setSize(w, h, false);
-    place(); ren.shadowMap.needsUpdate = true;
+    place(); { const q = car.gate, s = [t, bent, q.rotation.z, q.position.y, ...bits.flatMap(b => [...b.m.position.toArray(), ...b.m.quaternion.toArray(), b.m.scale.x, b.m.visible]), ...car.clip.map(c => c.constant)].join(); if (s !== sig) { sig = s; ren.shadowMap.needsUpdate = true; } } // 각도만 바뀔 때는 그림자를 다시 만들지 않는다
     const H0 = Math.max(80, h - low), out = plan ? clampv(plan.done - t, 0, 1) : 1; // out: 마지막 짐이 들어가면 차가 크게 보이도록 다가간다
     const p = car.plan, tail = far && plan && !(look.rest && look.rest.length) ? far * out : far, asp = w / H0, shown = [...bits.filter(b => b.m.visible).map(b => [b.m, b.s]), ...(whole3 && whole3.m.visible ? [[whole3.m, whole3.s]] : [])].map(([m, s]) => [m.position, reach(s, m.quaternion)]), near0 = whole3 ? 1 - ease(t - .6) : 0, /* 부품을 떼는 동안은 가구 쪽을 크게 본다 */ tan = Math.tan(cam.fov * Math.PI / 360), load = Math.max(0, ...shown.map(([c, e]) => e.x - c.x)), slant = preset === 'iso' || preset === 'rear', whole = preset === 'front' || preset === 'car' || preset === 'side';
     // 짐이 차 뒤에 있으면 짐 끝까지, 들어가면 차가 크게 보이도록 화면 범위가 짐을 따라간다
@@ -239,7 +267,7 @@ function View(host) {
     if (!snapping) shot = { c: c.clone(), dist, az: A, el: E, low: h - Hv };
     cam.aspect = w / Hv; cam.position.copy(c).addScaledVector(D, dist); cam.lookAt(c); if (h - Hv > .5) cam.setViewOffset(w, Hv, 0, 0, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); // 아래쪽 low만큼은 재생 줄이 덮으므로 비워 둔다
    
-    ren.render(scene, cam);
+    ren.render(scene, cam); for (const c of stale) c.dispose(); stale = []; if (!snapping) for (const f of waiting.splice(0)) f();
     draw(w, h); if (turn) { if (turn.at < 1) ask(); else settle(); }
   }
   let snapping = false;
@@ -256,7 +284,7 @@ function View(host) {
   host.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; host.setPointerCapture(e.pointerId); drag = [e.clientX, e.clientY, az, el]; });
   host.addEventListener('pointermove', e => {
     if (!drag || e.pointerType !== 'mouse') return;
-    if (Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 4 && !drag[4]) return; drag[4] = true; // 살짝 스친 것은 돌린 것이 아니다
+    if (Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 4 && !drag[4]) return; drag[4] = true; still = false; // 살짝 스친 것은 돌린 것이 아니다
     az = drag[2] - (e.clientX - drag[0]) * .008; el = Math.max(.02, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * .006)); if (api.onturn) api.onturn(); ask();
   });
   for (const n of ['pointerup', 'pointercancel']) host.addEventListener(n, e => { if (e.pointerType === 'mouse') drag = null; });
@@ -264,8 +292,9 @@ function View(host) {
   const seen = new ResizeObserver(ask); seen.observe(host);
   return Object.defineProperties(api, Object.getOwnPropertyDescriptors({ // assign은 get을 그때 값으로 굳혀 버린다
     blend, get busy() { return !!turn || idle.length > 0; }, after(f) { turn ? turn.after.push(f) : idle.length ? idle.push(f) : setTimeout(f); }, // after: 전환이 끝나면 부른다
-    show(v, sp, o, p, x) { build(v, sp); setBox(o, p, x); ask(); },
-    time(x) { t = x; ask(); },
+    show(v, sp, o, p, x) { const cold = !car; build(v, sp); setBox(o, p, x); sig = ''; if (cold) warm(); ask(); },
+    ready(f) { waiting.push(f); ask(); }, // 새로 올린 차가 온전히 그려지면 부른다
+    time(x) { still = x === t; t = x; ask(); },
     paint(o) { if (o === paint) return; paint = o; if (car && !car.setPaint(o)) { key = ''; build(V, S); } ask(); }, // 색만 바꾼다. 공용 모형은 색을 그림에 칠하므로 다시 만든다
     zoom(k) { size(zoom * k); },
     camera(n) { preset = n; [az, el] = VIEW[n]; zoom = 1; cutaway(); ask(); },

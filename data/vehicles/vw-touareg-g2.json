@@ -1,0 +1,26 @@
+{
+  "id": "vw-touareg-g2",
+  "maker": "폭스바겐",
+  "model": "투아렉",
+  "generation": "2세대 (2011~2018)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "touareg"
+  ],
+  "note": "2열을 앞뒤로 밀 수 있어 길이가 달라져요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/touareg/2010/estandar/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1020,
+      "tol": 80,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/touareg/2010/estandar/estandar/mediciones-propias"
+    }
+  }
+}

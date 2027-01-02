@@ -1,0 +1,39 @@
+{
+  "id": "volvo-v90-cc",
+  "maker": "볼보",
+  "model": "V90 크로스컨트리",
+  "generation": "2017~",
+  "bodyType": "wagon",
+  "foldType": "full",
+  "aliases": [
+    "v90",
+    "v90cc",
+    "v90 cross country"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1130,
+      "tol": 20,
+      "source": "official",
+      "url": "https://volvocars.com/en-ca/support/car/v90-cross-country/2020/article/b0804d54c7fc096bc0a81f6f065ad63e_0362eef4c7fc436fc0a81f6f7c27a289_766ee075f0e03896c0a8015109ee0749"
+    },
+    "ceilingHeight": {
+      "value": 704,
+      "tol": 20,
+      "source": "official",
+      "url": "https://volvocars.com/en-ca/support/car/v90-cross-country/2020/article/b0804d54c7fc096bc0a81f6f065ad63e_0362eef4c7fc436fc0a81f6f7c27a289_766ee075f0e03896c0a8015109ee0749"
+    },
+    "lengthUp": {
+      "value": 1153,
+      "tol": 20,
+      "source": "official",
+      "url": "https://volvocars.com/en-ca/support/car/v90-cross-country/2020/article/b0804d54c7fc096bc0a81f6f065ad63e_0362eef4c7fc436fc0a81f6f7c27a289_766ee075f0e03896c0a8015109ee0749"
+    },
+    "lengthFolded": {
+      "value": 1988,
+      "tol": 20,
+      "source": "official",
+      "url": "https://volvocars.com/en-ca/support/car/v90-cross-country/2020/article/b0804d54c7fc096bc0a81f6f065ad63e_0362eef4c7fc436fc0a81f6f7c27a289_766ee075f0e03896c0a8015109ee0749"
+    }
+  }
+}

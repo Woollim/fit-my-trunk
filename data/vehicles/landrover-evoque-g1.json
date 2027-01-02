@@ -1,0 +1,32 @@
+{
+  "id": "landrover-evoque-g1",
+  "maker": "랜드로버",
+  "model": "레인지로버 이보크",
+  "generation": "1세대 (2011~2018)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "evoque",
+    "이보크"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/land-rover/range-rover-evoque/2011/5-puertas/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 730,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/land-rover/range-rover-evoque/2011/5-puertas/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 780,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/land-rover/range-rover-evoque/2011/5-puertas/mediciones-propias"
+    }
+  }
+}

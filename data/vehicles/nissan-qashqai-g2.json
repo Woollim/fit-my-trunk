@@ -1,0 +1,31 @@
+{
+  "id": "nissan-qashqai-g2",
+  "maker": "닛산",
+  "model": "캐시카이",
+  "generation": "2세대 (2013~2021)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "qashqai"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/nissan/qashqai/2014/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/nissan/qashqai/2014/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/nissan/qashqai/2014/estandar/mediciones-propias"
+    }
+  }
+}

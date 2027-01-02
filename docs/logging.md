@@ -40,7 +40,7 @@
 | PostHog 이벤트 | 월 100만 건 | 방문 한 번에 10건쯤 |
 | Vercel 요청 | 월 100만 번 | 방문 한 번에 2~3번을 더 쓴다 |
 
-무료 범위의 숫자는 2027-01-02에 공식 페이지에서 직접 확인하지 못했다. 가입할 때 [요금 안내](https://posthog.com/pricing)에서 다시 본다.
+PostHog의 무료 범위(월 100만 건, 보관 1년, 프로젝트 1개, 카드 없이 가입)는 2027-01-02에 [요금 안내](https://posthog.com/pricing)에서 확인했다. 보내는 형식은 [Capture API](https://posthog.com/docs/api/capture)를 따른다.
 
 - 다른 사이트에서 부른 요청은 거절한다(`sec-fetch-site`).
 - 한 요청은 8KB, 이벤트 20건까지다. 한 방문은 200건, 요청 40번까지만 보낸다.

@@ -36,6 +36,24 @@
       "tol": 270,
       "source": "official",
       "url": "https://brochures.renault.com.gh/brochures/Koleos-brochure-EN.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/renault/koleos/2017/estandar/intens/koleos-intens-dci-130-kw-175-cv-x-tronic/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 760,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/renault/koleos/2017/estandar/intens/koleos-intens-dci-130-kw-175-cv-x-tronic/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 50,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/renault/koleos/2017/estandar/intens/koleos-intens-dci-130-kw-175-cv-x-tronic/mediciones-propias/detalle"
     }
   },
   "body": {

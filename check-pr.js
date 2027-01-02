@@ -38,7 +38,7 @@ function checkBody(kind, old, rec, body) {
     let user = false;
     for (const k in rec.dims) {
       const d = rec.dims[k]; if (old && same(old.dims[k], d)) continue;
-      const label = CarModel.DIMS[k] ? CarModel.DIMS[k][0] : k;
+      const D = CarModel.dimsOf(rec.bodyType)[k], label = D ? D[0] : k;
       if (d.source === 'estimated') { e.push(`${label}: 추정값은 넣지 말고 "못 찾은 항목"에 적을 것`); continue; }
       if (d.source === 'user') user = true;
       need(label, d.value, d.url, 2, 5);

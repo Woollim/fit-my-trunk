@@ -1,0 +1,37 @@
+{
+  "id": "landrover-defender-90",
+  "maker": "랜드로버",
+  "model": "디펜더 90",
+  "generation": "2021~",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "defender 90"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1124,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    },
+    "ceilingHeight": {
+      "value": 904,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    },
+    "lengthUp": {
+      "value": 460,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    },
+    "lengthFolded": {
+      "value": 1313,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Land-Rover-Defender-TD-Insert-1L6632400000GBEN01P.pdf"
+    }
+  }
+}

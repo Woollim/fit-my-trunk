@@ -1,0 +1,31 @@
+{
+  "id": "mercedes-eqe-suv-x294",
+  "maker": "벤츠",
+  "model": "EQE SUV",
+  "generation": "X294 (2022~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "eqe suv"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqe/2023/suv/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 930,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqe/2023/suv/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqe/2023/suv/mediciones-propias"
+    }
+  }
+}

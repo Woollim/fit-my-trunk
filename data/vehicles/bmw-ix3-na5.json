@@ -1,0 +1,31 @@
+{
+  "id": "bmw-ix3-na5",
+  "maker": "BMW",
+  "model": "iX3",
+  "generation": "2세대 (2025~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "ix3"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 950,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix3/2026/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix3/2026/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 790,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix3/2026/estandar/mediciones-propias/detalle"
+    }
+  }
+}

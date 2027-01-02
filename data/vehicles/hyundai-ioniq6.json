@@ -50,6 +50,18 @@
       "tol": 15,
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6631-hyundai-ioniq-6-84-kwh-centriq/hyundai-ioniq-6-84-kwh-centriq.pdf"
+    },
+    "openingWidth": {
+      "value": 945,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6631-hyundai-ioniq-6-84-kwh-centriq/hyundai-ioniq-6-84-kwh-centriq.pdf"
+    },
+    "openingHeight": {
+      "value": 295,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6631-hyundai-ioniq-6-84-kwh-centriq/hyundai-ioniq-6-84-kwh-centriq.pdf"
     }
   },
   "body": {

@@ -18,6 +18,30 @@
       "tol": 15,
       "source": "measured",
       "url": "https://www.km77.com/coches/mercedes/clase-e/2016/berlina/mediciones-propias/detalle"
+    },
+    "openingWidth": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2016/berlina/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 380,
+      "tol": 70,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2016/berlina/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1945,
+      "tol": 125,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2016/berlina/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 690,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2016/berlina/mediciones-propias/detalle"
     }
   },
   "body": {

@@ -21,7 +21,7 @@ function turning(o, flat, upright) { // upright: 세워서만 실을 때는 눕�
   return o.axes[2] !== 2 ? 'tip' : o.axes[1] === 0 ? 'yaw' : '';
 }
 // o: 판정이 고른 방향(pose 포함). x.seat 뒷좌석을 접는지, x.detach 떼어 낼 부품 수(없으면 0), x.flat 분해한 부품 하나인지, x.upright 세워서만 실어야 하는지,
-// x.bits 함께 싣는 부품들의 번호(싣는 순서대로), x.left 바닥에 남는 부품이 있는지
+// x.keep 픽업의 뒷문을 연 채 두는지, x.bits 함께 싣는 부품들의 번호(싣는 순서대로), x.left 바닥에 남는 부품이 있는지
 function make(o, x) {
   const { pose } = o, path = settle(pose.path), n = path.length, steps = [], add = (id, sec, more) => steps.push({ id, sec, pic: 1, ...more }), plan = { steps, path, s: lengths(path, pose.L), bits: x.bits ? x.bits.length : 1, turn: x.bits ? '' : turning(o, x.flat, x.upright) };
   if (x.detach) add('detach', clamp(1 + .45 * x.detach, 1.6, 5), { pic: .6 });
@@ -39,7 +39,7 @@ function make(o, x) {
     if (split) { add('tilt', time(on, peak), { i0: on, i1: peak }); add('level', time(peak, end), { i0: peak, i1: end }); } else if (on < end) add('push', time(on, end), { i0: on, i1: end });
   }
   plan.done = steps.length; // 다 싣고 문은 아직 열린 순간
-  if (!x.left) add('shut', 1.5);
+  if (!x.left && !x.keep) add('shut', 1.5);
   return plan;
 }
 // 시각 t의 장면. gate와 seat는 0에서 1(다 열림, 다 접힘), detach는 떼어 낸 정도, bits는 짐마다 { turn 눕힌 정도, up 들어 올린 정도, at 길 위의 자리 }

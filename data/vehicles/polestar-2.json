@@ -38,6 +38,24 @@
       "tol": 20,
       "source": "official",
       "url": "https://www.polestar.com/uk/manual/polestar-2/2027/article/826d29f202b789b2c0a80151285659cb/"
+    },
+    "openingWidth": {
+      "value": 830,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6196-polestar-2-long-range-dual-motor/polestar-2-long-range-dual-motor.pdf"
+    },
+    "openingHeight": {
+      "value": 460,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6196-polestar-2-long-range-dual-motor/polestar-2-long-range-dual-motor.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6196-polestar-2-long-range-dual-motor/polestar-2-long-range-dual-motor.pdf"
     }
   },
   "body": {

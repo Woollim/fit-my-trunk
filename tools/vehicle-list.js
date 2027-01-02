@@ -14,9 +14,10 @@ function build(records, text) {
   const list = parse(text), sales = new Map([...CarSales.now].map(([k, r]) => [k, r[1]])), past = CarSales.peak, pickup = new Set(list['픽업'].map(r => r[0]));
   const rows = CarYears.apply(Items.publishable(records)).map(c => {
     const n = Object.values(c.dims).filter(d => d.source !== 'estimated').length;
-    return { maker: c.maker, model: SAME[c.model] || c.model, name: c.generation || '', ok: true, n };
+    return { maker: c.maker, model: SAME[c.model] || c.model, name: c.generation || '', ok: true, n, of: Object.keys(CarModel.dimsOf(c.bodyType)).length };
   });
-  const known = rows.slice();
+  // 국내 판매 기간으로 바꾼 차도 알아보게 기록에 적힌 생산 연식까지 견준다
+  const known = [...rows, ...records.map(c => ({ maker: c.maker, model: SAME[c.model] || c.model, name: c.generation || '' }))];
   for (const [maker, model, gens] of list['없는 차']) for (const name of (gens || '').split(';').map(s => s.trim())) {
     // 그사이 등록된 차는 "없는 차"에 남아 있어도 지원하는 쪽을 쓴다. 승합과 밴처럼 같은 해에 나온 다른 차는 이름으로 가린다
     if (known.some(k => k.maker === maker && k.model === model && Math.abs(start(k.name) - start(name)) <= 1 && !/승합/.test(name))) continue;
@@ -31,7 +32,7 @@ function build(records, text) {
 }
 function page(t) {
   const comma = s => s.replace(/\d+/, n => (+n).toLocaleString('en-US'));
-  const line = (g, r, cells) => `| ${[...cells, g.maker, g.model, r.name.replace(/^\((.*)\)$/, '$1').replace(/~/g, '\\~') || '확인 못 함', r.ok ? '✅' : '❌', r.ok ? (r.n ? `출처 있음 ${r.n}/${TOTAL}` : '추정치') : t.pickup.has(g.model) ? '픽업' : ''].join(' | ')} |`;
+  const line = (g, r, cells) => `| ${[...cells, g.maker, g.model, r.name.replace(/^\((.*)\)$/, '$1').replace(/~/g, '\\~') || '확인 못 함', r.ok ? '✅' : '❌', r.ok ? (r.n ? `출처 있음 ${r.n}/${r.of}` : '추정치') : t.pickup.has(g.model) ? '픽업' : ''].join(' | ')} |`;
   const body = (gs, first) => gs.flatMap((g, i) => g.gens.map((r, j) => line(g, r, first(g, i, j)))).join('\n');
   const count = f => t.rows.filter(f).length, yes = count(r => r.ok), real = count(r => r.n);
   return `<!-- node tools/vehicle-list.js가 만드는 파일이다. 직접 고치지 않는다. -->
@@ -51,7 +52,7 @@ function page(t) {
 
 - **출처 있음 4/${TOTAL}**: 계산에 쓰는 트렁크 치수 ${TOTAL}가지 가운데 4가지는 출처가 있는 값이고, 나머지는 추정치다.
 - **추정치**: 이 차의 치수 자료를 찾지 못해 모두 같은 차급의 평균으로 계산한다.
-- **픽업**: 짐칸이 밖에 있어 지금 방식으로는 계산할 수 없다.
+- **픽업**: 적재함으로 계산한다. 쓰는 치수는 ${Object.keys(CarModel.dimsOf('pickup')).length}가지다.
 - 순서는 모델의 판매량을 따르고, 같은 모델 안에서는 최신 세대가 먼저다. 지난 세대까지 나눈 판매량 자료는 찾지 못했다.
 - 2010년 이후에 나온 차를 중심으로 적었다. 화물차와 버스는 뺐다. 빠진 차가 있을 수 있다.
 - 지원하는 수입차의 연식은 대부분 국내 판매 기간이다. 아직 없는 차의 연식은 대부분 생산 기간이라 국내와 다를 수 있다.

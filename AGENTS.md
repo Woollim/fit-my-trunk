@@ -3,7 +3,7 @@
 가구가 차 트렁크에 들어가는지 알려 주는 한국어 웹 서비스다. 어떤 AI나 사람이 와도 이 파일만 읽고 코드를 고칠 수 있게 구조와 규칙을 적는다. 남은 일은 [TODO.md](TODO.md)에 있다.
 
 - 사이트: https://fit-my-trunk.vercel.app
-- 프레임워크, 번들러, 타입스크립트가 없다. 브라우저가 `index.html`의 `<script>`를 순서대로 읽는다. 최상위에는 `package.json`도 없고, 의존성 설치는 `worker/`에만 필요하다.
+- 프레임워크, 번들러, 타입스크립트가 없다. 브라우저가 `index.html`의 `<script>`를 순서대로 읽는다. 3D에만 쓰는 파일은 `data-3d`를 붙여 두고 첫 화면이 뜬 뒤에 `app.js`가 읽는다. 최상위에는 `package.json`도 없고, 의존성 설치는 `worker/`에만 필요하다.
 
 ## 규칙
 
@@ -13,7 +13,7 @@
 - 모르는 치수를 지어내지 않는다. 비워 두면 `carmodel.js`가 차급 기본값으로 채우고 "추정치"로 표시한다.
 - 차를 추가하거나 고칠 때는 `.agents/skills/add-vehicle/SKILL.md`, 가구는 `.agents/skills/add-furniture/SKILL.md`를 따른다. 두 파일의 "공통" 부분은 똑같이 유지한다. 6번은 사이트의 요청문이 읽는 답 형식이라 `finder.js`와 맞춘다.
 - 데이터는 한 건에 파일 하나다. `data/vehicles.json`, `data/furniture.json`, `worker/src/generated.js`, `dist/`는 만들어지는 파일이라 직접 고치지 않고 커밋하지 않는다.
-- `carmodel.js`, `fit.js`, `items.js`, `shape.js`, `logrules.js`는 브라우저, 검사, 서버가 함께 쓴다. 화면 코드(DOM)를 넣지 않는다.
+- `carmodel.js`, `fit.js`, `items.js`, `shape.js`, `shapes/`, `logrules.js`는 브라우저, 검사, 서버가 함께 쓴다. 화면 코드(DOM)를 넣지 않는다.
 - 3D는 판정 결과를 그릴 뿐이다. `carshapes/<차id>.js`, `look`, `body`, `shape` 같은 모양 값을 판정에 쓰지 않는다.
 - 외부 3D 모델, 남의 사진, 로고와 상표를 저장소나 사이트에 넣지 않는다. 차와 가구는 모두 코드로 만든다.
 - `verify/`는 외부인이 낸 데이터 PR을 검증한다. PR 브랜치의 코드를 내려받거나 실행하지 않고, AI에는 도구나 저장소 권한을 주지 않는다.
@@ -36,7 +36,7 @@ cd worker && npm ci && npm test   # 연결 서버 테스트
 | --- | --- |
 | `data/`, `.agents/skills/` | `node build-data.js` |
 | 화면과 3D | `node --check 파일.js`, `node --test test/*.test.js`, 휴대폰 폭(360px)과 컴퓨터 폭에서 직접 보기 |
-| `carmodel.js`, `fit.js`, `items.js`, `shape.js` | `node --test test/*.test.js`와 worker 테스트 |
+| `carmodel.js`, `fit.js`, `items.js`, `shape.js`, `shapes/` | `node --test test/*.test.js`와 worker 테스트 |
 | `api/` | `node --test test/free.test.js test/save.test.js test/log.test.js` |
 | `worker/` | worker 테스트. `api/save.mjs`가 `worker/src`를 쓰므로 `node --test test/save.test.js test/free.test.js`도 |
 | `verify/`, `check-pr.js` | `node --test test/verify.test.js test/apart.test.js`와 worker 테스트. `verify/PROMPT.md`나 AI를 바꾸면 Actions의 "AI 검증 시험"도 |
@@ -64,7 +64,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 **화면**
 - `index.html`, `style.css`: 뼈대와 모양. 색과 글꼴은 `style.css` 맨 위의 변수다. 화면 전체가 "쏘렌토에 말름 6칸 서랍장, 뒷좌석을 접으면 들어가요." 같은 한 문장이고, 흰 칸이 입력, 색면이 답이다. `body`의 `data-s`가 판정이며 색을 정한다. `data-guess`가 붙으면 치수가 통째로 추정치라 색 대신 회색 빗금을 쓴다. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`에 있다.
 - `privacy.html`: 개인정보 안내. 무료 AI가 쓰는 회사, 서버와 브라우저에 남기는 것, 바깥에서 받는 파일을 바꾸면 함께 고친다. 찾는 칸 아래와 입력판, 화면 맨 아래에서 연다.
-- `app.js`: 상태와 화면 전체. `st`가 고른 차, 가구, 뒷좌석이고 `run` → `compute`(판정) → `draw`(그리기) 순서로 돈다. `hunt`는 가구를 조사하는 중의 상태, `basis`는 치수마다 "출처 있음"과 "추정치" 이름표를 정하고, `keep`과 `pass`는 판정이 바뀔 때의 전환, `go`는 싣는 순서 재생이다. 공유 주소는 `#car=…&item=…`이나 `#car=…&size=…` 꼴이고 `link`가 만들고 `fromLink`가 읽는다. 브라우저에 남기는 값은 `localStorage`의 `fit.`으로 시작하는 이름이다.
+- `app.js`: 상태와 화면 전체. `st`가 고른 차, 가구, 뒷좌석이고 `run` → `compute`(판정) → `draw`(그리기) 순서로 돈다. `hunt`는 가구를 조사하는 중의 상태, `basis`는 치수마다 "출처 있음"과 "추정치" 이름표를 정하고, `load3d`는 3D 코드 불러오기, `onStage`는 답을 먼저 보인 뒤 3D를 그리는 자리, `keep`과 `pass`는 판정이 바뀔 때의 전환, `go`는 싣는 순서 재생이다. 공유 주소는 `#car=…&item=…`이나 `#car=…&size=…` 꼴이고 `link`가 만들고 `fromLink`가 읽는다. 브라우저에 남기는 값은 `localStorage`의 `fit.`으로 시작하는 이름이다.
 - `caryears.js`: 등록된 차의 연식과, 치수 자료가 아직 없는 세대의 목록. 연식마다 확인한 문서를 적는다. 수입차는 `KOREA`에 국내 판매 기간을 적으며, 차 기록의 `generation`에 적힌 연식보다 먼저 쓴다. 더한 세대는 `dims`가 비어 있어 모두 차급 평균으로 계산하고 화면에 "추정치"로 표시한다. 같은 id의 기록을 `data/vehicles`에 넣으면 그 기록을 쓴다. 브라우저에서만 더하므로 `worker/`와 `api/`는 모른다.
 - `carpicker.js`: 등록 차의 제조사, 모델, 연식 탐색과 텍스트·연식 검색. 없는 연식은 추정하지 않는다. `twin`은 같은 세대가 목록에 있는지 본다(`api/`도 쓴다). "그랜져", "모델와이"처럼 다르게 적는 이름은 `MODEL`과 `MAKER`에 넣고, `finder.js`도 `spell`로 함께 쓴다.
 - `carsales.js`: 많이 타는 차 순서(`CarSales.compare`)와 근거가 되는 판매량. 제조사와 모델 목록이 이 순서로 나오고 연식은 최신부터다. 판매량이 없는 차는 그 제조사의 맨 뒤에 가나다순으로 나온다. 지원 차종 표도 이 판매량을 읽는다.
@@ -77,18 +77,23 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `connect.js`: 사이트에서 AI를 부르는 공통 자리(`Connect.add`). `free.js`: 무료 AI를 여기에 붙인다. `index.html`에 `free-ai` 메타 태그가 있을 때만 켜지고, 그 태그는 키가 등록된 배포에서 `build-site.js`가 넣는다.
 
 **판정(화면과 무관)**
-- `carmodel.js`: 치수의 이름과 범위(`DIMS`), 차급 기본값(`BODY`), 접은 단차가 높다고만 알려진 차(`HIGH_STEP`, 가장 높은 단차로 계산), 빈 치수 채우기(`complete`), 기록 검사
+- `carmodel.js`: 치수의 이름과 범위(`DIMS`), 차급 기본값(`BODY`), 접은 단차가 높다고만 알려진 차(`HIGH_STEP`, 가장 높은 단차로 계산), 자료의 값들로 셈한 단차(`CALC_STEP`, 추정치로 표시), 추정한 높이가 지붕을 뚫지 않게 막는 전고(`ROOF`, 지붕이 낮은 차만), 빈 치수 채우기(`complete`), 기록 검사
 - `fit.js`: 옆에서 본 단면에서 상자를 밀고 기울이며 들어가는 길을 찾고, 좌우 폭은 따로 비교한다. `judge`는 한 덩어리, `judgeParts`는 부품 여럿, `deciding`은 재 보면 결과가 바뀌는 치수를 고른다. 판정은 `ok`, `tight`, `no`, `unknown`, `nofold`, `each`(하나씩은 들어감)다. 추정한 부품이 섞이면 `ok`가 `tight`로 내려간다. `test/fit.test.js`가 `space`를 쓰지 않는 별도 계산으로, 들어간다고 한 자세가 차 안쪽을 파고들지 않는지 본다.
+  픽업(`bodyType`이 `pickup`)은 `carmodel.js`의 `BED` 여섯 치수만 쓰고, 좌석 상태 `up`은 뒷문을 닫은 때, `folded`는 연 때다. `bedPose`가 바닥에 다 놓이는지만 보고 높이는 막지 않는다. 바퀴집 사이보다 넓어 걸쳐야 하면(`raised`) `tight`다. 치수 이름은 `CarModel.dimsOf(bodyType)`로 읽는다.
 - `loadplan.js`: 판정이 찾은 길을 싣는 단계로 나누고 시각마다의 자리를 준다. 새 길을 만들지 않으며, `test/loadplan.test.js`가 움직이는 동안 차 안쪽을 파고들지 않는지 본다.
 - `items.js`: 기록 한 건의 중복, 출처, 개인정보 검사와 이름 비교. `publishable`은 내보내면 안 되는 출처의 값을 뺀다.
-- `shape.js`: 가구 생김새의 형식, 검사, 이름과 크기로 짐작하기
+- `shape.js`: 가구 생김새의 공통 형식, 검사, 이름과 크기로 짐작하기. `shapes/<묶음>.js`: 종류 묶음(수납, 책상, 의자, 소파, 침대, 가전, 그 밖의 살림, 가구가 아닌 짐)마다의 종류, 변수, 이름으로 알아보는 말, 기본 모양. `Shape.family`로 넣고, AI에 보내는 설명(`Shape.RULES`)도 여기서 만들어진다.
 
 **3D(three.js r128, `vendor/`에 함께 둠)**
 - `view.js`: 장면, 조명, 실내, 카메라, 움직임
 - `carshapes.js`: 선택한 차만 불러오는 목록과 로더. `carshapes/<차id>.js`: 실제 사진에 맞춘 차체 값과 사진 출처. `carform.js`: 그 값으로 표면과 창, 램프를 계산. `carshell.js`: 도장, 유리, 바퀴를 입히기
+- `carwheel.js`: 바퀴 한 개(타이어, 테두리, 살, 가운데 캡과 너트, 브레이크). 차마다의 모양은 `wheelLook`. `carlamp.js`: 램프 속과 그릴 무늬. `cartrim.js`: 손잡이, 와이퍼 같은 장식. 셋 다 `carshell.js`가 부른다.
 - `carbody.js`: 차체를 만드는 입구(`build`). 차종별 모양이 로드된 차는 `carshell.js`로 넘기고, 없는 차는 치수로 만드는 공용 모형으로 그린다.
+- `carbed.js`: 픽업의 적재함. `carshapes/<차id>.js`에 `bed`(적재함 자리)가 있는 픽업은 바깥 철판을 `carshell.js`가 그리고, 여기의 `inner`가 판정 치수로 바닥, 옆벽 안쪽, 바퀴집, 뒷문 속을 그린다. 적재함 자리는 `carform.js`의 `bed`가 정하고 `test/carform.test.js`가 캐빈 뒤와 옆벽 안에 놓이는지 본다. 모양 파일이 없는 픽업은 `build`가 치수만으로 캐빈까지 만든다(공용 모형).
 - `carpaints.js`: 차마다 국내에 나온 외장 색과 출처. 확인하지 못한 차는 넣지 않는다. `carcolors.js`: 보여 줄 색 목록과 고른 색
-- `furnmodel.js`: 생김새와 바깥 치수로 만드는 가구와 분해 부품. 판정한 크기를 넘지 않는다.
+- `furnmodel.js`: 가구 모형의 공통 부분(재질, 조각 통, 앞면, 다리, 분해 부품). 판정한 크기를 넘지 않는다. `furn/<묶음>.js`: 묶음마다 종류를 그리는 함수. `FurnModel.family`로 넣는다. `shapes/p-<묶음>.js`와 `furn/p-<묶음>.js`: 중고로 많이 나오는 제품의 전용 모형. 제품 이름으로 알아보고(`shape.model`) 공용 모형 대신 그린다.
+- `tools/furn-look/`: 가구 모형을 한 장에 모아 그려 보는 도구. `node tools/furn-look/shot.js out.png [이름]`. 사이트에는 올라가지 않는다.
+- `tools/carshot.js`: 차 한 대를 화면과 같은 조명으로 크게 그려 PNG로 남기는 개발용 도구
 - `tools/car-match/`: 3D 차를 사진의 정답 그림과 견줘 점수를 내는 도구. 사이트에는 올라가지 않는다. 쓰는 법과 차별 점수는 [docs/model-audit.md](docs/model-audit.md)
 
 **서버**
@@ -111,11 +116,12 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 
 ## 고칠 때 자주 놓치는 것
 
-- 브라우저 파일을 새로 만들면 `index.html`에 `<script>`를 넣어야 화면과 배포에 들어간다. 먼저 쓰이는 파일을 앞에 둔다. 차종별 차체 파일은 예외로 carshapes.js의 목록에 추가하면 된다.
+- 브라우저 파일을 새로 만들면 `index.html`에 `<script>`를 넣어야 화면과 배포에 들어간다. 먼저 쓰이는 파일을 앞에 둔다. `THREE`를 쓰거나 3D에서만 부르는 파일은 `<script type="text/plain" data-3d src="…">`로 적어 첫 화면을 늦추지 않는다. 차종별 차체 파일은 예외로 carshapes.js의 목록에 추가하면 된다. 가구 묶음을 새로 만들면 `shapes/`의 파일은 `shape.js` 뒤에, `furn/`의 파일은 `data-3d`로 `furnmodel.js` 뒤에 넣고, `shape.js`와 `furnmodel.js` 맨 끝의 `require` 목록에도 넣는다.
 - 사이트는 글꼴(Google Fonts)을 빼면 자기 서버에만 접속한다. 외부 주소를 부르려면 `vercel.json`의 Content-Security-Policy도 바꿔야 하는데, 되도록 `api/`를 거친다.
 - 차 치수나 입구 기울기(`rake`)를 바꾸면 사진에 맞춘 차체와 어긋날 수 있다. `test/carform.test.js`가 가구가 차체 안에 놓이는지 본다.
 - AI가 준 글과 이용자가 적은 글은 화면에 넣기 전에 `esc`를 거친다.
 - 이용 기록에는 `logrules.js`에 적힌 속성만 남는다. 이용자가 적은 글은 `text` 종류로만 받고, IP, 주소(URL) 전체, 단추에 적힌 글은 남기지 않는다.
+- 화면 읽기 프로그램에는 `#live`(결과)와 `#playLive`(싣는 단계)로 읽어 준다. 보이는 글이 있는 단추의 `aria-label`은 그 글로 시작한다. 누른 단추를 다시 만들면 `app.js`의 `click` 처리가 `data-` 값이 같은 단추로 초점을 돌려준다.
 - 화면 구조는 자주 바뀐다. 이 문서와 코드가 다르면 코드를 따르고 이 문서를 고친다.
 
 ## PR과 배포

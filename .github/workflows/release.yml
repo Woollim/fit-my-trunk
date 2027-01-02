@@ -1,0 +1,28 @@
+name: 배포
+# main에 합친 것을 30분마다 모아 release 브랜치에 올린다(docs/deploy.md).
+# 기다리지 않으려면 Actions의 "배포"에서 Run workflow를 누른다. 저장소에 쓰기 권한이 있는 사람만 누를 수 있다.
+on:
+  schedule:
+    - cron: '13,43 * * * *' # 정각과 30분은 GitHub이 붐벼 늦어지기 쉽다
+  workflow_dispatch:
+permissions:
+  contents: write
+  checks: read
+  statuses: read
+concurrency:
+  group: release
+jobs:
+  release:
+    name: 검사를 통과한 main 배포하기
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: release에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release.sh

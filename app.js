@@ -155,7 +155,7 @@ const DO = { size: '크기 직접 넣기', other: '쓰던 AI에 물어보기', a
 const SLOW = '조금 더 걸리고 있어요. 화면을 켜 두세요.';
 function huntUI() {
   const h = hunt, name = h.q || '붙여 넣은 상품 주소', back = st.parts.length ? '보던 결과로 돌아가기' : '그만두기'; blank(); $('formWrap').hidden = $('seatWrap').hidden = true; slot('furn', name.length > 40 ? name.slice(0, 40) + '…' : name, ''); $('furnBtn').setAttribute('aria-label', `가구 이름 고치기, 지금은 ${name}`); $('choose').hidden = h.s !== 'pick';
-  if (h.s === 'wait') { say('wait', '찾고 있어요.', '', h.slow ? SLOW : `1분쯤 걸려요. 화면을 켜 두세요.${st.car ? '' : ' 그동안 내 차를 골라 주세요.'}`); act([[back, 'quit']]); }
+  if (h.s === 'wait') { say('wait', '찾고 있어요.', '', h.slow ? SLOW : h.deal ? '판매 글을 읽고 있어요.' : `1분쯤 걸려요. 화면을 켜 두세요.${st.car ? '' : ' 그동안 내 차를 골라 주세요.'}`); act([[back, 'quit']]); }
   if (h.s === 'pick') {
     say('pick', h.list.length > 1 ? '어느 거예요?' : '이거예요?', '', '맞는 제품을 눌러 주세요.'); act([[back, 'quit']]);
     $('choose').innerHTML = h.list.map((f, i) => `<button type="button" data-i="${i}"><b>${esc([f.brand, plain(f.name)].filter(Boolean).join(' '))}</b><small>${f.parts.map(p => [p.w, p.d, p.h].map(cm).join('×')).slice(0, 2).join(', ')}cm${f.model ? ', ' + esc(f.model) : ''}</small></button>`).join('') + `<button type="button" data-i="-1"><b>여기 없어요</b><small>${h.found ? '이름을 더 자세히 적을게요' : '새로 조사할게요'}</small></button>`;
@@ -185,7 +185,7 @@ async function seek(h) {
 // 문장 속 가구 칸을 글 적는 칸으로 바꾼다
 function editFurn(on, text, msg) {
   const has = st.parts.length > 0 || !!hunt; $('furnEdit').hidden = !on && has; $('furnBtn').hidden = on || !has; $('furnHelp').hidden = !on; $('furnSlot').classList.toggle('on', on || !has);
-  $('furnMsg').textContent = on && msg || '상품 주소나 크기(80x48x123)도 돼요.'; $('furnDims').hidden = on && st.parts.length > 0 && !hunt; $('furnFix').hidden = !st.parts.length || !!hunt; $('furnKeep').hidden = !has; if (!on) return;
+  $('furnMsg').textContent = on && msg || '당근, 중고나라, 번개장터 링크나 크기(80x48x123)도 돼요.'; $('furnDims').hidden = on && st.parts.length > 0 && !hunt; $('furnFix').hidden = !st.parts.length || !!hunt; $('furnKeep').hidden = !has; if (!on) return;
   if (text !== undefined) $('furnQ').value = text; $('furnQ').focus(); if (text && !msg) $('furnQ').select();
 }
 let undo = null; // 크기를 직접 넣기 전에 보던 차와 가구. 다 채우기 전에는 돌아갈 수 있다
@@ -415,7 +415,7 @@ const plain = s => s.replace(/\s+[\d.]+(×[\d.]+)+$/, ''); // 이름 끝의 크�
 const furnName = () => { const f = st.furn; return f ? [f.brand, f.name].filter(Boolean).join(' ') : '직접 넣은 가구'; };
 function furnUI() {
   const f = st.furn || {}, size = st.parts.map(p => (p.name && st.parts.length > 1 ? p.name + ' ' : '') + [p.w, p.d, p.h].map(cm).join('×')).join(', ') + 'cm';
-  const src = f.edited ? '치수를 직접 고침' : { official: '제조사나 판매 페이지에서 확인', auto: f.photo ? 'AI가 제품 사진에서 읽은 값' : 'AI가 찾은 값' }[f.source] || '직접 넣은 치수';
+  const src = f.edited ? '치수를 직접 고침' : f.market ? `${esc(f.market)} 글에 적힌 크기` : { official: '제조사나 판매 페이지에서 확인', auto: f.photo ? 'AI가 제품 사진에서 읽은 값' : 'AI가 찾은 값' }[f.source] || '직접 넣은 치수';
   const on = st.parts.length > 0, big = st.parts[0]; $('mine').hidden = !on; if (hunt) return; if ($('furnHelp').hidden) editFurn(false); if (!on) return;
   slot('furn', plain(f.name || '직접 넣은 가구'), st.parts.length > 1 ? `${[big.w, big.d, big.h].map(cm).join('×')}cm 외 ${st.parts.length - 1}개` : filled(big) ? [f.brand, size].filter(Boolean).join(', ') : '치수 입력 전');
   $('furnBtn').setAttribute('aria-label', `가구 이름 고치기, 지금은 ${furnName()}, ${size}`); $('mineName').textContent = furnName();
@@ -535,12 +535,26 @@ function keepFurniture(item) { // AI가 찾은 가구를 이 기기와 계정에
   if (db) db.doc('furniture/' + f.id).set({ json: JSON.stringify(f) }).catch(() => {});
 }
 const ready = () => { $('go').disabled = false; $('go').textContent = '찾기'; }, busy = () => { $('go').disabled = true; $('go').textContent = '찾는 중'; };
-// text: 적은 글, k: 글을 적은 칸(car, furn), skip: 저장된 가구 가운데 없다고 해서 새로 조사할 때
-async function lookup(text, k, skip) {
-  const full = text.trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked, tell = (b, t) => { if (k === 'furn') editFurn(true, full, `${b} ${t}`.trim()); else { box.innerHTML = `<p><b>${esc(b)}</b> ${esc(t)}</p>`; $('q').focus(); } }; if (cars.length) ready();
+const noRead = new Set(); // 읽어 봐도 가구를 알 수 없던 판매 글. 이름을 더 적어 다시 찾으면 적은 이름으로 찾는다
+// 중고 거래 글의 주소를 넣었을 때. 글의 제목과 크기를 알아내 lookup에 넘긴다
+async function readDeal(deal, url, q, full) {
+  const h = hunt = { s: 'wait', q: deal.site + ' 글', full, deal: true, list: [], job: { q, url }, paste: Finder.furnPaste(q || '아래 주소의 제품', [url]), prompt: '' }, me = asked; editFurn(false); run(true);
+  let o = { title: deal.title, size: null }, why = `${deal.site} 글은 사이트에서 읽을 수 없어요.`;
+  if (deal.read && Connect.on(h.job)) try { o = JSON.parse(await Finder.ask('', undefined, { url: deal.read })).listing || o; } catch (e) { why = e.code === 'wait' ? e.message : `${deal.site} 글을 읽지 못했어요.`; }
+  if (hunt !== h || me !== asked) return;
+  if (!o.size && Market.vague(o.title)) { noRead.add(url); return lose(h, 'none', o.title ? `글 제목이 "${o.title}"뿐이고 크기를 찾지 못했어요. 판매자에게 모델명이나 크기를 물어봐 주세요.` : why + ' 글의 제목이나 크기를 적어 주세요.'); }
+  hunt = null; lookup(full, 'furn', false, { ...o, site: deal.site });
+}
+// text: 적은 글, k: 글을 적은 칸(car, furn), skip: 저장된 가구 가운데 없다고 해서 새로 조사할 때, seen: 중고 거래 글에서 읽은 { title, size, site }
+async function lookup(text, k, skip, seen) {
+  const full = text.trim(), links = Connect.links(full), urls = links.filter(u => !Market.of(u)), q = links.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked, tell = (b, t) => { if (k === 'furn') editFurn(true, full, `${b} ${t}`.trim()); else { box.innerHTML = `<p><b>${esc(b)}</b> ${esc(t)}</p>`; $('q').focus(); } }; if (cars.length) ready();
   if (!full) return tell(k === 'car' ? '차 이름을 적어 주세요.' : '가구 이름을 적어 주세요.', k === 'car' ? '예: 쏘렌토' : '');
   if (!cars.length) return tell('차 자료를 아직 불러오지 못했어요.', '잠시 뒤에도 그대로면 새로고침해 주세요.');
-  const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!(r.rest || both(r.name) || (k === 'car' && !r.furn && r.name)) && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && (urls.length > 0 || (!!(r.rest || r.name) && (k === 'furn' || !r.cars.length || both(q)))) };
+  let r = Finder.split(q, cars, furniture); const url = links.find(u => Market.of(u)), deal = url && !seen && !skip && !r.furn && !r.dims && Market.of(url);
+  if (deal && !noRead.has(url) && (deal.read || deal.title || !Market.clean(r.name))) { if (r.cars.length === 1) pickCar(r.cars[0].id, true); panel(); return readDeal(deal, url, q, full); }
+  if (url) k = 'furn'; // 차를 적는 칸에 넣어도 판매 글은 가구다
+  if (seen) { const f = Finder.split(seen.title + (seen.size ? ` ${seen.size.join('x')}mm` : ''), [], furniture), car = !r.cars.length && /\S에$/.test(q) ? q : ''; r = { ...f, cars: r.cars, rest: car, name: [car, f.name].filter(Boolean).join(' ') }; }
+  const need = { car: !r.cars.length && !!(r.rest || both(r.name) || (k === 'car' && !r.furn && r.name)) && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && (urls.length > 0 || (!!(r.rest || r.name) && (k === 'furn' || !r.cars.length || both(q)))) };
   if (need.car && need.furn && !both(r.name)) need[k === 'car' ? 'furn' : 'car'] = false; // 둘 다 모르는 이름이고 "무엇에 무엇" 꼴이 아니면 글을 적은 칸의 것으로 본다
   if (skip) need.car = false;
   if (r.dims && r.dims.some(x => x < 10 || x > 4000)) return tell('가구 크기를 다시 봐 주세요.', '한 변은 1cm에서 400cm 사이여야 해요. 예: 80x48x123');
@@ -556,7 +570,7 @@ async function lookup(text, k, skip) {
   const arrive = () => { if (hold || me !== asked || box.querySelector('.ask,.wait,.fail,.old')) return; $('q').value = ''; panel(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); if (!st.car && !(hunt && hunt.s === 'pick')) panel('car', true); else if (!st.parts.length && !hunt) editFurn(true, ''); };
   const useCars = list => { if (list.length === 1) { pickCar(list[0].id, true); arrive(); return; } const e = line('<p><b>어느 세대인가요?</b></p>' + list.map((c, i) => `<button type="button" data-i="${i}">${esc(label(c))} ${esc(years(c.generation))}</button>`).join(''), 'ask'); e.dataset.k = 'car'; e.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b) return; pickCar(list[+b.dataset.i].id, true); e.remove(); arrive(); }; panel('car', true); };
   if (r.furn) setFurniture(r.furn);
-  if (r.dims) setFurniture({ name: need.car ? '직접 넣은 가구' : r.rest.replace(/[\d.]+x[\d.]+x[\d.]+\s*(mm|cm)?/, '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: [{ name: '', w: r.dims[0], d: r.dims[1], h: r.dims[2] }] });
+  if (r.dims) setFurniture({ ...(seen && { market: seen.site }), name: seen ? seen.title.replace(/[\d.]+\s*[x×*]\s*[\d.]+(\s*[x×*]\s*[\d.]+)?\s*(mm|cm)?/gi, '').trim().slice(0, 40) || '직접 넣은 가구' : need.car ? '직접 넣은 가구' : r.rest.replace(/[\d.]+x[\d.]+x[\d.]+\s*(mm|cm)?/, '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: [{ name: '', w: r.dims[0], d: r.dims[1], h: r.dims[2] }] });
   if (need.furn) {
     hunt = { s: 'pick', q: tail, full: [tail, ...urls].filter(Boolean).join(' '), list: near, job: { q: tail, url: urls[0] }, paste: Finder.furnPaste(tail || '아래 주소의 제품', urls), prompt: Finder.askPrompt(tail || '아래 주소의 제품', { furn: true }, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : '') };
     editFurn(false); if (near.length) run(true); else seek(hunt);

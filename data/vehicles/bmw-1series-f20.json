@@ -1,0 +1,51 @@
+{
+  "id": "bmw-1series-f20",
+  "maker": "BMW",
+  "model": "1시리즈",
+  "generation": "F20 (2011~2019)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "1 series",
+    "f20"
+  ],
+  "note": "5도어를 잰 값이에요.",
+  "dims": {
+    "openingWidth": {
+      "value": 870,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2017/5-puertas/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 160,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2017/5-puertas/mediciones-propias/detalle"
+    },
+    "floorWidth": {
+      "value": 950,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2017/5-puertas/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 710,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2017/5-puertas/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2017/5-puertas/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 700,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2017/5-puertas/mediciones-propias/detalle"
+    }
+  }
+}

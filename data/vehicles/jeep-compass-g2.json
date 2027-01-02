@@ -1,0 +1,31 @@
+{
+  "id": "jeep-compass-g2",
+  "maker": "지프",
+  "model": "컴패스",
+  "generation": "2세대 (2016~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "compass"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jeep/compass/2017/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 790,
+      "tol": 40,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jeep/compass/2017/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 780,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jeep/compass/2017/estandar/mediciones-propias"
+    }
+  }
+}

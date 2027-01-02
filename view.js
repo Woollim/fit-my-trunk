@@ -2,14 +2,24 @@
 (function (g) {
 const M = .001, VIEW = { iso: [-.95, .34], rear: [-1.28, .36], car: [-.72, .24], side: [0, .05], front: [.80, .20], back: [-Math.PI / 2 + .20, .20], top: [0, 1.5] };
 g.View = View;
-// 스튜디오 조명: 색이 없는 바탕에 큰 확산판을 띄워 도장면에 위는 밝고 허리 아래는 어두운 반사를 만든다. 화면 배경색과는 무관하다
+// 스튜디오 조명: 어두운 방에 길쭉한 조명판을 띄운 자동차 촬영장. 차 길이 방향으로 긴 판이 도장면에 길게 흐르는 하이라이트를 만들고, 밝은 지평선 띠가 옆면 허리선에 맺힌다. 화면 배경색과는 무관하다. tools/carshot.js도 이 함수를 쓴다
 View.light = (T, ren, scene, phone) => {
   ren.outputEncoding = T.sRGBEncoding; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.0;
   const studio = new T.Scene(), glow = k => new T.MeshBasicMaterial({ color: new T.Color(k, k, k * 1.02), side: T.DoubleSide }), panel = (w, h, x, y, z, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), glow(k)); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m); };
-  { const q = new T.SphereGeometry(20, 32, 24), c = [], a = q.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i) / 20, k = y > 0 ? .17 + .16 * Math.min(1, y * 1.6) : Math.max(.05, .12 + y * .35); c.push(k, k, k * 1.03); } q.setAttribute('color', new T.Float32BufferAttribute(c, 3)); studio.add(new T.Mesh(q, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }))); }
-  panel(13, 3.6, 0, 9, 0, 2.3); for (const z of [1, -1]) { panel(13, 1.5, 0, 4.4, 10 * z, 1.5); panel(13, .5, 0, 1.2, 12 * z, .35); } panel(3.5, 4, -12, 4, 2, 1.1); panel(3.5, 4, 12, 4, -2, 1.3);
-  const pm = new T.PMREMGenerator(ren); scene.environment = pm.fromScene(studio, .02).texture; pm.dispose();
+  // 벽과 바닥: 천장은 어둡고, 지평선 바로 위가 가장 밝고, 바닥은 가까울수록 어둡다. y는 -1(바로 아래)에서 1(바로 위)
+  { const q = new T.SphereGeometry(20, 48, 64), c = [], a = q.attributes.position, bell = (y, m, w) => Math.exp(-(((y - m) / w) ** 2)); for (let i = 0; i < a.count; i++) { const y = a.getY(i) / 20, k = y > 0 ? .10 + .16 * Math.min(1, y * 1.6) + .55 * bell(y, .05, .07) + .18 * bell(y, .2, .16) : Math.max(.035, .22 * bell(y, 0, .10) + .10 + y * .30); c.push(k, k, k * 1.03); } q.setAttribute('color', new T.Float32BufferAttribute(c, 3)); studio.add(new T.Mesh(q, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }))); }
+  panel(14, 2.4, 0, 9, 0, 4); for (const z of [1, -1]) { panel(15, .8, 0, 5.6, 8.6 * z, 5); panel(15, 1.4, 0, 3.2, 11 * z, 1.1); } // 차 길이 방향의 긴 판들. 머리 위 판은 보닛과 지붕에, 옆의 밝은 띠는 어깨선과 옆면에 맺힌다
+  panel(3.5, 4, -12, 4, 2, 1.1); panel(3.5, 4, 12, 4, -2, 1.3); for (const x of [-12.5, 12.5]) panel(.5, 5, x, 3.5, x > 0 ? 4 : -4, 3); // 앞뒤
+  const pm = new T.PMREMGenerator(ren); scene.environment = pm.fromScene(studio, .012).texture; pm.dispose(); studio.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
   scene.add(new T.HemisphereLight(0xffffff, 0x9098a8, .10)); const sun = new T.DirectionalLight(0xffffff, 1.1); sun.position.set(-.6, 6.5, 3.4); sun.target.position.set(1.6, 0, 0); sun.castShadow = true; sun.shadow.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -4.2, right: 4.2, top: 3.2, bottom: -3.2, near: .5, far: 14 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .012; sun.shadow.radius = 4; scene.add(sun, sun.target);
+};
+// 바닥 접지 그림자. 멀리 번지는 옅은 그림자, 차체 바로 밑의 짙은 그림자, 타이어가 바닥에 닿는 자리의 가장 짙은 그림자를 겹친다. p는 차체의 plan
+View.shadow = (T, p) => {
+  const c = document.createElement('canvas'), w = c.width = 512, h = c.height = 256, x = c.getContext('2d'), PL = p.L * 1.3, PW = p.W * 1.8, X = u => (u + (PL - p.L) / 2) / PL * w, Z = u => (u + PW / 2) / PW * h, sx = w / PL, sz = h / PW;
+  const blob = (blur, al, x0, z0, lx, lz, r) => { x.filter = `blur(${blur}px)`; x.fillStyle = `rgba(12,15,22,${al})`; x.beginPath(); const a = X(x0), b = Z(z0), ww = lx * sx, hh = lz * sz; r = Math.min(r * sx, ww / 2, hh / 2); x.moveTo(a + r, b); x.arcTo(a + ww, b, a + ww, b + hh, r); x.arcTo(a + ww, b + hh, a, b + hh, r); x.arcTo(a, b + hh, a, b, r); x.arcTo(a, b, a + ww, b, r); x.fill(); };
+  blob(20, .24, -.05, -p.W / 2 - .05, p.L + .1, p.W + .1, .5); blob(9, .42, .10, -p.W / 2 + .10, p.L - .2, p.W - .2, .3); blob(5, .35, p.a - p.R, -p.W / 2 + .06, p.f - p.a + 2 * p.R, p.W - .12, .2);
+  for (const ax of [p.a, p.f]) for (const s of [1, -1]) blob(2.5, .75, ax - p.R * .42, s * (p.W / 2 - .13) - .12, p.R * .84, .24, .08);
+  const t = new T.CanvasTexture(c), q = new T.Mesh(new T.PlaneGeometry(PL, PW), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); q.rotation.x = -Math.PI / 2; q.position.set(p.L / 2 - g.CarBody.LIP, -p.G + .004, 0); q.name = 'shadow'; return q;
 };
 function View(host) {
   if (!g.THREE) return null;
@@ -84,12 +94,11 @@ function View(host) {
     return G;
   }
   const lerp = (a, b, k) => a + (b - a) * k;
-  function shadowDisc(p) { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.filter = 'blur(9px)'; x.fillStyle = 'rgba(16,20,28,.6)'; x.fillRect(26, 26, 204, 76); const q = new T.Mesh(new T.PlaneGeometry(p.L * 1.24, p.W * 1.62), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); q.rotation.x = -Math.PI / 2; q.position.set(p.L / 2 - g.CarBody.LIP, -p.G + .004, 0); q.name = 'shadow'; return q; }
   function free(o) { scene.remove(o); o.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.name === 'shadow') { q.material.map.dispose(); q.material.dispose(); } }); }
   function build(v, sp) {
     const k = v.id + '|' + !!(g.CarShapes && g.CarShapes[v.id]) + '|' + ['openW', 'floorW', 'sill', 'oh', 'rake', 'ground'].map(n => sp[n]).join(); S = sp; V = v;
     if (turn && k !== key) settle(); // 차가 바뀌면 이어 갈 것이 없다
-    if (k !== key) { if (car) { free(car.root); car.dispose(); free(car.shadow); } key = k; car = g.CarBody.build(T, v, sp, { small: phone, paint, aniso: Math.min(8, ren.capabilities.getMaxAnisotropy()) }); scene.add(car.root); car.shadow = shadowDisc(car.plan); scene.add(car.shadow); }
+    if (k !== key) { if (car) { free(car.root); car.dispose(); free(car.shadow); } key = k; car = g.CarBody.build(T, v, sp, { small: phone, paint, aniso: Math.min(8, ren.capabilities.getMaxAnisotropy()) }); scene.add(car.root); car.shadow = View.shadow(T, car.plan); scene.add(car.shadow); }
     if (cabin && !(turn && turn.rig && turn.rig.cabin === cabin)) free(cabin); cabin = interior(); scene.add(cabin);
     if (turn && turn.rig) { if (S.folded) { free(turn.rig.cabin); turn.rig = null; } else cabin.visible = false; } // 세우는 동안은 접힌 좌석을 일으켜 보이고 다 서면 바꾼다
     cutaway();

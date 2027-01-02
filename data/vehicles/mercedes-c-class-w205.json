@@ -1,0 +1,35 @@
+{
+  "id": "mercedes-c-class-w205",
+  "maker": "벤츠",
+  "model": "C클래스",
+  "generation": "W205 (2014~2021)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-c/2014/berlina/e/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 470,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-c/2014/berlina/e/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 960,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-c/2014/berlina/e/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 670,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-c/2014/berlina/e/mediciones-propias/detalle"
+    }
+  }
+}

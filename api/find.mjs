@@ -1,6 +1,6 @@
 // 무료 AI로 가구와 차 조사하기(/api/find). 한 번 찾은 답(_shelf.mjs)과 제조사 공식 사이트(_maker.mjs)를 먼저 보고, 없으면 TinyFish(_tiny.mjs)나 Tavily로 웹을 찾고 Z.ai의 GLM이나 Google의 Gemini 무료 모델이 찾은 글과 제품 사진에서 치수, 분해 부품, 생김새를 골라낸다.
 // 키는 이 서버에만 있다. 누구나 부를 수 있으므로 정해진 일만 하고, 무료 한도를 넘으면 멈춘다. 설정은 docs/free-ai.md
-import '../shape.js';
+import '../js/core/shape.js';
 import { pack, packCar, furniture } from './save.mjs';
 import * as Car from './_car.mjs';
 import { listing } from './_market.mjs';

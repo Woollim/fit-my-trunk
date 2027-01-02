@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 const MINE = ['fridge', 'chestfreezer', 'washer', 'washtower', 'toploader', 'aircon', 'wallac', 'acunit', 'styler', 'dishwasher', 'oven', 'cooktop', 'ricecooker', 'airfryer', 'purifier', 'dehumid', 'fan', 'waterpurifier', 'tv', 'monitor', 'speaker', 'pc', 'printer', 'robovac', 'vacuum', 'appliance'];
 // 고르는 항목과 값. shapes/appliance.js와 같아야 한다
 const VALUES = { fridgeDoors: ['one', 'top', 'bottom', 'side', 'four', 'drawer', 'drawers', 'stack3'], doorExtra: ['dispenser', 'homebar', 'window'], washDoor: ['chrome', 'dark', 'white', 'square'], controls: ['top', 'front', 'side', 'bottom', 'none'], casing: ['box', 'soft', 'cylinder'], vent: ['grille', 'holes', 'round', 'none'], carry: ['none', 'handle', 'caster', 'both'], tvStand: ['feet', 'center', 'pole', 'wall'], fanHead: ['blade', 'circulator', 'tower'], burner: ['gas', 'glass'] }, PICK = Object.keys(VALUES);

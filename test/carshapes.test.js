@@ -8,7 +8,7 @@ function browser() {
     clearTimeout: id => timers.delete(id),
     document: { createElement: () => ({ remove() { this.removed = true; } }), head: { appendChild: s => requests.push(s) } },
   });
-  vm.runInContext(read('carshapes.js'), ctx);
+  vm.runInContext(read('js/3d/carshapes.js'), ctx);
   const finish = s => { vm.runInContext(read(s.src), ctx); s.onload(); };
   return { ctx, loader: ctx.CarShapeLoader, shapes: ctx.CarShapes, requests, timers, finish };
 }
@@ -16,12 +16,12 @@ test('초기에는 어떤 차체도 받지 않는다. 목록과 실제 차체 �
   const { loader, shapes, requests } = browser();
   assert.equal(Object.keys(shapes).length, 0); assert.equal(requests.length, 0);
   assert.equal(new Set(loader.ids).size, loader.ids.length);
-  assert.deepEqual(Array.from(loader.ids, id => id + '.js').sort(), fs.readdirSync(path.join(root, 'carshapes')).sort());
+  assert.deepEqual(Array.from(loader.ids, id => id + '.js').sort(), fs.readdirSync(path.join(root, 'js/3d/carshapes')).sort());
 });
 test('선택한 차체만 한 번 받고, 이미 받은 차는 재사용한다.', async () => {
   const { loader, shapes, requests, finish, timers } = browser(), id = loader.ids[0];
   const a = loader.load(id), b = loader.load(id); assert.equal(a, b);
-  assert.equal(requests.length, 1); assert.equal(requests[0].src, 'carshapes/' + id + '.js');
+  assert.equal(requests.length, 1); assert.equal(requests[0].src, 'js/3d/carshapes/' + id + '.js');
   finish(requests[0]); assert.equal(await a, true); assert.equal(await b, true);
   assert.deepEqual(Object.keys(shapes), [id]); assert.ok(requests[0].removed);
   assert.equal(await loader.load(id), true); assert.equal(requests.length, 1); assert.equal(timers.size, 0);

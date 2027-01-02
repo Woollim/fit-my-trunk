@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 
 // 제품 전용 모형: 데스커 책상과 이케아 미케
 const model = (name, brand, more) => Shape.of({ name, brand, ...more }, [1200, 700, 720]).model;

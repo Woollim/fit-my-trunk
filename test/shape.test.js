@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('fs'), path = require('path');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../carmodel.js'); require('../shape.js'); require('../items.js'); require('../fit.js'); require('../furnmodel.js'); require('../finder.js');
+require('../js/core/carmodel.js'); require('../js/core/shape.js'); require('../js/core/items.js'); require('../js/core/fit.js'); require('../js/3d/furnmodel.js'); require('../js/app/finder.js');
 const dir = path.join(__dirname, '../data/furniture'), items = fs.readdirSync(dir).map(f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
 
 // 그린 모양이 [x, y, z] mm 안에 있고 숫자가 온전한지 본다. 크기를 돌려준다

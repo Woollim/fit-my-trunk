@@ -4,7 +4,7 @@ Vercel의 GitHub 연결을 쓴다. 비밀값은 무료 AI를 켤 때만 등록�
 
 - `main`에 합쳐지면 사이트를 새로 배포한다.
 - 다른 브랜치는 배포하지 않는다. 환경은 Production 하나만 쓰고 미리보기 주소는 만들지 않는다. 환경 변수도 Production에만 넣는다.
-- 빌드는 `node build-data.js && node build-site.js`이고, 결과는 `dist/`다. 데이터 검사가 실패하면 배포하지 않고 이전 사이트를 둔다.
+- 빌드는 `node scripts/build-data.js && node scripts/build-site.js`이고, 결과는 `dist/`다. 데이터 검사가 실패하면 배포하지 않고 이전 사이트를 둔다.
 
 ## 처음 연결하기
 
@@ -28,7 +28,7 @@ Vercel의 GitHub 연결을 쓴다. 비밀값은 무료 AI를 켤 때만 등록�
 
 - 저장소도 함께 공개한다. 사이트 아래쪽의 신고 링크가 저장소의 이슈로 이어져, 저장소가 비공개면 열리지 않는다.
 - 연결 서버 프로젝트(`fit-my-trunk-mcp`)는 따로 잠겨 있다. 함께 바꾸지 않는다.
-- RiDC 값은 저장소에서 뺐고, 다시 들어와도 `items.js`의 `publishable`이 사이트에서 뺀다.
+- RiDC 값은 저장소에서 뺐고, 다시 들어와도 `js/core/items.js`의 `publishable`이 사이트에서 뺀다.
 
 ## 비공개 저장소의 제한
 

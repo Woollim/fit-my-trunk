@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 
 // 소파 묶음의 종류와 고르는 값
 const TYPES = ['armchair', 'sofa', 'cornersofa', 'recliner', 'wingchair', 'sofabed', 'sofamodule', 'sofabench', 'floorsofa', 'daysofa', 'chaiselongue', 'ottoman', 'beanbag', 'massagechair'];

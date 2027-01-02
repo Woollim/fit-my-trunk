@@ -27,7 +27,7 @@ test('치수, 분해 부품, 생김새를 한 번에 돌려주고 화면의 검�
   assert.equal(o.apart.source, 'official'); assert.equal(o.apart.parts[0].source, 'official'); assert.equal(o.apart.parts[1].source, 'estimated'); // 옆판은 세 변이 한자리에 적혀 있지 않다
   assert.equal(o.shape.source, 'photo'); assert.ok(!JSON.stringify(r.body).includes('-key')); assert.ok(n.seen.every(x => !x.url.includes('-key')));
   const sent = n.seen.find(x => x.body && x.body.includes('image_url')).body; assert.ok(sent.includes('a.jpg') && sent.includes('b.png')); for (const no of ['logo.png', 'c.jpg', 'd.svg', 'e.webp']) assert.ok(!sent.includes(no), no);
-  require('../carmodel.js'); const ctx = { CarModel: globalThis.CarModel, Shape: globalThis.Shape }; ctx.window = ctx; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../finder.js'), 'utf8'), ctx);
+  require('../js/core/carmodel.js'); const ctx = { CarModel: globalThis.CarModel, Shape: globalThis.Shape }; ctx.window = ctx; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/app/finder.js'), 'utf8'), ctx);
   const a = ctx.Finder.toAnswer(JSON.stringify(r.body), { furn: true }, []).items; assert.equal(a.length, 1); assert.equal(a[0].url, U); assert.equal(a[0].detachable, true); assert.equal(a[0].shape.type, 'shelf');
 });
 test('자료에 없는 치수, 모델, 주소는 버린다', async () => {
@@ -139,7 +139,7 @@ test('빈 값과 임시 글자는 키로 보지 않는다', async () => {
   assert.deepEqual(keys({ ZAI_API_KEY: P, GEMINI_API_KEY: ' ', TAVILY_API_KEY: ' t-key\n' }), { TAVILY_API_KEY: 't-key' });
   for (const e of [{ ...env, TAVILY_API_KEY: P }, { ...env, ZAI_API_KEY: P, GEMINI_API_KEY: P }]) { const n = net(), r = await run(n, req(), e); assert.equal(r.status, 503); assert.equal(n.seen.length, 0); }
   const n = net(); await run(n, req(), { ...env, GEMINI_API_KEY: P }); assert.ok(n.seen.every(x => !x.url.includes('google')));
-  const build = e => execFileSync(process.execPath, [path.join(__dirname, '../build-site.js')], { env: { PATH: process.env.PATH, ...e }, cwd: path.join(__dirname, '..') }).toString();
+  const build = e => execFileSync(process.execPath, [path.join(__dirname, '../scripts/build-site.js')], { env: { PATH: process.env.PATH, ...e }, cwd: path.join(__dirname, '..') }).toString();
   assert.match(build({ ZAI_API_KEY: 'z', GEMINI_API_KEY: P, TAVILY_API_KEY: 't' }), /켬\(glm tavily\)/); assert.match(build({ ZAI_API_KEY: P, GEMINI_API_KEY: P, TAVILY_API_KEY: P }), /무료 AI 끔/);
 });
 test('자료 번호와 덧붙인 모델명을 알아듣고, 없는 품번은 버린다', async () => {
@@ -182,7 +182,7 @@ test('세워서만 실어야 하는 것은 가전뿐이다', async () => {
   for (const [name, model, said, up] of [['샘책장', 'SB-100', true, false], ['데임플러스 3단 800 반문장', 'SB-100', true, false], ['냉장고 수납장', 'SB-100', true, false], ['세탁기 선반', 'SB-100', true, false], ['냉장고 용량 300L', 'SB-100', false, true], ['드럼 세탁기', 'SB-100', true, true], ['비스포크 4도어', 'SB-100', true, true], ['무언가', 'SB-100', false, false]]) assert.equal((await items({ name, model, keepUpright: said }))[0].keepUpright, up, name);
 });
 test('방화벽이 우리 형식이 아닌 429를 보내도 잠시 뒤에 찾으라고 알린다', async () => {
-  let given; const ctx = { Connect: { add: x => { given = x; } }, document: { querySelector: () => ({ content: 'glm gemini' }) }, URLSearchParams, AbortSignal, fetch: null, Error, Object, JSON }; ctx.window = ctx; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../free.js'), 'utf8'), ctx);
+  let given; const ctx = { Connect: { add: x => { given = x; } }, document: { querySelector: () => ({ content: 'glm gemini' }) }, URLSearchParams, AbortSignal, fetch: null, Error, Object, JSON }; ctx.window = ctx; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/app/free.js'), 'utf8'), ctx);
   const code = async (res) => { ctx.fetch = async () => res; try { await given.ask('', { q: '책상' }); return 'ok'; } catch (e) { return e.code; } };
   assert.equal(await code(new Response('Too Many Requests', { status: 429 })), 'wait'); assert.equal(await code(json({ error: { code: '429', message: 'x' } }, 429)), 'wait'); assert.equal(await code(json({ error: '한도', code: 'limit' }, 429)), 'limit');
   assert.equal(await code(new Response('<html>', { status: 502 })), 'down'); assert.equal(await code(new Response('<html>')), 'down'); assert.equal(await code(json({ furniture: { items: [{}] } })), 'ok');

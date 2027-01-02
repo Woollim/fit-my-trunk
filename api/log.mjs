@@ -1,6 +1,6 @@
 // 이용 기록 받기(/api/log). 브라우저의 log.js가 모아 보낸 이벤트를 검사하고 개인정보를 지운 뒤 PostHog로 넘긴다.
 // 브라우저가 PostHog에 직접 닿지 않아 방문자의 IP가 넘어가지 않는다. POSTHOG_KEY가 없으면 아무것도 보내지 않는다. 설명은 docs/logging.md
-import '../logrules.js';
+import '../js/core/logrules.js';
 const { LogRules } = globalThis;
 const HOST = 'https://eu.i.posthog.com', SIZE = 8192, WINDOW = 600000, PER_IP = 60, PER_DAY = 30000; // 하루 3만 건이면 PostHog의 무료 한도(월 100만 건) 안이다
 const BOT = /bot|crawl|spider|slurp|preview|scrap|headless|lighthouse|facebookexternalhit|curl|wget|python|node-fetch/i;

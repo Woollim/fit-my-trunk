@@ -12,7 +12,7 @@ test('미리보기의 제목, 설명, 그림이 있다', () => {
   assert.strictEqual(png.toString('latin1', 1, 4), 'PNG');
   assert.strictEqual(png.readUInt32BE(16), +meta('og:image:width'));
   assert.strictEqual(png.readUInt32BE(20), +meta('og:image:height'));
-  assert.ok(fs.readFileSync(path.join(root, 'build-site.js'), 'utf8').includes("'" + m[1] + "'"), 'build-site.js가 그림을 dist로 옮겨야 한다');
+  assert.ok(fs.readFileSync(path.join(root, 'scripts/build-site.js'), 'utf8').includes("'" + m[1] + "'"), 'build-site.js가 그림을 dist로 옮겨야 한다');
 });
 
 test('아이콘 파일이 있고 남의 것을 부르지 않는다', () => {

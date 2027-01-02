@@ -3,10 +3,19 @@
   "git": { "deploymentEnabled": { "**": false, "main": true } },
   "framework": null,
   "installCommand": "",
-  "buildCommand": "node build-data.js && node build-site.js",
+  "buildCommand": "node scripts/build-data.js && node scripts/build-site.js",
   "outputDirectory": "dist",
   "fluid": true,
   "functions": { "api/find.mjs": { "maxDuration": 120 }, "api/save.mjs": { "maxDuration": 60 }, "api/log.mjs": { "maxDuration": 10 } },
+  "rewrites": [
+    {"source": "/:file(app|basis|clearance|connect|finder|free|log|sharelink).js", "destination": "/js/app/:file.js"},
+    {"source": "/:file(carmodel|fit|items|loadplan|logrules|market|shape).js", "destination": "/js/core/:file.js"},
+    {"source": "/:file(carcolors|carpaints|carpicker|carsales|caryears).js", "destination": "/js/cars/:file.js"},
+    {"source": "/:file(view|furnmodel|carbed|carbody|carform|carlamp|carshapes|carshell|cartrim|carwheel).js", "destination": "/js/3d/:file.js"},
+    {"source": "/shapes/:file", "destination": "/js/core/shapes/:file"},
+    {"source": "/carshapes/:file", "destination": "/js/3d/carshapes/:file"},
+    {"source": "/furn/:file", "destination": "/js/3d/furn/:file"}
+  ],
   "headers": [
     {
       "source": "/(.*)",

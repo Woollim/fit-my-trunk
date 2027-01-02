@@ -19,18 +19,18 @@ jobs:
         with:
           node-version: 22
       - name: 차와 가구 데이터 검사
-        run: node build-data.js
+        run: node scripts/build-data.js
       - name: 웹사이트 묶기
-        run: node build-site.js
+        run: node scripts/build-site.js
       - name: PR 한 건과 증적 검사
         if: github.event_name == 'pull_request'
         env:
           BASE: HEAD^1 # 합쳐 본 커밋의 main 쪽. 그사이 main에 들어간 다른 PR의 파일을 세지 않는다
           PR_BODY: ${{ github.event.pull_request.body }}
           BULK: ${{ contains(github.event.pull_request.labels.*.name, '데이터 일괄 수정') }}
-        run: node check-pr.js
+        run: node scripts/check-pr.js
       - name: 화면 코드 문법
-        run: for f in *.js; do node --check "$f" || exit 1; done
+        run: find js scripts -name "*.js" -print0 | xargs -0 -n1 node --check
       - name: AI 검증, AI 연결, 분해 부품 테스트
         run: node --test test/*.test.js
       - name: 연결 서버 테스트

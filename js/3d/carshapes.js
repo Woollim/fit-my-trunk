@@ -192,7 +192,7 @@
       };
       script.onload = () => done(!!shapes[id]);
       script.onerror = () => done(false);
-      script.src = 'carshapes/' + id + '.js';
+      script.src = 'js/3d/carshapes/' + id + '.js';
       timer = setTimeout(() => done(false), 2000); // 느린 연결이나 실패는 공용 모형으로 그린다
       try { g.document.head.appendChild(script); } catch (e) { done(false); }
     }).finally(() => pending.delete(id));

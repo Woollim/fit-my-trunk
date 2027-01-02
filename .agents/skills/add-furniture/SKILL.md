@@ -87,12 +87,12 @@ description: 내차에실릴까(fit-my-trunk)에 없는 시판 가구나 가전�
 `shape`는 3D로 그릴 생김새다. 판정에는 쓰지 않으므로 증적은 필요 없지만, 없으면 이름으로 짐작해 그리고 화면에 추정이라고 표시한다.
 
 - 제품 사진을 열어 보고 적었으면 `source`를 `photo`로, 사진을 보지 못했으면 `estimated`로 한다. 모르는 항목은 뺀다. 사진은 보기만 하고 저장하거나 올리지 않는다.
-- `type`: `shelf` 책장, `drawers` 서랍장, `cabinet` 수납장, `wardrobe` 옷장, `tvbench` 거실장, `desk` 책상, `vanity` 화장대, `table` 식탁과 테이블, `chair`, `office` 바퀴 의자, `stool`, `armchair`, `sofa`, `bed`, `mattress`, `fridge`, `washer` 드럼 세탁기와 건조기, `appliance` 그 밖의 가전, `tv`, `mirror`, `rack` 행거, `box`. 신발장, 리클라이너, 2층 침대, 통돌이 세탁기, 유모차처럼 더 자세한 종류 140가지와 종류마다의 항목은 `shapes/<묶음>.js`에 있다.
+- `type`: `shelf` 책장, `drawers` 서랍장, `cabinet` 수납장, `wardrobe` 옷장, `tvbench` 거실장, `desk` 책상, `vanity` 화장대, `table` 식탁과 테이블, `chair`, `office` 바퀴 의자, `stool`, `armchair`, `sofa`, `bed`, `mattress`, `fridge`, `washer` 드럼 세탁기와 건조기, `appliance` 그 밖의 가전, `tv`, `mirror`, `rack` 행거, `box`. 신발장, 리클라이너, 2층 침대, 통돌이 세탁기, 유모차처럼 더 자세한 종류 140가지와 종류마다의 항목은 `js/core/shapes/<묶음>.js`에 있다.
 - `front`: 앞면을 위에서 아래로 한 줄씩 적는다. 칸마다 한 글자로 `D` 서랍, `P` 문, `G` 유리문, `M` 거울문, `O` 뚫린 칸이고, 줄 뒤의 숫자는 높이 비율이다. 작은 서랍 2개 아래 넓은 서랍 4줄이면 `["DD","D","D","D","D"]`. 책상 아래 서랍장은 `left`나 `right`에, 상판 바로 밑 서랍은 `mid`에 적는다.
 - `legs`: `none`, `plinth` 걸레받이, `block` 각진 다리, `taper` 아래로 가늘어지는 다리, `metal` 가는 철제, `sled` ㅁ자 철제, `panel` 판, `pedestal` 가운데 기둥, `caster` 바퀴
 - `handle`: `none`, `gap` 손이 들어가는 틈, `knob`, `bar`. `finish`(상판은 `topFinish`, 다리는 `legFinish`): `paint`, `wood`, `fabric`, `leather`, `metal`
 - 색은 `#rrggbb`로 `color`에 적고, 다르면 `topColor`, `frontColor`, `legColor`, `seatColor`, `edgeColor`(상판 옆면)를 더한다.
-- 나머지 항목은 `shape.js`의 `RULES`에 있다.
+- 나머지 항목은 `js/core/shape.js`의 `RULES`에 있다.
 
 <!-- 공통: 올리기 -->
 ## 4. 보여 주고 확인받기
@@ -110,7 +110,7 @@ PR 하나에는 한 건만 담는다. 차와 가구를 함께 부탁받아도, �
 1. **`submit_item` 도구가 있을 때**: 확인받은 뒤 기록과 증적을 넘긴다. 사진은 넘길 수 없다. PR 주소가 돌아오면 사용자에게 알려 준다.
 2. **저장소를 고칠 수 있을 때** (Codex, Claude Code):
    1. 3번에서 정한 위치에 파일 하나를 만든다. 이미 있는 기록이면 바뀐 값만 고친다.
-   2. `node build-data.js`로 검사한다. 오류가 나면 출처를 다시 보고 고친다. 검사를 통과시키려고 숫자를 바꾸지 않는다.
+   2. `node scripts/build-data.js`로 검사한다. 오류가 나면 출처를 다시 보고 고친다. 검사를 통과시키려고 숫자를 바꾸지 않는다.
    3. 새 브랜치에서 이 파일 하나만 커밋하고, 3번에서 정한 템플릿을 본문에 채워 PR을 연다. 바꾼 치수마다 증적을 한 줄씩 적는다. 빠지면 자동 검사가 실패한다. "AI 검증"은 비워 둔다. PR을 올리면 AI 검증이 출처와 대조해 의견과 라벨을 단다. 고칠 점이 나오면 고치고, 직접 합치지 않는다.
 3. **둘 다 없을 때**: 기록을 JSON 코드 블록 하나로 답하고, 증적 표를 붙인다. 올리지 않았다는 점을 분명히 말한다.
 <!-- /공통 -->

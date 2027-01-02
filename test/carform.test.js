@@ -1,7 +1,7 @@
 // 사진에 맞춘 차체가 판정과 어긋나 보이지 않는지 확인한다
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..');
-for (const f of ['carmodel', 'fit', 'carform', 'carshapes']) require(path.join(R, f + '.js'));
-for (const id of CarShapeLoader.ids) require(path.join(R, 'carshapes', id + '.js'));
+for (const f of ['core/carmodel', 'core/fit', '3d/carform', '3d/carshapes']) require(path.join(R, 'js', f + '.js'));
+for (const id of CarShapeLoader.ids) require(path.join(R, 'js/3d/carshapes', id + '.js'));
 const { CarModel, Fit, CarForm, CarShapes } = globalThis, LIP = .16; // carbody.js의 LIP
 
 for (const id in CarShapes) test(id + ': 차체 값이 정상이고, 문을 닫았을 때 가구가 놓일 수 있는 자리가 차체 안이다', () => {

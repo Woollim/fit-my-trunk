@@ -1,6 +1,6 @@
 // 차마다 나온 외장 색 데이터: node --test test/carpaints.test.js
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
-require('../carpaints.js'); require('../items.js');
+require('../js/cars/carpaints.js'); require('../js/core/items.js');
 const cars = fs.readdirSync(path.join(__dirname, '../data/vehicles')).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
 
 test('색을 확인하지 못한 차는 null이다', () => {

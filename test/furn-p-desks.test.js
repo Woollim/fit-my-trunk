@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 
 const NAMES = {
   'iloom-linki': [['링키플러스 책상', '일룸'], ['링키 플러스 1200 모션 책상', '일룸'], ['iloom linki plus desk']],

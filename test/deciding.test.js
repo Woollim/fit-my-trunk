@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
-globalThis.window = globalThis; require('../carmodel.js'); require('../fit.js');
+globalThis.window = globalThis; require('../js/core/carmodel.js'); require('../js/core/fit.js');
 const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
 const car = read('vehicles/kia-sorento-mq4.json'), p = read('furniture/desker-dsad112m.json').parts[0], size = [p.w, p.d, p.h];
 const remake = own => (k, value) => CarModel.complete(car, { ...own, [k]: { value, tol: 5, source: 'user' } });

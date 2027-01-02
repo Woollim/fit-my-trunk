@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 
 // 제품 전용 모형: 이케아 소파. 이름으로 알아보는지, 어떤 크기와 방향에서도 바깥 치수 안에 있는지 본다
 const NAMES = {

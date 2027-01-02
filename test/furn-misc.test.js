@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
-require('../shape.js'); require('../furnmodel.js');
+require('../js/core/shape.js'); require('../js/3d/furnmodel.js');
 
 const MINE = ['rack', 'mirror', 'box', 'lamp', 'plant', 'rug', 'picture', 'partition', 'dryrack', 'ironboard', 'suitcase', 'storagebox', 'carton', 'bin', 'ladder', 'pole', 'whiteboard', 'aquarium'];
 const PICK = { outline: ['rect', 'arch', 'round', 'oval'], mirrorStand: ['lean', 'easel', 'wheels', 'wall'], rackStyle: ['single', 'double', 'twin', 'pole', 'a', 'cover'], rackShelf: ['none', 'bottom', 'both'], lampStyle: ['straight', 'arc', 'tripod', 'torch'], lampShade: ['drum', 'cone', 'globe', 'dome', 'none'], plantStyle: ['bush', 'palm', 'tree', 'cactus', 'snake', 'none'], dryStyle: ['x', 'wing', 'tower'], surface: ['solid', 'slat', 'mesh', 'rattan', 'glass'], boxLid: ['none', 'flat', 'hinged', 'dome', 'swing'] };

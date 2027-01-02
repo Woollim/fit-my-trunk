@@ -1,7 +1,7 @@
 // 차나 가구를 바꾸는 PR이 한 건만 담았는지, 바뀐 치수마다 증적이 있는지 본다.
-// 쓰는 법: BASE=origin/main PR_BODY="$(cat 본문.md)" node check-pr.js
+// 쓰는 법: BASE=origin/main PR_BODY="$(cat 본문.md)" node scripts/check-pr.js
 const { execFileSync } = require('child_process');
-require('./carmodel.js'); require('./shape.js'); require('./items.js');
+require('../js/core/carmodel.js'); require('../js/core/shape.js'); require('../js/core/items.js');
 const { sizeOf } = Items;
 
 const section = (body, name) => ((String(body).replace(/<!--[\s\S]*?-->/g, '').split(/^## /m).find(s => s.split('\n')[0].trim() === name) || '').split('\n').slice(1).join('\n')).trim();

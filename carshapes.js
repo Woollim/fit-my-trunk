@@ -134,6 +134,7 @@
     'hyundai-i40-saloon',
     'hyundai-i40-wagon',
     'hyundai-ioniq-ae',
+    'ford-explorer-g6',
     'ford-kuga-g2',
     'jaguar-e-pace',
     'volvo-s60-g3',

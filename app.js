@@ -145,8 +145,8 @@ function answer(h, text) { // AI나 이용자가 붙여 넣은 답. 읽을 수 �
   else if (a.items.length) takeFurn(a.items[0]); else lose(h, 'none', `${a.furnError || '가구를 알아보지 못했어요.'} 비슷한 제품으로 대신하지 않았어요.`);
 }
 const SAVED = ' 이 가구는 다른 사람도 쓸 수 있게 등록을 신청했어요.';
-function takeFurn(item) { // 조사해 보니 이미 저장된 가구면 그 기록을 쓰고, 새로 찾은 가구면 등록을 신청한다
-  const own = item.existing && furniture.find(x => x.id === item.id), { save, existing, ...found } = item, f = own || found, typing = !$('furnHelp').hidden; // typing: 기다리는 동안 다른 이름을 적고 있으면 그 글을 지우지 않는다
+function takeFurn(item) { // 조사해 보니 이미 저장된 가구면 그 기록을 쓰고(at이 있는 것은 이 기기가 전에 찾은 값이라 쓰지 않는다), 새로 찾은 가구면 등록을 신청한다
+  const own = item.existing && furniture.find(x => x.id === item.id && !x.at), { save, existing, ...found } = item, f = own || found, typing = !$('furnHelp').hidden; // typing: 기다리는 동안 다른 이름을 적고 있으면 그 글을 지우지 않는다
   if (f.source === 'auto') keepFurniture(f); setFurniture(f); if (typing) editFurn(true); else if (!st.car && !$('sheet').open) panel('car', true);
   if (!own && save && Finder.save) Finder.save(item).then(ok => { if (ok && (st.furn || {}).id === f.id) { st.furn.saved = true; furnUI(); if (!$('more').hidden) $('about').textContent += SAVED; } }, () => {}); // 등록은 결과와 상관없어 실패해도 알리지 않는다
 }
@@ -468,7 +468,7 @@ const carDone = (t, searching) => { const r = Finder.toCar(t); if (r.empty) thro
 let asked = 0;
 const recent = f => Date.now() - f.at < 7 * 864e5; // AI가 잘못 찾은 값이 계속 남지 않도록 일주일이 지나면 다시 찾는다. at이 없으면 날짜를 남기기 전에 저장한 것이다
 function keepFurniture(item) { // AI가 찾은 가구를 이 기기와 계정에 보관한다
-  const f = { ...item, at: Date.now() };
+  const f = { ...item, at: item.at || Date.now() }; // 저장된 가구를 다시 고를 때는 처음 찾은 날짜를 지킨다
   furniture = [...furniture.filter(x => x.id !== f.id || x.source !== 'auto'), f]; store.set('furniture', [f, ...store.get('furniture', []).filter(x => x.id !== f.id)].slice(0, 60));
   if (db) db.doc('furniture/' + f.id).set({ json: JSON.stringify(f) }).catch(() => {});
 }

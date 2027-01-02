@@ -56,6 +56,10 @@
     'lexus-rx-g5',
     'volvo-ex30',
     'mercedes-g-class-w463-g2',
+    'bmw-x4-f26',
+    'bmw-x4-g02',
+    'bmw-4series-g22',
+    'volvo-s90',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

@@ -99,6 +99,7 @@
     'audi-q3-g2',
     'audi-q3-g1',
     'audi-q3-g3',
+    'bmw-ix2-u10',
     'vw-id-5',
     'bmw-x2-u10',
     'audi-q8',

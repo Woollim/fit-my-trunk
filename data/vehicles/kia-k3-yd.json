@@ -1,0 +1,23 @@
+{
+  "id": "kia-k3-yd",
+  "maker": "기아",
+  "model": "K3",
+  "generation": "YD (2012~2018)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "openingWidth": {
+      "value": 1000,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.zr.ru/content/articles/905322-kia-cerato-i-hyundai-elantra/"
+    },
+    "sillAboveGround": {
+      "value": 700,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.zr.ru/content/articles/905322-kia-cerato-i-hyundai-elantra/"
+    }
+  }
+}

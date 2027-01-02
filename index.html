@@ -20,7 +20,7 @@
         <span id="formWrap" hidden><button type="button" class="slot flip" id="formBtn"><b id="formName"></b><svg class="ar" viewBox="0 0 10 14" aria-hidden="true"><path d="M1.5 5L5 1.5 8.5 5M1.5 9L5 12.5 8.5 9"/></svg></button></span>
         <span id="seatWrap" hidden><i>뒷좌석을&nbsp;</i><button type="button" class="slot flip" id="seatBtn"><b id="seatName"></b><svg class="ar" viewBox="0 0 10 14" aria-hidden="true"><path d="M1.5 5L5 1.5 8.5 5M1.5 9L5 12.5 8.5 9"/></svg></button></span>
       </span>
-      <span id="furnHelp" hidden><span id="furnMsg" role="status">상품 주소나 80x48x123처럼 크기를 적어도 돼요.</span><button type="button" id="furnDims">크기 직접 넣기</button><button type="button" id="furnFix" hidden>지금 가구의 크기와 부품 고치기</button><button type="button" id="furnKeep" hidden>그대로 두기</button></span>
+      <span id="furnHelp" hidden><span id="furnMsg" role="status">상품 주소나 크기(80x48x123)도 돼요.</span><button type="button" id="furnDims">크기 직접 넣기</button><button type="button" id="furnFix" hidden>지금 가구의 크기와 부품 고치기</button><button type="button" id="furnKeep" hidden>그대로 두기</button></span>
       <span class="verdict" id="verdict"><span>실릴까요?</span></span>
     </h1>
     <p id="live" class="sr" role="status"></p>
@@ -29,16 +29,10 @@
       <p class="gap" id="gap" hidden></p>
       <p class="how" id="how">차 자료를 불러오고 있어요.</p>
       <div id="clearance" hidden></div>
-      <details id="resultNotes" hidden><summary>치수 확인 필요<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div id="warns"></div></details>
     </div>
     <div id="choose" role="group" aria-label="찾은 가구" hidden></div>
     <button type="button" id="pending" hidden></button>
     <div class="do" id="do"></div>
-    <form class="measure" id="measure" novalidate hidden>
-      <label for="mIn" id="mName"></label><p id="mHelp"></p>
-      <div><input id="mIn" type="number" inputmode="decimal" step="0.1" aria-describedby="mHelp mErr"><span>cm</span><button type="submit">다시 계산</button></div>
-      <p id="mErr" role="alert"></p>
-    </form>
     <div id="partPick" role="group" aria-label="보고 있는 부품"></div>
   </div>
   <div class="scene" id="scene" hidden>
@@ -54,33 +48,37 @@
 </section>
 <details id="cutsWrap" hidden><summary id="cutsTitle">적재 과정<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><ol id="cuts" hidden></ol></details>
 <section class="more" id="more" hidden>
-  <div class="about"><h2>자세히 보기</h2><details><summary>계산 조건<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><p id="about"></p></details></div>
+  <div class="about"><h2>자세히 보기</h2><div id="warns"></div><div id="fix"></div>
+    <form class="measure" id="measure" novalidate hidden>
+      <label for="mIn" id="mName"></label><p id="mHelp"></p>
+      <div><input id="mIn" type="number" inputmode="decimal" step="0.1" aria-describedby="mHelp mErr"><span>cm</span><button type="submit">다시 계산</button></div>
+      <p id="mErr" role="alert"></p>
+    </form>
+    <p id="about"></p></div>
   <div>
-    <details><summary>남는 공간 기준<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div><p>짐을 좌우 가운데에 놓은 최종 계산 자세의 여유예요. 왼쪽과 오른쪽은 각각의 길이이며, 위는 짐 위에서 천장 또는 등받이까지의 최소 수직 여유예요. 실제 차 내부 모양을 단순화한 계산이라 직접 잰 값과 다를 수 있어요.</p></div></details>
     <details id="gapsBox"><summary>전체 치수 비교<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div id="gaps"></div></details>
     <details id="waysBox"><summary>다른 적재 방향<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div><p id="waySum"></p><div id="ways"></div></div></details>
     <details id="dimsBox"><summary><span id="dimAsk">차 치수는 어디서 왔어요?</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div>
       <p id="dimSum"></p>
       <div id="dimRows"></div>
-      <p>줄자로 잰 값을 넣으면 바로 다시 계산하고 이 기기에 저장해요.</p>
+      <p>잰 값을 넣으면 바로 다시 계산해요.</p>
       <div class="row"><button type="button" id="dimReset">잰 값 지우기</button><button type="button" id="carExport">차 데이터 내보내기</button><button type="button" id="furnExport">가구 데이터 내보내기</button></div>
       <div id="expMsg" role="status"></div>
     </div></details>
     <details id="howBox"><summary>어떻게 판정해요?<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div>
       <ul>
-        <li><b>가능</b> 차를 오차만큼 작게, 가구를 1cm 크게 잡아도 들어가요.</li>
-        <li><b>빠듯</b> 치수 오차를 고려하면 여유가 적거나 유리한 오차에서만 들어가요.</li>
-        <li><b>안돼요</b> 입구보다 크거나, 차 안보다 길거나, 한 변을 10cm 줄여도 자리가 없어요.</li>
-        <li><b>확인 필요</b> 계산으로 찾지 못했을 뿐, 불가능하다는 뜻은 아니에요.</li>
-        <li><b>개별 가능</b> 부품이 각각은 들어가지만, 모두 포갠 묶음으로는 확인하지 못했어요. 묶음은 부품을 납작하게 눕혀 쌓고, 다리처럼 작은 부품은 같은 층에 나란히 놓아 계산해요.</li>
+        <li><b>가능</b> 치수 오차를 불리하게 잡아도 들어가요.</li>
+        <li><b>빠듯</b> 여유가 적거나, 오차가 유리할 때만 들어가요.</li>
+        <li><b>안돼요</b> 어느 방향으로도 자리가 없어요.</li>
+        <li><b>확인 필요</b> 방법을 찾지 못했어요. 불가능하다는 뜻은 아니에요.</li>
+        <li><b>개별 가능</b> 하나씩은 들어가요. 함께 실리는지는 확인하지 못했어요.</li>
       </ul>
-      <p>가구는 딱딱한 상자로, 앞좌석은 평소 위치로 봐요. 뒷문으로 넣거나 트렁크를 연 채 싣는 방법은 계산하지 않아요. 부품 치수에 추정이 섞이면 ‘들어가요’로 판정하지 않아요.</p>
-      <p>3D 차 가운데 많이 타는 92대는 실제 사진에 맞췄고, 나머지는 크기와 특징만 맞춘 모형이에요. 판정에는 치수 표의 값만 써요. 사진에 맞춘 차: 모델 3 하이랜드, 모델 Y, 쏘렌토 MQ4와 UM, 싼타페 MX5, TM, DM, 카니발 KA4, 스타리아, 팰리세이드 LX2, 스포티지 NQ5와 QL, 투싼 NX4와 TL, 셀토스 1세대, 아반떼 CN7과 AD, 쏘나타 DN8, K5 DL3와 JF, 그랜저 GN7과 IG, G70, G80 RG3, GV80, GV70, GV60, K8, 레이, 모닝, 캐스퍼, 캐스퍼 일렉트릭, 스파크, 티볼리, 코나 1세대와 2세대, 베뉴, 트랙스 크로스오버, 트레일블레이저, QM6, SM6, XM3, 그랑 콜레오스, 말리부, 트래버스, 토레스, 액티언, 코란도, 렉스턴 Y400, 모하비, 니로 SG2, 아이오닉 5, 아이오닉 6, 아이오닉 9, EV3, EV5, EV6, EV9, BMW 3시리즈 G20, 5시리즈 G30과 G60, X1 U11, X3 G01, X5 G05, 벤츠 C클래스 W206, E클래스 W213, GLB, GLC X254, 폭스바겐 골프 8세대, 티구안 2세대와 3세대, 볼보 XC40, XC60, XC90 2세대, 아우디 A6 C8, Q5 FY, 렉서스 ES300h, NX AZ20, 현대 i30 GD, 토요타 캠리 XV70, RAV4, 미니 컨트리맨 F60, 폭스바겐 ID.4, BYD 아토 3, 돌핀, 씰, 씨라이언 7, 테슬라 모델 X, 현대 그랜드 스타렉스 밴, 토요타 프리우스 XW60, 폴스타 2, 기아 스팅어.</p>
+      <p>남는 공간은 짐을 좌우 가운데에 놓고 잰 길이예요. 가구는 딱딱한 상자로 보고, 트렁크로 넣고 문을 닫는 것으로 계산해요. 3D 그림은 참고용이에요.</p>
     </div></details>
   </div>
 </section>
 </main>
-<footer>차와 가구 치수는 자료마다 조금씩 달라요. 큰돈이나 먼 길이 걸렸다면 출발하기 전에 입구를 한 번 재 보세요. <a href="https://github.com/Woollim/fit-my-trunk/issues/new?template=report.md" target="_blank" rel="noopener">틀린 치수나 권리 침해 알리기</a></footer>
+<footer>치수는 자료마다 조금씩 달라요. 출발하기 전에 입구를 한 번 재 보세요. <a href="https://github.com/Woollim/fit-my-trunk/issues/new?template=report.md" target="_blank" rel="noopener">틀린 치수나 권리 침해 알리기</a></footer>
 
 <form id="furnForm" novalidate></form>
 <dialog id="sheet" tabindex="-1" aria-labelledby="sheetTitle">

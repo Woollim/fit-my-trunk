@@ -42,6 +42,7 @@
     'toyota-rav4-xa40',
     'bmw-i5-g60',
     'audi-q5-g3',
+    'audi-q5-8r',
     'mercedes-s-class-w223',
     'kia-carens-g3',
     'porsche-cayenne-g2',

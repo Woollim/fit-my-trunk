@@ -100,7 +100,7 @@ function named(model, text) {
   const t = flat(text), m = flat(model), words = new Set(text.split(/[^0-9a-zA-Z가-힣à-ÿ.-]+/).map(flat));
   const key = model.split(/[\s,()/]+/).map(flat).filter(b => b && !PLAIN.test(b)), codes = key.filter(b => /[0-9a-z]/.test(b) && !COUNT.test(b));
   const has = b => { const n = b.match(COUNT); return n ? !new RegExp('\\d\\s?' + n[1]).test(text) || words.has(b) : (b.length > 4 || !/\d/.test(b) ? t.includes(b) : words.has(b)); }; // 짧은 숫자는 다른 수의 일부일 수 있어 낱말로 비교한다
-  return m.length > 1 && key.length > 0 && (t.includes(m) || (codes.length ? codes.concat(key.filter(b => COUNT.test(b))).every(has) : key.every(has)));
+  return m.length > 1 && key.some(b => !COUNT.test(b)) && (t.includes(m) || (codes.length ? codes.concat(key.filter(b => COUNT.test(b))).every(has) : key.every(has)));
 }
 const slug = u => { try { return decodeURIComponent(new URL(u).pathname).replace(/[/_-]+/g, ' '); } catch (e) { return ''; } }; // 주소에만 적힌 모델명도 있다
 export function grounded(items, pages) {

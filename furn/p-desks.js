@@ -1,7 +1,7 @@
 // 제품 전용 모형: 일룸과 이케아 책상. 제품 목록과 알아보는 이름은 shapes/p-desks.js에 있다.
 // models의 함수는 (k, s, W, H, D)를 받는다. k는 조각을 모으는 통(furnmodel.js의 kit), s는 빈 곳까지 채운 생김새, W, H, D는 바깥 가로, 높이, 세로(mm).
 // 좌표는 x 가로, y 위, z 앞이고 원점은 상자 가운데다. 통이 모든 꼭짓점을 바깥 치수 안으로 누르므로 판정한 크기를 넘지 않는다. 로고와 상표는 그리지 않는다.
-// 이케아 트로텐, 말름, 우테스펠라레는 제조사 제품 사진을 보고 만들었다. 이케아 베칸트와 일룸 네 가지는 사진을 보지 못해 알려진 모양대로 만들었다.
+// 이케아 트로텐, 말름, 우테스펠라레와 일룸 링키플러스, 로이, 땅콩책상(팅클팝 피넛형)은 제조사 제품 사진을 보고 만들었다. 이케아 베칸트와 일룸 이타카네오는 단종되어 사진을 보지 못해 알려진 모양대로 만들었다.
 (function (g) {
 const { clamp, lerp, shade } = g.FurnModel.lib, PI = Math.PI;
 // 기록에 색이 없으면 shapes/table.js가 책상의 기본색을 채운다. 그 값 그대로면 제품의 흔한 색을 쓴다
@@ -26,9 +26,29 @@ function rrect(x0, x1, z0, z1, r, front = 0) {
   arc(x1 - r, z1 - r, 0); if (front) for (let i = 1; i < 16; i++) { const u = i / 16; P.push([lerp(x1 - r, x0 + r, u), z1 - front * Math.sin(u * PI) ** 1.5]); }
   arc(x0 + r, z1 - r, PI / 2); arc(x0 + r, z0 + r, PI); arc(x1 - r, z0 + r, PI * 1.5); return P;
 }
-// 땅콩 윤곽: 양 끝이 둥글고 가운데가 잘록하다
-function peanut(a, b, waist = .2, n = 56) {
-  const P = []; for (let i = 0; i < n; i++) { const t = i / n * PI * 2, cx = Math.cos(t), x = a * Math.sign(cx) * Math.abs(cx) ** .8, sz = Math.sin(t); P.push([x, Math.sign(sz) * Math.abs(sz) ** .9 * (1 - waist * Math.exp(-((x / (a * .36)) ** 2)))]); } const m = Math.max(...P.map(q => Math.abs(q[1]))) || 1; return P.map(([x, v]) => [x, v / m * b]); // 가장 볼록한 곳이 세로 치수에 닿게 한다
+// 땅콩 윤곽: 양 끝이 둥글고 앉는 쪽(앞) 가운데만 잘록한 콩 모양
+function peanut(a, b, waist = .3, n = 56) {
+  const P = []; for (let i = 0; i < n; i++) { const t = i / n * PI * 2, cx = Math.cos(t), x = a * Math.sign(cx) * Math.abs(cx) ** .8, sz = Math.sin(t); P.push([x, Math.sign(sz) * Math.abs(sz) ** .9 * (1 - (sz > 0 ? waist : .04) * Math.exp(-((x / (a * .42)) ** 2)))]); }
+  const lo = Math.min(...P.map(q => q[1])), hi = Math.max(...P.map(q => q[1])); return P.map(([x, v]) => [x, ((v - lo) / (hi - lo || 1) * 2 - 1) * b]); // 가장 볼록한 곳이 세로 치수에 닿게 한다
+}
+// 둥근 관을 ㄷ자로 굽힌 옆 다리. Z는 앞뒤 다리 자리, yk 아래는 높이를 맞추는 가는 단
+function loop(k, c, px, y0, yu, Z, r, yk, cap = '#cfd1d4') {
+  const bend = Math.min(90, (yu - y0) * .16);
+  if (yu - y0 > 200 && Z > 80) k.tube('paint', c, [[px, yk, Z], [px, yu - 14 - bend, Z - 6], [px, yu - 14 - bend * .3, Z - bend * .3], [px, yu - 14, Z - bend], [px, yu - 14, -Z + bend], [px, yu - 14 - bend * .3, -Z + bend * .3], [px, yu - 14 - bend, -Z + 6], [px, yk, -Z]], r, { n: 44, tension: .35 });
+  for (const q of [-1, 1]) { k.rod('paint', shade(c, .97), [px, y0 + 8, q * Z], [px, yk + 20, q * Z], r * .78, r * .78, 14); k.rod('plastic', shade(c, .82), [px, yk - 14, q * Z], [px, yk + 4, q * Z], r * 1.12, r * 1.12, 14); k.rod('plastic', cap, [px, y0, q * Z], [px, y0 + 10, q * Z], r * .9, r * .9, 14); }
+}
+// 책상 뒤에 서는 키 큰 책장: 옆판, 위쪽 문 달린 칸, 구멍 뚫린 판(타공판), 그 위 선반, 책상 아래 선반. yd는 책상 윗면
+function wall(k, f, c, back, W, y0, y1, yd, zb, depth, o = {}) {
+  const x = W / 2, t = 18, zf = zb + depth, h = y1 - yd; if (h < 200) return;
+  for (const e of [-1, 1]) k.box(f, c, e < 0 ? -x : x - t, e < 0 ? -x + t : x, y0, y1, zb, zf, { r: o.r || 3, seg: 2, grain: 1 });
+  k.box(f, c, -x + t, x - t, y1 - t, y1, zb, zf, { r: 2 }); k.box(f, shade(c, .97), -x + t, x - t, y0 + 40, y1 - t, zb, zb + 6, { r: .5 });
+  const yp = yd + Math.min(480, h * .45), top = h > 700 ? y1 - Math.min(380, h * .3) : y1 - t; // 타공판 위 끝, 위 칸 아래 끝
+  k.box('paint', back, -x + t, x - t, yd + 4, yp, zb + 6, zb + 14, { r: 1 }); // 타공판
+  const nx = clamp(Math.round(W / 90), 2, 13), ny = clamp(Math.round((yp - yd) / 90), 1, 4); for (let i = 1; i < nx; i++) for (let j = 1; j <= ny; j++) k.disc('dark', shade(back, .55), lerp(-x, x, i / nx), lerp(yd, yp, j / (ny + 1)), zb + 14, 5, 1.2, 'z', 6);
+  k.box(f, c, -x + t, x - t, yp, yp + t, zb + 6, zf - 10, { r: 2 });
+  if (top < y1 - t) { k.box(f, c, -x + t, x - t, top, top + t, zb + 6, zf, { r: 2 }); k.box('dark', shade(c, .45), -x + t + 2, x - t - 2, top + t, y1 - t, zf - 24, zf - 20, { r: .5 }); for (const e of [-1, 1]) k.box(o.door ? 'paint' : f, o.door || c, e < 0 ? -x + t + 1 : 2, e < 0 ? -2 : x - t - 1, top + t + 2, y1 - t - 2, zf - 18, zf, { r: 2 }); // 위 칸의 문 둘
+    const ym = (yp + t + top) / 2; if (top - yp > 420) k.box(f, c, -x + t, x - t, ym, ym + t, zb + 6, zf - 10, { r: 2 }); }
+  for (const u of [.12, .55]) { const y = lerp(y0, yd, u); if (yd - y0 > 400) k.box(f, c, -x + t, x - t, y, y + t, zb + 6, zf - 10, { r: 2, ao: () => .88 }); }
 }
 // 상판: 옆면 색이 다르면 띠를 두른다
 function top(k, f, c, pts, y0, y1, edge) { if (edge) { slab(k, 'paint', edge, pts, y0, y1 - 2); slab(k, f, c, pts.map(([x, z]) => [x * .994, z * .99]), y1 - 2.5, y1); } else slab(k, f, c, pts, y0, y1); }
@@ -119,9 +139,7 @@ g.FurnModel.family({ models: {
     top(k, s.topFinish, own(s.topColor, DESK, WHITE), rrect(-x, x, -z, z, Math.min(42, W * .06)), yu, yt);
     for (const q of [-1, 1]) { k.box('paint', c, -X, X, yu - Math.min(40, h * .07), yu, q * (Z - 40) - 14, q * (Z - 40) + 14, { r: 2 }); }
     for (const e of [-1, 1]) {
-      const px = e * X, bend = Math.min(90, h * .16);
-      if (h > 200 && Z > 80) k.tube('paint', c, [[px, yk, Z], [px, yu - 14 - bend, Z - 6], [px, yu - 14 - bend * .3, Z - bend * .3], [px, yu - 14, Z - bend], [px, yu - 14, -Z + bend], [px, yu - 14 - bend * .3, -Z + bend * .3], [px, yu - 14 - bend, -Z + 6], [px, yk, -Z]], r, { n: 44, tension: .35 });
-      for (const q of [-1, 1]) { k.rod('paint', shade(c, .97), [px, y0 + 8, q * Z], [px, yk + 20, q * Z], r * .78, r * .78, 14); k.rod('plastic', shade(c, .82), [px, yk - 14, q * Z], [px, yk + 4, q * Z], r * 1.12, r * 1.12, 14); k.rod('plastic', '#cfd1d4', [px, y0, q * Z], [px, y0 + 10, q * Z], r * .9, r * .9, 14); }
+      const px = e * X; loop(k, c, px, y0, yu, Z, r, yk);
       k.box('paint', c, px - 16, px + 16, yu - Math.min(30, h * .06), yu, -Z + 30, Z - 30, { r: 2, grain: 2 });
     }
     net(k, '#b9bdc2', -X + 80, X - 80, yu, -Z + 60, -Z * .2, 60);
@@ -158,39 +176,46 @@ g.FurnModel.family({ models: {
     net(k, '#0b0c0d', -X + a, X - a, yu - 4, -z * .86, -D * .2 - 16, Math.min(110, h * .16));
   },
 
-  // ---- 일룸 링키플러스: 몸 쪽이 살짝 파인 둥근 상판, ㅗ자 높이조절 다리, 파스텔색 가림판. 높이가 높게 들어오면 책꽂이까지 그린다
+  // ---- 일룸 링키플러스: 모서리가 둥글고 옆면에 파스텔색 띠를 두른 상판, 둥근 관을 ㄷ자로 굽힌 다리. 높이가 높게 들어오면 뒤에 타공판 책장이 선 세트로 그린다
   'iloom-linki'(k, s, W, H, D) {
-    const x = W / 2, y0 = -H / 2, z = D / 2, yt = deskTop(H), c = own(s.legColor, LEG, WHITE), tint = s.screen || '#bcd9d0', tt = Math.min(24, H * .08), yu = yt - tt, h = yu - y0;
-    top(k, s.topFinish, own(s.topColor, DESK, '#f1efe8'), rrect(-x, x, -z, z, Math.min(60, W * .07), Math.min(34, D * .06)), yu, yt, tint);
-    const X = tframe(k, c, W, D, y0, yu, { cx: 48, cz: 76, zc: -D * .08, split: .74, foot: .88 });
-    k.box('paint', tint, -X + 30, X - 30, yu - Math.min(250, h * .36), yu - 14, -z + 40, -z + 54, { r: 5, seg: 2 }); // 가림판
-    k.box('paint', c, -X + 24, X - 24, y0 + h * .2, y0 + h * .2 + 22, -D * .08 - 24, -D * .08 + 24, { r: 6, seg: 2 }); // 발 받침대
-    k.rod('plastic', tint, [X - 60, yu - 26, z - 70], [X - 60, yu - 26, z - 18], 13, 13, 14); k.rod('plastic', shade(tint, .9), [X - 60, yu - 26, z - 20], [X - 60, yu - 26, z - 12], 19, 19, 16); // 높이 조절 손잡이
-    k.box('paint', tint, -x + 40, x - 40, yt - 1, yt + 7, -z + 6, -z + 20, { r: 3 }); // 뒤 턱
-    if (yt < H / 2) hutch(k, s.finish, own(s.color, DESK, WHITE), tint, W, yt, H / 2, -z, Math.min(240, D * .36), { inset: Math.min(20, W * .02), r: 8 });
-  },
-  // ---- 일룸 로이: 흰 상판과 판 다리, 상판 밑의 넓은 서랍, 옆판의 회색 띠. 높이가 높게 들어오면 책꽂이까지 그린다
-  'iloom-roy'(k, s, W, H, D) {
-    const x = W / 2, y0 = -H / 2, z = D / 2, yt = deskTop(H), c = own(s.color, DESK, WHITE), f = s.finish, grey = s.frontColor !== s.color ? s.frontColor : '#a9adb0', tt = Math.min(25, H * .08), yu = yt - tt, h = yu - y0, t = Math.min(25, W * .05), dh = Math.min(95, h * .14);
-    top(k, s.topFinish, own(s.topColor, DESK, WHITE), rrect(-x, x, -z, z, Math.min(18, W * .03)), yu, yt);
-    for (const e of [-1, 1]) {
-      const a = e < 0 ? -x + 12 : x - 12 - t; k.box(f, c, a, a + t, y0, yu, -z + 14, z - 34, { r: 5, seg: 2, grain: 1 });
-      k.box('paint', grey, e < 0 ? a - 1.5 : a + t - .5, e < 0 ? a + .5 : a + t + 1.5, y0 + 50, y0 + 62, -z + 14, z - 34, { r: .5 }); k.box('plastic', '#c8cacc', a + 3, a + t - 3, y0 - 1, y0 + 5, -z + 40, -z + 90, { r: 1 }); k.box('plastic', '#c8cacc', a + 3, a + t - 3, y0 - 1, y0 + 5, z - 110, z - 60, { r: 1 });
+    const x = W / 2, y0 = -H / 2, z = D / 2, set = H > 900, yt = set ? y0 + Math.min(740, H * .4) : H / 2, c = own(s.legColor, LEG, WHITE), body = own(s.color, DESK, '#efe6d6'), tint = s.screen || s.edgeColor || '#efc7c6', tt = Math.min(24, H * .08), yu = yt - tt, h = yu - y0;
+    const bd = set ? Math.min(320, D * .36) : 0, zb = -z + (set ? 6 : 0), X = x - Math.min(set ? 60 : 44, W * .1), zc = (zb + bd * .5 + z) / 2, Z = (z - (zb + bd * .5)) / 2 - Math.min(50, D * .08), r = Math.min(19, W * .04, D * .05);
+    if (set) wall(k, s.finish, body, tint, W, y0, H / 2, yt, -z, bd, { r: 8, door: '#f3efe6' });
+    top(k, s.topFinish, own(s.topColor, DESK, '#f3f0e8'), rrect(-x + (set ? 20 : 0), x - (set ? 20 : 0), zb, z, Math.min(46, W * .06)), yu, yt, tint);
+    for (const e of [-1, 1]) { // 앞뒤 다리를 이은 ㄷ자 관
+      const px = e * X, bend = Math.min(80, h * .16), yk = y0 + h * .3;
+      if (h > 200 && Z > 80) k.tube('paint', c, [[px, yk, zc + Z], [px, yu - 14 - bend, zc + Z - 4], [px, yu - 14 - bend * .3, zc + Z - bend * .3], [px, yu - 14, zc + Z - bend], [px, yu - 14, zc - Z + bend], [px, yu - 14 - bend * .3, zc - Z + bend * .3], [px, yu - 14 - bend, zc - Z + 4], [px, yk, zc - Z]], r, { n: 44, tension: .35 });
+      for (const q of [-1, 1]) { const pz = zc + q * Z; k.rod('paint', shade(c, .97), [px, y0 + 8, pz], [px, yk + 20, pz], r * .78, r * .78, 14); k.rod('plastic', tint, [px, yk - 14, pz], [px, yk + 4, pz], r * 1.12, r * 1.12, 14); k.rod('plastic', '#cfd1d4', [px, y0, pz], [px, y0 + 10, pz], r * .9, r * .9, 14); }
+      k.box('paint', c, px - 15, px + 15, yu - Math.min(28, h * .06), yu, zc - Z + 20, zc + Z - 20, { r: 2, grain: 2 });
     }
-    k.box(f, c, -x + 12 + t, x - 12 - t, yu - Math.min(300, h * .44), yu, -z + 30, -z + 48, { r: 2 }); // 뒤 가림판
-    const a = -x + 12 + t + 3, b = x - 12 - t - 3; k.box('dark', shade(c, .45), a, b, yu - dh, yu - 1, z - 80, z - 74, { r: .5 }); k.box(f, c, a, b, yu - dh, yu - 12, z - 72, z - 54, { r: 2 }); k.box('paint', grey, a, b, yu - 12, yu - 3, z - 70, z - 56, { r: 1 }); // 서랍 앞판과 손이 들어가는 회색 홈
-    k.box(f, shade(c, .96), a, b, yu - dh, yu - dh + 12, -z + 50, z - 74, { r: 1 });
-    if (yt < H / 2) hutch(k, f, c, grey, W, yt, H / 2, -z, Math.min(250, D * .4), { inset: 12, div: .36 });
+    k.box('paint', c, -X + 15, X - 15, yu - Math.min(40, h * .07), yu, zc - Z + 30, zc - Z + 56, { r: 2 });
+    if (!set) k.box('paint', tint, -X + 40, X - 40, yu - Math.min(230, h * .34), yu - 10, -z + 52, -z + 64, { r: 5, seg: 2 }); // 가림판
+    k.box('paint', c, X - 20, X - 4, yu - 60, yu - 6, z - 130, z - 110, { r: 2 }); k.rod('paint', c, [X - 12, yu - 60, z - 120], [X - 12, yu - 60, z - 84], 6, 6, 10); // 가방걸이
   },
-  // ---- 일룸 땅콩책상: 가운데가 잘록한 땅콩 모양 상판과 파스텔색 옆면, 높이를 맞추는 둥근 다리 넷
+  // ---- 일룸 로이: 모서리가 둥근 얇은 흰 상판, 양쪽에 ㅅ자로 벌어지며 아래로 가늘어지는 다리. 높이가 높게 들어오면 뒤에 타공판 책장이 선 세트로 그린다
+  'iloom-roy'(k, s, W, H, D) {
+    const x = W / 2, y0 = -H / 2, z = D / 2, set = H > 900, yt = set ? y0 + Math.min(730, H * .4) : H / 2, c = own(s.legColor, LEG, WHITE), body = own(s.color, DESK, WHITE), tt = Math.min(20, H * .08), yu = yt - tt, h = yu - y0;
+    const bd = set ? Math.min(300, D * .34) : 0, zb = -z + (set ? 6 : 0), zr = -z + bd * (set ? .55 : 0), X = x - Math.min(set ? 70 : 52, W * .1), a = Math.min(40, W * .08), b = Math.min(26, D * .07);
+    if (set) wall(k, s.finish, body, shade(body, .98), W, y0, H / 2, yt, -z, bd, { r: 4 });
+    top(k, s.topFinish, own(s.topColor, DESK, WHITE), rrect(-x + (set ? 20 : 0), x - (set ? 20 : 0), zb, z, Math.min(30, W * .05)), yu, yt);
+    const ap = Math.min(46, h * .08); k.box('paint', c, -X, X, yu - ap, yu, z - 60, z - 44, { r: 2 }); k.box('paint', c, -X, X, yu - ap, yu, zr + 40, zr + 56, { r: 2 }); // 상판 밑 앞뒤 테
+    for (const e of [-1, 1]) {
+      const px = e * X, zm = (zr + z) / 2, half = (z - zr) / 2; k.box('paint', c, px - a / 2, px + a / 2, yu - ap, yu, zr + 30, z - 34, { r: 2, grain: 2 });
+      for (const q of [-1, 1]) { // 위는 굵고 아래는 가는 다리
+        const p0 = [px, yu - 8, zm + q * half * .3], p1 = [px + e * Math.min(18, W * .02), y0 + 8, zm + q * (half - 20)], m = p0.map((v, i) => lerp(v, p1[i], .5));
+        bar(k, 'paint', c, p0, m, a, b, { r: 6 }); bar(k, 'paint', c, m.map((v, i) => lerp(v, p0[i], .04)), p1, a * .8, b * .8, { r: 5 }); k.box('plastic', '#d3d5d7', p1[0] - a * .3, p1[0] + a * .3, y0, y0 + 9, p1[2] - b * .4, p1[2] + b * .4, { r: 2 });
+      }
+    }
+  },
+  // ---- 일룸 땅콩책상(팅클팝 피넛형): 앉는 쪽이 잘록한 콩 모양 흰 상판에 회색 옆면, 살짝 벌어진 흰 다리 넷과 구멍 난 회색 높이 조절 단
   'iloom-peanut'(k, s, W, H, D) {
-    const x = W / 2, y0 = -H / 2, yt = H / 2, z = D / 2, h = H, c = own(s.legColor, LEG, WHITE), tint = s.edgeColor || '#f2c9c4', tt = Math.min(24, H * .1), yu = yt - tt, r = clamp(Math.min(W, D) * .03, 6, 21);
-    top(k, s.topFinish, own(s.topColor, DESK, '#f4f1ea'), peanut(x, z), yu, yt, tint);
-    const ring = peanut(x * .78, z * .7, .24, 28); if (W > 200 && D > 200) k.tube('paint', c, ring.map(([a, b]) => [a, yu - 12, b]), Math.min(11, r), { closed: true, n: 80, tension: .5 });
+    const x = W / 2, y0 = -H / 2, yt = H / 2, z = D / 2, h = H, c = own(s.legColor, LEG, WHITE), tint = s.edgeColor || '#a9acae', tt = Math.min(26, H * .1), yu = yt - tt, r = clamp(Math.min(W, D) * .028, 5, 19);
+    top(k, s.topFinish, own(s.topColor, DESK, '#f6f5f1'), peanut(x, z), yu, yt, tint);
     for (const e of [-1, 1]) for (const q of [-1, 1]) {
-      const a = [e * x * .6, yu - 6, q * z * .52], b = [e * x * .68, y0 + 8, q * z * .62], m = a.map((v, i) => lerp(v, b[i], .62));
-      k.rod('paint', c, m, a, r, r, 16); k.rod('paint', shade(c, .97), b, m, r * .76, r * .76, 16); k.rod('plastic', tint, m.map((v, i) => lerp(v, b[i], .1)), m.map((v, i) => lerp(v, a[i], .04)), r * 1.14, r * 1.14, 16); k.rod('plastic', tint, [b[0], y0, b[2]], [b[0], y0 + 12, b[2]], r * .95, r * .95, 16);
-      k.disc('paint', c, a[0], yu - 3, a[2], r * 1.9, 6, 'y', 18);
+      const a = [e * x * .62, yu - 4, q * z * (q > 0 ? .4 : .5)], b = [e * x * .7, y0 + 6, q * z * (q > 0 ? .5 : .6)], m = a.map((v, i) => lerp(v, b[i], .66)), at = u => m.map((v, i) => lerp(v, b[i], u));
+      k.rod('paint', c, m, a, r * .8, r, 16); k.rod('plastic', tint, b, at(-.06), r * 1.12, r * 1.22, 16); k.rod('plastic', shade(tint, .8), [b[0], y0, b[2]], [b[0], y0 + 8, b[2]], r * 1.05, r * 1.05, 16);
+      for (let i = 1; i < 5; i++) { const p = at(i / 5.5); k.ball('dark', shade(tint, .55), p[0] + e * r * .5, p[1], p[2] + q * r * 1.08, Math.max(1.5, r * .16)); } // 높이 맞춤 구멍
+      k.disc('paint', c, a[0], yu - 3, a[2], r * 1.8, 6, 'y', 18);
     }
   },
   // ---- 일룸 이타카네오: 나뭇결 옆판, 가운데가 기울어지는 흰 상판, 상판 밑 서랍, 발 받침대. 높이가 높게 들어오면 책꽂이까지 그린다

@@ -215,7 +215,7 @@ ${Shape.RULES}
 // 부를 무료 모델의 순서. 등록한 키에 맞춰 정하고, 앞의 것이 막히면 다음 것으로 넘어간다. only를 주면 그 회사 것만 쓴다(비교용)
 export function order(env, only = '', photo = false) {
   const glm = env.ZAI_API_KEY && only !== 'gemini' ? (photo ? [LOOK] : [TEXT, LOOK]) : [], gem = env.GEMINI_API_KEY && only !== 'glm' ? [GEM] : [];
-  const list = env.FREE_AI === 'gemini' || !glm.length ? [...gem, ...glm] : [glm[0], ...gem, ...glm.slice(1)];
+  const list = env.FREE_AI !== 'glm' || !glm.length ? [...gem, ...glm] : [glm[0], ...gem, ...glm.slice(1)];
   return !photo && list.length < 3 && list[0] ? [...list, list[0]] : list; // 회사가 하나뿐이면 잠깐 쉬고 처음 것을 한 번 더 부른다
 }
 function request(model, parts, env, max) {

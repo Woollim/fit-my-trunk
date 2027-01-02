@@ -87,14 +87,15 @@ test('무료 GLM이 막히면 다른 무료 모델로 바꾸고, 유료 모델�
   const bad = net({ glm: json({ error: { code: '1211' } }, 400) }); assert.equal((await run(bad)).status, 502); assert.equal(models(bad).length, 1);
   const f = JSON.parse(a.seen.find(x => x.url.includes('z.ai')).body); assert.equal(typeof f.messages[0].content, 'string'); assert.equal(f.response_format.type, 'json_object');
 });
-test('키를 둘 다 넣으면 GLM부터 부르고 막히면 Gemini로 넘어간다', async () => {
+test('키를 둘 다 넣으면 Gemini부터, FREE_AI가 glm이면 GLM부터 부르고 막히면 서로 넘어간다', async () => {
   const both = { ...env, GEMINI_API_KEY: 'g-key' }, { order } = await import('../api/find.mjs'), T = 'glm-4.7-flash', L = 'glm-4.6v-flash', G = 'gemini-3.5-flash-lite';
-  assert.deepEqual(order(env), [T, L, T]); assert.deepEqual(order(both), [T, G, L]); assert.deepEqual(order({ ...both, FREE_AI: 'gemini' }), [G, T, L]); assert.deepEqual(order({ GEMINI_API_KEY: 'x' }), [G, G]);
-  assert.deepEqual(order(both, 'glm'), [T, L, T]); assert.deepEqual(order(both, 'gemini'), [G, G]); assert.deepEqual(order(both, '', true), [L, G]); assert.deepEqual(order(env, 'gemini'), []);
+  assert.deepEqual(order(env), [T, L, T]); assert.deepEqual(order(both), [G, T, L]); assert.deepEqual(order({ ...both, FREE_AI: 'glm' }), [T, G, L]); assert.deepEqual(order({ GEMINI_API_KEY: 'x' }), [G, G]);
+  assert.deepEqual(order(both, 'glm'), [T, L, T]); assert.deepEqual(order(both, 'gemini'), [G, G]); assert.deepEqual(order(both, '', true), [G, L]); assert.deepEqual(order(env, 'gemini'), []);
   const mix = busy => { const n = net(); return { seen: n.seen, get: async (u, o) => { if (!u.includes('google')) return u.includes('z.ai') && busy ? (n.seen.push({ url: u, ...o }), json({}, busy)) : n.get(u, o);
     n.seen.push({ url: u, ...o }); return json({ candidates: [{ content: { parts: [{ text: JSON.stringify(o.body.includes('file_uri') ? { shapes: [{ i: 0, shape: look }] } : { items: [item], error: '' }) }] } }] }); } }; };
-  const a = mix(0), ra = await run(a, req(), both); assert.equal(ra.body.ai, T); assert.ok(!a.seen.some(x => x.url.includes('google')));
-  for (const s of [429, 401, 500]) { const b = mix(s), rb = await run(b, req(), both); assert.equal(rb.status, 200, s); assert.equal(rb.body.ai, G); assert.equal(rb.body.furniture.items[0].shape.source, 'photo'); assert.ok(b.seen.every(x => !x.url.includes('-key'))); }
+  const d = mix(0), rd = await run(d, req(), both); assert.equal(rd.body.ai, G); assert.ok(!d.seen.some(x => x.url.includes('z.ai')));
+  const first = { ...both, FREE_AI: 'glm' }, a = mix(0), ra = await run(a, req(), first); assert.equal(ra.body.ai, T); assert.ok(!a.seen.some(x => x.url.includes('google')));
+  for (const s of [429, 401, 500]) { const b = mix(s), rb = await run(b, req(), first); assert.equal(rb.status, 200, s); assert.equal(rb.body.ai, G); assert.equal(rb.body.furniture.items[0].shape.source, 'photo'); assert.ok(b.seen.every(x => !x.url.includes('-key'))); }
   const c = mix(0), rc = await run(c, req('ai=gemini&q=' + encodeURIComponent('한샘 샘책장')), both); assert.equal(rc.body.ai, G); assert.ok(!c.seen.some(x => x.url.includes('z.ai')));
   assert.equal((await run(net(), req('ai=gemini&q=abc'))).status, 400); assert.equal((await run(net(), req('ai=gpt&q=abc'), both)).status, 400);
 });

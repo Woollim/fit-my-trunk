@@ -51,3 +51,7 @@ test('자료에 있거나 직접 잰 높이는 지붕 때문에 바꾸지 않는
   assert.equal(d.ceilingHeight.value, 700); assert.equal(d.openingHeight.value, 600);
 });
 test('지붕이 낮은 파나메라에 높이 65cm 짐은 들어간다고 하지 않는다', () => { for (const m of ['up', 'folded']) assert.ok(!fits(Fit.judge(car('porsche-panamera-971'), [700, 650, 650], m, {}).status), m); });
+test('접은 등받이 단차가 높으면 추정한 2열 위 높이가 그만큼 준다', () => {
+  const at = n => CarModel.complete({ id: 'x', bodyType: 'suv', dims: { ceilingHeight: { value: 800, tol: 10, source: 'measured' }, stepHeight: { value: n, tol: 10, source: 'measured' } } }); assert.equal(at(40).dims.passHeight.value, 760); assert.equal(at(160).dims.passHeight.value, 640); assert.equal(at(160).seatModes[1].cabinHeight.value, at(40).seatModes[1].cabinHeight.value - 120);
+  for (const id of ['kia-morning-ja', 'hyundai-casper-ev']) { const d = car(id).dims; assert.ok(d.stepHeight.value + d.passHeight.value <= d.ceilingHeight.value, id); }
+});

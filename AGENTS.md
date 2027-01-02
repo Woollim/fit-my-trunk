@@ -62,18 +62,20 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 브라우저 파일은 대부분 즉시 실행 함수 안에 있고 이름 하나(`Fit`, `CarModel`, `Finder` 등)만 전역에 내놓는다. 공용 파일은 Node에서 `require`하거나 `import`해도 같은 전역 이름으로 쓴다.
 
 **화면**
-- `index.html`, `style.css`: 뼈대와 모양. 색과 글꼴은 `style.css` 맨 위의 변수다. 화면 전체가 "쏘렌토에 말름 6칸 서랍장, 뒷좌석을 접으면 들어가요." 같은 한 문장이고, 흰 칸이 입력, 색면이 답이다. `body`의 `data-s`가 판정이며 색을 정한다. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`에 있다.
+- `index.html`, `style.css`: 뼈대와 모양. 색과 글꼴은 `style.css` 맨 위의 변수다. 화면 전체가 "쏘렌토에 말름 6칸 서랍장, 뒷좌석을 접으면 들어가요." 같은 한 문장이고, 흰 칸이 입력, 색면이 답이다. `body`의 `data-s`가 판정이며 색을 정한다. `data-guess`가 붙으면 치수가 통째로 추정치라 색 대신 회색 빗금을 쓴다. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`에 있다.
 - `privacy.html`: 개인정보 안내. 무료 AI가 쓰는 회사, 서버와 브라우저에 남기는 것, 바깥에서 받는 파일을 바꾸면 함께 고친다. 찾는 칸 아래와 입력판, 화면 맨 아래에서 연다.
 - `app.js`: 상태와 화면 전체. `st`가 고른 차, 가구, 뒷좌석이고 `run` → `compute`(판정) → `draw`(그리기) 순서로 돈다. `hunt`는 가구를 조사하는 중의 상태, `basis`는 치수마다 "출처 있음"과 "추정치" 이름표를 정하고, `keep`과 `pass`는 판정이 바뀔 때의 전환, `go`는 싣는 순서 재생이다. 공유 주소는 `#car=…&item=…`이나 `#car=…&size=…` 꼴이고 `link`가 만들고 `fromLink`가 읽는다. 브라우저에 남기는 값은 `localStorage`의 `fit.`으로 시작하는 이름이다.
 - `caryears.js`: 등록된 차의 연식과, 치수 자료가 아직 없는 세대의 목록. 연식마다 확인한 문서를 적는다. 더한 세대는 `dims`가 비어 있어 모두 차급 평균으로 계산하고 화면에 "추정치"로 표시한다. 같은 id의 기록을 `data/vehicles`에 넣으면 그 기록을 쓴다. 브라우저에서만 더하므로 `worker/`와 `api/`는 모른다.
 - `carpicker.js`: 등록 차의 제조사, 모델, 연식 탐색과 텍스트·연식 검색. 없는 연식은 추정하지 않는다. `twin`은 같은 세대가 목록에 있는지 본다(`api/`도 쓴다). "그랜져", "모델와이"처럼 다르게 적는 이름은 `MODEL`과 `MAKER`에 넣고, `finder.js`도 `spell`로 함께 쓴다.
+- `carsales.js`: 많이 타는 차 순서(`CarSales.compare`)와 근거가 되는 판매량. 제조사와 모델 목록이 이 순서로 나오고 연식은 최신부터다. 판매량이 없는 차는 그 제조사의 맨 뒤에 가나다순으로 나온다. 지원 차종 표도 이 판매량을 읽는다.
+- `basis.js`: 판정에 쓴 차 치수가 추정치인지 화면용으로 가른다. 결과를 가르는 폭, 높이, 길이가 모두 추정치면 `guess`(회색 빗금 화면과 "가능할 듯"), 일부면 `some`("일부 추정")이다. 판정을 바꾸지 않는다.
 - `clearance.js`: 최종 적재 자세에서 좌·우·위로 남는 길이(mm)를 화면용으로 계산한다. 판정을 바꾸지 않는다.
 - `finder.js`: 적은 글에서 차와 가구 알아보기(`split`), 다른 AI에 붙여 넣을 요청문(깃허브의 스킬 주소를 준다), 깃허브에 차를 요청하는 주소, AI가 준 답 검사
 - `icon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og.png`: 사이트 아이콘과 카카오톡 같은 곳에 공유할 때 나오는 미리보기 그림. 모두 직접 그렸고 아이콘의 원본은 `icon.svg`, 미리보기 그림의 원본은 `tools/share-image/og.html`이다. 미리보기의 제목과 설명은 `index.html`의 `og:` 메타 태그이고, 그림 주소는 전체 주소로 적어야 해서 `build-site.js`가 `og.png`를 따로 챙긴다.
 - `connect.js`: 사이트에서 AI를 부르는 공통 자리(`Connect.add`). `free.js`: 무료 AI를 여기에 붙인다. `index.html`에 `free-ai` 메타 태그가 있을 때만 켜지고, 그 태그는 키가 등록된 배포에서 `build-site.js`가 넣는다.
 
 **판정(화면과 무관)**
-- `carmodel.js`: 치수의 이름과 범위(`DIMS`), 차급 기본값(`BODY`), 빈 치수 채우기(`complete`), 기록 검사
+- `carmodel.js`: 치수의 이름과 범위(`DIMS`), 차급 기본값(`BODY`), 접은 단차가 높다고만 알려진 차(`HIGH_STEP`, 가장 높은 단차로 계산), 빈 치수 채우기(`complete`), 기록 검사
 - `fit.js`: 옆에서 본 단면에서 상자를 밀고 기울이며 들어가는 길을 찾고, 좌우 폭은 따로 비교한다. `judge`는 한 덩어리, `judgeParts`는 부품 여럿, `deciding`은 재 보면 결과가 바뀌는 치수를 고른다. 판정은 `ok`, `tight`, `no`, `unknown`, `nofold`, `each`(하나씩은 들어감)다. 추정한 부품이 섞이면 `ok`가 `tight`로 내려간다. `test/fit.test.js`가 `space`를 쓰지 않는 별도 계산으로, 들어간다고 한 자세가 차 안쪽을 파고들지 않는지 본다.
 - `loadplan.js`: 판정이 찾은 길을 싣는 단계로 나누고 시각마다의 자리를 준다. 새 길을 만들지 않으며, `test/loadplan.test.js`가 움직이는 동안 차 안쪽을 파고들지 않는지 본다.
 - `items.js`: 기록 한 건의 중복, 출처, 개인정보 검사와 이름 비교. `publishable`은 내보내면 안 되는 출처의 값을 뺀다.
@@ -93,7 +95,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 
 **빌드와 검증**
 - `build-data.js`: 데이터와 스킬 검사, 묶기. `build-site.js`: `index.html`이 부르는 파일, `privacy.html`, 차체 목록의 개별 파일을 `dist/`로 모은다.
-- `tools/vehicle-list.js`: 국내 차종과 지원 여부 표([docs/vehicles.md](docs/vehicles.md))를 만든다. 지원하는 차는 기록에서 읽고, 판매량과 아직 없는 차는 `tools/vehicle-list.txt`에서 읽는다. 차를 더하면 표가 낡으므로, 차 PR에는 넣지 말고(한 건 검사에 걸린다) 몇 대를 합친 뒤 따로 돌려 올린다.
+- `tools/vehicle-list.js`: 국내 차종과 지원 여부 표([docs/vehicles.md](docs/vehicles.md))를 만든다. 지원하는 차는 기록에서 읽고, 판매량은 `carsales.js`, 아직 없는 차는 `tools/vehicle-list.txt`에서 읽는다. 둘을 고쳐도 다시 만든다. 차를 더하면 표가 낡으므로, 차 PR에는 넣지 말고(한 건 검사에 걸린다) 몇 대를 합친 뒤 따로 돌려 올린다.
 - `check-pr.js`: 데이터 PR이 한 건만 담았는지, 바뀐 값마다 증적이 있는지 검사
 - `verify/`: `collect.js`(규칙) → `evidence.js`(출처 열기) → `judge.js`(AI 대조) → `report.js`(의견, 라벨, 자동 합치기). `trial.js`는 답을 아는 27건 시험이다.
 

@@ -12,5 +12,5 @@ async function ask(prompt, job) {
   if (job.size && !o.apart) throw fail('분해할 수 있다는 자료를 찾지 못했어요.', 'none');
   return JSON.stringify(o);
 }
-Connect.add({ name: '무료 AI', ask, note: '무료 AI로 찾고', about: `목록에 없는 가구는 무료 AI(${who})와 웹 검색(Tavily)으로 찾아요. 적은 가구 이름과 주소가 해외에 있는 이 회사들로 가니 이름이나 연락처는 적지 마세요.${gem ? ' Google은 적은 글을 제품 개선에 쓰고 사람이 볼 수 있어요. 만 18세 이상만 쓸 수 있어요.' : ' 만 18세 미만은 보호자 허락을 받고 쓰세요.'}` });
+Connect.add({ name: '무료 AI', ask, note: '무료 AI로 찾고', about: `목록에 없는 가구는 무료 AI(${who})와 웹 검색(Tavily)으로 찾아요. 적은 가구 이름과 주소가 해외에 있는 이 회사들로 가니 이름이나 연락처는 적지 마세요. 새로 찾은 가구는 누구나 보는 저장소에 제품 정보와 출처만 등록 신청해요.${gem ? ' Google은 적은 글을 제품 개선에 쓰고 사람이 볼 수 있어요. 만 18세 이상만 쓸 수 있어요.' : ' 만 18세 미만은 보호자 허락을 받고 쓰세요.'}` });
 })(window);

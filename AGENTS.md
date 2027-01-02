@@ -78,6 +78,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 **판정(화면과 무관)**
 - `carmodel.js`: 치수의 이름과 범위(`DIMS`), 차급 기본값(`BODY`), 접은 단차가 높다고만 알려진 차(`HIGH_STEP`, 가장 높은 단차로 계산), 빈 치수 채우기(`complete`), 기록 검사
 - `fit.js`: 옆에서 본 단면에서 상자를 밀고 기울이며 들어가는 길을 찾고, 좌우 폭은 따로 비교한다. `judge`는 한 덩어리, `judgeParts`는 부품 여럿, `deciding`은 재 보면 결과가 바뀌는 치수를 고른다. 판정은 `ok`, `tight`, `no`, `unknown`, `nofold`, `each`(하나씩은 들어감)다. 추정한 부품이 섞이면 `ok`가 `tight`로 내려간다. `test/fit.test.js`가 `space`를 쓰지 않는 별도 계산으로, 들어간다고 한 자세가 차 안쪽을 파고들지 않는지 본다.
+  픽업(`bodyType`이 `pickup`)은 `carmodel.js`의 `BED` 여섯 치수만 쓰고, 좌석 상태 `up`은 뒷문을 닫은 때, `folded`는 연 때다. `bedPose`가 바닥에 다 놓이는지만 보고 높이는 막지 않는다. 바퀴집 사이보다 넓어 걸쳐야 하면(`raised`) `tight`다. 치수 이름은 `CarModel.dimsOf(bodyType)`로 읽는다.
 - `loadplan.js`: 판정이 찾은 길을 싣는 단계로 나누고 시각마다의 자리를 준다. 새 길을 만들지 않으며, `test/loadplan.test.js`가 움직이는 동안 차 안쪽을 파고들지 않는지 본다.
 - `items.js`: 기록 한 건의 중복, 출처, 개인정보 검사와 이름 비교. `publishable`은 내보내면 안 되는 출처의 값을 뺀다.
 - `shape.js`: 가구 생김새의 형식, 검사, 이름과 크기로 짐작하기
@@ -86,6 +87,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `view.js`: 장면, 조명, 실내, 카메라, 움직임
 - `carshapes.js`: 선택한 차만 불러오는 목록과 로더. `carshapes/<차id>.js`: 실제 사진에 맞춘 차체 값과 사진 출처. `carform.js`: 그 값으로 표면과 창, 램프를 계산. `carshell.js`: 도장, 유리, 바퀴를 입히기
 - `carbody.js`: 차체를 만드는 입구(`build`). 차종별 모양이 로드된 차는 `carshell.js`로 넘기고, 없는 차는 치수로 만드는 공용 모형으로 그린다.
+- `carbed.js`: 픽업의 캐빈, 적재함, 아래로 열리는 뒷문. 치수로만 만드는 공용 모형이고 `carbody.js`의 `build`가 부른다.
 - `carpaints.js`: 차마다 국내에 나온 외장 색과 출처. 확인하지 못한 차는 넣지 않는다. `carcolors.js`: 보여 줄 색 목록과 고른 색
 - `furnmodel.js`: 생김새와 바깥 치수로 만드는 가구와 분해 부품. 판정한 크기를 넘지 않는다.
 - `tools/car-match/`: 3D 차를 사진의 정답 그림과 견줘 점수를 내는 도구. 사이트에는 올라가지 않는다. 쓰는 법과 차별 점수는 [docs/model-audit.md](docs/model-audit.md)

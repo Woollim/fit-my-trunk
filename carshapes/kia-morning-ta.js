@@ -3,9 +3,10 @@
 (function (g) {
   // 사진: Wikimedia Commons "Kia Picanto Fünftürer Vision 1.0 CVVT Schneeweiß", 같은 이름의 "Heck". Thomas doerfer, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
   // 카메라를 역산하지 않고 눈으로 견줘 잡은 모양이다. 차체 곡선은 길이와 높이가 같은 모닝 JA 것을 그대로 두고 바퀴 자리만 축거 2,385mm에 맞췄다. 앞뒤 오버행은 확인하지 못해 JA의 비율을 따랐다.
+  // 제원: 전장 3,595mm, 전고 1,490mm, 축거 2,385mm(영어 위키백과 Kia Picanto의 2세대 제원 칸).
   g.CarShapes['kia-morning-ta'] = {
     length: 3.595,
-    height: 1.485,
+    height: 1.49,
     axle: [.49, 2.875],
     tyre: .2622,
     archR: .3747,

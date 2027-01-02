@@ -476,7 +476,7 @@ async function lookup(text, k, skip) {
   const full = text.trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked, tell = (b, t) => { if (k === 'furn') editFurn(true, full, `${b} ${t}`.trim()); else { box.innerHTML = `<p><b>${esc(b)}</b> ${esc(t)}</p>`; $('q').focus(); } }; if (cars.length) ready();
   if (!full) return tell(k === 'car' ? '차 이름을 적어 주세요.' : '가구 이름을 적어 주세요.', k === 'car' ? '예: 쏘렌토' : '');
   if (!cars.length) return tell('차 자료를 아직 불러오지 못했어요.', '잠시 뒤에도 그대로면 새로고침해 주세요.');
-  const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!r.rest && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && (urls.length > 0 || (!!(r.rest || r.name) && (k === 'furn' || !r.cars.length || both(q)))) };
+  const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!(r.rest || ((k === 'car' || both(q)) && r.name)) && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && (urls.length > 0 || (!!(r.rest || r.name) && (k === 'furn' || !r.cars.length || both(q)))) };
   if (need.car && need.furn && !both(q)) need[k === 'car' ? 'furn' : 'car'] = false; // 둘 다 모르는 이름이고 "무엇에 무엇" 꼴이 아니면 글을 적은 칸의 것으로 본다
   if (skip) need.car = false;
   if (r.dims && r.dims.some(x => x < 10 || x > 4000)) return tell('가구 크기를 다시 봐 주세요.', '한 변은 1cm에서 400cm 사이여야 해요. 예: 80x48x123');

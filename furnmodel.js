@@ -117,11 +117,13 @@ function kit(T, W, H, D, flat) {
     for (let i = 0; i < n; i++) { const a = x0 + p * i; put(a, z0, a + p * .16, z1); put(a + p * .16, z1, a + p * .84, z1); put(a + p * .84, z1, a + p, z0); }
     const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); add(finish, color, q, { grain: 1, ...o });
   }
+  // 검정에 가까운 색은 조금 밝혀 그린다. 그대로 두면 빛을 받은 면과 그늘진 면이 똑같이 까맣게 나와 한 덩어리로 뭉친다
+  const lift = c => { for (const k of ['r', 'g', 'b']) if (c[k] < .376) c[k] += Math.pow(1 - c[k] / .376, 2) * .1; return c; };
   function group() {
     const G = new T.Group(); G.userData.tris = 0;
     for (const b of Object.values(bins)) {
       const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(b.p, 3)); q.setAttribute('normal', new T.Float32BufferAttribute(b.n, 3)); q.setAttribute('color', new T.Float32BufferAttribute(b.c, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(b.t, 2)); q.setIndex(b.i);
-      const { tint, sheen: sh, ...l } = LOOKS[b.finish] || LOOKS.paint, map = SCALE[b.finish] ? texture(T, b.finish) : null, c = new T.Color(tint || b.color).convertSRGBToLinear();
+      const { tint, sheen: sh, ...l } = LOOKS[b.finish] || LOOKS.paint, map = SCALE[b.finish] ? texture(T, b.finish) : null, c = lift(new T.Color(tint || b.color)).convertSRGBToLinear();
       const m = new T.MeshStandardMaterial({ color: c, vertexColors: true, envMapIntensity: .62, side: T.DoubleSide, ...l, ...(map && { map }) }); if (map && BUMP[b.finish]) { m.bumpMap = map; m.bumpScale = BUMP[b.finish]; } if (sh) m.onBeforeCompile = sheen;
       const mesh = new T.Mesh(q, m); mesh.castShadow = b.finish !== 'glass'; mesh.receiveShadow = true; if (b.finish === 'glass') mesh.renderOrder = 3; G.add(mesh); G.userData.tris += b.i.length / 3;
     }

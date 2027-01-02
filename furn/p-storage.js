@@ -126,9 +126,9 @@ g.FurnModel.family({ models: {
     const bar = (px, py, up) => { up ? k.box('plastic', hc, px - 6, px + 6, py - 50, py + 50, zf - 1, z - 1, { r: 3, grain: 1 }) : k.box('plastic', hc, px - 50, px + 50, py - 6, py + 6, zf - 1, z - 1, { r: 3 }); };
     bands.forEach(([share, kind], bi) => { const b = a + Hb * share;
       for (let j = 0; j < nc; j++) { const l = -x + j * mw, q = l + mw, nd = kind === 'P' && mw > 700 ? 2 : 1;
-        k.box(f, c, l + .6, q - .6, a + .6, b - .6, -z, zc, { r: 2.5, grain: b - a > mw ? 1 : 0 }); slab(k, 'dark', shade(c, .45), l + 2, q - 2, a + 2, b - 2, zc, zc + 1);
-        if (kind === 'D') { const n = clamp(Math.round((b - a) / 200), 1, 5), dh = (b - a) / n; for (let i = 0; i < n; i++) { k.box(f, fc, l + 1.5, q - 1.5, a + i * dh + 1.5, a + (i + 1) * dh - 1.5, zc + 2, zf, { r: 2 }); bar((l + q) / 2, a + (i + 1) * dh - Math.min(34, dh * .3), 0); } }
-        else for (let d = 0; d < nd; d++) { const dl = l + d * mw / nd, dq = dl + mw / nd, right = nd === 2 ? d === 0 : nc === 1 || (j % 2 === 0 && j < nc - 1); k.box(f, fc, dl + 1.5, dq - 1.5, a + 1.5, b - 1.5, zc + 2, zf, { r: 2, grain: 1 });
+        k.box(f, c, l, q, a, b, -z, zc, { r: 2.5, grain: b - a > mw ? 1 : 0 }); slab(k, 'paint', shade(fc, .8), l + .4, q - .4, a + .4, b - .4, zc, zf - 1.5); // 문 사이 틈. 깊게 파면 작게 그릴 때 그늘이 점선처럼 끊긴다
+        if (kind === 'D') { const n = clamp(Math.round((b - a) / 200), 1, 5), dh = (b - a) / n; for (let i = 0; i < n; i++) { k.box(f, fc, l + .8, q - .8, a + i * dh + 2, a + (i + 1) * dh - 2, zc, zf, { r: 2 }); bar((l + q) / 2, a + (i + 1) * dh - Math.min(34, dh * .3), 0); } }
+        else for (let d = 0; d < nd; d++) { const dl = l + d * mw / nd, dq = dl + mw / nd, right = nd === 2 ? d === 0 : nc === 1 || (j % 2 === 0 && j < nc - 1); k.box(f, fc, dl + .8, dq - .8, a + 2, b - 2, zc, zf, { r: 2, grain: 1 });
           bar(right ? dq - 30 : dl + 30, bands.length === 1 ? lerp(a, b, .6) : bi === bands.length - 1 ? a + Math.min(150, (b - a) * .3) : b - Math.min(bi ? 150 : 520, (b - a) * .3), 1); } }
       a = b; });
     for (let j = 0; j < nc; j++) for (const e of [0, 1]) for (const q of [0, 1]) { const px = -x + j * mw + (e ? mw - 70 : 30), pz = q ? zc - 70 : -z + 30; slab(k, 'plastic', shade(c, .8), px, px + 40, -y, -y + ft + 1, pz, pz + 40); }

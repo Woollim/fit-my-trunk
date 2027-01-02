@@ -1,0 +1,32 @@
+{
+  "id": "citroen-c4-picasso-g2",
+  "maker": "시트로엥",
+  "model": "C4 피카소",
+  "generation": "2세대 5인승 (2013~2022)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "c4 picasso"
+  ],
+  "note": "5인승을 잰 값이에요. 7인승 그랜드 C4 피카소는 달라요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1170,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/citroen/c4-picasso/2013/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 900,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/citroen/c4-picasso/2013/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 630,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/citroen/c4-picasso/2013/estandar/mediciones-propias"
+    }
+  }
+}

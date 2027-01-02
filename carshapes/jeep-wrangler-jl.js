@@ -41,7 +41,7 @@
     plate: { rear: .55, front: .55 },
     grille: { main: 'none', low: 'none' }, headlamp: { unit: 'projector', count: 1 }, taillamp: { optic: 'rib' }, // 램프 속과 그릴 무늬(carlamp.js): 세로 칸 일곱은 parts에 있어 그릴 바탕은 비운다. 둥근 눈 하나와 빛나는 테
     lampGlow: .5,
-    trim: { handle: { type: 'bar', finish: 'paint', at: [[2.38, 1.17, .12, .04, 0], [1.52, 1.17, .12, .04, 0]] }, antenna: { type: 'none' }, lines: [] }, // 장식(cartrim.js): 막대 손잡이. 지붕 핀과 옆면 캐릭터 라인은 없다
+    trim: { handle: { type: 'bar', finish: 'paint', at: [[2.38, 1.17, .12, .04, 0], [1.52, 1.17, .12, .04, 0]] }, antenna: { type: 'none' }, spare: { y: 1.02, r: .39, w: .25 }, lines: [] }, // 장식(cartrim.js): 막대 손잡이. 지붕 핀과 옆면 캐릭터 라인은 없다
     wheelLook: { style: 'spoke', finish: 'silver', spokes: 5, twin: 0, thick: 1.6 }, // 휠 디자인(carwheel.js): 사진의 굵은 은색 살 다섯
     parts: [ // 사진을 보고 옮긴 창, 램프, 이음선
       { name: 'trim', from: 'side', r: .04, at: [[3.06, 1.295, .724], [2.85, 1.735, 0], [2.275, 1.735, .72], [2.275, 1.295, .77]] },

@@ -9,5 +9,5 @@ test('3D 코드는 첫 화면 뒤에 불러오고 나머지는 바로 읽는다'
 });
 test('app.js가 바로 쓰는 파일은 app.js보다 앞에서 바로 읽는다', () => {
   const now = tags.filter(t => !t.later).map(t => t.src); assert.equal(now[now.length - 1], 'app.js');
-  for (const f of ['carmodel.js', 'fit.js', 'clearance.js', 'basis.js', 'shape.js', 'carshapes.js', 'loadplan.js', 'carpaints.js', 'carcolors.js', 'caryears.js', 'carsales.js', 'carpicker.js', 'finder.js']) assert.ok(now.includes(f), f);
+  for (const f of ['carmodel.js', 'fit.js', 'clearance.js', 'basis.js', 'shape.js', 'carshapes.js', 'loadplan.js', 'carpaints.js', 'carcolors.js', 'caryears.js', 'carsales.js', 'carpicker.js', 'finder.js', 'sharelink.js']) assert.ok(now.includes(f), f);
 });

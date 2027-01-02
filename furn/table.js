@@ -270,4 +270,5 @@ g.FurnModel.family({ kind: Object.fromEntries(['desk', 'vanity', 'lowtable', 'fo
     one(k, s, -x, x, -y, y, -z, z);
   },
 } });
+Object.assign(g.FurnModel.lib, { tableTop: top }); // furn/parts.js가 함께 쓴다
 })(typeof window === 'undefined' ? globalThis : window);

@@ -398,16 +398,16 @@ function fillForm() {
 }
 const savedApart = store.get('apart', {}); // AI가 찾은 분해 정보 {가구 id: apart}
 function setFurniture(f) {
-  hunt = undo = null; editFurn(false); if (f.parts.every(filled)) log('furn_pick', { item: f.id, name: f.market ? undefined : [f.brand, f.name].filter(Boolean).join(' '), source: f.source || 'repo', market: f.market, size: sizes(f.parts) });
+  hunt = undo = null; editFurn(false); if (f.parts.every(filled)) log('furn_pick', { item: f.id, name: f.market || f.shared ? undefined : [f.brand, f.name].filter(Boolean).join(' '), source: f.source || 'repo', market: f.market, size: sizes(f.parts) });
   const own = savedApart[f.id], a = f.apart && f.apart.source !== 'estimated' && f.apart.parts.length ? f.apart : own || f.apart; $('apartMsg').innerHTML = '';
   Object.assign(st, { parts: f.parts.map(p => ({ ...p })), part: 0, upright: !!f.keepUpright, soft: 0, pick: false, opt: '', form: 'whole', pickForm: false, pickPart: false, apart: a ? JSON.parse(JSON.stringify(a)) : null, furn: { ...f, parts: undefined, apart: undefined } }); forms = null; fillForm(); run(true);
 }
 function apartUI() {
-  const a = st.apart, src = { official: '제조사 자료', measured: '실측 자료', user: '직접 넣음', estimated: '추정치' }, tag = x => `<span class="${x === 'estimated' ? 'est' : ''}">${src[x]}</span>`;
+  const a = st.apart, src = { official: '제조사 자료', measured: '실측 자료', user: '직접 넣음', estimated: '추정치' }, tag = x => `<span class="${x.source === 'estimated' ? 'est' : ''}">${x.shared && x.source === 'user' ? '공유받은 값' : src[x.source]}</span>`;
   const link = u => /^https:\/\//.test(u || '') ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">출처</a>` : '';
   const find = `<button type="button" data-apart="1">${a ? '분해 부품 다시 찾기' : '분해 부품 찾기'}</button>`;
   $('apartBox').innerHTML = !a ? `<p>분해할 수 있는지 아직 몰라요.</p>${find}`
-    : `<p><b>${a.source === 'estimated' ? '분해할 수 있을 것으로 짐작해요' : packed() ? '조립식이라 분해할 수 있어요' : '분해할 수 있어요'}</b> ${tag(a.source)}${link(a.url)}</p>${a.source === 'estimated' ? '<button type="button" data-sure="1">분해되는 것을 확인했어요</button>' : ''}${a.parts.length ? `<ul>${a.parts.map(p => `<li>${esc(p.name || '부품')} ${filled(p) ? [p.w, p.d, p.h].map(cm).join('×') + 'cm' : '치수 입력 전'}${p.count > 1 ? ` ${p.count}개` : ''} ${tag(p.source)}${p.url && p.url !== a.url ? link(p.url) : ''}</li>`).join('')}</ul>` : '<p>떼어 낸 부품의 치수는 찾지 못했어요. 재서 넣으면 바로 계산합니다.</p>'}${packed() ? '<p>포장 크기는 새 제품을 담은 상자의 크기예요. 전부 분해해 처음처럼 포갰을 때로 봅니다. 뒤판이 못이나 접착제로 붙어 있으면 분해하기 어려울 수 있어요.</p>' : ''}${a.source === 'estimated' || !a.parts.length ? find : ''}`;
+    : `<p><b>${a.source === 'estimated' ? '분해할 수 있을 것으로 짐작해요' : packed() ? '조립식이라 분해할 수 있어요' : '분해할 수 있어요'}</b> ${tag(a)}${link(a.url)}</p>${a.source === 'estimated' ? '<button type="button" data-sure="1">분해되는 것을 확인했어요</button>' : ''}${a.parts.length ? `<ul>${a.parts.map(p => `<li>${esc(p.name || '부품')} ${filled(p) ? [p.w, p.d, p.h].map(cm).join('×') + 'cm' : '치수 입력 전'}${p.count > 1 ? ` ${p.count}개` : ''} ${tag(p)}${p.url && p.url !== a.url ? link(p.url) : ''}</li>`).join('')}</ul>` : '<p>떼어 낸 부품의 치수는 찾지 못했어요. 재서 넣으면 바로 계산합니다.</p>'}${packed() ? '<p>포장 크기는 새 제품을 담은 상자의 크기예요. 전부 분해해 처음처럼 포갰을 때로 봅니다. 뒤판이 못이나 접착제로 붙어 있으면 분해하기 어려울 수 있어요.</p>' : ''}${a.source === 'estimated' || !a.parts.length ? find : ''}`;
 }
 function lookupApart(btn) {
   panel('furn', true); const f = st.furn || {}, box = document.createElement('div'), key = st.furn, was = JSON.stringify(st.apart); $('apartMsg').replaceChildren(box); // 가구를 바꾸면 이 칸이 떨어져 나가 늦게 온 답이 보이지 않는다
@@ -422,7 +422,7 @@ function lookupApart(btn) {
   }, st.parts.length === 1 ? { q: [f.brand, f.name, f.model].filter(Boolean).join(' '), size: [st.parts[0].w, st.parts[0].d, st.parts[0].h] } : undefined, Finder.apartPaste({ ...f, parts: st.parts })).then(() => { box.className = box.textContent ? 'old' : ''; }); // 끝났으면 기다리는 표시를 걷고, 남은 안내가 있으면 판을 닫았을 때 알린다
 }
 // 고친 값은 직접 넣은 것으로 표시한다. 추정한 부품은 세 변을 모두 고치거나 확인했을 때만 추정을 푼다
-function sure(p) { p.source = 'user'; delete p.url; delete p.fixed; }
+function sure(p) { p.source = 'user'; delete p.url; delete p.fixed; delete p.shared; }
 function edited(k) {
   if (st.form !== 'apart') { if (st.furn && k) st.furn.edited = true; }
   else if (k) { const p = list()[st.part]; if (p.source !== 'estimated') sure(p); else { p.fixed = [...new Set([...(p.fixed || []), k])]; if (p.fixed.length === 3) sure(p); } $('partOk').hidden = p.source !== 'estimated'; }
@@ -432,7 +432,7 @@ const plain = s => s.replace(/\s+[\d.]+(×[\d.]+)+$/, ''); // 이름 끝의 크�
 const furnName = () => { const f = st.furn; return f ? [f.brand, f.name].filter(Boolean).join(' ') : '직접 넣은 가구'; };
 function furnUI() {
   const f = st.furn || {}, size = st.parts.map(p => (p.name && st.parts.length > 1 ? p.name + ' ' : '') + [p.w, p.d, p.h].map(cm).join('×')).join(', ') + 'cm';
-  const src = f.edited ? '치수를 직접 고침' : f.market ? `${esc(f.market)} 글에 적힌 크기` : { official: '제조사나 판매 페이지에서 확인', auto: f.photo ? 'AI가 제품 사진에서 읽은 값' : 'AI가 찾은 값' }[f.source] || '직접 넣은 치수';
+  const src = f.edited ? '치수를 직접 고침' : f.market ? `${esc(f.market)} 글에 적힌 크기` : { official: '제조사나 판매 페이지에서 확인', auto: f.photo ? 'AI가 제품 사진에서 읽은 값' : 'AI가 찾은 값' }[f.source] || (f.shared ? '공유받은 치수' : '직접 넣은 치수');
   const on = st.parts.length > 0, big = st.parts[0]; $('mine').hidden = !on; if (hunt) return; if ($('furnHelp').hidden) editFurn(false); if (!on) return;
   slot('furn', plain(f.name || '직접 넣은 가구'), st.parts.length > 1 ? `${[big.w, big.d, big.h].map(cm).join('×')}cm 외 ${st.parts.length - 1}개` : filled(big) ? [f.brand, size].filter(Boolean).join(', ') : '치수 입력 전');
   $('furnBtn').setAttribute('aria-label', `${plain(f.name || '직접 넣은 가구')}, ${[f.brand, size].filter(Boolean).join(', ')}, 가구 이름 고치기`); $('mineName').textContent = furnName();
@@ -616,26 +616,16 @@ async function exportJson(o, kind) {
 // ---- 공유와 처음부터. 차와 가구를 주소의 # 뒤에 적어, 그 내용이 서버로 가지 않게 한다
 const filledAll = () => chosen() && st.parts.every(filled);
 function barUI() { $('again').hidden = !st.car && !st.parts.length && !hunt; $('share').hidden = !!hunt || !filledAll() || ['user', 'auto'].includes(rec().origin); $('shared').textContent = ''; }
-function link() {
-  const f = st.furn || {}, q = new URLSearchParams({ car: st.car }), known = furniture.find(x => x.id === f.id && !x.at);
-  if (known && !f.edited) q.set('item', f.id); else { q.set('size', st.parts.map(p => [p.w, p.d, p.h].join('x')).join(',')); q.set('name', furnName().slice(0, 40)); }
-  if (st.upright) q.set('upright', 1); if (st.soft) q.set('soft', st.soft); if (st.pick && st.mode) q.set('seat', st.mode);
-  return { url: location.href.split('#')[0] + '#' + q, loss: !!own[st.car] || (!!st.apart && !(known && known.apart && JSON.stringify(known.apart) === JSON.stringify(st.apart))) };
-}
-function fromLink() { // 주소에 적힌 차와 가구. 알아볼 수 없으면 null
-  const q = new URLSearchParams(location.hash.slice(1)), id = q.get('car'); if (!id || !cars.some(c => c.id === id)) return null;
-  const known = furniture.find(f => f.id === q.get('item')), size = (q.get('size') || '').split(',').slice(0, 8).map(s => s.split('x').map(Number)), good = size.every(s => s.length === 3 && s.every(n => n >= 10 && n <= 4000));
-  const f = known || (good && { name: (q.get('name') || '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: size.map(([w, d, h], i) => ({ name: size.length > 1 ? '부품 ' + (i + 1) : '', w, d, h })) }); if (!f) return null;
-  const soft = Number(q.get('soft')), seat = q.get('seat'); return { id, f, upright: q.has('upright'), soft: soft > 0 && soft <= 200 ? soft : 0, seat: ['up', 'folded'].includes(seat) ? seat : '' };
-}
+const link = () => ({ url: location.href.split('#')[0] + '#' + ShareLink.make(st, furniture.find(x => x.id === (st.furn || {}).id && !x.at)), loss: !!own[st.car] });
+function fromLink() { const x = ShareLink.read(location.hash.slice(1), furniture); return x && cars.some(c => c.id === x.car) ? x : null; } // 주소에 적힌 차와 가구. 알아볼 수 없으면 null
 function openLink() {
   const x = cars.length && fromLink(); if (!x) return false;
-  panel(); asked++; $('qMsg').innerHTML = ''; ready(); st.car = x.id; setFurniture(x.f); Object.assign(st, { upright: x.upright, soft: x.soft, mode: x.seat, pick: !!x.seat }); fillForm(); carUI(); run(true);
+  panel(); asked++; $('qMsg').innerHTML = ''; ready(); st.car = x.car; setFurniture(x.f); Object.assign(st, { apart: structuredClone(x.apart), form: x.form || 'whole', pickForm: !!x.form, upright: x.upright, soft: x.soft, mode: x.seat, pick: !!x.seat }); fillForm(); carUI(); run(true);
   history.replaceState(null, '', location.pathname + location.search); return true; // 다른 차를 고른 뒤에 옛 주소가 남지 않게 지운다
 }
 addEventListener('hashchange', openLink);
 $('share').onclick = async () => {
-  const { url, loss } = link(), note = loss ? ' 직접 잰 차 치수와 고친 분해 부품은 주소에 담기지 않아요.' : '', tell = t => { $('shared').textContent = t + note; };
+  const { url, loss } = link(), note = loss ? ' 직접 잰 차 치수는 주소에 담기지 않아, 받은 사람에게는 결과가 다르게 보일 수 있어요.' : '', tell = t => { $('shared').textContent = t + note; };
   if (navigator.share && matchMedia('(pointer:coarse)').matches) try { await navigator.share({ title: SERVICE, url }); if (note) tell(''); return; } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); tell('주소를 복사했어요.'); } catch (e) { $('shared').innerHTML = `<label>이 주소를 복사하세요.${note}<input readonly></label>`; const i = $('shared').querySelector('input'); i.value = url; i.select(); }
 };
@@ -721,7 +711,7 @@ $('partAdd').onclick = () => { if (!st.apart) st.apart = { source: 'user', parts
 $('partDel').onclick = () => { const L = list(); if (st.part < 0) return; L.splice(st.part, 1); st.part = 0; st.opt = ''; if (st.form === 'apart' && !L.length) { if (st.apart.source === 'user') st.apart = null; st.form = 'whole'; } st.pickPart = false; fillForm(); run(true); };
 $('partTabs').onclick = $('partPick').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; st.part = +b.dataset.p; st.pickPart = true; st.opt = ''; if (forms) draw(); fillForm(); save(); };
 $('partOk').onclick = () => { if (st.part < 0 || !list().every(filled)) return; sure(list()[st.part]); fillForm(); run(true); };
-$('form').addEventListener('click', e => { if (e.target.closest('[data-sure]') && st.apart) { st.apart.source = 'user'; delete st.apart.url; furnUI(); run(true); return; } const b = e.target.closest('[data-apart]'); if (b) lookupApart(b); });
+$('form').addEventListener('click', e => { if (e.target.closest('[data-sure]') && st.apart) { st.apart.source = 'user'; delete st.apart.url; delete st.apart.shared; furnUI(); run(true); return; } const b = e.target.closest('[data-apart]'); if (b) lookupApart(b); });
 $('ways').onclick = e => { if (e.target.closest('[data-form]')) { scrollTo(0, 0); $('formBtn').click(); return; } const b = e.target.closest('[data-o]'); if (b) { st.opt = b.dataset.o; save(); draw(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } };
 $('dimRows').onchange = e => setTimeout(() => { // 탭으로 다음 칸에 옮겨 간 뒤에 줄을 다시 만들어야 초점이 남는다. 넣을 수 없는 값이면 쓰던 값으로 되돌리고 까닭을 알린다
   const k = e.target.dataset.k, typed = e.target.value; if (!k || measureTo(k, typed)) return;

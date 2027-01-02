@@ -129,8 +129,9 @@ function named(model, text) {
   return m.length > 1 && key.some(b => !COUNT.test(b)) && (t.includes(m) || (codes.some(b => !/^\d{1,4}$/.test(b)) ? codes.concat(key.filter(b => COUNT.test(b))).every(has) : key.every(has)));
 }
 const slug = u => { try { return decodeURIComponent(new URL(u).pathname).replace(/[/_-]+/g, ' '); } catch (e) { return ''; } }; // 주소에만 적힌 모델명도 있다
-// 눕히면 안 되는 것은 가전뿐이다. AI가 책장과 수납장도 "세워서만"이라고 답해 실리는 가구를 안 들어간다고 한 일이 있어 이름으로 정한다
-const upright = name => /(?:냉장고|냉동고|세탁기|건조기|워시타워|스타일러|의류\s?관리기|와인\s?셀러|제습기|에어컨|정수기|refrigerator|freezer|washer|dryer)(?!\s?(?:장|선반|받침|수납|테이블|위|옆|용))/i.test(name) && !/선반|수납장|받침대|거치대|[가-힣]장(?![가-힣])/.test(name);
+// 눕히면 안 되는 것은 가전뿐이다. AI가 책장과 수납장도 "세워서만"이라고 답해 실리는 가구를 안 들어간다고 한 일이 있어, 가구 이름이면 AI의 답을 쓰지 않는다
+const WOOD = /[가-힣]장(?![가-힣])|책상|의자|체어|소파|침대|테이블|식탁|화장대|협탁|선반|수납|책꽂이|행거|정리[대함]|받침|거치대|스툴|매트리스|desk|chair|sofa|bed|table|shel|cabinet|drawer|bookcase|wardrobe/i;
+const upright = (name, said) => !WOOD.test(name) && (said === true || /냉장고|냉동고|세탁기|건조기|워시타워|스타일러|의류\s?관리기|와인\s?셀러|refrigerator|freezer|washer|dryer/i.test(name));
 // wide: AI가 고른 자료에 세 변이 다 적혀 있지 않을 때, 제목이나 주소에 같은 모델이 적힌 다른 자료에서도 찾는다
 export function grounded(items, pages, wide) {
   return (Array.isArray(items) ? items : []).slice(0, 5).flatMap(o => {
@@ -144,7 +145,7 @@ export function grounded(items, pages, wide) {
     if (!named(o.model, head)) { quotes = ['']; for (let i = 0; i < sizes.length && !quotes.every(Boolean); i += 300) { const t = sizes.slice(i, i + 900); if (named(o.model, t)) quotes = find(t); } if (!quotes.every(Boolean)) return []; }
     if (!named(o.model, other ? head : text + ' ' + slug(p.url)) || (other && /\d칸/.test(counts(o.model)) && !/\d칸/.test(counts(head)))) return [];
     const parts = o.parts.map(x => { const [w, d, h] = sizeOf(x); return { name: x.name, w, d, h }; }), apart = parts.length === 1 ? apartOf(o.apart, sizeOf(parts[0]), pages) : null;
-    return [{ id: o.id, name: o.name, brand: o.brand, model: o.model, aliases: o.aliases, url: p.url, keepUpright: upright([o.name, o.model].join(' ')), parts, quote: [...new Set(quotes)].join(' / '), ...(apart && { apart }) }];
+    return [{ id: o.id, name: o.name, brand: o.brand, model: o.model, aliases: o.aliases, url: p.url, keepUpright: upright([o.name, o.model].join(' '), o.keepUpright), parts, quote: [...new Set(quotes)].join(' / '), ...(apart && { apart }) }];
   }
 }
 

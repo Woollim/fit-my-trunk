@@ -142,7 +142,7 @@ test('칸 수나 품번이 찾는 말과 다르면 버리고, 못 찾으면 말�
   assert.equal(two.body.furniture.items[0].url, 'https://shop.example.com/3');
 });
 test('세워서만 실어야 하는 것은 가전뿐이다', async () => {
-  for (const [name, up] of [['샘책장', false], ['냉장고 수납장', false], ['세탁기 선반', false], ['건조기 받침대', false], ['일반 냉장고 300L', true], ['드럼 세탁기', true]]) for (const keepUpright of [true, false]) assert.equal((await items({ name, keepUpright }))[0].keepUpright, up, name);
+  for (const [name, model, said, up] of [['샘책장', 'SB-100', true, false], ['데임플러스 3단 800 반문장', 'SB-100', true, false], ['냉장고 수납장', 'SB-100', true, false], ['세탁기 선반', 'SB-100', true, false], ['냉장고 용량 300L', 'SB-100', false, true], ['드럼 세탁기', 'SB-100', true, true], ['비스포크 4도어', 'SB-100', true, true], ['무언가', 'SB-100', false, false]]) assert.equal((await items({ name, model, keepUpright: said }))[0].keepUpright, up, name);
 });
 test('제품 주소를 주면 그 페이지만 읽는다', async () => { const n = net(); assert.equal((await run(n, req('url=' + encodeURIComponent(U)))).status, 200); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes(U))); });
 test('긴 페이지는 치수가 적힌 둘레를 남기고, 괴롭히는 글에도 금방 끝난다', async () => {

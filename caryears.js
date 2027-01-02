@@ -1,6 +1,7 @@
 // 등록된 차의 연식과, 트렁크 치수 자료가 아직 없는 세대의 목록. 차마다 연식을 확인한 문서를 적고, 확인하지 못한 것은 넣지 않는다.
 // 국산차는 국내 출시와 단종(없으면 다음 세대 출시), 수입차는 국내 판매 기간(KOREA)이다.
-// KOREA에 없는 수입차는 기록에 적힌 생산 기간이 그대로 나온다. 티구안 3세대(vw-tiguan-g3)는 국내 출시를 확인하지 못했다.
+// KOREA에 없는 수입차는 기록에 적힌 생산 기간이 그대로 나온다. 티구안 3세대(vw-tiguan-g3)와 X4 G02(bmw-x4-g02)는 국내 출시를
+// 확인하지 못했고, B클래스 W247(mercedes-b-class-w247)은 국내에 들어오지 않은 것으로 보인다.
 // 치수는 여기에 적지 않는다. 새로 더한 세대는 dims가 비어 있어 carmodel.js가 차급 평균으로 채우고 화면에 "추정치"로 표시한다.
 // 치수 자료를 찾으면 같은 id로 data/vehicles에 넣는다. 그러면 그 기록을 쓴다.
 (function (g) {
@@ -113,6 +114,103 @@ vw-golf-g8|2022~|2019|https://www.dailian.co.kr/news/view/1070538/
 vw-id-4|2022~|2020|https://www.bloter.net/news/articleView.html?idxno=646884
 vw-tiguan-g1|2008~2016|2007|https://www.volkswagen.co.kr/ko/promotion_news/news/news-2022/2022-12-07.html|https://www.nocutnews.co.kr/news/4631811
 chevrolet-traverse|2019~2025|2017|https://news.mtn.co.kr/news-detail/2019111514081297901|https://www.sisaweek.com/news/articleView.html?idxno=223472
+audi-a4-b9|2016~2025|2015|https://newstomato.com/ReadNews.aspx?no=652779|https://zdnet.co.kr/view/?no=20250701111806
+audi-a5-sportback-g2|2019~2025|2016|https://biz.newdaily.co.kr/site/data/html/2019/08/26/2019082600071.amp.html
+audi-q3-g2|2020~2026|2018|https://www.dailian.co.kr/news/view/891506/
+audi-q3-g3|2026~|2025|https://www.news1.kr/industry/auto-industry/6192274
+audi-q4-e-tron|2022~|2021|https://biz.newdaily.co.kr/site/data/html/2022/09/06/2022090600108.html
+audi-q6-e-tron|2025~|2023|https://www.etoday.co.kr/news/view/2453460
+audi-q7-g2|2016~2026|2015|https://www.etoday.co.kr/news/view/1297589
+audi-q8|2020~|2018|https://www.dailian.co.kr/news/view/879170/
+bmw-1series-f20|2012~2020|2011|https://www.etnews.com/201210180354
+bmw-1series-f40|2020~2025|2019|https://www.dailian.co.kr/news/view/859549/
+bmw-1series-f70|2025~|2024|https://www.asiae.co.kr/en/article/2025070409355013604
+bmw-2series-active-tourer-f45|2015~2022|2014|https://www.dt.co.kr/article/10924422
+bmw-2series-active-tourer-u06|2022~|2021|https://economist.co.kr/article/view/ecn202208040058
+bmw-2series-g42|2022~|2021|https://zdnet.co.kr/view/?no=20220412114123
+bmw-4series-g22|2021~|2020|https://www.dailian.co.kr/news/view/960729/
+bmw-7series-f01|2008~2015|2008|https://www.etoday.co.kr/news/view/200941
+bmw-7series-g11|2015~2022|2015|https://zdnet.co.kr/view/?no=20151014155920
+bmw-7series-g70|2022~|2022|https://biz.newdaily.co.kr/site/data/html/2022/12/16/2022121600043.html
+bmw-i7-g70|2022~|2022|https://biz.newdaily.co.kr/site/data/html/2022/12/16/2022121600043.html
+bmw-8series-g16|2019~|2019|https://www.inews24.com/view/1221421
+bmw-i4-g26|2022~|2021|https://www.dailian.co.kr/news/view/1097291/
+bmw-i5-g60|2023~|2023|https://biz.newdaily.co.kr/site/data/html/2023/10/05/2023100500082.html
+bmw-ix-i20|2021~|2021|https://www.dailian.co.kr/news/view/1055365/
+bmw-ix1-u11|2023~|2022|https://zdnet.co.kr/view/?no=20230327103018
+bmw-ix2-u10|2024~|2023|https://biz.newdaily.co.kr/site/data/html/2024/05/02/2024050200120.amp.html
+bmw-ix3-na5|2026~|2025|https://www.newsis.com/view/NISX20260618_0003673705
+bmw-x1-f48|2016~2023|2015|https://biz.newdaily.co.kr/site/data/html/2016/02/26/2016022610047.html
+bmw-x2-f39|2018~2024|2017|http://www.autoherald.co.kr/news/articleView.html?idxno=33204
+bmw-x2-u10|2024~|2023|https://m.etnews.com/20240404000334
+bmw-x6-f16|2014~2019|2014|https://www.autoview.co.kr/ko-kr/articles/53893
+bmw-x6-g06|2019~|2019|https://biz.newdaily.co.kr/site/data/html/2019/12/17/2019121700071.amp.html
+bmw-xm-g09|2023~|2022|https://biz.newdaily.co.kr/site/data/html/2023/03/28/2023032800160.html
+ford-explorer-g6|2019~|2019|https://biz.newdaily.co.kr/site/data/html/2019/11/05/2019110500100.html
+honda-cr-v-g4|2011~2017|2011|https://www.autoview.co.kr/ko-kr/articles/43402
+honda-cr-v-g5|2017~2023|2016|https://www.iheadlinenews.co.kr/news/articleView.html?idxno=24112
+honda-cr-v-g6|2023~|2022|https://www.asiae.co.kr/en/article/2023041109485141624
+jaguar-e-pace|2018~|2017|https://biz.newdaily.co.kr/site/data/html/2018/04/16/2018041610056.html
+jaguar-i-pace|2019~|2018|https://biz.newdaily.co.kr/site/data/html/2019/01/14/2019011400096.html
+jaguar-xf-g2|2016~|2015|https://zdnet.co.kr/view/?no=20160223104614
+jeep-compass-g2|2018~|2016|https://www.hankyung.com/amp/201807177948g
+jeep-renegade|2015~|2014|https://zdnet.co.kr/view/?no=20150910091700
+jeep-wrangler-jl|2018~|2017|https://newstomato.com/ReadNews.aspx?no=842448
+landrover-defender-110|2020~|2019|https://www.autoview.co.kr/ko-kr/articles/71488
+landrover-defender-90|2021~|2020|https://www.osen.co.kr/article/G1111599394
+landrover-defender-130|2023~|2022|https://www.sidae.com/article/2023071417092027662
+landrover-discovery-g5|2017~|2016|https://biz.newdaily.co.kr/site/data/html/2017/06/28/2017062810094.html
+landrover-evoque-g1|2011~2019|2011|https://biz.newdaily.co.kr/site/data/html/2011/11/16/2011111610002.html
+landrover-evoque-g2|2019~|2018|https://www.dailian.co.kr/news/view/807198/
+landrover-range-rover-g5|2022~|2021|https://biz.newdaily.co.kr/site/data/html/2022/08/23/2022082300196.amp.html
+landrover-range-rover-sport-g3|2022~|2022|https://view.asiae.co.kr/article/2022121309502241794
+landrover-range-rover-velar|2017~|2017|https://biz.newdaily.co.kr/site/data/html/2017/08/23/2017082310006.html
+lexus-is-xe30|2013~|2013|https://www.etoday.co.kr/news/view/742819
+lexus-rx-al20|2016~2023|2015|https://www.khan.co.kr/article/201602211054171/amp
+lexus-rx-g5|2023~|2022|https://www.etoday.co.kr/news/view/2259074
+lexus-ux|2019~|2018|https://www.autoview.co.kr/ko-kr/articles/67271
+mercedes-a-class-w176|2013~2019|2012|https://www.sidae.com/article/2013080710248050775
+mercedes-a-class-w177|2019~|2018|https://biz.newdaily.co.kr/site/data/html/2019/09/08/2019090800014.html
+mercedes-cla-c117|2014~2020|2013|https://newstomato.com/ReadNews.aspx?no=434516
+mercedes-cla-c118|2020~2026|2019|https://www.dailian.co.kr/news/view/867908/|https://zdnet.co.kr/view/?no=20261019161437
+mercedes-cle-c236|2024~|2023|https://biz.newdaily.co.kr/site/data/html/2024/02/19/2024021900083.html
+mercedes-cls-c218|2011~2018|2010|https://newstomato.com/ReadNews.aspx?no=182975
+mercedes-eqe-suv-x294|2023~|2022|https://biz.newdaily.co.kr/site/data/html/2023/07/11/2023071100098.html
+mercedes-eqe-v295|2022~|2022|https://newstomato.com/ReadNews.aspx?no=1149576
+mercedes-eqs-suv-x296|2023~|2022|https://biz.newdaily.co.kr/site/data/html/2023/01/31/2023013100043.amp.html
+mercedes-eqs-v297|2021~|2021|https://www.segye.com/newsView/20211114507551
+mercedes-g-class-w463-g2|2019~2024|2018|https://biz.newdaily.co.kr/site/data/html/2019/09/02/2019090200117.amp.html
+mercedes-g-class-w465|2024~|2024|https://www.autoview.co.kr/ko-kr/articles/93003
+mercedes-gla-x156|2014~2020|2013|https://www.etoday.co.kr/news/view/972987
+mercedes-gla-h247|2020~|2019|https://zdnet.co.kr/view/?no=20200827111118
+mercedes-gle-w166|2012~2019|2011|https://newstomato.com/ReadNews.aspx?no=254128
+mercedes-gls-x166|2016~2020|2012|https://www.autoview.co.kr/ko-kr/articles/59875
+mercedes-gls-x167|2020~|2019|https://www.dailian.co.kr/news/view/892289/
+mercedes-s-class-w222|2013~2021|2013|https://www.etnews.com/201311270898
+mercedes-s-class-w223|2021~|2020|https://newstomato.com/ReadNews.aspx?no=1040788
+mini-clubman-g2|2015~2024|2015|https://newstomato.com/ReadNews.aspx?no=602027|https://car.withnews.kr/?p=26866
+mini-cooper-g4|2024~|2024|https://www.etoday.co.kr/news/view/2375357
+nissan-qashqai-g2|2014~2016|2013|https://www.ajunews.com/view/20141111092236418|https://namu.wiki/w/%EB%8B%9B%EC%82%B0%20%EC%BA%90%EC%8B%9C%EC%B9%B4%EC%9D%B4/2%EC%84%B8%EB%8C%80
+nissan-xtrail-t32|2019~2020|2013|https://www.kukinews.com/article/view/kuk201901020221|https://www.mt.co.kr/industry/2020/05/29/2020052821532872692
+peugeot-2008-g1|2014~2020|2013|https://www.osen.co.kr/article/G1109994006
+peugeot-2008-g2|2020~|2019|https://www.dailian.co.kr/news/view/908521/
+peugeot-208-g2|2020~|2019|https://www.dailian.co.kr/news/view/906703/
+peugeot-3008-g2|2017~2025|2016|https://www.autoview.co.kr/ko-kr/articles/61130|https://zdnet.co.kr/view/?no=20250703153535
+peugeot-308-g3|2022~|2021|https://www.autoview.co.kr/ko-kr/articles/95129
+peugeot-5008-g2|2017~2026|2017|https://newstomato.com/ReadNews.aspx?no=789650|https://www.etoday.co.kr/news/view/2553365
+peugeot-508-g1|2011~2019|2010|https://www.segye.com/newsView/20110525002014|https://www.autoview.co.kr/ko-kr/articles/66712
+porsche-cayenne-g3|2019~|2017|https://m.seoul.co.kr/news/2019/02/01/20190201500110
+porsche-panamera-971|2017~2024|2016|http://www.autoherald.co.kr/news/articleView.html?idxno=23371|https://www.ajunews.com/view/20240402150713291
+porsche-taycan|2020~|2019|https://zdnet.co.kr/view/?no=20201126144124
+toyota-prius-xw50|2016~2023|2015|https://www.news2day.co.kr/article/20160322081813
+volvo-ex30|2025~|2023|https://ceoscoredaily.com/page/view/2025021911465467328
+volvo-s60-g2|2011~2019|2010|https://www.autoview.co.kr/ko-kr/articles/40652
+volvo-s90|2016~|2016|https://zdnet.co.kr/view/?no=20160926084925
+volvo-v60-g2|2019~|2018|https://www.dailian.co.kr/news/view/776701/
+volvo-v90-cc|2017~|2016|https://zdnet.co.kr/view/?no=20170321095904
+vw-id-5|2025~|2021|https://www.osen.co.kr/article/G1112554535
+vw-touareg-g2|2011~2016|2010|https://www.etnews.com/201107070061|https://namu.wiki/w/%ED%8F%AD%EC%8A%A4%EB%B0%94%EA%B2%90%20%ED%88%AC%EC%95%84%EB%A0%89
+vw-touareg-g3|2020~2026|2018|https://www.dailian.co.kr/news/view/866740/|https://www.osen.co.kr/article/G1112777161
 `;
 // 국내 출시는 확인했지만 판매가 끝난 해는 찾지 못해, 끝은 생산이 끝난 해를 그대로 둔 수입차
 const KOREA_START = `
@@ -121,6 +219,32 @@ audi-q5-8r|2009~2016|2008|https://www.newswire.co.kr/newsRead.php?no=396749
 tesla-model-s-2012|2017~2021|2012|https://nocutnews.co.kr/news/4752804
 tesla-model-x-2015|2018~2021|2015|https://news.mtn.co.kr/news-detail/2018081716162172280
 vw-tiguan-g2|2018~2024|2016|https://newspim.com/news/view/20180418000150
+audi-a7-g1|2011~2018|2010|https://www.autoview.co.kr/ko-kr/articles/41788
+audi-a7-g2|2020~2025|2018|https://www.dailian.co.kr/news/view/876787/
+audi-q3-g1|2012~2018|2011|https://www.autoview.co.kr/ko-kr/articles/44629
+audi-q8-e-tron|2020~2025|2018|https://www.dailian.co.kr/news/view/901856/
+bmw-i3-i01|2014~2022|2013|https://mydaily.co.kr/page/view/2014042411292404437
+bmw-x4-f26|2014~2018|2014|https://www.khan.co.kr/article/201408181030281
+citroen-c4-picasso-g2|2014~2022|2013|https://www.autoview.co.kr/ko-kr/articles/53945
+ford-kuga-g2|2015~2019|2012|https://www.etoday.co.kr/news/view/1248432
+jaguar-f-pace|2016~2025|2016|https://www.seoul.co.kr/news/economy/car/2016/08/24/20160824021007
+jaguar-xe|2015~2024|2015|https://www.autoview.co.kr/ko-kr/articles/56313
+jeep-cherokee-kl|2014~2023|2013|https://www.dailian.co.kr/news/view/485442
+landrover-discovery-sport|2015~2026|2014|https://www.etnews.com/20150430000104
+lexus-ct|2011~2022|2011|https://newstomato.com/ReadNews.aspx?no=140437
+lexus-gs-g4|2012~2020|2011|https://www.hankyung.com/amp/2012031203787
+maserati-levante|2016~2024|2016|https://www.sidae.com/article/2016112214018085674
+mercedes-cls-c257|2018~2023|2018|https://news.mtn.co.kr/news-detail/2018110114563576821
+mercedes-eqa-h243|2021~2026|2021|https://www.dailian.co.kr/news/view/999909/
+mercedes-eqb|2022~2026|2021|https://www.koreatimes.co.kr/business/companies/20220629/mercedes-benz-korea-launches-new-eqb-300-4matic-amg
+mercedes-eqc-n293|2019~2023|2019|https://biz.newdaily.co.kr/site/data/html/2019/10/21/2019102100164.html
+porsche-cayenne-g2|2010~2017|2010|https://www.autoview.co.kr/ko-kr/articles/37971
+porsche-macan-g1|2014~2026|2014|https://www.osen.co.kr/article/G1109855603
+volvo-s60-g3|2019~2024|2018|https://www.dailian.co.kr/news/view/820986/
+volvo-v40|2013~2019|2012|https://www.autoview.co.kr/ko-kr/articles/59186
+vw-arteon|2018~2023|2017|https://www.dailian.co.kr/news/view/756684/
+vw-jetta-g6|2011~2018|2010|https://www.autoview.co.kr/ko-kr/articles/41096
+vw-t-roc-g1|2021~2025|2017|https://www.asiae.co.kr/en/article/2021012911055728324
 `;
 // 더한 세대(수입차의 연식은 생산 기간이고 화면에는 KOREA의 값이 나온다): id | 제조사 | 모델 | 세대 | 연식 | 차급 | 2열 접힘 | 문서 | 다른 이름들(쉼표)
 const MORE = `

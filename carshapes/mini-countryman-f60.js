@@ -38,8 +38,8 @@
     cowl: 1.0033,
     plate: { rear: 0.941, front: 0.479 },
     rails: [0.65, 2.25, 0.58, 0.05],
-    grille: { main: 'hbar', pitch: .045, low: 'hbar' }, headlamp: { unit: 'projector', count: 1 }, // 램프 속과 그릴 무늬(carlamp.js): 검은 가로살 그릴, 둥근 램프에 렌즈 하나
-    trim: { handle: { finish: 'chrome' }, antenna: { type: 'pole', color: 'black' }, mirrorLamp: false, exhaust: [[-.45, .3, .07]] }, // 장식(cartrim.js): 크롬 손잡이, 지붕 뒤의 짧은 검은 안테나, 방향지시등은 거울이 아니라 펜더에 있고, 배기구는 운전석 쪽에 둥근 관 하나
+    grille: { main: 'hbar', pitch: .045, low: 'hbar', lowTone: 'dark' }, headlamp: { unit: 'projector', count: 1 }, // 램프 속과 그릴 무늬(carlamp.js): 검은 가로살 그릴, 둥근 램프에 렌즈 하나
+    trim: { handle: { finish: 'chrome' }, antenna: { color: 'black' }, mirrorLamp: false, exhaust: [[-.45, .3, .07]] }, // 장식(cartrim.js): 크롬 손잡이, 지붕 뒤의 검은 샤크핀, 방향지시등은 거울이 아니라 펜더에 있고, 배기구는 운전석 쪽에 둥근 관 하나
     wheelLook: { style: 'spoke', finish: 'black', spokes: 10, twin: .2, thick: 1.2 }, // 휠 디자인(carwheel.js): 둘씩 모은 살 다섯 쌍, 검정. 이 파일 머리말의 첫 사진에서 읽었다
     parts: [ // 사진에서 옮긴 창, 램프, 이음선
       { name: 'trim', from: 'side', r: .012, at: [[2.869, 1.066, .747], [2.71, 1.228, .707], [2.451, 1.454, .63], [2.126, 1.468, .662], [1.792, 1.475, .661], [1.35, 1.482, .654], [1.2, 1.439, .67], [.802, 1.437, .636], [.545, 1.435, .59], [.505, 1.305, .657], [.325, 1.159, .634], [1.142, 1.134, .775], [1.936, 1.098, .791]] },

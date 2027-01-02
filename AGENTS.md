@@ -14,7 +14,7 @@
 - 차를 추가하거나 고칠 때는 `.agents/skills/add-vehicle/SKILL.md`, 가구는 `.agents/skills/add-furniture/SKILL.md`를 따른다. 두 파일의 "공통" 부분은 똑같이 유지한다.
 - 데이터는 한 건에 파일 하나다. `data/vehicles.json`, `data/furniture.json`, `worker/src/generated.js`, `dist/`는 만들어지는 파일이라 직접 고치지 않고 커밋하지 않는다.
 - `carmodel.js`, `fit.js`, `items.js`, `shape.js`는 브라우저, 검사, 서버가 함께 쓴다. 화면 코드(DOM)를 넣지 않는다.
-- 3D는 판정 결과를 그릴 뿐이다. `carshapes.js`, `look`, `body`, `shape` 같은 모양 값을 판정에 쓰지 않는다.
+- 3D는 판정 결과를 그릴 뿐이다. `carshapes/<차id>.js`, `look`, `body`, `shape` 같은 모양 값을 판정에 쓰지 않는다.
 - 외부 3D 모델, 남의 사진, 로고와 상표를 저장소나 사이트에 넣지 않는다. 차와 가구는 모두 코드로 만든다.
 - `verify/`는 외부인이 낸 데이터 PR을 검증한다. PR 브랜치의 코드를 내려받거나 실행하지 않고, AI에는 도구나 저장소 권한을 주지 않는다.
 - 유료 API나 유료 모델을 부르는 코드는 저장소 주인의 허락 없이 넣지 않는다.
@@ -77,8 +77,8 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 
 **3D(three.js r128, `vendor/`에 함께 둠)**
 - `view.js`: 장면, 조명, 실내, 카메라, 움직임
-- `carshapes.js`: 실제 사진에 맞춘 차종별 차체 값과 사진 출처(약 1.1MB). `carform.js`: 그 값으로 표면과 창, 램프를 계산. `carshell.js`: 도장, 유리, 바퀴를 입히기
-- `carbody.js`: 차체를 만드는 입구(`build`). `carshapes.js`에 있는 차는 `carshell.js`로 넘기고, 없는 차는 치수로 만드는 공용 모형으로 그린다.
+- `carshapes.js`: 선택한 차만 불러오는 목록과 로더. `carshapes/<차id>.js`: 실제 사진에 맞춘 차체 값과 사진 출처. `carform.js`: 그 값으로 표면과 창, 램프를 계산. `carshell.js`: 도장, 유리, 바퀴를 입히기
+- `carbody.js`: 차체를 만드는 입구(`build`). 차종별 모양이 로드된 차는 `carshell.js`로 넘기고, 없는 차는 치수로 만드는 공용 모형으로 그린다.
 - `carpaints.js`: 차마다 국내에 나온 외장 색과 출처. 확인하지 못한 차는 넣지 않는다. `carcolors.js`: 보여 줄 색 목록과 고른 색
 - `furnmodel.js`: 생김새와 바깥 치수로 만드는 가구와 분해 부품. 판정한 크기를 넘지 않는다.
 
@@ -87,7 +87,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `worker/`: ChatGPT, Codex, Claude가 붙는 연결 서버(MCP). `src/server.js`가 도구, `src/record.js`가 기록과 PR 본문, `src/github.js`가 PR 올리기다. `api/`도 뒤의 두 파일을 쓴다. 설명은 [docs/ai-connect.md](docs/ai-connect.md)
 
 **빌드와 검증**
-- `build-data.js`: 데이터와 스킬 검사, 묶기. `build-site.js`: `index.html`이 부르는 파일만 `dist/`로 모은다.
+- `build-data.js`: 데이터와 스킬 검사, 묶기. `build-site.js`: `index.html`이 부르는 파일과 차체 목록의 개별 파일을 `dist/`로 모은다.
 - `check-pr.js`: 데이터 PR이 한 건만 담았는지, 바뀐 값마다 증적이 있는지 검사
 - `verify/`: `collect.js`(규칙) → `evidence.js`(출처 열기) → `judge.js`(AI 대조) → `report.js`(의견, 라벨, 자동 합치기). `trial.js`는 답을 아는 27건 시험이다.
 
@@ -100,7 +100,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 
 ## 고칠 때 자주 놓치는 것
 
-- 브라우저 파일을 새로 만들면 `index.html`에 `<script>`를 넣어야 화면과 배포에 들어간다. 먼저 쓰이는 파일을 앞에 둔다.
+- 브라우저 파일을 새로 만들면 `index.html`에 `<script>`를 넣어야 화면과 배포에 들어간다. 먼저 쓰이는 파일을 앞에 둔다. 차종별 차체 파일은 예외로 carshapes.js의 목록에 추가하면 된다.
 - 사이트는 자기 서버에만 접속한다. 외부 주소를 부르려면 `vercel.json`의 Content-Security-Policy도 바꿔야 하는데, 되도록 `api/`를 거친다.
 - 차 치수나 입구 기울기(`rake`)를 바꾸면 사진에 맞춘 차체와 어긋날 수 있다. `test/carform.test.js`가 가구가 차체 안에 놓이는지 본다.
 - AI가 준 글과 이용자가 적은 글은 화면에 넣기 전에 `esc`를 거친다.

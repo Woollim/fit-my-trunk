@@ -145,8 +145,8 @@ function answer(h, text) { // AI나 이용자가 붙여 넣은 답. 읽을 수 �
   else if (a.items.length) takeFurn(a.items[0]); else lose(h, 'none', `${a.furnError || '가구를 알아보지 못했어요.'} 비슷한 제품으로 대신하지 않았어요.`);
 }
 const SAVED = ' 이 가구는 다른 사람도 쓸 수 있게 등록을 신청했어요.';
-function takeFurn(item) { // 조사해 보니 이미 저장된 가구면 그 기록을 쓰고, 새로 찾은 가구면 등록을 신청한다
-  const own = item.existing && furniture.find(x => x.id === item.id), { save, existing, ...found } = item, f = own || found, typing = !$('furnHelp').hidden; // typing: 기다리는 동안 다른 이름을 적고 있으면 그 글을 지우지 않는다
+function takeFurn(item) { // 조사해 보니 이미 저장된 가구면 그 기록을 쓰고(at이 있는 것은 이 기기가 전에 찾은 값이라 쓰지 않는다), 새로 찾은 가구면 등록을 신청한다
+  const own = item.existing && furniture.find(x => x.id === item.id && !x.at), { save, existing, ...found } = item, f = own || found, typing = !$('furnHelp').hidden; // typing: 기다리는 동안 다른 이름을 적고 있으면 그 글을 지우지 않는다
   if (f.source === 'auto') keepFurniture(f); setFurniture(f); if (typing) editFurn(true); else if (!st.car && !$('sheet').open) panel('car', true);
   if (!own && save && Finder.save) Finder.save(item).then(ok => { if (ok && (st.furn || {}).id === f.id) { st.furn.saved = true; furnUI(); if (!$('more').hidden) $('about').textContent += SAVED; } }, () => {}); // 등록은 결과와 상관없어 실패해도 알리지 않는다
 }
@@ -208,7 +208,7 @@ function draw(reset) {
   // 결과 한 문장, 가장 빠듯한 곳, 넣는 법
   const who = pile ? '부품을 모두 포갠 묶음으로 계산했어요. ' : many || off ? `${partName(st.part)} 기준이에요. ` : '', way = `${lay(o)}${turn(o)} ${cm(o.l)}cm 쪽이 앞뒤로 가게 넣어요.`;
   const how = who + (ok ? (o.k ? '치수 오차가 유리할 때만 들어가요. ' : r.status === 'tight' ? '적힌 치수로는 들어가지만 오차를 생각하면 여유가 없어요. ' : vague ? '' : '여기가 가장 빠듯해요. ') + way
-    : r.reason === 'opening' ? '어느 방향으로 돌려도 트렁크 입구를 지나가지 못해요.' : show.group === 'opening' ? '이 방향으로는 입구를 지나가지 못해요.' : show.id === 'length' ? '입구는 지나지만 차 안보다 길어요.' : '입구는 지나지만 안쪽 자리가 모자라요.')
+    : r.reason === 'opening' ? st.upright && !pile ? '눕히면 안 되는 물건이라 세워서만 계산했어요. 세운 채로는 트렁크 입구를 지나가지 못해요.' : '어느 방향으로 돌려도 트렁크 입구를 지나가지 못해요.' : show.group === 'opening' ? '이 방향으로는 입구를 지나가지 못해요.' : show.id === 'length' ? '입구는 지나지만 차 안보다 길어요.' : '입구는 지나지만 안쪽 자리가 모자라요.')
     + (off && f.status === 'each' ? ' 한꺼번에 다 실리는지는 확인하지 못했어요.' : '') + (fixed && now !== 'ok' ? v.foldType === 'ski' ? ' 이 차는 뒷좌석이 접히지 않고 가운데 작은 구멍만 열려요.' : ' 이 차는 뒷좌석이 접히지 않아요.' : '');
   const odd = (many || pile) && r.status !== now ? `${josa(partName(st.part), '은는')} ` : ''; // 고른 부품의 결과가 전체와 다르면 누구 이야기인지 밝힌다
   say(now, STATUS[now] + '.', vague ? '여러 곳이 함께 빠듯해요.' : `${odd}${josa(spot(show))} ${amount(show.gap)}.`, how);
@@ -466,7 +466,9 @@ const carDone = (t, searching) => { const r = Finder.toCar(t); if (r.empty) thro
 
 // ---- 이름으로 찾기: 목록에 있으면 바로, 없으면 AI가 정확한 모델을 찾는다
 let asked = 0;
-function keepFurniture(f) { // AI가 찾은 가구를 이 기기와 계정에 보관한다
+const recent = f => Date.now() - f.at < 7 * 864e5; // AI가 잘못 찾은 값이 계속 남지 않도록 일주일이 지나면 다시 찾는다. at이 없으면 날짜를 남기기 전에 저장한 것이다
+function keepFurniture(item) { // AI가 찾은 가구를 이 기기와 계정에 보관한다
+  const f = { ...item, at: item.at || Date.now() }; // 저장된 가구를 다시 고를 때는 처음 찾은 날짜를 지킨다
   furniture = [...furniture.filter(x => x.id !== f.id || x.source !== 'auto'), f]; store.set('furniture', [f, ...store.get('furniture', []).filter(x => x.id !== f.id)].slice(0, 60));
   if (db) db.doc('furniture/' + f.id).set({ json: JSON.stringify(f) }).catch(() => {});
 }
@@ -595,7 +597,7 @@ async function openDb() { // 추가한 차를 다른 기기에서도 쓰도록 �
   const s = await d.collection('vehicles').get(); let n = 0;
   for (const x of s.docs) try { const c = JSON.parse(x.data().json); if (!CarModel.check(c).filter(m => m !== '제조사와 모델 필요').length && !cars.some(y => y.id === c.id)) { cars.unshift(c); n++; } } catch (e) {}
   if (n && $('sheet').open && kind === 'car') listCars();
-  for (const x of (await d.collection('furniture').get()).docs) try { const g = JSON.parse(x.data().json), f = g.detachable && !g.apart ? { ...g, detachable: false } : g; if (!CarModel.checkFurniture(f).length && !furniture.some(y => y.id === f.id)) furniture.push(f); } catch (e) {}
+  for (const x of (await d.collection('furniture').get()).docs) try { const g = JSON.parse(x.data().json), f = g.detachable && !g.apart ? { ...g, detachable: false } : g; if (recent(f) && !CarModel.checkFurniture(f).length && !furniture.some(y => y.id === f.id)) furniture.push(f); } catch (e) {}
 }
 function resume(prev) { // 저장한 차와 가구를 되살린다. 그사이 목록에서 빠진 차는 비운다
   Object.assign(st, prev); if (!cars.some(c => c.id === st.car)) st.car = '';
@@ -610,7 +612,7 @@ async function start(old) {
   const order = ['테슬라', '현대', '기아', '제네시스', '쉐보레', '르노코리아', 'KGM'], rk = c => (order.indexOf(c.maker) + 1) || 99;
   cars.sort((a, b) => rk(a) - rk(b) || a.maker.localeCompare(b.maker) || a.model.localeCompare(b.model, 'ko')); cars = [...added.filter(c => !cars.some(x => x.id === c.id)), ...cars];
   const legacy = f => f && f.detachable && !f.apart ? { ...f, detachable: false } : f; // 분해 정보가 생기기 전에 저장한 가구
-  furniture.push(...store.get('furniture', []).map(legacy).filter(f => !CarModel.checkFurniture(f).length && !furniture.some(x => x.id === f.id)));
+  furniture.push(...store.get('furniture', []).map(legacy).filter(f => recent(f) && !CarModel.checkFurniture(f).length && !furniture.some(x => x.id === f.id)));
   const good = p => p && p.v === 2 && !p.demo && Array.isArray(p.parts) && (p.parts.length || p.car) ? p : null, prev = good(store.get('state2', null));
   if (good(old)) resume(old); else if (prev && prev.parts.length && prev.parts.every(filled) && cars.some(c => c.id === prev.car)) last = prev; // 열 때는 늘 아무것도 고르지 않은 화면이다
   fillForm(); carUI(); run(true); openDb().catch(() => {});

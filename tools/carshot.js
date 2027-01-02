@@ -7,7 +7,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURI(q.url.split('?')[0]);if(u===
  await p.goto('http://localhost:'+srv.address().port+'/p.html');
  await p.evaluate(async([id,A,P])=>{const T=THREE;
   await new Promise(r=>{const s=document.createElement('script');s.src='carshapes/'+id+'.js';s.onload=r;s.onerror=r;document.head.appendChild(s);});
-  const v=CarModel.complete(await(await fetch('data/vehicles/'+id+'.json')).json()),sp=Fit.space(v,1);
+  const v=CarModel.complete(await(await fetch('data/vehicles/'+id+'.json')).json()),sp=Fit.space(v,'folded',0);
   const ren=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setSize(1400,700);ren.localClippingEnabled=true;ren.outputEncoding=T.sRGBEncoding;ren.shadowMap.enabled=true;
   const sc=new T.Scene();sc.background=new T.Color(0xdfe3e8).convertSRGBToLinear();ren.shadowMap.type=T.PCFSoftShadowMap;View.light(T,ren,sc,false); // 조명과 바닥 그림자는 화면(view.js)과 같은 것을 쓴다
   const car=CarBody.build(T,v,sp,{paint:P?{hex:P.split(':')[0],metal:/m/.test(P.split(':')[1]||''),pearl:/p/.test(P.split(':')[1]||''),matte:/t/.test(P.split(':')[1]||'')}:'#c9ced4'});sc.add(car.root);if(View.shadow)sc.add(View.shadow(T,car.plan));const L=car.plan.L;

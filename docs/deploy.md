@@ -31,10 +31,11 @@ Vercel의 GitHub 연결을 쓴다. 비밀값은 무료 AI를 켤 때만 등록�
 
 두 프로젝트(`fit-my-trunk`, `fit-my-trunk-mcp`)의 Settings > Environments > Production > Branch Tracking이 `release`여야 한다. `main`으로 두면 실제 사이트가 바뀌지 않는다.
 
-- 바로 배포하려면 GitHub의 Actions > 배포 > Run workflow를 누른다. 저장소에 쓰기 권한이 있는 사람만 누를 수 있다. 바뀐 것이 있으면 횟수를 두 번 더 쓴다.
+- 바로 배포하려면 GitHub의 Actions > 배포 > Run workflow를 누른다. 저장소에 쓰기 권한이 있는 사람만 누를 수 있다. 바뀐 것이 있으면 횟수를 한두 번 더 쓴다.
 - 바뀐 것이 없거나 문서, 시험, 개발 도구만 바뀌었으면 올리지 않는다. 배포에 쓰지 않는 파일은 `release.sh`의 `UNUSED`에 있고 `release`에는 넣지 않는다.
 - 봇이 합친 커밋(`AUTO_MERGE`)에는 검사가 돌지 않는다. 합친 지 10분이 지났고 바로 앞의 검사한 커밋이 통과했으면 함께 내보낸다.
-- 횟수 제한에 걸린 배포는 다음 차례에 다시 올린다. 두 프로젝트 중 하나만 걸렸으면 나간 쪽은 `vercel.json`을 꺼서 올려, 남은 횟수를 못 나간 쪽이 쓴다. 빌드가 실패한 것은 다시 올리지 않는다.
+- 프로젝트마다 쓰는 파일이 바뀌었을 때만 배포하고, 나머지는 `release`의 `vercel.json`에서 꺼 둔다. 연결 서버가 쓰는 파일은 `release.sh`의 `check fit-my-trunk-mcp` 줄에 있다. `worker/`에서 새 폴더의 파일을 부르면 여기에도 더한다.
+- 횟수 제한에 걸린 프로젝트는 나갈 때까지 차례마다 다시 올린다. 빌드가 실패한 것은 다시 올리지 않는다.
 - GitHub의 예약 실행은 붐빌 때 [늦어지거나 빠질 수 있다](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). 밀린 것은 다음 차례에 함께 나간다. 공개 저장소에 60일 동안 활동이 없으면 예약이 꺼지며, Actions에서 다시 켠다.
 - `release`에는 직접 푸시하거나 PR을 내지 않는다. 다른 커밋이 있으면 배포가 멈춘다.
 

@@ -40,3 +40,7 @@ test('목록의 모든 별칭은 자기 가구를 찾는다', () => { for (const
 test('찾은 가구의 말은 차 이름으로 남지 않는다', () => {
   for (const [q, car, rest] of [['헴네스 tv장', 0, ''], ['헴네스tv장에', 0, ''], ['모델 Y에 헴네스 tv장', 1, ''], ['포엥의자', 0, ''], ['말름서랍장6칸 화이트', 0, ''], ['헴네스 tv장 폭 148', 0, ''], ['헴네스 tv장 높이57', 0, ''], ['포엥 의자 1인', 0, '']]) { const r = ctx.Finder.split(q, cars, furniture); assert.equal(r.cars.length > 0, !!car, q); assert.equal(r.rest, rest, q); }
 });
+
+test('새로 조사할 이름은 묻는 말만 빼고 그대로 남긴다', () => {
+  for (const [q, name] of [['한샘 수납장', '한샘 수납장'], ['제니스 책상', '제니스 책상'], ['내추럴 원목 식탁', '내추럴 원목 식탁'], ['에어컨', '에어컨'], ['차탁', '차탁'], ['쏘렌토에 한샘 수납장 실을 수 있을까?', '한샘 수납장'], ['쏘렌토', ''], ['내 차에 접이식 의자', '접이식 의자']]) assert.equal(ctx.Finder.split(q, cars, furniture).name, name, q);
+});

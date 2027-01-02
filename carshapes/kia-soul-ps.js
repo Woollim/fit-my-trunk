@@ -2,7 +2,7 @@
 // 단위 m, 좌표는 carform.js와 같다. 제조사 도면이나 외부 3D 모델은 쓰지 않았고 로고와 상표도 넣지 않는다.
 (function (g) {
   // 사진: Wikimedia Commons "Kia Soul 1.6D Prestige PS Bright Silver" (1)~(4). Damian B Oh, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
-  // 카메라를 역산하지 않고 눈으로 견줘 잡은 모양이다. 차체 곡선은 크기가 비슷한 베뉴 것에서 지붕, 뒤끝, 보닛을 고쳤다. 길이, 높이, 축간거리는 공개 제원(4140, 1600, 2570mm)이다.
+  // 카메라를 역산하지 않고 눈으로 견줘 잡은 모양이다. 차체 곡선은 크기가 비슷한 베뉴 것에서 지붕, 뒤끝, 보닛을 고쳤다. 길이, 높이, 축간거리는 영어 위키백과 제원 칸(4140, 1600, 2570mm)과 같다. 앞뒤 오버행과 타이어 반지름은 확인하지 못한 어림값이다.
   g.CarShapes['kia-soul-ps'] = {
     length: 4.14,
     height: 1.6,

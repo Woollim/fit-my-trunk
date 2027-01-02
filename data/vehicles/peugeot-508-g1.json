@@ -1,0 +1,35 @@
+{
+  "id": "peugeot-508-g1",
+  "maker": "푸조",
+  "model": "508",
+  "generation": "1세대 (2010~2018)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/peugeot/508/2011/4-puertas/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 500,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/peugeot/508/2011/4-puertas/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/peugeot/508/2011/4-puertas/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 700,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/peugeot/508/2011/4-puertas/mediciones-propias"
+    }
+  }
+}

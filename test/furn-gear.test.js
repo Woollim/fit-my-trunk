@@ -19,7 +19,7 @@ test('이름으로 짐의 종류와 특징을 알아본다', () => {
   for (const [n, t] of [['디럭스 유모차', 'stroller'], ['캠핑 웨건', 'wagon'], ['접이식 자전거', 'bike'], ['실내 자전거', 'exbike'], ['스핀바이크', 'exbike'], ['전동 킥보드', 'kickboard'], ['아기 보행기', 'babywalker'], ['바구니 카시트', 'carseat'], ['붕붕카', 'toycar'], ['유아 미끄럼틀', 'slide'],
     ['캣타워', 'cattower'], ['강아지 이동장', 'petcarrier'], ['디지털 피아노', 'piano'], ['기타 케이스', 'guitar'], ['통기타', 'guitar'], ['러닝머신', 'treadmill'], ['벤치프레스', 'weightbench'], ['덤벨 거치대', 'dumbbell'], ['골프백', 'golfbag'], ['아이스박스', 'cooler'], ['텐트 가방', 'longbag'], ['스노우보드', 'sportboard'], ['겨울 타이어 4개', 'tire']]) assert.equal(g(n).type, t, n);
   // 가구 이름은 그대로다
-  for (const [n, t] of [['피아노 의자', 'chair'], ['자전거 거치 선반', 'shelf'], ['기타 수납장', 'cabinet'], ['리빙박스', 'box']]) assert.equal(g(n).type, t, n);
+  for (const [n, t] of [['피아노 의자', 'bench'], ['자전거 거치 선반', 'shelf'], ['기타 수납장', 'cabinet'], ['리빙박스', 'storagebox']]) assert.equal(g(n).type, t, n);
   assert.equal(g('로드 자전거').bikeKind, 'road'); assert.equal(g('어린이 자전거').bikeKind, 'kids'); assert.equal(g('쌍둥이 유모차').strollerKind, 'twin'); assert.equal(g('부스터 카시트').carseatKind, 'booster'); assert.equal(g('강아지 철제 케이지').petKind, 'cage');
   assert.equal(g('서핑보드').boardKind, 'surf'); assert.equal(g('스키').boardKind, 'ski'); assert.equal(g('겨울 타이어 4개').stack, 4); assert.equal(g('기타 가방').caseKind, 'soft'); assert.equal(g('통기타').caseKind, 'bare'); assert.equal(g('전동 킥보드').wheelSize, 'big');
   assert.equal(g('접은 유모차').stowed, true); assert.equal(g('유모차', 550, 900, 1050).stowed, false); assert.equal(g('유모차', 480, 560, 250).stowed, true); assert.equal(g('러닝머신', 800, 750, 1500).stowed, true);

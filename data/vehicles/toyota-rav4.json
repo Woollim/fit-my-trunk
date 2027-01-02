@@ -17,7 +17,7 @@
     },
     "ceilingHeight": {
       "value": 810,
-      "tol": 20,
+      "tol": 50,
       "source": "measured",
       "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias/detalle"
     },
@@ -32,6 +32,12 @@
       "tol": 15,
       "source": "measured",
       "url": "https://www.km77.com/coches/toyota/rav4/2019/estandar/mediciones-propias/detalle"
+    },
+    "openingHeight": {
+      "value": 730,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/v1626430090/ADAC-eV/KOR/Text/PDF/Toyota_RAV4_2_5_Plug_in_Hybrid_Technik_Paket_AWD_i_fysail.pdf"
     },
     "lengthFolded": {
       "value": 1925,

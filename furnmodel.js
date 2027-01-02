@@ -130,9 +130,9 @@ function legs(k, s, x0, x1, y0, y1, z0, z1, o = {}) {
   }
 }
 
-// ---- 종류별 모양은 furn/<묶음>.js가 family로 넣는다. make는 그리는 함수, KIND는 다른 종류의 함수를 빌려 쓰는 종류, LEG는 묶음이 더한 다리 모양
-const make = {}, KIND = {}, LEG = {};
-function family(def) { Object.assign(make, def.make); Object.assign(KIND, def.kind); Object.assign(LEG, def.legs); }
+// ---- 종류별 모양은 furn/<묶음>.js가 family로 넣는다. make는 그리는 함수, MODEL은 제품 전용으로 그리는 함수(shape.model), KIND는 다른 종류의 함수를 빌려 쓰는 종류, LEG는 묶음이 더한 다리 모양
+const make = {}, KIND = {}, LEG = {}, MODEL = {};
+function family(def) { Object.assign(make, def.make); Object.assign(KIND, def.kind); Object.assign(LEG, def.legs); Object.assign(MODEL, def.models); }
 
 // ---- 분해한 부품. 긴 변을 x, 가운데 변을 y, 얇은 변을 z로 놓고 그린 뒤 실제 변에 맞춘다
 const parts = {
@@ -155,6 +155,7 @@ const parts = {
   },
 };
 function part(T, s, p, w, d, h, o) {
+  if (s.model) s = { ...s, model: undefined }; // 분해한 부품은 공용 모양으로 그린다
   const kind = g.Shape.partKind(p), size = [w, h, d]; // x, y, z
   if (kind === 'body' || kind === 'drawer' || kind === 'mattress' || kind === 'frame') {
     const k = kit(T, w, h, d);
@@ -172,7 +173,7 @@ function canonical(T, w, d, h, draw) {
   const e = [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1)], X = e[ord[0]].clone(), Y = e[ord[1]].clone(), Z = e[ord[2]].clone(); if (X.clone().cross(Y).dot(Z) < 0) X.negate();
   const inner = k.group(), G = new T.Group(); inner.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z)); G.add(inner); G.userData.tris = inner.userData.tris; return G;
 }
-function shapeInto(k, s, W, H, D) { (make[KIND[s.type] || s.type] || make.box)(k, s, W, H, D); }
+function shapeInto(k, s, W, H, D) { (MODEL[s.model] || make[KIND[s.type] || s.type] || make.box)(k, s, W, H, D); }
 
 // what: { shape, part }. part가 있으면 분해한 부품을 그린다. w, d, h는 판정에 쓴 가로, 세로, 높이(mm)
 function build(T, what, w, d, h) {
@@ -187,5 +188,5 @@ function oriented(T, what, o) {
 }
 function dispose(o) { o.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); }
 g.FurnModel = { build, oriented, dispose, family, make, lib: { clamp, lerp, shade, rows, HOLD, EDGE, front, legs, legSize } };
-if (typeof module === 'object' && typeof require === 'function') { require('./furn/storage.js'); require('./furn/table.js'); require('./furn/chair.js'); require('./furn/sofa.js'); require('./furn/bed.js'); require('./furn/appliance.js'); require('./furn/misc.js'); require('./furn/gear.js'); } // 브라우저에서는 index.html이 부른다
+if (typeof module === 'object' && typeof require === 'function') { require('./furn/storage.js'); require('./furn/table.js'); require('./furn/chair.js'); require('./furn/sofa.js'); require('./furn/bed.js'); require('./furn/appliance.js'); require('./furn/misc.js'); require('./furn/gear.js'); require('./furn/p-sidiz.js'); require('./furn/p-herman.js'); require('./furn/p-seats.js'); require('./furn/p-desker.js'); require('./furn/p-desks.js'); require('./furn/p-sofas.js'); require('./furn/p-storage.js'); require('./furn/p-appliance.js'); } // 브라우저에서는 index.html이 부른다
 })(typeof window === 'undefined' ? globalThis : window);

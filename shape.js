@@ -11,15 +11,18 @@ const ROW = /^[DPGMO]{1,8}[1-9]?$/, HEX = /^#[0-9a-f]{6}$/i;
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 // 항목마다의 형식. 'color' 색, 'flag' 참거짓, 'rows' 앞면 줄 목록, 'row' 앞면 한 줄, [최소, 최대] 숫자([최소, 최대, 'int']는 정수), { 값: 설명 } 고르는 값
 const SPEC = { legs: LEGS, handle: HANDLES, finish: FINISH, topFinish: FINISH, legFinish: FINISH, color: 'color', topColor: 'color', legColor: 'color', frontColor: 'color', seatColor: 'color', edgeColor: 'color', front: 'rows', round: 'flag', arms: 'flag', legHeight: [0, 900], thick: [8, 120], topThick: [8, 120] };
+// 제품 전용 모형(model). 종류별 공용 모형 대신 그 제품만의 모양으로 그린다. AI는 고르지 않고 제품 이름으로 정해진다: { id: [부르는 이름, 이름을 알아보는 정규식, 종류] }
+const MODELS = {}; SPEC.model = MODELS;
 const KEYS = ['type', 'source', ...Object.keys(SPEC)], NAMES = [], FAMILIES = [];
 const valid = (f, v) => f === 'color' ? typeof v === 'string' && HEX.test(v) : f === 'flag' ? typeof v === 'boolean' : f === 'row' ? typeof v === 'string' && ROW.test(v) : f === 'rows' ? Array.isArray(v) && v.length >= 1 && v.length <= 10 && v.every(r => typeof r === 'string' && ROW.test(r))
   : Array.isArray(f) ? typeof v === 'number' && v >= f[0] && v <= f[1] && (f[2] !== 'int' || Number.isInteger(v)) : typeof v === 'string' && has(f, v);
 
 // 묶음 하나를 더한다. def: { types: { 종류: 설명 }, names: [[종류, 정규식, 약한 말이면 1]], keys: { 항목: 형식 }, legs, handles: 더할 다리와 손잡이 { 값: 설명 },
-//   rules: AI에 보내는 설명 한두 줄, fill(s, w, d, h, D, n): 빈 항목 채우기, hint(s, q, num, w, d, h): 이름에서 특징 읽기 }
+//   models: 제품 전용 모형 { id: [이름, 정규식, 종류] }, rules: AI에 보내는 설명 한두 줄, fill(s, w, d, h, D, n): 빈 항목 채우기, hint(s, q, num, w, d, h): 이름에서 특징 읽기 }
 function family(def) {
   for (const t in def.types) { if (has(TYPES, t)) throw new Error('겹치는 종류 ' + t); TYPES[t] = def.types[t]; }
   for (const k in def.keys || {}) { if (has(SPEC, k) || k === 'type' || k === 'source') throw new Error('겹치는 항목 ' + k); SPEC[k] = def.keys[k]; KEYS.push(k); }
+  for (const m in def.models || {}) { if (has(MODELS, m)) throw new Error('겹치는 제품 ' + m); MODELS[m] = def.models[m]; }
   Object.assign(LEGS, def.legs); Object.assign(HANDLES, def.handles); NAMES.push(...(def.names || [])); FAMILIES.push(def);
 }
 
@@ -79,8 +82,10 @@ function guess(name, w, d, h, more = '') {
 // item: 가구 기록. size: [가로, 세로, 높이] mm. 빈 곳까지 채운 생김새와, 짐작인지를 돌려준다
 function of(item, size) {
   const p = (item && item.parts && item.parts[0]) || {}, [w, d, h] = size || [p.w, p.d, p.h], known = item && item.shape && !check(item.shape).length ? item.shape : null;
-  const s = fill(known ? { ...known } : guess(item && item.name, w, d, h, [...((item && item.aliases) || []), item && item.model].filter(Boolean).join(' ')), w, d, h);
-  s.guessed = !known || known.source !== 'photo'; return s;
+  const text = [item && item.brand, item && item.name, item && item.model, ...((item && item.aliases) || [])].filter(Boolean).join(' ').toLowerCase(), made = known && known.model ? null : Object.keys(MODELS).find(m => MODELS[m][1].test(text));
+  const raw = known ? { ...known } : guess(item && item.name, w, d, h, [...((item && item.aliases) || []), item && item.model].filter(Boolean).join(' ')); if (made) { raw.model = made; if (!known) raw.type = MODELS[made][2]; }
+  const s = fill(raw, w, d, h);
+  s.guessed = !s.model && (!known || known.source !== 'photo'); return s; // 제품 전용 모형은 짐작이 아니다
 }
 // 분해한 부품이 무엇인지 이름으로 본다
 const PART = [['bundle', /묶음|포장|박스/], ['mattress', /매트리스/], ['cushion', /쿠션|방석|커버/], ['drawer', /서랍/], ['door', /문짝|도어|^문|유리문/], ['leg', /다리|기둥|받침대|봉$/], ['top', /상판|윗판|천판/], ['back', /등받이|헤드|머리판/], ['board', /판|선반|유리|갈빗살|가림/], ['frame', /프레임|틀|골조/], ['body', /본체|몸통|몸체|좌판|시트/]];
@@ -97,5 +102,5 @@ const rules = () => `- shape는 화면에 그릴 생김새다. 치수가 아니�
 ${FAMILIES.filter(f => f.rules).map(f => '  - ' + f.rules).join('\n')}`;
 const FORM = '{"type":"drawers","front":["DD","D","D"],"legs":"plinth","handle":"knob","color":"#f4f3ef","finish":"paint","source":"photo|estimated"}';
 g.Shape = { TYPES, LEGS, HANDLES, FINISH, KEYS, FORM, check, clean, guess, of, partKind, family, lib: { rep, list }, get RULES() { return rules(); } };
-if (typeof module === 'object' && typeof require === 'function') { require('./shapes/bed.js'); require('./shapes/storage.js'); require('./shapes/appliance.js'); require('./shapes/misc.js'); require('./shapes/sofa.js'); require('./shapes/chair.js'); require('./shapes/table.js'); require('./shapes/gear.js'); } // 브라우저에서는 index.html이 부른다
+if (typeof module === 'object' && typeof require === 'function') { require('./shapes/bed.js'); require('./shapes/storage.js'); require('./shapes/appliance.js'); require('./shapes/misc.js'); require('./shapes/sofa.js'); require('./shapes/chair.js'); require('./shapes/table.js'); require('./shapes/gear.js'); require('./shapes/p-sidiz.js'); require('./shapes/p-herman.js'); require('./shapes/p-seats.js'); require('./shapes/p-desker.js'); require('./shapes/p-desks.js'); require('./shapes/p-sofas.js'); require('./shapes/p-storage.js'); require('./shapes/p-appliance.js'); } // 브라우저에서는 index.html이 부른다
 })(typeof window === 'undefined' ? globalThis : window);

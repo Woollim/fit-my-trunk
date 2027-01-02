@@ -1,0 +1,32 @@
+{
+  "id": "kia-soul-booster",
+  "maker": "기아",
+  "model": "쏘울",
+  "generation": "부스터 EV (2019~2021)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "soul",
+    "소울"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1020,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/soul/2019/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 635,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/soul/2019/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 760,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/soul/2019/estandar/mediciones-propias/detalle"
+    }
+  }
+}

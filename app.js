@@ -66,13 +66,13 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let past = null; // 바꾸기 직전의 화면
 function keep() { // 글과 색을 지우기 전에 지금 모습을 붙잡아 둔다
   if (calm || past) return; const w = document.querySelector('.words'), top = $('top'), css = getComputedStyle(document.body), old = w.cloneNode(true), a = top.getBoundingClientRect();
-  for (const k of ['--stage', '--on-stage', '--btn', '--on-btn', '--t-verdict']) old.style.setProperty(k, css.getPropertyValue(k)); old.classList.remove('go'); old.classList.add('old'); old.inert = true; old.setAttribute('aria-hidden', 'true'); old.style.top = w.offsetTop + 'px';
+  for (const k of ['--stage', '--on-stage', '--btn', '--on-btn', '--t-verdict']) old.style.setProperty(k, css.getPropertyValue(k)); old.classList.remove('go'); old.classList.add('gone'); old.inert = true; old.setAttribute('aria-hidden', 'true'); old.style.top = w.offsetTop + 'px';
   past = { old, s: document.body.dataset.s, color: css.getPropertyValue('--stage'), h: a.height, scene: $('scene').hidden ? null : $('scene').getBoundingClientRect().top - a.top, text: ['verdict', 'gap', 'how'].map(i => $(i).textContent) };
-  if (!$('cuts').hidden) { const q = past.cuts = $('cuts').cloneNode(true), c = $('cuts').querySelectorAll('canvas'), x = $('cuts').scrollLeft; q.classList.add('old'); q.inert = true; q.setAttribute('aria-hidden', 'true'); q.style.setProperty('--stage', past.color); q.style.setProperty('--on-stage', css.getPropertyValue('--on-stage')); past.x = x; q.querySelectorAll('canvas').forEach((e, i) => { e.width = c[i].width; e.height = c[i].height; e.getContext('2d').drawImage(c[i], 0, 0); }); }
+  if (!$('cuts').hidden) { const q = past.cuts = $('cuts').cloneNode(true), c = $('cuts').querySelectorAll('canvas'), x = $('cuts').scrollLeft; q.classList.add('gone'); q.inert = true; q.setAttribute('aria-hidden', 'true'); q.style.setProperty('--stage', past.color); q.style.setProperty('--on-stage', css.getPropertyValue('--on-stage')); past.x = x; q.querySelectorAll('canvas').forEach((e, i) => { e.width = c[i].width; e.height = c[i].height; e.getContext('2d').drawImage(c[i], 0, 0); }); }
   queueMicrotask(pass);
 }
 function pass() { // 새 화면이 다 채워진 다음, 누른 자리에서 번지는 동그라미 안쪽부터 새 글과 색을 보이고 아래 그림은 미끄러져 내려오게 한다
-  const p = past, b = document.body, top = $('top'), w = document.querySelector('.words'), box = top.getBoundingClientRect(); past = null; for (const e of document.querySelectorAll('.old')) e.remove();
+  const p = past, b = document.body, top = $('top'), w = document.querySelector('.words'), box = top.getBoundingClientRect(); past = null; for (const e of document.querySelectorAll('.gone')) e.remove();
   const on = [$('wash'), w, $('cuts')]; for (const e of on) e.classList.remove('go'); top.style.background = '';
   if (p.s !== b.dataset.s && box.bottom > 0) {
     const at = spot0 || [box.left + box.width / 2, box.top + box.height / 3]; top.style.background = p.color; w.after(p.old); if (p.cuts && !$('cuts').hidden) { $('cuts').after(p.cuts); p.cuts.style.top = $('cuts').offsetTop + 'px'; p.cuts.style.height = $('cuts').offsetHeight + 'px'; p.cuts.scrollLeft = p.x; }
@@ -84,7 +84,7 @@ function move(h, scene) { // 글 길이가 달라져 아래 것들의 자리가 
   const top = $('top'), a = top.getBoundingClientRect(), how = { duration: 450, easing: 'cubic-bezier(.3,0,.2,1)' }; if (innerWidth >= 1080 || scene === null || $('scene').hidden) return;
   const d = scene - ($('scene').getBoundingClientRect().top - a.top); if (Math.abs(d) > 1) $('scene').animate({ transform: [`translateY(${d}px)`, 'none'] }, how); if (Math.abs(h - a.height) > 1) top.animate({ height: [h + 'px', a.height + 'px'], minHeight: [0, 0] }, how);
 }
-$('wash').onanimationend = () => { $('top').style.background = ''; for (const e of document.querySelectorAll('.old')) e.remove(); for (const e of [$('wash'), $('cuts'), document.querySelector('.words')]) e.classList.remove('go'); };
+$('wash').onanimationend = () => { $('top').style.background = ''; for (const e of document.querySelectorAll('.gone')) e.remove(); for (const e of [$('wash'), $('cuts'), document.querySelector('.words')]) e.classList.remove('go'); };
 // 색면과 답 한 문장. status가 비면 아직 답하지 않은 화면이다
 function say(status, word, gap, how) {
   keep(); document.body.dataset.s = status;

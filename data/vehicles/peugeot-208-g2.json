@@ -1,0 +1,27 @@
+{
+  "id": "peugeot-208-g2",
+  "maker": "푸조",
+  "model": "208",
+  "generation": "2세대 (2020~)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "e-208",
+    "peugeot 208",
+    "푸조 e-208"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1018,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.peugeot.co.uk/content/dam/peugeot/uk/b2c/buy/price-and-spec-guides/pdfs/208-price-spec-guide.pdf"
+    },
+    "lengthUp": {
+      "value": 674,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.peugeot.co.uk/content/dam/peugeot/uk/b2c/buy/price-and-spec-guides/pdfs/208-price-spec-guide.pdf"
+    }
+  }
+}

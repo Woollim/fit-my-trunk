@@ -1,0 +1,30 @@
+{
+  "id": "audi-a5-sportback-g2",
+  "maker": "아우디",
+  "model": "A5",
+  "generation": "2세대 스포트백 (2016~2024)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [],
+  "note": "스포트백을 잰 값이에요. 쿠페와 카브리올레는 달라요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/a5/2017/sportback/estandar/a5-sportback-40-tdi-s-tronic-7-vel/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 995,
+      "tol": 45,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/a5/2017/sportback/estandar/a5-sportback-40-tdi-s-tronic-7-vel/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 670,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/a5/2017/sportback/estandar/a5-sportback-40-tdi-s-tronic-7-vel/mediciones-propias/detalle"
+    }
+  }
+}

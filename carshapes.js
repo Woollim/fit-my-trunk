@@ -73,7 +73,6 @@
     'bmw-ix-i20',
     'landrover-range-rover-sport-g3',
     'tesla-model-s-2012',
-    'kia-niro-de', 'kia-k3-yd', 'kia-pv5-passenger', 'tesla-model-3-2017', 'kia-stonic', 'chevrolet-trax-g1',
     'audi-q7-g2',
     'mercedes-eqe-suv-x294',
     'honda-cr-v-g4',
@@ -84,6 +83,11 @@
     'bmw-2series-active-tourer-f45',
     'bmw-ix3-na5',
     'audi-a5-sportback-g2',
+    'mercedes-a-class-w177',
+    'mercedes-a-class-w176',
+    'mercedes-cla-c118',
+    'mercedes-cla-c117',
+    'bmw-1series-f70',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

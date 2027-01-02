@@ -80,7 +80,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `clearance.js`: 최종 적재 자세에서 좌·우·위로 남는 길이(mm)를 화면용으로 계산한다. 판정을 바꾸지 않는다.
 - `finder.js`: 적은 글에서 차와 가구 알아보기(`split`), 다른 AI에 붙여 넣을 요청문(깃허브의 스킬 주소를 준다), 깃허브에 차를 요청하는 주소, AI가 준 답 검사
 - `sharelink.js`: 공유 주소 만들기(`make`)와 읽기(`read`). 연 사람이 같은 판정을 보도록 목록에 없는 가구의 모델명과 분해 부품, 고른 조립·분해 상태까지 담는다. 주소는 누구나 고칠 수 있으므로 출처는 "공유받은 값"으로만 표시한다. 판정에 쓰는 상태를 `st`에 더하면 여기에도 담는다.
-- `icon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og.png`: 사이트 아이콘과 카카오톡 같은 곳에 공유할 때 나오는 미리보기 그림. 모두 직접 그렸고 아이콘의 원본은 `icon.svg`, 미리보기 그림의 원본은 `tools/share-image/og.html`이다. 미리보기의 제목과 설명은 `index.html`의 `og:` 메타 태그이고, 그림 주소는 전체 주소로 적어야 해서 `build-site.js`가 `og.png`를 따로 챙긴다. 그림을 바꾸면 `og:image` 주소 끝의 `?v=` 숫자를 올린다. 같은 주소면 메신저가 저장해 둔 예전 그림을 보여 준다.
+- `icon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og.png`: 사이트 아이콘과 카카오톡 같은 곳에 공유할 때 나오는 미리보기 그림. 모두 직접 그렸고 아이콘의 원본은 `icon.svg`, 미리보기 그림의 원본은 `tools/share-image/og.html`이다. 브라우저 탭에 쓰는 `favicon.ico`(16, 32, 48px)만은 차 그림이 뭉개져 글자 "실"이고 원본은 `tools/share-image/favicon.html`이다. 그래서 `index.html`은 탭 아이콘으로 `icon.svg`를 부르지 않는다. 미리보기의 제목과 설명은 `index.html`의 `og:` 메타 태그이고, 그림 주소는 전체 주소로 적어야 해서 `build-site.js`가 `og.png`를 따로 챙긴다. 그림을 바꾸면 `og:image` 주소 끝의 `?v=` 숫자를 올린다. 같은 주소면 메신저가 저장해 둔 예전 그림을 보여 준다.
 - `log.js`: 이용 기록(방문, 고른 차와 가구, 못 찾은 검색어, 판정, 단추 클릭, 오류)을 모아 `/api/log`로 보낸다. `index.html`에 `log` 메타 태그가 있을 때만 켜지고, 그 태그는 `POSTHOG_KEY`가 등록된 배포에서 `build-site.js`가 넣는다. `app.js`는 `log(이벤트, 속성)`로 남긴다. 남길 수 있는 이벤트와 속성, 개인정보 지우기는 `logrules.js`에 있다. 이벤트를 더하거나 바꾸면 `privacy.html`과 [docs/logging.md](docs/logging.md)도 고친다.
 - `connect.js`: 사이트에서 AI를 부르는 공통 자리(`Connect.add`). `free.js`: 무료 AI를 여기에 붙인다. `index.html`에 `free-ai` 메타 태그가 있을 때만 켜지고, 그 태그는 키가 등록된 배포에서 `build-site.js`가 넣는다.
 

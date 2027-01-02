@@ -127,6 +127,11 @@ test('고른 자료에 세 변이 없으면 다른 자료를 보고, 그래도 �
   const b = await run({ get }); assert.deepEqual(b.body.furniture.items[0].parts, item.parts); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes('advanced')));
   let asked = 0; const again = (u, o) => u.includes('z.ai') && !o.body.includes('image_url') && !asked++ ? said({ items: [{ ...item, url: '1', ...size(800, 310, 1990) }] }) : get(u, o), c = await run({ get: again }); assert.deepEqual(c.body.furniture.items[0].parts, item.parts); assert.equal(asked, 2); // 처음 짐작이 틀리면 깊게 읽은 글로 다시 묻는다
 });
+test('저장소에 있는 가구는 페이지에 치수가 다 없어도 저장된 기록으로 답한다', async () => {
+  const desk = { id: 'x', name: '미케 책상 105x50', brand: 'IKEA', model: 'MICKE', url: '1', ...size(1050, 500, 750) }, pages = [{ ...page, title: 'MICKE 미케 책상', content: '105x50 cm', raw_content: '' }];
+  const n = net({ items: [desk], pages }), [o] = (await run(n)).body.furniture.items; assert.equal(o.id, 'ikea-micke-desk-105'); assert.equal(o.existing, true); assert.ok(!n.seen.some(x => x.url.endsWith('/extract')));
+  for (const bad of [size(1400, 500, 750), { brand: '데스커' }, { name: '책상', model: 'XQ-77' }, { parts: [null] }, { parts: 'x' }]) assert.equal((await run(net({ items: [{ ...desk, ...bad }], pages }))).body.furniture.items.length, 0, JSON.stringify(bad));
+});
 test('제품 주소를 주면 그 페이지만 읽는다', async () => { const n = net(); assert.equal((await run(n, req('url=' + encodeURIComponent(U)))).status, 200); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes(U))); });
 test('긴 페이지는 치수가 적힌 둘레를 남기고, 괴롭히는 글에도 금방 끝난다', async () => {
   const { excerpt } = await import('../api/find.mjs'), t = excerpt('가'.repeat(9000) + ' 가로 80cm ' + '나'.repeat(9000)); assert.ok(t.length <= 6000); assert.match(t, /가로 80cm/);

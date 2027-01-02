@@ -269,7 +269,10 @@ export async function find({ q, link, size, only }, env, now = Date.now(), get =
   if (!pages.length) return none(link ? '제품 페이지를 읽지 못했어요. 제품명과 품번을 적어 주세요.' : '제품 자료를 찾지 못했어요. 브랜드와 품번을 함께 적어 주세요.');
   let o = await read(findPrompt(q || '자료에 있는 제품', pages), env, get, now, until, only); let items = grounded(o.items, pages);
   // 접힌 칸에 든 치수는 보통 검색 글에 빠진다. AI가 고른 페이지만 한 번 더 깊게 읽어 확인한다
-  let said = Array.isArray(o.items) ? o.items : []; const deep = !items.length && !link ? [...new Set(said.slice(0, 3).map(x => (pageOf(x && x.url, pages) || {}).url).filter(Boolean))].slice(0, 2) : [];
+  let said = Array.isArray(o.items) ? o.items : [];
+  // 저장소에 있는 가구는 이미 확인된 치수다. 브랜드, 이름, 크기가 맞으면 페이지에서 다시 확인하지 않고 저장된 기록을 쓴다
+  if (!items.length) items = said.slice(0, 1).filter(x => x && Array.isArray(x.parts) && x.parts.length === 1 && x.parts[0] && sizeOf(x.parts[0]).every(v => v > 0)).map(x => ({ ...x, parts: [{ w: num(x.parts[0].w), d: num(x.parts[0].d), h: num(x.parts[0].h) }] })).filter(x => known(x));
+  const deep = !items.length && !link ? [...new Set(said.slice(0, 3).map(x => (pageOf(x && x.url, pages) || {}).url).filter(Boolean))].slice(0, 2) : [];
   if (deep.length) try {
     const more = await call(SEARCH + '/extract', auth, { urls: deep, format: 'markdown', extract_depth: 'advanced' }, Math.min(25000, Math.max(1000, until - Date.now() - 20000)), get);
     for (const x of more.results || []) { const p = pageOf(x.url, pages); if (p) p.text = excerpt(x.raw_content, 15000) + '\n' + p.text; }

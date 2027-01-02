@@ -2,7 +2,7 @@
 // 지원하는 차는 data/vehicles와 caryears.js에서 읽고, 판매량과 아직 없는 차는 vehicle-list.txt에서 읽는다.
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 require('../carmodel.js'); require('../items.js'); require('../caryears.js'); require('../carpicker.js');
-const DOMESTIC = ['현대', '기아', '제네시스', 'KGM', '쉐보레', '르노코리아'], SAME = { ES300h: 'ES', '그랜드 스타렉스 밴': '그랜드 스타렉스' };
+const DOMESTIC = ['현대', '기아', '제네시스', 'KGM', '쉐보레', '르노코리아'], SAME = { ES300h: 'ES', '그랜드 스타렉스 밴': '그랜드 스타렉스', 'PV5 패신저': 'PV5' };
 const TOTAL = Object.keys(CarModel.DIMS).length, start = g => (CarPicker.range(g) || [0])[0];
 
 function parse(text) {

@@ -25,25 +25,30 @@ const DIMS = {
   passWidth: ['2열 통로 폭', 300, 1500, '2열을 접었을 때 트렁크와 실내 사이의 폭'],
   sillAboveGround: ['턱 높이 (땅에서)', 300, 1100, '땅에서 턱 윗면까지'],
 };
+// 접은 2열이 바닥보다 많이 높다고 자료에 있지만 높이는 적혀 있지 않은 차. 차급 기본 단차는 너무 낮아 실제보다 잘 실린다고 나오므로, 상식 범위에서 가장 높은 단차로 계산한다
+const HIGH_STEP = {
+  'kia-pv5-passenger': 'https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6611-kia-pv5-passenger-712-kwh-elite/kia-pv5-passenger-712-kwh-elite.pdf',
+};
 const SOURCES = ['official', 'measured', 'user', 'estimated'];
 const est = (value, tol) => ({ value: Math.round(value), tol, source: 'estimated' });
 
 function complete(rec, overrides) {
   const b = BODY[rec.bodyType] || BODY.suv, k = Object.assign({}, rec.dims, overrides), get = (n, v, t) => k[n] || est(v, t);
+  const high = !!HIGH_STEP[rec.id], step = get('stepHeight', high ? DIMS.stepHeight[2] : b.step, 20), lift = high ? Math.max(0, step.value - b.step) : 0; // lift: 단차가 높은 만큼 그 위의 높이가 준다
   const w = get('floorWidth', b.w, 60), h = get('ceilingHeight', b.h, 50), up = get('lengthUp', b.d, 80);
   const D = {
     floorWidth: w, ceilingHeight: h, lengthUp: up,
     openingWidth: get('openingWidth', b.openW(w.value), 50), openingHeight: get('openingHeight', b.openH(h.value), 50),
     sillAboveFloor: get('sillAboveFloor', b.sill, 30), sillAboveGround: get('sillAboveGround', b.ground, 50), rake: get('rake', b.rake, 60),
-    lengthFolded: get('lengthFolded', up.value + b.fold, b.foldTol), stepHeight: get('stepHeight', b.step, 20),
-    passHeight: get('passHeight', b.passH(h.value), 40), passWidth: get('passWidth', Math.min(b.passW, w.value), 40),
+    lengthFolded: get('lengthFolded', up.value + b.fold, b.foldTol), stepHeight: step,
+    passHeight: get('passHeight', b.passH(h.value) - lift, 40), passWidth: get('passWidth', Math.min(b.passW, w.value), 40),
   };
   return {
     id: rec.id, maker: rec.maker, model: rec.model, generation: rec.generation || '', bodyType: BODY[rec.bodyType] ? rec.bodyType : 'suv',
     foldType: rec.foldType || 'full', origin: rec.origin || 'built-in', aliases: rec.aliases || [], note: rec.note || '', body: bodySize(rec), look: rec.look || {}, dims: D,
     opening: { width: D.openingWidth, height: D.openingHeight, sillAboveFloor: D.sillAboveFloor, sillAboveGround: D.sillAboveGround, rake: D.rake },
     cabin: { floorWidth: w, wheelhouseWidth: w, ceilingHeight: h },
-    seatModes: [{ id: 'up', floorLength: up }, { id: 'folded', floorLength: D.lengthFolded, stepHeight: D.stepHeight, passHeight: D.passHeight, passWidth: D.passWidth, cabinHeight: est(b.cabin, 60) }],
+    seatModes: [{ id: 'up', floorLength: up }, { id: 'folded', floorLength: D.lengthFolded, stepHeight: D.stepHeight, passHeight: D.passHeight, passWidth: D.passWidth, cabinHeight: est(b.cabin - lift, 60) }],
   };
 }
 // 화면 모형에만 쓰는 차체 크기. 없거나 이상하면 차급 기본값

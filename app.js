@@ -266,8 +266,8 @@ function draw(reset) {
     if ($('cutsWrap').open) after(reshoot, 30);
   }
 
-  // 낭독기에는 뒷좌석과 분해 상태를 앞에, 안 들어가는 까닭을 뒤에 붙여 결과만 들어도 알게 한다
-  $('live').textContent = `${$('formWrap').hidden ? '' : $('formName').textContent + ' '}뒷좌석을 ${$('seatName').textContent} ${$('live').textContent}${ok ? '' : `. ${steps.find(c => c.o === o).text}`}`;
+  // 낭독기에는 뒷좌석과 분해 상태를 앞에, 안 들어가는 까닭을 판정 뒤에 붙여 결과만 들어도 알게 한다
+  $('live').textContent = `${$('formWrap').hidden ? '' : $('formName').textContent + ' '}뒷좌석을 ${$('seatName').textContent} ${$('live').textContent.replace(word, ok ? word : `${word}. ${steps.find(c => c.o === o).text.replace(/\.$/, '')}`)}`;
 
   // 물어볼 만한 것들
   const hideFail = m => !ok && (m.id === 'height' || m.id === 'length') && m !== fix;

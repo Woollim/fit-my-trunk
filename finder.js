@@ -61,6 +61,8 @@ function spot(words, name) {
   return null;
 }
 const FILL = /^(실을|실어|싣|실리|실릴|들어가|들어갈|넣|넣을|될|되|되나|가능|수|있|있을까|내|제|우리|차|차에|에|좀|하나|한개|1개|중고|당근|가구|트렁크|뒷좌석|2열|접|접고|접으면|요|까)[가-힣]*[?!.]*$/;
+// 새로 조사할 이름에서 뺄 말. FILL은 "수납장", "에어컨", "제니스"까지 버리므로 묻는 말과 꾸밈말만 뺀다
+const NOISE = /^(?:(?:실을|실어|실릴|실리나|실리는|싣|들어가|들어갈|넣을|넣어|넣고|될까|되나|가능)[가-힣]*|수|있을까요?|있나요?|있어요?|내|제|우리|내차에?|차에?|에|좀|중고|당근|트렁크에?|뒷좌석[을에]?|2열[을에]?|접고|접으면|요)[?!.]*$/;
 // ---- 가구 이름: 띄어쓰기와 종류 이름("tv장", "책장")이 별칭과 달라도 찾되, 크기나 종류가 다르면 다른 제품으로 본다
 const KIND = { tv: 'tv장식장|tv거실장|tv받침대|tv스탠드|tv선반|tv테이블|tv다이|tv대|tv장|tv|거실장|장식장', drawer: '서랍장|서랍', shelf: '책장|책꽂이|선반유닛|선반장|선반|수납장', side: '보조테이블|사이드테이블|협탁', table: '커피테이블|소파테이블|테이블|식탁|탁자', desk: '컴퓨터책상|책상|데스크', chair: '암체어|안락의자|의자', sofa: '소파|쇼파', bed: '침대|매트리스', closet: '옷장|장롱|행거', bench: '벤치|발받침|스툴', vanity: '화장대|거울' };
 const EN = { tv: 'tv', drawer: 'drawer', drawers: 'drawer', chest: 'drawer', bookcase: 'shelf', shelf: 'shelf', shelving: 'shelf', side: 'side', table: 'table', desk: 'desk', armchair: 'chair', chair: 'chair', sofa: 'sofa', bed: 'bed', wardrobe: 'closet', bench: 'bench', footstool: 'bench' };
@@ -134,6 +136,7 @@ function split(q, cars, furniture) {
     if (pick.length) words = words.filter(w => !/^(20)?\d\d년?(식|형)?$/.test(w) && !pick.some(c => String(c.generation).split(/[\s()~·]+/).some(g => g.length > 1 && flat(w).startsWith(flat(g)))));
     words = words.filter(w => !cars.some(c => c.maker === w));
   }
+  out.name = (car.length ? words : String(q).trim().split(/\s+/)).filter(w => w && !NOISE.test(w)).join(' '); // 차를 뺀 나머지. 가구를 새로 조사할 때 쓴다
   out.rest = words.filter(w => !FILL.test(w)).join(' '); if (out.furn) { out.rest = words.filter(w => !FILL.test(w) && !furnWord(w, out.furn) && !SIZE.test(w) && !/^(폭|가로|너비|길이|세로|깊이|높이)?\d+(x\d+)+(cm|mm)?$|^(폭|가로|너비|길이|세로|깊이|높이)\d+(cm|mm)?$/.test(w) && !people(w).length).join(' '); }
   return out;
 }

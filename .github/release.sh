@@ -6,7 +6,7 @@ repo=${GITHUB_REPOSITORY:?}
 say() { echo "$1"; echo "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
 # 배포에 쓰지 않는 파일. 이것만 바뀌면 배포하지 않는다. .github을 빼야 기본 토큰으로 올릴 때 워크플로 권한에 걸리지 않는다
-UNUSED=(.github docs test tools verify worker/test AGENTS.md CLAUDE.md README.md TODO.md)
+UNUSED=(.github docs test tools verify worker/test worker/dev.js AGENTS.md CLAUDE.md README.md TODO.md)
 index=$(mktemp -u)
 trap 'rm -f "$index"' EXIT
 tree() { # 커밋에서 배포에 쓰는 파일만 남긴 트리. -f가 없으면 체크아웃한 main과 내용이 다를 때 거부한다
@@ -46,19 +46,22 @@ done
 last=
 [ -z "$from" ] || last=$(tree "$from")
 new=$(tree "$pick")
-if [ "$new" = "$last" ]; then
-  # 하루 횟수 제한에 걸려 못 나간 배포는 같은 내용으로 다시 올린다. 이미 나간 프로젝트는 꺼서 남은 횟수를 못 나간 쪽이 쓰게 한다
+if [ -n "$last" ]; then
+  # 프로젝트마다 쓰는 파일이 바뀌었거나 직전 배포가 하루 횟수 제한에 걸렸을 때만 켠다. 나머지는 꺼서 남은 횟수를 꼭 필요한 쪽이 쓰게 한다
   limited=$(gh api "repos/$repo/commits/$old/status" --jq '.statuses[] | select(.state == "failure" and ((.description // "") | contains("rate limited"))) | .context')
-  again=
-  for one in 'fit-my-trunk vercel.json' 'fit-my-trunk-mcp worker/vercel.json'; do
-    name=${one% *} file=${one#* }
-    if grep -qx "Vercel – $name" <<< "$limited"; then again="$again $name"; continue; fi
+  due=
+  check() { # 프로젝트 이름, vercel.json 자리, 그 프로젝트가 쓰는 파일
+    local name=$1 file=$2 blob; shift 2
+    if grep -qx "Vercel – $name" <<< "$limited" || ! git diff --quiet "$last" "$new" -- "$@"; then due="$due $name"; return; fi
     blob=$(git show "$pick:$file" | sed 's/"release": true/"release": false/' | git hash-object -w --stdin)
     GIT_INDEX_FILE=$index git update-index --cacheinfo "100644,$blob,$file"
-  done
-  [ -n "$again" ] || { say "새로 배포할 것이 없어요."; exit 0; }
+  }
+  # 웹사이트의 api/가 worker/src를 함께 쓴다
+  check fit-my-trunk vercel.json . ':(exclude)worker/api' ':(exclude)worker/public' ':(exclude)worker/*.json'
+  check fit-my-trunk-mcp worker/vercel.json worker js/core data .agents/skills scripts/build-data.js
+  [ -n "$due" ] || { say "새로 배포할 것이 없어요."; exit 0; }
   new=$(GIT_INDEX_FILE=$index git write-tree)
-  say "횟수 제한에 걸려 못 나간 배포를 다시 올려요:$again"
+  say "배포할 프로젝트:$due"
 fi
 say "배포할 커밋: $(git log -1 --format='%h %s' "$pick")"
 [ -z "${DRY:-}" ] || exit 0

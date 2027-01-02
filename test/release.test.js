@@ -15,7 +15,8 @@ function setup(t) {
   fs.writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\ncase $2 in\n*/check-runs*) s=${2%/check-runs*}; cat "$GH_DIR/${s##*/}" 2>/dev/null || echo none;;\n*/status) cat "$GH_DIR/limited" 2>/dev/null || true;;\nesac\n', { mode: 0o755 });
   execFileSync('git', ['init', '-q', '--bare', path.join(dir, 'origin')], { env });
   git('init', '-q', '-b', 'main'); git('remote', 'add', 'origin', path.join(dir, 'origin'));
-  return {
+  const on = '{"git":{"deploymentEnabled":{"**":false,"release": true}}}';
+  const api = {
     git,
     limited: (...names) => fs.writeFileSync(path.join(bin, 'limited'), names.map(n => `Vercel – ${n}\n`).join('')),
     commit(file, state, age = 3600, body = 'x') {
@@ -30,8 +31,12 @@ function setup(t) {
     },
     run() { const r = spawnSync('bash', [SCRIPT], { cwd: work, env, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; },
     head: () => git('ls-remote', 'origin', 'refs/heads/release').slice(0, 40),
-    from: () => { git('fetch', '-q', 'origin', 'release'); return git('log', '-1', '--format=%B', 'FETCH_HEAD').match(/^main: (\w+)$/m)[1]; }
+    from: () => { git('fetch', '-q', 'origin', 'release'); return git('log', '-1', '--format=%B', 'FETCH_HEAD').match(/^main: (\w+)$/m)[1]; },
+    // release에서 켜진 프로젝트
+    on: () => { git('fetch', '-q', 'origin', 'release'); return [['사이트', 'vercel.json'], ['연결 서버', 'worker/vercel.json']].filter(([, f]) => git('show', `FETCH_HEAD:${f}`) === on).map(([n]) => n).join(', '); }
   };
+  api.commit('vercel.json', 'ok', 3600, on); api.commit('worker/vercel.json', 'ok', 3600, on);
+  return api;
 }
 
 test('처음에는 release를 만들고 배포에 안 쓰는 파일은 뺀다', t => {
@@ -40,12 +45,12 @@ test('처음에는 release를 만들고 배포에 안 쓰는 파일은 뺀다', 
   const sha = r.commit('index.html', 'ok');
   assert.equal(r.run().code, 0);
   assert.equal(r.from(), sha);
-  assert.equal(r.git('ls-tree', '-r', '--name-only', 'FETCH_HEAD'), 'index.html');
+  assert.equal(r.git('ls-tree', '-r', '--name-only', 'FETCH_HEAD'), 'index.html\nvercel.json\nworker/vercel.json');
 });
 
 test('모인 변경은 커밋 하나로 나가고, 바뀐 것이 없거나 문서만 바뀌면 그대로 둔다', t => {
   const r = setup(t);
-  r.commit('index.html', 'ok'); r.commit('vercel.json', 'ok'); r.commit('worker/vercel.json', 'ok'); r.run();
+  r.commit('index.html', 'ok'); r.run();
   const first = r.head();
   r.run(); assert.equal(r.head(), first);
   r.commit('docs/a.md', 'ok'); r.run(); assert.equal(r.head(), first);
@@ -80,23 +85,30 @@ test('최신 커밋이 아직 검사 중이고 문서를 고쳤어도 배포에 
   r.commit('docs/a.md', 'no');
   assert.equal(r.run().code, 0);
   assert.equal(r.from(), sha);
-  assert.equal(r.git('ls-tree', '-r', '--name-only', 'FETCH_HEAD'), 'index.html');
+  assert.equal(r.git('ls-tree', '-r', '--name-only', 'FETCH_HEAD'), 'index.html\nvercel.json\nworker/vercel.json');
 });
 
-test('횟수 제한에 걸린 배포는 못 나간 프로젝트만 켜서 다시 올린다', t => {
-  const r = setup(t), on = '{"git":{"deploymentEnabled":{"**":false,"release": true}}}', off = on.replace('true', 'false');
-  r.commit('vercel.json', 'ok', 3600, on);
-  const sha = r.commit('worker/vercel.json', 'ok', 3600, on);
-  const files = () => { r.from(); return ['vercel.json', 'worker/vercel.json'].map(f => r.git('show', `FETCH_HEAD:${f}`)); };
-  r.run(); assert.deepEqual(files(), [on, on]);
-  let head = r.head();
-  const again = (names, want) => { r.limited(...names); r.run(); assert.notEqual(r.head(), head); head = r.head(); assert.equal(r.from(), sha); assert.deepEqual(files(), want); };
-  again(['fit-my-trunk', 'fit-my-trunk-mcp'], [on, on]);
-  again(['fit-my-trunk'], [on, off]);
-  again(['fit-my-trunk'], [on, off]);
-  again(['fit-my-trunk-mcp'], [off, on]);
+test('쓰는 파일이 바뀐 프로젝트만 배포한다', t => {
+  const r = setup(t), after = file => { r.commit(file, 'ok'); r.run(); return r.on(); };
+  r.run(); assert.equal(r.on(), '사이트, 연결 서버');
+  assert.equal(after('js/app/app.js'), '사이트');
+  assert.equal(after('worker/api/mcp.js'), '연결 서버');
+  for (const f of ['worker/src/record.js', 'js/core/fit.js', 'data/vehicles/a.json']) assert.equal(after(f), '사이트, 연결 서버');
+});
+
+test('횟수 제한에 걸린 프로젝트는 나갈 때까지 다시 올린다', t => {
+  const r = setup(t), SITE = 'fit-my-trunk', MCP = 'fit-my-trunk-mcp';
+  r.run();
+  let head = r.head(); const from = r.from();
+  const again = (names, want) => { r.limited(...names); r.run(); assert.notEqual(r.head(), head); head = r.head(); assert.equal(r.on(), want); };
+  again([SITE, MCP], '사이트, 연결 서버');
+  again([SITE], '사이트');
+  again([SITE], '사이트');
+  assert.equal(r.from(), from);
+  r.commit('js/app/app.js', 'ok'); again([SITE], '사이트'); // 새 내용이 와도 이미 나간 연결 서버는 쉰다
+  r.commit('js/app/app.js', 'ok'); again([MCP], '사이트, 연결 서버');
+  again([MCP], '연결 서버');
   r.limited(); r.run(); assert.equal(r.head(), head);
-  r.commit('a.js', 'ok'); r.run(); assert.deepEqual(files(), [on, on]); // 새 내용은 둘 다 내보낸다
 });
 
 test('release에 다른 커밋이 있으면 멈춘다', t => {

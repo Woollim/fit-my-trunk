@@ -51,6 +51,7 @@
     'mini-cooper-f56',
     'mini-cooper-g4',
     'polestar-4',
+    'bmw-x7-g07',
     'audi-q4-e-tron',
     'lexus-rx-al20',
     'lexus-rx-g5',

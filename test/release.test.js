@@ -73,6 +73,16 @@ test('봇이 합쳐 검사가 없는 커밋은 앞 커밋이 통과했고 10분�
   assert.notEqual(good, bot);
 });
 
+test('최신 커밋이 아직 검사 중이고 문서를 고쳤어도 배포에 안 쓰는 파일은 뺀다', t => {
+  const r = setup(t);
+  r.commit('docs/a.md', 'ok');
+  const sha = r.commit('index.html', 'ok');
+  r.commit('docs/a.md', 'no');
+  assert.equal(r.run().code, 0);
+  assert.equal(r.from(), sha);
+  assert.equal(r.git('ls-tree', '-r', '--name-only', 'FETCH_HEAD'), 'index.html');
+});
+
 test('횟수 제한에 걸린 배포는 바뀐 것이 없어도 다시 올린다', t => {
   const r = setup(t);
   const sha = r.commit('index.html', 'ok'); r.run();

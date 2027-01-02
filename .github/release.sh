@@ -9,9 +9,9 @@ say() { echo "$1"; echo "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 UNUSED=(.github docs test tools verify worker/test AGENTS.md CLAUDE.md README.md TODO.md)
 index=$(mktemp -u)
 trap 'rm -f "$index"' EXIT
-tree() { # 커밋에서 배포에 쓰는 파일만 남긴 트리
-  GIT_INDEX_FILE=$index git read-tree "$1"
-  GIT_INDEX_FILE=$index git rm -rq --cached --ignore-unmatch -- "${UNUSED[@]}"
+tree() { # 커밋에서 배포에 쓰는 파일만 남긴 트리. -f가 없으면 체크아웃한 main과 내용이 다를 때 거부한다
+  GIT_INDEX_FILE=$index git read-tree "$1" &&
+  GIT_INDEX_FILE=$index git rm -rqf --cached --ignore-unmatch -- "${UNUSED[@]}" &&
   GIT_INDEX_FILE=$index git write-tree
 }
 

@@ -2,7 +2,7 @@
 :root{color-scheme:light;
   --bg:#fff;--field:#fff;--ink:#141b3c;--soft:#4a5170;--line:#cdd3df;--main:#141b3c;--on-main:#fff;--bad:#a81c3a;--focus:#141b3c;
   --ok:#35c29a;--tight:#ffcf2b;--no:#a81c3a;--wait:#d5dae6;
-  --display:"Hahmlet","Apple SD Gothic Neo",serif;--text:"Asta Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --display:"Hahmlet","Apple SD Gothic Neo",serif;--text:"Wanted Sans Variable","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --t-say:24px;--t-name:22px;--t-sub:14px;--t-verdict:clamp(58px,19.4vw,108px);--t-gap:clamp(22px,6.2vw,28px);--t-body:17px;--t-tell:17px;--t-small:16px;
   --r:9px;--pad:20px;--slant:18px}
 body{--stage:var(--wait);--on-stage:var(--ink);--btn:var(--ink);--on-btn:#fff}

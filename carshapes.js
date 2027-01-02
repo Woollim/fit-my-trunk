@@ -94,6 +94,7 @@
     'vw-touareg-g2',
     'vw-touareg-g3',
     'audi-q6-e-tron',
+    'mercedes-eqa-h243',
     'volvo-v60-g2',
     'audi-q3-g2',
     'audi-q3-g1',

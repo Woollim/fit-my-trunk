@@ -63,7 +63,7 @@ function build(T, c) { /* c: carshell.js의 ctx */
       let far = 0, A, B; for (const p of s) for (const q of s) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d > far) { far = d; A = p[0] < q[0] ? p : q; B = A === p ? q : p; } }
       const t = Math.atan2(B[1] - A[1], B[0] - A[0]), u = [-Math.sin(t), Math.cos(t)], e = s.map(p => (p[0] - A[0]) * u[0] + (p[1] - A[1]) * u[1]), h = Math.max(...e) - Math.min(...e), m = (Math.max(...e) + Math.min(...e)) / 2;
       if (far > .12 && far < .42 && h < .095 && Math.abs(t) < .5) spots.push([(A[0] + B[0]) / 2 + u[0] * m, (A[1] + B[1]) / 2 + u[1] * m, far, h, t]); }
-    if (type !== 'none' && spots.length) { const n = small ? 8 : 14, ring = small ? 8 : 12, cup = std({ color: 0x08090b, roughness: .45, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), skin = finish(H.finish, body);
+    if (type !== 'none' && spots.length) { const n = small ? 8 : 14, ring = small ? 8 : 12, cup = std({ color: 0x3a3e46, roughness: .7, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), skin = finish(H.finish, body);
       for (const [x, y, len, hgt, t] of spots) { const ax = [Math.cos(t), Math.sin(t)], up = [-ax[1], ax[0]], at = (u, v) => side(x + ax[0] * u + up[0] * v, y + ax[1] * u + up[1] * v);
         const flush = type === 'flush', L = len * (flush ? .47 : .45), hh = hgt * (flush ? .40 : .24), out = flush ? .0035 : .021, rings = [];
         for (let i = 0; i <= n; i++) { const u = -1 + 2 * i / n, e = Math.pow(1 - Math.pow(Math.abs(u), flush ? 8 : 4), flush ? .5 : .6), q = at(u * L, 0), b = unit(cross(q.n, [ax[0], ax[1], 0])), r = [];

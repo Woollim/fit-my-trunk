@@ -36,7 +36,7 @@
     mirror: [3.007, 1.008, 0.863, 1.154, 0.625],
     cowl: 0.9634,
     plate: { rear: .8, front: .418 },
-    grille: { main: 'hbar', pitch: .05, tone: 'chrome' }, headlamp: { unit: 'projector', count: 1 }, // 램프 속과 그릴 무늬(carlamp.js)
+    grille: { main: 'hbar', pitch: .042, tone: 'chrome', lowTone: 'black' }, headlamp: { unit: 'projector', count: 1 }, // 램프 속과 그릴 무늬(carlamp.js). 옆 흡기구는 검은 살
     trim: { handle: { finish: 'chrome' } }, // 장식(cartrim.js): 크롬 손잡이
     wheelLook: { style: 'spoke', finish: 'dark', spokes: 5, twin: 0, thick: 1.6 }, // 휠 디자인(carwheel.js). 이 파일 머리말의 사진에서 읽었다
     parts: [ // 사진에서 옮긴 창, 램프, 이음선

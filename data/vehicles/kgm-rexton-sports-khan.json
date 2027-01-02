@@ -1,0 +1,32 @@
+{
+  "id": "kgm-rexton-sports-khan",
+  "maker": "KGM",
+  "model": "렉스턴 스포츠",
+  "generation": "칸 (2019~2026)",
+  "bodyType": "pickup",
+  "foldType": "full",
+  "aliases": [
+    "rexton sports khan",
+    "쌍용 렉스턴 스포츠 칸"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.carexpert.com.au/ssangyong/musso/2020/dimensions"
+    },
+    "ceilingHeight": {
+      "value": 570,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.carexpert.com.au/ssangyong/musso/2020/dimensions"
+    },
+    "lengthUp": {
+      "value": 1600,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.carexpert.com.au/ssangyong/musso/2020/dimensions"
+    }
+  }
+}

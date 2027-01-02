@@ -1,0 +1,41 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fit-my-trunk",
+  "version": "1.0.0",
+  "description": "가구나 가전이 내 차 트렁크에 실리는지 치수로 계산하고, 싣는 모습을 3D 링크로 보여 준다. 중고 가구를 직접 가져올지 용달을 부를지 정할 때 쓴다.",
+  "author": {
+    "name": "내차에실릴까",
+    "url": "https://fit-my-trunk.vercel.app/"
+  },
+  "homepage": "https://fit-my-trunk.vercel.app/",
+  "repository": "https://github.com/Woollim/fit-my-trunk",
+  "keywords": [
+    "가구",
+    "트렁크",
+    "중고거래",
+    "용달",
+    "이사",
+    "furniture",
+    "car"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "내차에실릴까",
+        "shortDescription": "가구가 내 차에 실리는지 계산",
+        "longDescription": "가구나 가전이 내 차 트렁크에 실리는지 치수로 계산하고, 싣는 모습을 3D 링크로 보여 준다. 중고 가구를 직접 가져올지 용달을 부를지 정할 때 쓴다. 국내에서 타는 차의 트렁크 치수로 뒷좌석을 세웠을 때와 접었을 때, 분해했을 때를 나눠 판정한다.",
+        "developerName": "내차에실릴까",
+        "category": "Lifestyle",
+        "websiteURL": "https://fit-my-trunk.vercel.app/",
+        "privacyPolicyURL": "https://fit-my-trunk.vercel.app/privacy.html",
+        "defaultPrompt": [
+          "쏘렌토 MQ4에 말름 6칸 서랍장 실려?",
+          "중고로 산 1400 책상, 레이로 가져올 수 있어?",
+          "이 소파 용달 불러야 해, 내 차로 돼?"
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

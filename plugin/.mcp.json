@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fit-my-trunk": {
+      "type": "http",
+      "url": "https://fit-my-trunk-mcp.vercel.app/mcp"
+    }
+  }
+}

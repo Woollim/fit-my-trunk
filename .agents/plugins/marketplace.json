@@ -1,0 +1,20 @@
+{
+  "name": "fit-my-trunk",
+  "interface": {
+    "displayName": "내차에실릴까"
+  },
+  "plugins": [
+    {
+      "name": "fit-my-trunk",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Lifestyle"
+    }
+  ]
+}

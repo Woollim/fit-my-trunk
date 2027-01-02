@@ -1,0 +1,25 @@
+{
+  "name": "fit-my-trunk",
+  "version": "1.0.0",
+  "description": "가구나 가전이 내 차 트렁크에 실리는지 치수로 계산하고, 싣는 모습을 3D 링크로 보여 준다. 중고 가구를 직접 가져올지 용달을 부를지 정할 때 쓴다.",
+  "author": {
+    "name": "내차에실릴까",
+    "url": "https://fit-my-trunk.vercel.app/"
+  },
+  "homepage": "https://fit-my-trunk.vercel.app/",
+  "repository": "https://github.com/Woollim/fit-my-trunk",
+  "keywords": [
+    "가구",
+    "트렁크",
+    "중고거래",
+    "용달",
+    "이사",
+    "furniture",
+    "car"
+  ],
+  "displayName": "내차에실릴까",
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://github.com/Woollim/fit-my-trunk/blob/main/docs/ai-connect.md",
+  "supportUrl": "https://github.com/Woollim/fit-my-trunk/issues",
+  "privacyPolicyUrl": "https://fit-my-trunk.vercel.app/privacy.html"
+}

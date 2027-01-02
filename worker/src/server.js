@@ -4,10 +4,12 @@ import '../../js/core/carmodel.js';
 import '../../js/core/fit.js';
 import '../../js/core/shape.js';
 import '../../js/core/items.js';
+import '../../js/core/sharelink.js';
 import { vehicles, furniture, guides } from './generated.js';
 import { toRecord, evidence, merge, sameItem, describe } from './record.js';
 import { configured, openItemPr, UserError } from './github.js';
-const { CarModel, Fit, Items, Shape } = globalThis;
+const { CarModel, Fit, Items, Shape, ShareLink } = globalThis;
+const SITE = 'https://fit-my-trunk.vercel.app/';
 
 const text = o => ({ content: [{ type: 'text', text: typeof o === 'string' ? o : JSON.stringify(o, null, 2) }] });
 const fail = m => ({ ...text(m), isError: true });
@@ -60,11 +62,16 @@ const checks = z.object({
 }).describe('제출하는 AI가 스스로 확인한 결과. 실제로 해 보지 않은 것은 "확인 못 함"으로 적는다');
 
 const VERDICT = { ok: '들어가요', tight: '빠듯해요. 실제로 재 보세요', no: '안 들어가요', unknown: '넣는 방법을 못 찾았어요(불가능하다는 뜻은 아님)', nofold: '2열이 접히지 않는 차예요', each: '부품을 하나씩 넣으면 들어가지만, 한꺼번에 실리는지는 확인하지 못했어요' };
+// 사이트에서 같은 판정을 3D로 여는 주소. 뒷좌석과 조립·분해는 적지 않아 사이트가 같은 계산으로 더 나은 쪽을 고른다
+function siteLink(car, item, { parts, apartParts, upright, name }) {
+  const apart = apartParts ? { source: 'user', parts: apartParts } : (item && item.apart) || null;
+  return SITE + '#' + ShareLink.make({ car, parts, apart, upright, furn: item || { name } }, item).replaceAll('*', '%2A'); // *는 마크다운에서 기울임 글씨가 된다
+}
 const WHY = { opening: '입구보다 커요', length: '차 안보다 길어요', space: '안에 놓을 자리가 없어요', path: '' };
 
 export function createServer(env) {
   const s = new McpServer({ name: 'fit-my-trunk', title: '내차에실릴까', version: '1.0.0' }, {
-    instructions: '내차에실릴까: 가구가 차 트렁크에 실리는지 판정하고, 없는 차와 시판 가구를 추가한다. 길이는 모두 mm. 편하게 부른 이름은 정확한 차 세대와 가구 모델명으로 정하고, 여럿이면 묻는다. 먼저 find_item으로 찾고, 있으면 check_fit으로 판정한다. 없으면 get_guide의 순서대로 웹에서 치수를 찾는다. 자료에서 직접 본 숫자만 쓰고 못 찾은 항목은 비운다. submit_item은 치수 표를 보여 주고 사용자가 등록에 동의한 뒤에만 부른다.',
+    instructions: '내차에실릴까: 중고 가구나 큰 짐을 내 차로 가져올지 용달을 부를지 정할 때, 차 트렁크에 실리는지 판정한다. 없는 차와 시판 가구를 추가한다. 길이는 모두 mm. 편하게 부른 이름은 정확한 차 세대와 가구 모델명으로 정하고, 여럿이면 묻는다. 먼저 find_item으로 찾고, 있으면 check_fit으로 판정한다. 없으면 get_guide의 순서대로 웹에서 치수를 찾는다. 자료에서 직접 본 숫자만 쓰고 못 찾은 항목은 비운다. submit_item은 치수 표를 보여 주고 사용자가 등록에 동의한 뒤에만 부른다.',
   });
   const read = { readOnlyHint: true, openWorldHint: false };
 
@@ -83,8 +90,8 @@ export function createServer(env) {
   });
 
   s.registerTool('check_fit', {
-    title: '실리는지 판정하기', description: '가구가 차에 실리는지 2열을 세웠을 때와 접었을 때로 나눠 판정한다. 픽업은 적재함 뒷문을 닫았을 때와 열었을 때로 나눈다. 목록에 있으면 vehicleId를, 방금 찾은 차면 vehicle을 넣는다. 가구는 목록에 있으면 furnitureId를, 없으면 조립한 크기를 parts에 넣는다. 분해 부품의 치수가 있으면(apartParts나 목록의 기록) 분해한 상태도 판정한다. 이때는 부품을 하나씩, 그리고 포개서 한 덩어리로 넣는 경우만 본다.', annotations: read,
-    inputSchema: z.object({ vehicleId: z.string().optional(), vehicle: vehicle.optional(), furnitureId: z.string().optional(), parts: z.array(part).min(1).max(8).optional(), apartParts: z.array(piece.extend({ source: z.enum(['official', 'measured', 'user', 'estimated']) })).min(1).max(12).optional().describe('떼어 낸 뒤의 부품. 짐작한 치수는 source를 estimated로 적는다'), keepUpright: z.boolean().optional() }),
+    title: '실리는지 판정하기', description: '중고 가구나 큰 짐을 내 차로 가져올 수 있는지, 용달이 필요한지 정할 때 쓴다. 가구가 차에 실리는지 2열을 세웠을 때와 접었을 때로 나눠 판정한다. 픽업은 적재함 뒷문을 닫았을 때와 열었을 때로 나눈다. 목록에 있으면 vehicleId를, 방금 찾은 차면 vehicle을 넣는다. 가구는 목록에 있으면 furnitureId를, 없으면 조립한 크기를 parts에 넣는다. 분해 부품의 치수가 있으면(apartParts나 목록의 기록) 분해한 상태도 판정한다. 이때는 부품을 하나씩, 그리고 포개서 한 덩어리로 넣는 경우만 본다. 결과에 view3d가 있으면 답 끝에 "3D로 싣는 모습 보기" 링크로 꼭 붙인다. 주소는 고치거나 지어내지 않는다.', annotations: read,
+    inputSchema: z.object({ vehicleId: z.string().optional(), vehicle: vehicle.optional(), furnitureId: z.string().optional(), parts: z.array(part).min(1).max(8).optional(), apartParts: z.array(piece.extend({ source: z.enum(['official', 'measured', 'user', 'estimated']) })).min(1).max(12).optional().describe('떼어 낸 뒤의 부품. 짐작한 치수는 source를 estimated로 적는다'), keepUpright: z.boolean().optional(), furnitureName: z.string().trim().max(60).optional().describe('parts를 넣을 때 가구의 제품명이나 종류. 예: 1800 책상. 3D 모양을 고르는 데 쓴다. 판매자 정보나 주소는 적지 않는다') }),
   }, async a => {
     const rec = a.vehicle ? toRecord('vehicles', a.vehicle) : vehicles.find(v => v.id === a.vehicleId);
     if (!rec) return fail('vehicleId를 찾지 못했어요. find_item으로 id를 확인해 주세요.');
@@ -106,7 +113,8 @@ export function createServer(env) {
       const r = Fit.judgeParts(car, pieces, mode, { upright });
       return [label, { status: r.status, verdict: VERDICT[r.status], ...(r.box ? { stackedMm: r.box } : {}), blocked: pieces.filter((p, i) => r.items[i].status === 'no').map(p => p.name) }];
     })) : null;
-    return text({ car: [rec.maker, rec.model, rec.generation].filter(Boolean).join(' '), results, ...(taken ? { apart: { ...taken, estimatedParts: pieces.filter(p => p.source === 'estimated').map(p => p.name) } } : item && item.apart ? { apart: '분해할 수 있지만 부품 치수를 몰라 조립한 상태로만 판정했어요.' } : {}), estimatedDims: Object.keys(car.dims).filter(k => car.dims[k].source === 'estimated').map(k => CarModel.dimsOf(rec.bodyType)[k][0]), ...(car.bed ? { caution: '픽업 적재함의 자리만 봤다. 폭은 바퀴집 사이, 높이는 제한 없음으로 계산했다. 짐을 묶는 방법, 무게, 뒷문을 연 채 달려도 되는지는 판정하지 않았다.' } : {}), ...(!car.bed && rec.foldType === 'trim' ? { caution: '트림에 따라 2열이 안 접힐 수 있어요.' } : {}) });
+    const view = a.vehicle ? { note3d: '사이트 목록에 없는 차라 3D 링크가 없다. 등록되면 3D로도 볼 수 있다고 알린다.' } : { view3d: siteLink(rec.id, item, { parts, apartParts: a.apartParts, upright, name: a.furnitureName }) };
+    return text({ ...view, car: [rec.maker, rec.model, rec.generation].filter(Boolean).join(' '), results, ...(taken ? { apart: { ...taken, estimatedParts: pieces.filter(p => p.source === 'estimated').map(p => p.name) } } : item && item.apart ? { apart: '분해할 수 있지만 부품 치수를 몰라 조립한 상태로만 판정했어요.' } : {}), estimatedDims: Object.keys(car.dims).filter(k => car.dims[k].source === 'estimated').map(k => CarModel.dimsOf(rec.bodyType)[k][0]), ...(car.bed ? { caution: '픽업 적재함의 자리만 봤다. 폭은 바퀴집 사이, 높이는 제한 없음으로 계산했다. 짐을 묶는 방법, 무게, 뒷문을 연 채 달려도 되는지는 판정하지 않았다.' } : {}), ...(!car.bed && rec.foldType === 'trim' ? { caution: '트림에 따라 2열이 안 접힐 수 있어요.' } : {}) });
   });
 
   s.registerTool('submit_item', {

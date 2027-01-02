@@ -1,0 +1,14 @@
+{
+  "name": "fit-my-trunk",
+  "description": "내차에실릴까 플러그인",
+  "owner": {
+    "name": "내차에실릴까"
+  },
+  "plugins": [
+    {
+      "name": "fit-my-trunk",
+      "source": "./plugin",
+      "description": "가구나 가전이 내 차 트렁크에 실리는지 치수로 계산하고, 싣는 모습을 3D 링크로 보여 준다. 중고 가구를 직접 가져올지 용달을 부를지 정할 때 쓴다."
+    }
+  ]
+}

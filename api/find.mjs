@@ -53,49 +53,51 @@ const pageOf = (u, pages) => /^\D{0,5}\d{1,2}\D{0,2}$/.test(String(u).trim()) ? 
 const num = v => Number(String(v === undefined || v === null ? '' : v).replace(/,/g, '').replace(/\s*mm$/i, '')), UNIT = { mm: 1, '㎜': 1, cm: 10, '㎝': 10, 센티: 10, 센치: 10, m: 1000 };
 const sizeOf = p => p && [num(p.w), num(p.d), num(p.h)];
 const GLUE = /^(?:[\s|x×*,·:：()\[\]/~-]|가로|세로|너비|폭|깊이|높이|길이|width|depth|height|[wdhl])*$/i; // 한 제품의 세 변 사이에 오는 글자
-// 글에 적힌 수를 mm로 바꾼다. "120x60x74cm"처럼 단위가 끝에만 있으면 앞의 수에도 쓴다. 단위를 모르는 수는 bare에 둔다
-function numbers(text) {
-  const mm = new Set(), bare = new Set(); let run = [], end = -1;
-  const put = (set, v, k) => set.add(Math.round(v * k));
+// 글에서 한 제품의 세 변으로 읽히는 곳만 찾는다. 세 변은 "1200x600x740"처럼 곱하기로 이어졌거나, "폭, 깊이, 높이"처럼 서로 다른 이름이 붙어 있어야 한다
+// 옵션 목록("800/600/400/300")이나 여러 제품의 수가 섞인 곳에서 우연히 같은 수가 모이는 일을 막는다
+const LABEL = '가로|너비|폭|넓이|세로|깊이|높이|길이|지름|직경|width|depth|height|length|diameter|[wdhl](?![a-z])', KIND = { 가로: 'w', 너비: 'w', 폭: 'w', 넓이: 'w', width: 'w', w: 'w', 세로: 'd', 깊이: 'd', depth: 'd', d: 'd', 높이: 'h', height: 'h', h: 'h', 길이: 'l', length: 'l', l: 'l', 지름: 'r', 직경: 'r', diameter: 'r' };
+const PART = /(?:좌석|좌판|시트|팔걸이|등받이|서랍|내부|내경|안쪽|포장|패키지|박스)[\s:：]{0,2}$/i, BEFORE = new RegExp(`(?<![a-z])(${LABEL})[\\s:：|(]{0,4}(?:mm|cm|㎜|㎝)?[\\s:：|)]{0,4}$`, 'i'), AFTER = new RegExp(`^\\s?(?:mm|cm|㎜|㎝)?(?:\\s?\\((${LABEL})\\)|([wdh])(?![a-z]?\\s?:?\\d|[a-z]))`, 'i');
+const HEAD = new RegExp(`(?:(?<![a-z])(?:${LABEL})[\\s|/x×*,·()]{0,6}){3}(?:\\(?(?:mm|cm|㎜|㎝)\\)?)?[^\\d\\n]{0,12}[\\s|:-]{0,30}$`, 'i');
+function triples(text) {
+  const n = [], out = [];
   for (const m of text.matchAll(/(\d{1,3}(?:,\d{3})+(?!\d)|\d+(?:\.\d+)?)(?:\s?\(?(mm|㎜|cm|㎝|센티|센치|m(?![a-z²³])))?/gi)) {
-    const gap = end < 0 ? '' : text.slice(end, m.index); end = m.index + m[0].length;
-    if (!GLUE.test(gap) || (gap.includes('\n') && !/[|wdhl가-힣]/i.test(gap))) { run.forEach(v => bare.add(v)); run = []; }
-    const all = [Number(m[1].replace(/,/g, '')), ...(m[1].includes(',') ? m[1].split(',').map(Number) : [])], k = m[2] && UNIT[m[2].toLowerCase()];
-    if (!k) { run.push(...all); continue; }
-    for (const v of [...run, ...all]) put(mm, v, k); run = [];
+    const whole = Number(m[1].replace(/,/g, '')), many = whole > 20000 && m[1].includes(','), unit = m[2] && UNIT[m[2].toLowerCase()]; let at = m.index;
+    for (const s of many ? m[1].split(',') : [m[1]]) { n.push({ v: many ? Number(s) : whole, unit, at, end: at + s.length, full: m.index + m[0].length, comma: many }); at += s.length + 1; }
   }
-  run.forEach(v => bare.add(v)); return { mm, bare };
+  n.forEach((x, i) => {
+    const pre = text.slice(Math.max(i ? n[i - 1].end : 0, x.at - 20), x.at), b = pre.match(BEFORE), a = text.slice(x.end, x.end + 12).match(AFTER);
+    x.gap = i ? text.slice(n[i - 1].full, x.at) : ''; x.kind = b && !PART.test(pre.slice(0, b.index)) ? KIND[b[1].toLowerCase()] : a ? KIND[(a[1] || a[2]).toLowerCase()] : ''; x.start = b ? x.at - b[0].length : x.at;
+    x.times = i > 0 && x.gap.length < 16 && /[x×*]/i.test(x.gap) && GLUE.test(x.gap.replace(/mm|cm|㎜|㎝/gi, '')); x.near = i > 0 && x.gap.length < 30 && GLUE.test(x.gap.replace(/mm|cm|㎜|㎝/gi, ''));
+  });
+  const add = (xs, start) => { const last = xs[xs.length - 1]; out.push({ xs, a: start, b: Math.max(last.full, last.end) }); };
+  for (let i = 0; i < n.length; i++) {
+    const [p, q, r, s] = n.slice(i, i + 4);
+    if (r && q.times && r.times && !p.times && !(s && s.times)) add([p, q, r], p.start); // 1200x600x740
+    if (r && ((q.comma && r.comma) || (p.unit && q.unit && r.unit && q.near && r.near))) add([p, q, r], p.start); // 1,200mm 600mm 740mm
+    const head = r && q.near && r.near && text.slice(Math.max(0, p.at - 80), p.at).match(HEAD); if (head && !(s && s.times)) add([p, q, r], p.at - head[0].length); // 표의 제목 줄 아래
+    const got = [], kinds = new Set(); // 폭 120 깊이 60 높이 74
+    for (let j = i; j < n.length && n[j].at - p.at < 200; j++) { const x = n[j]; if (!x.kind) { if (j === i) break; continue; } if (kinds.has(x.kind)) break; kinds.add(x.kind); got.push(x); if (x.kind === 'r') got.push(x); if (got.length >= 3) { add(got.slice(0, 3), p.start); break; } }
+  }
+  return out;
 }
-// 세 변이 모두 그 글에 있는가. 단위가 없는 수는 세 변에 같은 단위를 대 보고, 가구로 보기에 너무 큰 cm면 mm로 본다
-function written(size, text, mmPage) {
-  const { mm, bare } = numbers(text), big = Math.max(...size), small = Math.min(...size);
-  return size.every(v => mm.has(Math.round(v))) || [1, 10].some(k => (mmPage || big / k > 400 || small / k > 150 ? k === 1 : k === 10) && size.every(v => mm.has(Math.round(v)) || bare.has(v / k)));
-}
-// 세 변이 적힌 가장 짧은 원문. PR의 증적으로 쓴다
-function quote(size, t, mmPage) {
-  const cut = [...t.matchAll(/\s+/g)].map(m => m.index); let a = 0, b = t.length;
-  for (const i of [...cut].reverse()) { if (!written(size, t.slice(a, i), mmPage)) break; b = i; }
-  for (const i of cut) { if (i >= b || !written(size, t.slice(i, b), mmPage)) break; a = i; }
-  a -= (t.slice(0, a).match(/(?:가로|너비|폭|넓이|width|w)[\s:：(가-힣]{0,6}$/i) || [''])[0].length; b += (t.slice(b).match(/^\s?\(?(?:mm|cm|㎜|㎝|센티|센치)\)?/i) || [''])[0].length; return t.slice(a, b).replace(/\s+/g, ' ').trim();
-}
-// 다른 옵션이나 부품의 수가 섞이지 않게, 세 변이 가까이 적힌 곳이 있어야 한다
-function together(size, text, span) {
-  if (!size || !size.every(v => v > 0 && v < 5000)) return false;
-  const mmPage = /단위\s?[:：(]?\s?(?:mm|㎜|밀리)/i.test(text);
-  for (let i = 0; i < text.length; i += span / 2) {
-    let t = text.slice(i, i + span); if (i) t = t.replace(/^[\d.,]+/, ''); if (i + span < text.length) t = t.replace(/[\d.,]+\s?[a-z㎜㎝]{0,2}$/i, ''); // 잘린 수는 뺀다
-    if (written(size, t, mmPage)) return quote(size, t, mmPage);
+// 세 변이 적힌 원문. PR의 증적으로 쓴다. 단위가 없는 수는 세 변에 같은 단위를 대 보고, 가구로 보기에 너무 큰 cm면 mm로 본다
+function together(size, text) {
+  if (!size || !size.every(v => v > 0 && v < 5000)) return '';
+  const mmPage = /단위\s?[:：(]?\s?(?:mm|㎜|밀리)/i.test(text), big = Math.max(...size), small = Math.min(...size), want = size.map(Math.round).sort((a, b) => a - b).join();
+  for (const { xs, a, b } of triples(text)) {
+    const last = xs.map(x => x.unit).filter(Boolean).pop(), ks = last ? [last] : [1, 10].filter(k => mmPage || big / k > 400 || small / k > 150 ? k === 1 : k === 10);
+    if (ks.some(k => xs.map((x, i) => Math.round(x.v * (x.unit || (xs.slice(i).find(y => y.unit) || {}).unit || k))).sort((p, q) => p - q).join() === want)) return (text.slice(a, b) + (text.slice(b).match(/^\s?\(?(?:mm|cm|㎜|㎝|센티|센치)\)?/i) || [''])[0]).replace(/\s+/g, ' ').trim();
   }
   return '';
 }
-export const excerptQuote = (size, text) => together(size, text, 400);
+export const excerptQuote = together;
 const unboxed = t => t.replace(/(?:포장|배송|박스|상자|패키지)\s?(?:박스|상자)?\s?(?:크기|사이즈|규격|치수)[^\d]{0,16}\d[\d.,]*(?:[^\d\n]{1,8}\d[\d.,]*){1,2}\s?(?:mm|cm|㎜|㎝)?/gi, ' | '); // 포장 상자 크기는 제품 크기가 아니다
 const all = p => (p.title + '\n' + p.text).normalize('NFC'), APART = /분해|조립|해체|탈부착|탈착|assembl|knock.?down/i;
 // 분해 정보. 자료에 없는 것은 추정으로 낮추고, 부품이 조립한 가구보다 크면 부품을 비운다
 export function apartOf(a, whole, pages) {
   if (!a || typeof a !== 'object' || !whole) return null;
   const p = pageOf(a.url, pages), told = a.source === 'official' && p && APART.test(all(p)), up = l => [...l].sort((x, y) => x - y), box = up(whole);
-  let parts = (Array.isArray(a.parts) ? a.parts : []).slice(0, 13).map(x => { const size = sizeOf(x) || [], from = pageOf(x && x.url, pages) || p, seen = x && x.source === 'official' && from && together(size, all(from), 200) || '', n = Math.round(Number(x && x.count)); return { name: String((x && x.name) || '').slice(0, 20), w: Math.round(size[0]), d: Math.round(size[1]), h: Math.round(size[2]), count: n > 1 ? Math.min(20, n) : 1, source: seen ? 'official' : 'estimated', url: seen ? from.url : '', ...(seen && { quote: seen }) }; });
+  let parts = (Array.isArray(a.parts) ? a.parts : []).slice(0, 13).map(x => { const size = sizeOf(x) || [], from = pageOf(x && x.url, pages) || p, seen = x && x.source === 'official' && from && together(size, all(from)) || '', n = Math.round(Number(x && x.count)); return { name: String((x && x.name) || '').slice(0, 20), w: Math.round(size[0]), d: Math.round(size[1]), h: Math.round(size[2]), count: n > 1 ? Math.min(20, n) : 1, source: seen ? 'official' : 'estimated', url: seen ? from.url : '', ...(seen && { quote: seen }) }; });
   if (parts.length > 12 || !parts.every(x => { const s = up([x.w, x.d, x.h]); return s[0] > 0 && s.every((v, i) => v <= box[i] * 1.1 + 20); })) parts = [];
   if (!told && !parts.length) return null;
   return { source: told ? 'official' : 'estimated', url: told ? p.url : '', tools: String(a.tools || '').slice(0, 40), parts, ...(told && { quote: (all(p).match(/[^\n.!?]{0,50}(?:분해|조립|해체|탈부착|탈착|assembl|knock.?down)[^\n.!?]{0,50}/i) || [''])[0].trim() }) };
@@ -109,7 +111,7 @@ function named(model, text) {
   const t = flat(text), m = flat(model), words = new Set(text.split(/[^0-9a-zA-Z가-힣à-ÿ.-]+/).map(flat));
   const key = model.split(/[\s,()/]+/).map(flat).filter(b => b && !PLAIN.test(b)), codes = key.filter(b => /[0-9a-z]/.test(b) && !COUNT.test(b));
   const has = b => { const n = b.match(COUNT); return n ? !new RegExp('\\d\\s?' + n[1]).test(text) || words.has(b) : (b.length > 4 || !/\d/.test(b) ? t.includes(b) : words.has(b)); }; // 짧은 숫자는 다른 수의 일부일 수 있어 낱말로 비교한다
-  return m.length > 1 && key.some(b => !COUNT.test(b)) && (t.includes(m) || (codes.length ? codes.concat(key.filter(b => COUNT.test(b))).every(has) : key.every(has)));
+  return m.length > 1 && key.some(b => !COUNT.test(b)) && (t.includes(m) || (codes.some(b => !/^\d{1,4}$/.test(b)) ? codes.concat(key.filter(b => COUNT.test(b))).every(has) : key.every(has)));
 }
 const slug = u => { try { return decodeURIComponent(new URL(u).pathname).replace(/[/_-]+/g, ' '); } catch (e) { return ''; } }; // 주소에만 적힌 모델명도 있다
 // wide: AI가 고른 자료에 세 변이 다 적혀 있지 않을 때, 제목이나 주소에 같은 모델이 적힌 다른 자료에서도 찾는다
@@ -119,8 +121,11 @@ export function grounded(items, pages, wide) {
   });
   function on(p, o, other) {
     if (!Array.isArray(o.parts) || !o.parts.length || o.parts.length > 8) return [];
-    const text = all(p), sizes = unboxed(text), quotes = o.parts.map(x => { const s = sizeOf(x); return Math.max(...(s || [0])) >= 150 && together(s, sizes, 400); }); if (!quotes.every(Boolean)) return [];
-    if (!named(o.model, (other ? p.title.normalize('NFC') : text) + ' ' + slug(p.url)) || (other && /\d칸/.test(counts(o.model)) && !/\d칸/.test(counts(p.title + ' ' + slug(p.url))))) return [];
+    const text = all(p), sizes = unboxed(text), head = p.title.normalize('NFC') + ' ' + slug(p.url), find = t => o.parts.map(x => { const s = sizeOf(x); return Math.max(...(s || [0])) >= 150 && together(s, t); });
+    let quotes = find(sizes); if (!quotes.every(Boolean)) return [];
+    // 여러 제품을 모은 페이지에서는 모델명 둘레에 적힌 크기만 그 제품의 것으로 본다
+    if (!named(o.model, head)) { quotes = ['']; for (let i = 0; i < sizes.length && !quotes.every(Boolean); i += 300) { const t = sizes.slice(i, i + 900); if (named(o.model, t)) quotes = find(t); } if (!quotes.every(Boolean)) return []; }
+    if (!named(o.model, other ? head : text + ' ' + slug(p.url)) || (other && /\d칸/.test(counts(o.model)) && !/\d칸/.test(counts(head)))) return [];
     const parts = o.parts.map(x => { const [w, d, h] = sizeOf(x); return { name: x.name, w, d, h }; }), apart = parts.length === 1 ? apartOf(o.apart, sizeOf(parts[0]), pages) : null;
     return [{ id: o.id, name: o.name, brand: o.brand, model: o.model, aliases: o.aliases, url: p.url, keepUpright: o.keepUpright === true, parts, quote: [...new Set(quotes)].join(' / '), ...(apart && { apart }) }];
   }
@@ -247,14 +252,17 @@ export async function find({ q, link, size, only }, env, now = Date.now(), get =
   if (size) { if (!pages.length) return { apart: null }; const o = await read(apartPrompt(q, size, pages), env, get, now, until, only); return { apart: apartOf(o.apart, size, pages), ai: o.ai }; }
   const none = (error, ai, seen) => ({ furniture: { items: [], error }, ai, ...(seen && { seen }) });
   if (!pages.length) return none(link ? '제품 페이지를 읽지 못했어요. 제품명과 품번을 적어 주세요.' : '제품 자료를 찾지 못했어요. 브랜드와 품번을 함께 적어 주세요.');
-  const o = await read(findPrompt(q || '자료에 있는 제품', pages), env, get, now, until, only); let items = grounded(o.items, pages);
+  let o = await read(findPrompt(q || '자료에 있는 제품', pages), env, get, now, until, only); let items = grounded(o.items, pages);
   // 접힌 칸에 든 치수는 보통 검색 글에 빠진다. AI가 고른 페이지만 한 번 더 깊게 읽어 확인한다
-  const said = Array.isArray(o.items) ? o.items : [], deep = !items.length && !link ? [...new Set(said.slice(0, 3).map(x => (pageOf(x && x.url, pages) || {}).url).filter(Boolean))].slice(0, 2) : [];
+  let said = Array.isArray(o.items) ? o.items : []; const deep = !items.length && !link ? [...new Set(said.slice(0, 3).map(x => (pageOf(x && x.url, pages) || {}).url).filter(Boolean))].slice(0, 2) : [];
   if (deep.length) try {
     const more = await call(SEARCH + '/extract', auth, { urls: deep, format: 'markdown', extract_depth: 'advanced' }, Math.min(25000, Math.max(1000, until - Date.now() - 20000)), get);
     for (const x of more.results || []) { const p = pageOf(x.url, pages); if (p) p.text = excerpt(x.raw_content, 15000) + '\n' + p.text; }
     items = grounded(o.items, pages);
-  } catch (e) {}
+    // 새로 읽은 글로도 맞지 않으면 처음 답이 짐작이었을 수 있다. 그 글만 보여 주고 한 번 다시 묻는다
+    const again = pages.filter(p => deep.includes(p.url) && (more.results || []).some(x => same(x.url) === same(p.url) && x.raw_content));
+    if (!items.length && again.length && until - Date.now() > 20000) { const b = await read(findPrompt(q, again), env, get, now, until - 5000, only); items = grounded(b.items, again); if (items.length) { o = b; said = b.items; } }
+  } catch (e) { console.error('deep', String((e && (e.why || e.message)) || '').slice(0, 80)); }
   if (!items.length) items = grounded(o.items, pages, true);
   const seen = only && { pages: pages.map(p => [p.url, p.text.length, p.photos.length]), said: JSON.stringify(o.items || '').slice(0, 1500), note: String(o.error || '').slice(0, 200), near: said.slice(0, 2).map(x => { const p = x && pageOf(x.url, pages); return p ? (all(p).match(/[^\n]{0,24}\d\s?(?:mm|cm|㎜|㎝)[^\n]{0,12}/gi) || []).slice(0, 12).join(' ¶ ').slice(0, 500) : ''; }) }; // 비교할 때만, 왜 걸러졌는지 본다
   if (!items.length) return none((!said.length && String(o.error || '').slice(0, 200)) || '자료에서 치수를 확인하지 못했어요. 브랜드와 품번을 함께 적어 주세요.', o.ai, seen);

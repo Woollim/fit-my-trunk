@@ -130,7 +130,7 @@ function named(model, text) {
 }
 const slug = u => { try { return decodeURIComponent(new URL(u).pathname).replace(/[/_-]+/g, ' '); } catch (e) { return ''; } }; // 주소에만 적힌 모델명도 있다
 // 눕히면 안 되는 것은 가전뿐이다. AI가 책장과 수납장도 "세워서만"이라고 답해 실리는 가구를 안 들어간다고 한 일이 있어, 가구 이름이면 AI의 답을 쓰지 않는다
-const WOOD = /[가-힣]장(?![가-힣])|책상|의자|체어|소파|침대|테이블|식탁|화장대|협탁|선반|수납|책꽂이|행거|정리[대함]|받침|거치대|스툴|매트리스|desk|chair|sofa|bed|table|shel|cabinet|drawer|bookcase|wardrobe/i;
+const WOOD = /[가-힣]장(?![가-힣])|렌지대|트롤리|파티션|거울|벤치|\d단|malm|빌리|칼락스|책상|의자|체어|소파|침대|테이블|식탁|화장대|협탁|선반|수납|책꽂이|행거|정리[대함]|받침|거치대|스툴|매트리스|desk|chair|sofa|bed|table|shel|cabinet|drawer|bookcase|wardrobe/i;
 const upright = (name, said) => !WOOD.test(name) && (said === true || /냉장고|냉동고|세탁기|건조기|워시타워|스타일러|의류\s?관리기|와인\s?셀러|refrigerator|freezer|washer|dryer/i.test(name));
 // wide: AI가 고른 자료에 세 변이 다 적혀 있지 않을 때, 제목이나 주소에 같은 모델이 적힌 다른 자료에서도 찾는다
 export function grounded(items, pages, wide) {

@@ -14,16 +14,40 @@
       "url": "https://www.km77.com/coches/hyundai/i30/2015/5-puertas/mediciones-propias/detalle"
     },
     "ceilingHeight": {
-      "value": 550,
+      "value": 715,
       "tol": 20,
       "source": "measured",
-      "url": "https://www.km77.com/coches/hyundai/i30/2015/5-puertas/mediciones-propias/detalle"
+      "url": "https://trunk-space.ru/hyundai/i30/2-hetchbek"
     },
     "lengthUp": {
       "value": 720,
       "tol": 15,
       "source": "measured",
       "url": "https://www.km77.com/coches/hyundai/i30/2015/5-puertas/mediciones-propias/detalle"
+    },
+    "openingWidth": {
+      "value": 1040,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://trunk-space.ru/hyundai/i30/2-hetchbek"
+    },
+    "sillAboveFloor": {
+      "value": 170,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://trunk-space.ru/hyundai/i30/2-hetchbek"
+    },
+    "sillAboveGround": {
+      "value": 710,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://trunk-space.ru/hyundai/i30/2-hetchbek"
+    },
+    "lengthFolded": {
+      "value": 1540,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://trunk-space.ru/hyundai/i30/2-hetchbek"
     }
   },
   "body": {

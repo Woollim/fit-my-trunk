@@ -300,4 +300,5 @@ g.FurnModel.family({ kind: { stool: 'chair', bench: 'chair', rocker: 'chair' }, 
     const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setIndex(I); q.computeVertexNormals(); k.add(sf, cc, q);
   },
 } });
+Object.assign(g.FurnModel.lib, { bend, backAt, backSlab: slab, chairSeat: seat, chairBack: back }); // furn/parts.js가 함께 쓴다
 })(typeof window === 'undefined' ? globalThis : window);

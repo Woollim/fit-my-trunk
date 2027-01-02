@@ -215,49 +215,11 @@ function legs(k, s, x0, x1, y0, y1, z0, z1, o = {}) {
   }
 }
 
-// ---- 종류별 모양은 furn/<묶음>.js가 family로 넣는다. make는 그리는 함수, MODEL은 제품 전용으로 그리는 함수(shape.model), KIND는 다른 종류의 함수를 빌려 쓰는 종류, LEG는 묶음이 더한 다리 모양
+// ---- 종류별 모양은 furn/<묶음>.js가 family로 넣는다. make는 그리는 함수, MODEL은 제품 전용으로 그리는 함수(shape.model), KIND는 다른 종류의 함수를 빌려 쓰는 종류, LEG는 묶음이 더한 다리 모양. part는 분해한 부품을 그리는 함수
 const make = {}, KIND = {}, LEG = {}, MODEL = {};
-function family(def) { Object.assign(make, def.make); Object.assign(KIND, def.kind); Object.assign(LEG, def.legs); Object.assign(MODEL, def.models); }
+function family(def) { Object.assign(make, def.make); Object.assign(KIND, def.kind); Object.assign(LEG, def.legs); Object.assign(MODEL, def.models); if (def.part) part = def.part; }
+let part = null; // 분해한 부품은 furn/parts.js가 그린다
 
-// ---- 분해한 부품. 긴 변을 x, 가운데 변을 y, 얇은 변을 z로 놓고 그린 뒤 실제 변에 맞춘다
-const parts = {
-  board(k, s, L, M, S) { k.box(s.finish, s.color, -L / 2, L / 2, -M / 2, M / 2, -S / 2, S / 2, { grain: 0 }); },
-  top(k, s, L, M, S) { const e = s.edgeColor, i = e ? 3 : 0; if (e) k.box('wood', e, -L / 2, L / 2, -M / 2, M / 2, -S / 2 + 1, S / 2 - 1, { grain: 0, r: 2 }); k.box(s.topFinish, s.topColor, -L / 2 + i, L / 2 - i, -M / 2 + i, M / 2 - i, -S / 2, S / 2, { grain: 0, r: e ? 1 : Math.min(6, S / 3) }); },
-  leg(k, s, L, M, S) {
-    const f = s.legFinish, c = s.legColor; if (M > S * 3.5) { const r = Math.min(S / 2, 16); k.tube(f, c, [[-L / 2 + r, -M / 2 + r, 0], [L / 2 - r, -M / 2 + r, 0], [L / 2 - r, M / 2 - r, 0], [-L / 2 + r, M / 2 - r, 0]].flatMap((p, i, a) => { const q = a[(i + 1) % 4]; return [p, p.map((v, e) => lerp(v, q[e], .05)), p.map((v, e) => lerp(v, q[e], .95))]; }), r, { closed: true, n: 90, tension: .02 }); return; } // 두 다리를 이은 틀
-    if (s.legs === 'block' || s.legs === 'panel' || s.legs === 'plinth') k.box(f, c, -L / 2, L / 2, -M / 2, M / 2, -S / 2, S / 2, { grain: 0, r: 4 }); else k.rod(f, c, [-L / 2, 0, 0], [L / 2, 0, 0], S / 2, s.legs === 'taper' ? S * .3 : S / 2, 16, { grain: 0 });
-    if (s.legs !== 'block') k.disc('metal', '#9a9ea3', -L / 2 + 2, 0, 0, Math.min(M, S) / 2, 4, 'x', 16);
-  },
-  door(k, s, L, M, S) { const hp = HOLD[s.handle] && S > 38 ? Math.min(24, S * .5) : 0, q = { ...s, handle: hp ? s.handle : s.handle === 'gap' ? 'gap' : 'none' }; k.box(s.frontColor === s.color || !woody(s.finish) ? s.finish : 'paint', s.frontColor, -L / 2, L / 2, -M / 2, M / 2, -S / 2, S / 2 - hp, { grain: 0 }); const hc = s.handleColor || EDGE; if (['knob', 'cup', 'ring'].includes(q.handle)) k.ball('metal', hc, L * .1, M / 2 - 34, S / 2 - hp / 2, hp / 2, q.handle === 'cup' ? .6 : 1); if (['bar', 'long', 'edge'].includes(q.handle)) { const w = q.handle === 'long' ? L * .3 : 60; k.rod('metal', hc, [-w, M / 2 - 34, S / 2 - Math.min(6, hp / 2)], [w, M / 2 - 34, S / 2 - Math.min(6, hp / 2)], Math.min(5.5, hp / 2)); } for (const e of [-1, 1]) k.disc('metal', '#a5a9ad', e * L * .38, -M / 2 + 24, -S / 2 + 1.5, 17, 3, 'z', 18); },
-  back(k, s, L, M, S) { soft(s.finish) ? k.pad(s.finish, s.color, -L / 2, L / 2, -M / 2, M / 2, -S / 2, S / 2, Math.min(50, S * .4), .06) : k.box(s.finish, s.color, -L / 2, L / 2, -M / 2, M / 2, -S / 2, S / 2, { r: 8, seg: 2 }); },
-  cushion(k, s, L, M, S) { const f = soft(s.finish) ? s.finish : 'fabric', c = s.seatColor || s.color, q = k.round(-L / 2, L / 2, -S / 2, S / 2, -M / 2, M / 2, Math.min(50, S * .45), 3, .18); q.rotateX(PI / 2); k.add(f, c, q); },
-  // 제조사 포장처럼 납작하게 포갠 판재. 끈으로 묶는다
-  bundle(k, s, L, M, S, o) {
-    const e = 4, l = L, m = M - e * 2, T = S - e * 2, sf = soft(s.finish), c = sf ? s.legColor : s.color, n = Math.max(2, Math.round(T / 19)), t = T / n, i0 = (o && o.index || 0); let y;
-    for (let i = 0; i < n; i++) { const z = -T / 2 + t * i, k1 = (i * 7 + i0 * 3) % 5, top = i === n - 1, len = top ? l : l * [1, .97, 1, .94, .99][k1], w = top ? m : m * [1, .98, .95, 1, .93][k1], col = i % 3 === 1 ? shade(c, .95) : c, f = sf ? s.legFinish : s.finish;
-      if (!top && k1 === 3) { const g0 = 8; k.box(f, col, -len / 2, -g0, -w / 2, w / 2, z + .8, z + t - .8, { r: 1.5 }); k.box(f, col, g0, len / 2, -w / 2, w / 2, z + .8, z + t - .8, { r: 1.5 }); } else k.box(f, top && !sf ? s.frontColor : col, -len / 2, len / 2, -w / 2, w / 2, z + .8, z + t - .8, { r: 1.5 }); }
-    for (const u of [-.3, .3]) { const a = u * L - 11, b = a + 22; for (const v of [-1, 1]) { k.box('fabric', '#39424f', a, b, -M / 2, M / 2, v < 0 ? -S / 2 : S / 2 - 3, v < 0 ? -S / 2 + 3 : S / 2, { r: .8 }); k.box('fabric', '#39424f', a, b, v < 0 ? -M / 2 : M / 2 - 3, v < 0 ? -M / 2 + 3 : M / 2, -S / 2, S / 2, { r: .8 }); } k.box('plastic', '#22262c', a - 4, b + 4, -14, 14, S / 2 - 4, S / 2, { r: 1 }); }
-  },
-};
-function part(T, s, p, w, d, h, o) {
-  if (s.model) s = { ...s, model: undefined }; // 분해한 부품은 공용 모양으로 그린다
-  const kind = g.Shape.partKind(p), size = [w, h, d]; // x, y, z
-  if (kind === 'body' || kind === 'drawer' || kind === 'mattress' || kind === 'frame') {
-    const k = kit(T, w, h, d);
-    if (kind === 'mattress') make.mattress(k, { ...s, color: '#f3f1ec' }, w, h, d);
-    else if (kind === 'drawer') { const hp = HOLD[s.handle] || 0, x = w / 2, y = h / 2, z = d / 2, c = '#e9e4da', f = s.finish; front(k, { ...s, front: ['D'] }, ['D'], -x, x, -y, y, -z, z - hp, { bare: true }); for (const e of [-1, 1]) k.box('paint', c, e < 0 ? -x + 12 : x - 26, e < 0 ? -x + 26 : x - 12, -y + 8, y - Math.min(30, h * .2), -z, z - hp - 19, { r: 1 }); k.box('paint', c, -x + 12, x - 12, -y + 8, y - Math.min(30, h * .2), -z, -z + 14, { r: 1 }); k.box('paint', c, -x + 14, x - 14, -y + 8, -y + 14, -z + 4, z - hp - 19, { r: .5 }); }
-    else if (kind === 'frame' && Math.min(w, d, h) > 200) shapeInto(k, { ...s, mattress: false }, w, h, d);
-    else if (kind === 'frame') return canonical(T, w, d, h, (q, L, M, S) => { const a = Math.min(60, M * .12); for (const e of [-1, 1]) { q.box(soft(s.finish) ? s.legFinish : s.finish, s.legColor, -L / 2, L / 2, e < 0 ? -M / 2 : M / 2 - a, e < 0 ? -M / 2 + a : M / 2, -S / 2, S / 2, { grain: 0 }); q.box(soft(s.finish) ? s.legFinish : s.finish, s.legColor, e < 0 ? -L / 2 : L / 2 - a, e < 0 ? -L / 2 + a : L / 2, -M / 2 + a, M / 2 - a, -S / 2, S / 2, { grain: 1 }); } for (let i = 1; i < 6; i++) q.box('wood', '#d9bf94', lerp(-L / 2, L / 2, i / 6) - 25, lerp(-L / 2, L / 2, i / 6) + 25, -M / 2 + a, M / 2 - a, -S * .2, S * .2, { grain: 1, r: 2 }); });
-    else { const none = { ...s, legs: 'none', legHeight: undefined }; if (['desk', 'table'].includes(s.type) && h < 120) return canonical(T, w, d, h, (q, L, M, S) => parts.top(q, s, L, M, S)); shapeInto(k, ['desk', 'table', 'vanity', 'chair', 'stool'].includes(s.type) && h > 300 ? s : none, w, h, d); } // 다리나 상판을 떼고 남은 몸통
-    return k.group();
-  }
-  return canonical(T, w, d, h, (k, L, M, S) => parts[kind](k, s, L, M, S, o));
-}
-function canonical(T, w, d, h, draw) {
-  const size = [w, h, d], ord = [0, 1, 2].sort((a, b) => size[b] - size[a] || a - b), [L, M, S] = ord.map(i => size[i]), k = kit(T, L, M, S, true); draw(k, L, M, S);
-  const e = [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1)], X = e[ord[0]].clone(), Y = e[ord[1]].clone(), Z = e[ord[2]].clone(); if (X.clone().cross(Y).dot(Z) < 0) X.negate();
-  const inner = k.group(), G = new T.Group(); inner.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z)); G.add(inner); G.userData.tris = inner.userData.tris; return G;
-}
 function shapeInto(k, s, W, H, D) { (MODEL[s.model] || make[KIND[s.type] || s.type] || make.box)(k, s, W, H, D); }
 
 // what: { shape, part }. part가 있으면 분해한 부품을 그린다. w, d, h는 판정에 쓴 가로, 세로, 높이(mm)
@@ -272,6 +234,6 @@ function oriented(T, what, o) {
   const X = Y.clone().cross(Z); m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, Z)); const G = new T.Group(); G.add(m); G.userData.tris = m.userData.tris; return G;
 }
 function dispose(o) { o.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); }
-g.FurnModel = { build, oriented, dispose, family, make, lib: { clamp, lerp, shade, rows, HOLD, EDGE, CANE, front, panel, handle, legs, legSize, soft, woody } };
-if (typeof module === 'object' && typeof require === 'function') { require('./furn/storage.js'); require('./furn/table.js'); require('./furn/chair.js'); require('./furn/sofa.js'); require('./furn/bed.js'); require('./furn/appliance.js'); require('./furn/misc.js'); require('./furn/gear.js'); require('./furn/p-sidiz.js'); require('./furn/p-herman.js'); require('./furn/p-seats.js'); require('./furn/p-desker.js'); require('./furn/p-desks.js'); require('./furn/p-sofas.js'); require('./furn/p-storage.js'); require('./furn/p-appliance.js'); } // 브라우저에서는 index.html이 부른다
+g.FurnModel = { build, oriented, dispose, family, make, lib: { clamp, lerp, shade, rows, HOLD, EDGE, CANE, front, panel, handle, legs, legSize, soft, woody, kit, shapeInto } };
+if (typeof module === 'object' && typeof require === 'function') { require('./furn/storage.js'); require('./furn/table.js'); require('./furn/chair.js'); require('./furn/sofa.js'); require('./furn/bed.js'); require('./furn/appliance.js'); require('./furn/misc.js'); require('./furn/gear.js'); require('./furn/p-sidiz.js'); require('./furn/p-herman.js'); require('./furn/p-seats.js'); require('./furn/p-desker.js'); require('./furn/p-desks.js'); require('./furn/p-sofas.js'); require('./furn/p-storage.js'); require('./furn/p-appliance.js'); require('./furn/parts.js'); } // 브라우저에서는 index.html이 부른다
 })(typeof window === 'undefined' ? globalThis : window);

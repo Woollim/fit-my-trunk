@@ -263,4 +263,5 @@ g.FurnModel.family({ kind: {}, make: {
     for (const e of [-1, 1]) { const w = (x - pw * .8) * .62, a = e < 0 ? -w - (x - pw * .8) * .14 : (x - pw * .8) * .14; k.box(f, shade(ic, .55), a, a + w, Y(.12), Y(.4) + 2, Z(.76), z, { r: 10, seg: 2 }); } // 종아리가 들어가는 홈
   },
 } });
+Object.assign(g.FurnModel.lib, { puffy: soft, lattice, warps: { crown, tuft, all } }); // furn/parts.js가 함께 쓴다
 })(typeof window === 'undefined' ? globalThis : window);

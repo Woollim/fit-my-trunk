@@ -1,0 +1,39 @@
+{
+  "id": "jaguar-i-pace",
+  "maker": "재규어",
+  "model": "I-페이스",
+  "generation": "2019~",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "i-pace",
+    "ipace",
+    "아이페이스"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1060,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.jaguar.co.uk/content/dam/jdx/pdfs/uk/Jaguar-I-PACE-Specification-And-Price-Guide.pdf"
+    },
+    "ceilingHeight": {
+      "value": 732,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.jaguar.co.uk/content/dam/jdx/pdfs/uk/Jaguar-I-PACE-Specification-And-Price-Guide.pdf"
+    },
+    "lengthUp": {
+      "value": 967,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.jaguar.co.uk/content/dam/jdx/pdfs/uk/Jaguar-I-PACE-Specification-And-Price-Guide.pdf"
+    },
+    "lengthFolded": {
+      "value": 1797,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.jaguar.co.uk/content/dam/jdx/pdfs/uk/Jaguar-I-PACE-Specification-And-Price-Guide.pdf"
+    }
+  }
+}

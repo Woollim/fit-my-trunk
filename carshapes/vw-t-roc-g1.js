@@ -41,7 +41,7 @@
     plate: { rear: .57, front: .4 },
     rails: [.6814, 2.3032, .591, .04],
     grille: { main: 'none', low: 'mesh' }, headlamp: { unit: 'led', count: 2, flat: true }, taillamp: { optic: 'rib' }, // 램프 속과 그릴 무늬(carlamp.js): 그물 그릴
-    lampGlow: .5,
+    lampGlow: .8,
     trim: { handle: { at: [[1.98, .98, .2, .04, 0], [1.02, 1, .2, .04, 0]] } }, // 장식(cartrim.js): 손잡이
     wheelLook: { style: 'spoke', finish: 'cut', spokes: 10, twin: .2, thick: 1.1 }, // 휠 디자인(carwheel.js): 두 색 절삭 살 다섯 쌍
     parts: [ // 사진을 보고 옮긴 창, 램프, 이음선
@@ -70,8 +70,10 @@
       { name: 'chrome', from: 'front', w: .014, r: 0, line: [[9, .755, -.1], [9, .755, .54]], of: 'black' },
       { name: 'chrome', from: 'front', w: .014, r: 0, line: [[9, .7, -.1], [9, .7, .5]], of: 'black' },
       { name: 'lamp', from: 'front', r: .012, at: [[9, .89, .5], [9, .795, .6], [9, .78, .74], [9, .83, .83], [9, .895, .83], [9, .905, .7]] },
-      { name: 'lens', from: 'front', r: .012, at: [[9, .88, .55], [9, .805, .62], [9, .795, .73], [9, .838, .805], [9, .885, .805]], of: 'lamp' },
-      { name: 'lit', from: 'front', w: .012, r: .03, line: [[9, .81, .6], [9, .792, .73], [9, .832, .81]], of: 'lamp' },
+      { name: 'lens', from: 'front', r: .012, at: [[9, .875, .56], [9, .835, .59], [9, .83, .68], [9, .88, .68]], of: 'lamp' },
+      { name: 'lens', from: 'front', r: .012, at: [[9, .88, .71], [9, .835, .71], [9, .845, .79], [9, .882, .795]], of: 'lamp' },
+      { name: 'lit', from: 'front', r: .006, at: [[9, .825, .6], [9, .8, .63], [9, .797, .73], [9, .83, .8], [9, .838, .78], [9, .818, .72], [9, .82, .64]], of: 'lamp' },
+      { name: 'lit', from: 'front', w: .012, r: .03, line: [[9, .892, .53], [9, .898, .7], [9, .89, .81]], of: 'lamp' },
       { name: 'chrome', from: 'front', r: .03, at: [[9, .6, .6], [9, .6, .78], [9, .51, .78], [9, .51, .6]] },
       { name: 'black', from: 'front', r: .025, at: [[9, .585, .615], [9, .585, .765], [9, .525, .765], [9, .525, .615]], of: 'chrome' },
       { name: 'lit', from: 'front', w: .02, r: 0, line: [[9, .555, .63], [9, .555, .75]], of: 'black' },

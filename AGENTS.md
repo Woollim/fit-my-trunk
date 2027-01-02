@@ -92,7 +92,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `carbody.js`: 차체를 만드는 입구(`build`). 차종별 모양이 로드된 차는 `carshell.js`로 넘기고, 없는 차는 치수로 만드는 공용 모형으로 그린다.
 - `carbed.js`: 픽업의 적재함. `carshapes/<차id>.js`에 `bed`(적재함 자리)가 있는 픽업은 바깥 철판을 `carshell.js`가 그리고, 여기의 `inner`가 판정 치수로 바닥, 옆벽 안쪽, 바퀴집, 뒷문 속을 그린다. 적재함 자리는 `carform.js`의 `bed`가 정하고 `test/carform.test.js`가 캐빈 뒤와 옆벽 안에 놓이는지 본다. 모양 파일이 없는 픽업은 `build`가 치수만으로 캐빈까지 만든다(공용 모형).
 - `carpaints.js`: 차마다 국내에 나온 외장 색과 출처. 확인하지 못한 차는 넣지 않는다. `carcolors.js`: 보여 줄 색 목록과 고른 색
-- `furnmodel.js`: 가구 모형의 공통 부분(재질, 조각 통, 앞면, 다리, 분해 부품). 판정한 크기를 넘지 않는다. `furn/<묶음>.js`: 묶음마다 종류를 그리는 함수. `FurnModel.family`로 넣는다. `shapes/p-<묶음>.js`와 `furn/p-<묶음>.js`: 중고로 많이 나오는 제품의 전용 모형. 제품 이름으로 알아보고(`shape.model`) 공용 모형 대신 그린다.
+- `furnmodel.js`: 가구 모형의 공통 부분(재질, 조각 통, 앞면, 다리, 분해 부품). 판정한 크기를 넘지 않는다. `furn/<묶음>.js`: 묶음마다 종류를 그리는 함수. `FurnModel.family`로 넣는다. `furn/parts.js`: 분해한 부품(상판, 다리, 서랍, 쿠션, 포장 묶음 등)을 그린다. 부품 이름과 가구 종류로 모양을 고르는 표(`RULES`)가 있고, 가구의 색과 재질을 물려받는다. `shapes/p-<묶음>.js`와 `furn/p-<묶음>.js`: 중고로 많이 나오는 제품의 전용 모형. 제품 이름으로 알아보고(`shape.model`) 공용 모형 대신 그린다.
 - `tools/furn-look/`: 가구 모형을 한 장에 모아 그려 보는 도구. `node tools/furn-look/shot.js out.png [이름]`. 사이트에는 올라가지 않는다.
 - `tools/carshot.js`: 차 한 대를 화면과 같은 조명으로 크게 그려 PNG로 남기는 개발용 도구
 - `tools/car-match/`: 3D 차를 사진의 정답 그림과 견줘 점수를 내는 도구. 사이트에는 올라가지 않는다. 쓰는 법과 차별 점수는 [docs/model-audit.md](docs/model-audit.md)

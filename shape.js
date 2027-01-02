@@ -94,9 +94,6 @@ function of(item, size) {
   const bare = raw.color === undefined, s = fill(raw, w, d, h); if (bare) Object.defineProperty(s, 'uncolored', { value: true }); // 기록과 이름에 색이 없어 종류의 기본색을 넣었다. 제품 전용 모형이 제 색을 쓸 때 본다
   s.guessed = !s.model && (!known || known.source !== 'photo'); return s; // 제품 전용 모형은 짐작이 아니다
 }
-// 분해한 부품이 무엇인지 이름으로 본다
-const PART = [['bundle', /묶음|포장|박스/], ['mattress', /매트리스/], ['cushion', /쿠션|방석|커버/], ['drawer', /서랍/], ['door', /문짝|도어|^문|유리문/], ['leg', /다리|기둥|받침대|봉$/], ['top', /상판|윗판|천판/], ['back', /등받이|헤드|머리판/], ['board', /판|선반|유리|갈빗살|가림/], ['frame', /프레임|틀|골조/], ['body', /본체|몸통|몸체|좌판|시트/]];
-function partKind(p) { const n = String(p.name || ''), hit = PART.find(([, r]) => r.test(n)); if (hit) return hit[0] === 'bundle' && /쿠션/.test(n) ? 'cushion' : hit[0]; const [a, b, c] = [p.w, p.d, p.h].sort((x, y) => x - y); return a < 80 && b > a * 3 ? 'board' : c > b * 4 ? 'leg' : 'body'; }
 
 const list = o => Object.entries(o).map(([k, v]) => `${k}(${v})`).join(', ');
 // AI에 보내는 설명. finder.js의 요청문, 무료 AI, 연결 서버가 쓴다. 묶음이 더해질 때마다 다시 만든다
@@ -108,6 +105,6 @@ const rules = () => `- shape는 화면에 그릴 생김새다. 치수가 아니�
   - round: 둥근 상판이나 좌판. arms: 의자 팔걸이. 해당할 때만 true
 ${FAMILIES.filter(f => f.rules).map(f => '  - ' + f.rules).join('\n')}`;
 const FORM = '{"type":"drawers","front":["DD","D","D"],"legs":"plinth","handle":"knob","color":"#f4f3ef","finish":"paint","source":"photo|estimated"}';
-g.Shape = { TYPES, LEGS, HANDLES, FINISH, FRONTS, SOFT, KEYS, FORM, check, clean, guess, of, partKind, family, lib: { rep, list }, get RULES() { return rules(); } };
+g.Shape = { TYPES, LEGS, HANDLES, FINISH, FRONTS, SOFT, KEYS, FORM, check, clean, guess, of, family, lib: { rep, list }, get RULES() { return rules(); } };
 if (typeof module === 'object' && typeof require === 'function') { require('./shapes/gear.js'); require('./shapes/bed.js'); require('./shapes/storage.js'); require('./shapes/appliance.js'); require('./shapes/misc.js'); require('./shapes/sofa.js'); require('./shapes/chair.js'); require('./shapes/table.js'); require('./shapes/p-sidiz.js'); require('./shapes/p-herman.js'); require('./shapes/p-seats.js'); require('./shapes/p-desker.js'); require('./shapes/p-desks.js'); require('./shapes/p-sofas.js'); require('./shapes/p-storage.js'); require('./shapes/p-appliance.js'); } // 브라우저에서는 index.html이 부른다
 })(typeof window === 'undefined' ? globalThis : window);

@@ -37,6 +37,9 @@
     mirror: [2.358, 1.166, 0.794, 0.953, 0.6],
     cowl: 1.1366,
     plate: { rear: .80, front: .44 },
+    grille: { main: 'hbar', low: 'hbar', lowPitch: .024 }, headlamp: { unit: 'projector', count: 2 }, taillamp: { optic: 'dot' }, // 램프 속과 그릴 무늬(carlamp.js)
+    trim: { handle: { finish: 'chrome' }, antenna: { color: 'black' } }, // 장식(cartrim.js): 크롬 손잡이와 검은 샤크핀
+    wheelLook: { style: 'aero', finish: 'silver', spokes: 5, nuts: 4 }, // 휠 디자인(carwheel.js). 이 파일 머리말의 사진에서 읽었다
 
     parts: [ // 사진에서 옮긴 창, 램프, 이음선
       { name: 'trim', from: 'side', r: .012, at: [[2.759, 1.065, .705], [2.593, 1.275, .688], [2.406, 1.445, .671], [2.26, 1.542, .653], [1.988, 1.563, .663], [1.484, 1.56, .651], [.747, 1.565, .644], [.359, 1.574, .637], [.364, 1.499, .652], [.467, 1.489, .654], [.467, 1.249, .699], [.634, 1.174, .716], [.961, 1.131, .719], [1.54, 1.105, .729], [2.556, 1.072, .741]] },

@@ -1,0 +1,56 @@
+{
+  "id": "ford-explorer-g6",
+  "maker": "포드",
+  "model": "익스플로러",
+  "generation": "6세대 (2019~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "explorer"
+  ],
+  "note": "3열을 접은 상태예요.",
+  "dims": {
+    "openingWidth": {
+      "value": 1217,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2020/specs/2020-Explorer-Tech-Specs.pdf"
+    },
+    "openingHeight": {
+      "value": 800,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2020/specs/2020-Explorer-Tech-Specs.pdf"
+    },
+    "floorWidth": {
+      "value": 1222,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2020/specs/2020-Explorer-Tech-Specs.pdf"
+    },
+    "ceilingHeight": {
+      "value": 833,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2020/specs/2020-Explorer-Tech-Specs.pdf"
+    },
+    "lengthUp": {
+      "value": 1184,
+      "tol": 82,
+      "source": "official",
+      "url": "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2020/specs/2020-Explorer-Tech-Specs.pdf"
+    },
+    "lengthFolded": {
+      "value": 2063,
+      "tol": 69,
+      "source": "official",
+      "url": "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2020/specs/2020-Explorer-Tech-Specs.pdf"
+    },
+    "sillAboveGround": {
+      "value": 798,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2020/specs/2020-Explorer-Tech-Specs.pdf"
+    }
+  }
+}

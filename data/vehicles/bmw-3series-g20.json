@@ -24,6 +24,30 @@
       "tol": 15,
       "source": "measured",
       "url": "https://kofferraum-check.de/reviews/kofferraum-bmw-3er-limousine-g20/"
+    },
+    "openingWidth": {
+      "value": 930,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 170,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 470,
+      "tol": 90,
+      "source": "measured",
+      "url": "https://kofferraum-check.de/reviews/kofferraum-bmw-3er-limousine-g20/"
+    },
+    "stepHeight": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-3/2019/berlina/mediciones-propias/detalle"
     }
   },
   "body": {

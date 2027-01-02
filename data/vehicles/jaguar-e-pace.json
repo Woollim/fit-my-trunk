@@ -1,0 +1,39 @@
+{
+  "id": "jaguar-e-pace",
+  "maker": "재규어",
+  "model": "E-페이스",
+  "generation": "2018~",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "e-pace",
+    "epace",
+    "이페이스"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1057,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.jaguar.com/content/dam/jdx/pdfs/wltp-figures/Jaguar-E-PACE-WLTP-Insert-1X5402300000WXXEN02P.pdf"
+    },
+    "ceilingHeight": {
+      "value": 705,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.jaguar.com/content/dam/jdx/pdfs/wltp-figures/Jaguar-E-PACE-WLTP-Insert-1X5402300000WXXEN02P.pdf"
+    },
+    "lengthUp": {
+      "value": 780,
+      "tol": 50,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jaguar/e-pace/2018/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jaguar/e-pace/2018/estandar/mediciones-propias"
+    }
+  }
+}

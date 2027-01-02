@@ -86,11 +86,13 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 **3D(three.js r128, `vendor/`에 함께 둠)**
 - `view.js`: 장면, 조명, 실내, 카메라, 움직임
 - `carshapes.js`: 선택한 차만 불러오는 목록과 로더. `carshapes/<차id>.js`: 실제 사진에 맞춘 차체 값과 사진 출처. `carform.js`: 그 값으로 표면과 창, 램프를 계산. `carshell.js`: 도장, 유리, 바퀴를 입히기
+- `carwheel.js`: 바퀴 한 개(타이어, 테두리, 살, 가운데 캡과 너트, 브레이크). 차마다의 모양은 `wheelLook`. `carlamp.js`: 램프 속과 그릴 무늬. `cartrim.js`: 손잡이, 와이퍼 같은 장식. 셋 다 `carshell.js`가 부른다.
 - `carbody.js`: 차체를 만드는 입구(`build`). 차종별 모양이 로드된 차는 `carshell.js`로 넘기고, 없는 차는 치수로 만드는 공용 모형으로 그린다.
 - `carbed.js`: 픽업의 캐빈, 적재함, 아래로 열리는 뒷문. 치수로만 만드는 공용 모형이고 `carbody.js`의 `build`가 부른다.
 - `carpaints.js`: 차마다 국내에 나온 외장 색과 출처. 확인하지 못한 차는 넣지 않는다. `carcolors.js`: 보여 줄 색 목록과 고른 색
 - `furnmodel.js`: 가구 모형의 공통 부분(재질, 조각 통, 앞면, 다리, 분해 부품). 판정한 크기를 넘지 않는다. `furn/<묶음>.js`: 묶음마다 종류를 그리는 함수. `FurnModel.family`로 넣는다. `shapes/p-<묶음>.js`와 `furn/p-<묶음>.js`: 중고로 많이 나오는 제품의 전용 모형. 제품 이름으로 알아보고(`shape.model`) 공용 모형 대신 그린다.
 - `tools/furn-look/`: 가구 모형을 한 장에 모아 그려 보는 도구. `node tools/furn-look/shot.js out.png [이름]`. 사이트에는 올라가지 않는다.
+- `tools/carshot.js`: 차 한 대를 화면과 같은 조명으로 크게 그려 PNG로 남기는 개발용 도구
 - `tools/car-match/`: 3D 차를 사진의 정답 그림과 견줘 점수를 내는 도구. 사이트에는 올라가지 않는다. 쓰는 법과 차별 점수는 [docs/model-audit.md](docs/model-audit.md)
 
 **서버**

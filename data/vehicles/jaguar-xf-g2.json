@@ -1,0 +1,38 @@
+{
+  "id": "jaguar-xf-g2",
+  "maker": "재규어",
+  "model": "XF",
+  "generation": "2세대 (2016~)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "jaguar xf",
+    "올 뉴 xf"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 791,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.jaguar.co.uk/content/dam/jdx/pdfs/uk/wltp/Jaguar-XF-TD-Insert-1X2602400000GBEN01P.pdf"
+    },
+    "ceilingHeight": {
+      "value": 344,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.jaguar.co.uk/content/dam/jdx/pdfs/uk/wltp/Jaguar-XF-TD-Insert-1X2602400000GBEN01P.pdf"
+    },
+    "lengthUp": {
+      "value": 1130,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jaguar/xf/2016/berlina/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 700,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jaguar/xf/2016/berlina/mediciones-propias"
+    }
+  }
+}

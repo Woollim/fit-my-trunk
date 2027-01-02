@@ -1,0 +1,31 @@
+{
+  "id": "mercedes-eqa-h243",
+  "maker": "벤츠",
+  "model": "EQA",
+  "generation": "H243 (2021~2026)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "eqa"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqa/2021/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqa/2021/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 720,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqa/2021/estandar/mediciones-propias/detalle"
+    }
+  }
+}

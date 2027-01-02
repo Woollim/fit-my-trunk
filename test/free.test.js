@@ -96,8 +96,9 @@ test('키를 둘 다 넣으면 Gemini부터, FREE_AI가 glm이면 GLM부터 부�
   const d = mix(0), rd = await run(d, req(), both); assert.equal(rd.body.ai, G); assert.ok(!d.seen.some(x => x.url.includes('z.ai')));
   const first = { ...both, FREE_AI: 'glm' }, a = mix(0), ra = await run(a, req(), first); assert.equal(ra.body.ai, T); assert.ok(!a.seen.some(x => x.url.includes('google')));
   for (const s of [429, 401, 500]) { const b = mix(s), rb = await run(b, req(), first); assert.equal(rb.status, 200, s); assert.equal(rb.body.ai, G); assert.equal(rb.body.furniture.items[0].shape.source, 'photo'); assert.ok(b.seen.every(x => !x.url.includes('-key'))); }
-  const c = mix(0), rc = await run(c, req('ai=gemini&q=' + encodeURIComponent('한샘 샘책장')), both); assert.equal(rc.body.ai, G); assert.ok(!c.seen.some(x => x.url.includes('z.ai')));
-  assert.equal((await run(net(), req('ai=gemini&q=abc'))).status, 400); assert.equal((await run(net(), req('ai=gpt&q=abc'), both)).status, 400);
+  const cmp = { ...both, FREE_AI_COMPARE: '1' }, c = mix(0), rc = await run(c, req('ai=gemini&q=' + encodeURIComponent('한샘 샘책장')), cmp); assert.equal(rc.body.ai, G); assert.ok(!c.seen.some(x => x.url.includes('z.ai')));
+  assert.equal((await run(net(), req('ai=gemini&q=abc'))).status, 400); assert.equal((await run(net(), req('ai=gpt&q=abc'), cmp)).status, 400);
+  const off = mix(0); assert.equal((await run(off, req('ai=gemini&q=abc'), both)).status, 400); assert.equal(off.seen.length, 0); // 비교는 켜 둔 때만 된다
 });
 test('빈 값과 임시 글자는 키로 보지 않는다', async () => {
   const P = 'PASTE_KEY_HERE', { keys } = await import('../api/find.mjs'), { execFileSync } = require('child_process');

@@ -174,3 +174,12 @@ test('PR 검사: 한 건만, 바뀐 치수마다 증적', () => {
   assert.equal(n(rec, add(`<img width="10" height="20" alt="image" src="${up}" />\n\n${pr.PERMIT}`)), 0); assert.ok(n(rec, ok + `\n![](${up})\n`) > 0); assert.equal(n(rec, add(up)), 1);
   assert.equal(n({ dims: { floorWidth: { value: 1000, tol: 60, source: 'estimated' } } }, b), 1);
 });
+
+test('한 요청에 호출을 많이 묶으면 처리하지 않는다', async () => {
+  const send = n => handle(new Request('https://w.test/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(Array.from({ length: n }, (_, id) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'find_item', arguments: { kind: 'vehicles', query: '쏘렌토' } } }))) }), ENV);
+  assert.equal((await send(6)).status, 400); const ok = await send(2); assert.equal(ok.status, 200); await ok.text();
+});
+test('연락처가 든 제출은 올리지 않는다', () => withGitHub({}, log => use(ENV, async call => {
+  for (const x of [{ note: '문의 010-1234-5678' }, { dims: { floorWidth: { ...car.dims.floorWidth, quote: 'kim@example.com 100cm' } } }]) { const r = await submit(call, { ...car, ...x }); assert.ok(r.error); assert.match(r.text, /전화번호/); }
+  assert.equal(log.length, 0);
+})));

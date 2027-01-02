@@ -61,6 +61,15 @@ test('찾기와 판정', () => use(ENV, async call => {
   assert.equal((await call('check_fit', { vehicle: car, parts: [{ w: 300, d: 300, h: 300 }] })).error, false);
 }));
 
+test('판정 답의 3D 링크를 열면 같은 차와 가구가 나온다', () => use(ENV, async call => {
+  const { ShareLink } = globalThis, ask = async a => JSON.parse((await call('check_fit', a)).text), open = (u, list = []) => { assert.match(u, /^https:\/\/fit-my-trunk\.vercel\.app\/#[^*\s()]+$/); return ShareLink.read(new URL(u).hash.slice(1), list); };
+  const malm = JSON.parse(fs.readFileSync(new URL('../../data/furniture/ikea-malm-chest-6.json', import.meta.url)));
+  const a = await ask({ vehicleId: 'kia-sorento-mq4', furnitureId: malm.id }), x = open(a.view3d, [malm]); assert.deepEqual([x.car, x.f.id, x.apart], ['kia-sorento-mq4', malm.id, malm.apart]);
+  const b = open((await ask({ vehicleId: 'kia-sorento-mq4', parts: [{ w: 1800, d: 800, h: 720 }], furnitureName: '1800 책상', keepUpright: true, apartParts: [{ name: '상판', w: 1800, d: 800, h: 25, source: 'user' }, { name: '다리', w: 700, d: 600, h: 100, count: 2, source: 'estimated' }] })).view3d);
+  assert.deepEqual([b.f.name, b.upright, b.f.parts.map(p => [p.w, p.d, p.h])], ['1800 책상', true, [[1800, 800, 720]]]); assert.deepEqual(b.apart.parts.map(p => [p.name, p.count || 1, p.source]), [['상판', 1, 'user'], ['다리', 2, 'estimated']]);
+  const c = await ask({ vehicle: car, parts: [{ w: 300, d: 300, h: 300 }] }); assert.equal(c.view3d, undefined); assert.match(c.note3d, /목록에 없는 차/); // 사이트가 모르는 차는 열 수 없다
+}));
+
 test('새 차는 파일 하나짜리 PR이 된다', () => withGitHub({}, log => use(ENV, async call => {
   const r = await submit(call, car);
   assert.match(r.text, /pr\/1/);

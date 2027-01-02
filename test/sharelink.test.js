@@ -1,6 +1,6 @@
 // 공유 주소를 연 사람이 보낸 사람과 같은 판정을 보는지 본다
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
-require('../js/core/carmodel.js'); require('../js/core/fit.js'); require('../js/app/sharelink.js');
+require('../js/core/carmodel.js'); require('../js/core/fit.js'); require('../js/core/sharelink.js');
 const { CarModel, Fit, ShareLink } = globalThis, read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '../data', f), 'utf8'));
 const desk = () => ({ car: 'kia-sorento-mq4', parts: [{ name: '', w: 1800, d: 800, h: 720 }], form: 'whole', furn: { id: 'x-desk', name: '1800 모션데스크', brand: '어느 브랜드', model: 'AB-1800', source: 'auto' },
   apart: { source: 'official', url: 'https://example.com', parts: [{ name: '상판', w: 1800, d: 800, h: 25, source: 'official' }, { name: '다리', w: 700, d: 600, h: 100, count: 2, source: 'estimated' }] } });

@@ -9,7 +9,7 @@ async function ask(prompt, job) {
   let r, o; try { r = await fetch('/api/find?' + p, { signal: AbortSignal.timeout(115000) }); } catch (e) { throw fail('무료 AI에 닿지 못했어요.'); }
   try { o = await r.json(); } catch (e) { if (r.ok) throw fail('무료 AI에 닿지 못했어요.'); } o = o || {}; // Vercel 방화벽이 막으면 우리 형식이 아닌 429가 온다
   if (r.status === 429 && !o.code) throw fail('짧은 시간에 너무 많이 찾았어요. 10분 뒤에 다시 찾아 주세요.', 'wait');
-  if (!r.ok) throw fail(o.error || '무료 AI에 문제가 생겼어요.', o.code);
+  if (!r.ok) throw fail((typeof o.error === 'string' && o.error) || '무료 AI에 문제가 생겼어요.', o.code);
   if (o.furniture && !o.furniture.items.length) throw fail(o.furniture.error, 'none'); // 못 찾으면 쓰던 AI에 물어보는 칸으로 넘긴다
   if (job.size && !o.apart) throw fail('분해할 수 있다는 자료를 찾지 못했어요.', 'none');
   return JSON.stringify(o);

@@ -54,7 +54,7 @@ data/**/*.json ─ build-data.js ─┬─ data/vehicles.json, furniture.json �
                                                                 └─ 새 가구면 /api/save ─ 봇이 PR을 올림
 ```
 
-Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연결 서버(`worker/`). 둘 다 `main`만 배포한다.
+Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연결 서버(`worker/`). 둘 다 `release`만 배포하고, `.github/workflows/release.yml`이 한 시간마다 검사를 통과한 `main`을 `release`로 옮긴다.
 
 ## 파일별 역할
 
@@ -109,8 +109,8 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 
 ## PR과 배포
 
-- `main`에서 브랜치를 만들고 PR로 낸다. `main`에 합치면 바로 실제 사이트에 배포된다.
+- `main`에서 브랜치를 만들고 PR로 낸다. `main`에 합친 것은 한 시간마다 모아서 실제 사이트에 배포된다. `release`에는 직접 푸시하지 않는다.
 - PR은 차, 가구, 코드를 섞지 않는다. 차는 `.github/PULL_REQUEST_TEMPLATE/vehicle.md`, 가구는 `furniture.md`, 코드와 문서는 `.github/PULL_REQUEST_TEMPLATE.md`를 채운다.
 - 만든 쪽과 다른 사람이나 에이전트가 검토하고 검사를 통과한 뒤 합친다.
-- 무료 요금제의 배포는 하루 100번이고 한 번 합칠 때 두 번 쓴다. 작은 수정은 모아서 합친다. 자세한 것은 [docs/deploy.md](docs/deploy.md)
+- 무료 요금제의 배포는 하루 100번이고 한 번 배포할 때 두 번 쓴다. 그래서 합칠 때마다가 아니라 시간마다 배포한다. 자세한 것은 [docs/deploy.md](docs/deploy.md)
 - 구조나 파일 역할을 바꾸면 이 파일을, 할 일을 끝내거나 새로 찾으면 `TODO.md`를 같은 PR에서 고친다.

@@ -17,7 +17,7 @@ python3 -m http.server 8000 # http://localhost:8000
 
 ## 배포
 
-Vercel이 저장소를 보고 배포한다. `main`에 합치면 사이트가 바뀌고, 데이터 검사가 실패하면 이전 사이트가 그대로 남는다. 설정은 `vercel.json`, 사이트에 올릴 파일을 고르는 일은 `build-site.js`가 한다. 처음 연결하는 순서와 주의할 점은 [docs/deploy.md](docs/deploy.md)에 있다.
+Vercel이 저장소를 보고 배포한다. `main`에 합친 것은 한 시간마다 모아 `release` 브랜치로 옮겨 배포하고, 데이터 검사가 실패하면 이전 사이트가 그대로 남는다. 설정은 `vercel.json`, 사이트에 올릴 파일을 고르는 일은 `build-site.js`가 한다. 처음 연결하는 순서와 주의할 점은 [docs/deploy.md](docs/deploy.md)에 있다.
 
 ## 차나 가구 추가
 

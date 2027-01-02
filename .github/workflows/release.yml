@@ -1,0 +1,26 @@
+name: 배포
+# main에 합친 것을 모아 release로 옮긴다. Vercel은 release만 배포한다(docs/deploy.md).
+# 급할 때는 Actions의 "배포"에서 Run workflow를 누른다.
+on:
+  schedule:
+    - cron: '17 * * * *' # 한 시간마다. 정각은 GitHub이 붐벼 늦어지기 쉽다
+  workflow_dispatch:
+permissions:
+  contents: write
+  checks: read
+concurrency:
+  group: release
+jobs:
+  release:
+    name: 검사를 통과한 main 배포하기
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: 검사를 통과한 가장 최근 커밋을 release로 옮기기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release.sh

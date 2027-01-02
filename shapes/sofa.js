@@ -22,7 +22,7 @@ g.Shape.family({
     ['sofabench', /벤치\s?소파|소파\s?벤치|카페\s?소파/],
     ['chaiselongue', /[셰쉐]이즈\s?(?:롱|라운지)|chaise\s?lo\w+|카우치\s?단품/],
     ['ottoman', /오토만|풋\s?스툴|푸프|ottoman|pouf/],
-    ['armchair', /(?:^|[^\d])1인\s?(?:용)?\s?(?:[^\d+]*\s)?소파|암체어|안락의자|라운지\s?체어|흔들\s?의자|arm\s?chair/],
+    ['armchair', /(?:^|[^\d])1인\s?(?:용)?\s?(?:[^\d+]*\s)?소파|암체어|안락의자|라운지\s?체어|arm\s?chair/],
     ['recliner', /리클라이너(?:\s?(?:소파|체어|의자))?|recliner/],
     ['cornersofa', /(?:코너|ㄱ자|l자|l형)(?:형)?\s?(?:[^\d+]*\s)?소파|corner\s?sofa|sectional/],
     ['sofa', /소파|쇼파|sofa|couch|카우치/],

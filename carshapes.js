@@ -29,6 +29,11 @@
     'kia-soul-ps', 'kia-soul-booster', 'mercedes-e-class-w212', 'mercedes-e-class-w214', 'chevrolet-cruze-g1',
     'kia-ev4', 'vw-tiguan-g1', 'mercedes-glc-x253', 'bmw-x3-f25', 'bmw-x3-g45',
     'hyundai-tucson-ix', 'kia-k3-yd', 'chevrolet-malibu-v300', 'kia-pv5-passenger', 'kia-pride-ub',
+    'volvo-xc60-g1',
+    'bmw-7series-f01',
+    'bmw-7series-g11',
+    'bmw-7series-g70',
+    'kgm-korando-turismo',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

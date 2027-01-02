@@ -145,6 +145,13 @@
     'vw-arteon',
     'vw-jetta-g6',
     'vw-t-roc-g1',
+    'mercedes-b-class-w247',
+    'mercedes-eqc-n293',
+    'maserati-levante',
+    'mercedes-cls-c257',
+    'mercedes-cls-c218',
+    'mercedes-eqs-v297',
+    'mini-clubman-g2',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

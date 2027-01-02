@@ -73,6 +73,13 @@
     'bmw-ix-i20',
     'landrover-range-rover-sport-g3',
     'tesla-model-s-2012',
+    'jaguar-xe',
+    'jaguar-xf-g2',
+    'jaguar-f-pace',
+    'jaguar-i-pace',
+    'jeep-compass-g2',
+    'jeep-renegade',
+    'jeep-cherokee-kl',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

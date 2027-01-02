@@ -1,6 +1,6 @@
 {
 const SERVICE = '내차에실릴까';
-document.getElementById('fonts').media = 'all'; // 글꼴 목록을 기다리느라 첫 글이 늦지 않게, 처음에는 인쇄용으로 적어 두고 여기서 켠다
+for (const id of ['fonts', 'fonts2']) document.getElementById(id).media = 'all'; // 글꼴 목록을 기다리느라 첫 글이 늦지 않게, 처음에는 인쇄용으로 적어 두고 여기서 켠다
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const cm = v => (Math.round(v) / 10).toLocaleString('ko', { maximumFractionDigits: 1 });
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('fit.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('fit.' + k, JSON.stringify(v)); } catch (e) {} } };

@@ -2,7 +2,7 @@
 // 단위 m, 좌표는 carform.js와 같다. 제조사 도면이나 외부 3D 모델은 쓰지 않았고 로고와 상표도 넣지 않는다.
 (function (g) {
   // 사진: Wikimedia Commons "0 Hyundai Tucson (LM) 1", "0 Hyundai Tucson (LM) 2"(부분 변경 전). Benespit, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
-  // 카메라를 역산하지 않고 눈으로 견줘 잡은 모양이다. 차체 곡선은 투싼 TL 것을 전장 4410, 전고 1655, 축거 2640에 맞춰 늘이고 뒤끝과 허리선을 고쳤다. 앞뒤 오버행은 TL의 비율을 그대로 두었다.
+  // 카메라를 역산하지 않고 눈으로 견줘 잡은 모양이다. 차체 곡선은 투싼 TL 것을 전장 4410, 전고 1655, 축거 2640(영어 위키백과 제원과 같음)에 맞춰 늘이고 뒤끝과 허리선을 고쳤다. 앞뒤 오버행은 TL의 비율을 그대로 두었다.
   g.CarShapes['hyundai-tucson-ix'] = {
     length: 4.41,
     height: 1.655,

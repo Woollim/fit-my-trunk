@@ -1,0 +1,37 @@
+{
+  "id": "porsche-cayenne-g3",
+  "maker": "포르쉐",
+  "model": "카이엔",
+  "generation": "3세대 (2017~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "cayenne"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1080,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/porsche/cayenne/2018/estandar/s/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 770,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/porsche/cayenne/2018/estandar/s/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 985,
+      "tol": 25,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/porsche/cayenne/2018/estandar/s/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/porsche/cayenne/2018/estandar/s/mediciones-propias/detalle"
+    }
+  }
+}

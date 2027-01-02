@@ -1,0 +1,33 @@
+{
+  "id": "mercedes-g-class-w463-g2",
+  "maker": "벤츠",
+  "model": "G클래스",
+  "generation": "W463 2세대 (2018~2024)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "g-class",
+    "지바겐",
+    "g바겐"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-g/2018/largo/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-g/2018/largo/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 780,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-g/2018/largo/mediciones-propias"
+    }
+  }
+}

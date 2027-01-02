@@ -1,0 +1,32 @@
+{
+  "id": "mercedes-a-class-w176",
+  "maker": "벤츠",
+  "model": "A클래스",
+  "generation": "W176 (2012~2018)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "a-class",
+    "w176"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1040,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-a/2012/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 680,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-a/2012/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 670,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-a/2012/estandar/mediciones-propias/detalle"
+    }
+  }
+}

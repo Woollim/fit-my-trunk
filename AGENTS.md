@@ -83,6 +83,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `carbody.js`: 차체를 만드는 입구(`build`). 차종별 모양이 로드된 차는 `carshell.js`로 넘기고, 없는 차는 치수로 만드는 공용 모형으로 그린다.
 - `carpaints.js`: 차마다 국내에 나온 외장 색과 출처. 확인하지 못한 차는 넣지 않는다. `carcolors.js`: 보여 줄 색 목록과 고른 색
 - `furnmodel.js`: 생김새와 바깥 치수로 만드는 가구와 분해 부품. 판정한 크기를 넘지 않는다.
+- `tools/car-match/`: 3D 차를 사진의 정답 그림과 견줘 점수를 내는 도구. 사이트에는 올라가지 않는다. 쓰는 법과 차별 점수는 [docs/model-audit.md](docs/model-audit.md)
 
 **서버**
 - `api/find.mjs`: 무료 AI로 가구 조사. Tavily로 찾은 글에 실제로 적힌 치수만 쓴다. `api/save.mjs`: 서버가 서명한 조사 결과만 받아 가구 PR을 올린다. 설명과 한도는 [docs/free-ai.md](docs/free-ai.md)

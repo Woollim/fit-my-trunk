@@ -33,7 +33,7 @@ function field(S) {
   const wall = (x, y) => { // 옆면의 반폭
     const w = T.width(x), ys = T.shoulder(x); let z = w - (y > ys ? T.fall(x) * (y - ys) * (y - ys) : 0);
     if (y <= ys) { /* 어깨선에서 0이 되게 해 단차가 얼룩으로 보이지 않게 한다 */ const m = smooth((x - S.axle[0] - .42) / .30) * smooth((S.axle[1] - .42 - x) / .30); z -= T.belly(y) * smooth((ys - y) / .08) * m + .10 * (1 - m) * Math.max(0, .62 - y) * Math.max(0, .62 - y); }
-    for (const c of S.axle) { const d = len(x - c, y - S.tyre) - S.archR; if (d > -.06 && d < .16 && y > .15) z += arch * Math.exp(-((d - .012) * (d - .012)) / .0028); }
+    for (let i = 0; i < 2; i++) { const d = len(x - S.axle[i], y - S.tyre) - S.archR, two = Array.isArray(arch); if (d > -.1 && d < .3 && y > .15) z += (two ? arch[i] : arch) * Math.exp(-((d - .012) * (d - .012)) / (two ? (d > 0 ? .012 : .0028) : .0028)) * (two || (d > -.06 && d < .16) ? 1 : 0); }
     return z;
   };
   const side = (x, y) => { const d = Math.max(y - S.beltY, -.03); return T.cabin(x) - tumble[0] * d - tumble[1] * d * Math.abs(d); };

@@ -1,7 +1,7 @@
 // 차종별 차체 모양 값. 공개 사진을 눈으로 견줘 잡은 화면용 값이고 판정에는 쓰지 않는다.
 // 단위 m, 좌표는 carform.js와 같다. 제조사 도면이나 외부 3D 모델은 쓰지 않았고 로고와 상표도 넣지 않는다.
 (function (g) {
-  // 사진: Wikimedia Commons "Hyundai Nexo 2WD Exclusive Special NH2 Creamy White Pearl (7)", "Hyundai Nexo Fuel Cell NH2 Creamy White Pearl (6)", "… (8)". Damian B Oh. 모두 CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). 사진 점수 도구의 정답 그림이 없어 눈으로 견줘 잡은 모양이다. 싼타페 MX5의 곡선을 제원(전장 4.75, 전고 1.64, 축거 2.79)에 맞게 옮긴 뒤 지붕과 뒤끝, 창, 램프를 다시 썼다. 앞뒤 내민 길이는 제원을 못 찾아 사진에서 어림했다
+  // 사진: Wikimedia Commons "Hyundai Nexo 2WD Exclusive Special NH2 Creamy White Pearl (7)", "Hyundai Nexo Fuel Cell NH2 Creamy White Pearl (6)", "… (8)". Damian B Oh. 모두 CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). 사진 점수 도구의 정답 그림이 없어 눈으로 견줘 잡은 모양이다. 싼타페 MX5의 곡선을 제원(전장 4.75, 전고 1.64, 축거 2.79. 영어 위키백과 제원 칸의 4.75, 1.64~1.673, 2.79와 맞음을 확인)에 맞게 옮긴 뒤 지붕과 뒤끝, 창, 램프를 다시 썼다. 앞뒤 내민 길이(뒤 1.01, 앞 .95)와 바퀴 중심 높이(tyre), 휠 크기는 제원을 확인하지 못해 사진에서 어림한 값이다
   g.CarShapes['hyundai-nexo-nh2'] = {
     length: 4.75,
     height: 1.64,

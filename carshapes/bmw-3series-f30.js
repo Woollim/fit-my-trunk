@@ -1,7 +1,7 @@
 // 차종별 차체 모양 값. 공개 사진을 눈으로 견줘 잡은 화면용 값이고 판정에는 쓰지 않는다.
 // 단위 m, 좌표는 carform.js와 같다. 제조사 도면이나 외부 3D 모델은 쓰지 않았고 로고와 상표도 넣지 않는다.
 (function (g) {
-  // 사진: Wikimedia Commons "BMW 320d Sport Line (F30) – Frontansicht, 26. Februar 2012, Wülfrath", "BMW 320d Sport Line (F30) – Heckansicht, 26. Februar 2012, Wülfrath". M 93. CC BY-SA 3.0 DE (https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). 사진 점수 도구의 정답 그림이 없어 눈으로 견줘 잡은 모양이다. 3시리즈 G20의 곡선을 제원(전장 4.624, 전고 1.429, 축거 2.81)에 맞게 옮긴 뒤 뒤끝과 램프, 그릴을 다시 썼다
+  // 사진: Wikimedia Commons "BMW 320d Sport Line (F30) – Frontansicht, 26. Februar 2012, Wülfrath", "BMW 320d Sport Line (F30) – Heckansicht, 26. Februar 2012, Wülfrath". M 93. CC BY-SA 3.0 DE (https://creativecommons.org/licenses/by-sa/3.0/de/deed.en). 사진 점수 도구의 정답 그림이 없어 눈으로 견줘 잡은 모양이다. 3시리즈 G20의 곡선을 제원(전장 4.624, 전고 1.429, 축거 2.81. 영어 위키백과 제원 칸의 4.624~4.643, 1.429~1.434, 2.81과 맞음을 확인)에 맞게 옮긴 뒤 뒤끝과 램프, 그릴을 다시 썼다. 뒤 내민 길이(1.038)와 바퀴 중심 높이(tyre)는 확인한 자료가 없는 어림값이다
   g.CarShapes['bmw-3series-f30'] = {
     length: 4.624,
     height: 1.429,

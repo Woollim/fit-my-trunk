@@ -59,6 +59,7 @@ h1{font:600 var(--t-say)/1.3 var(--display);letter-spacing:-.02em}
 #furnQ{flex:1;min-height:44px;border:0;padding:0;background:none;outline:0;font:800 max(16px,var(--t-name))/1.25 var(--display);letter-spacing:-.02em}#furnQ::placeholder{color:var(--soft);font-weight:600;opacity:1}#furnEdit button{background:var(--ink);color:#fff;letter-spacing:0;font-family:var(--text)}#furnGo:disabled{opacity:.5}
 .slot .pen{width:18px;height:18px;stroke-width:1.8}
 #furnHelp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font:500 var(--t-small)/1.4 var(--text);letter-spacing:0}#furnMsg{flex:1 0 100%;font-weight:700}#furnMsg:empty{display:none}#furnHelp button{border-color:currentColor;background:none;color:inherit}
+.privacy{justify-self:start;display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;pointer-events:auto}#furnHelp .privacy{flex:1 0 100%}
 #choose{display:grid;gap:8px;margin-top:14px;max-width:560px}#choose button{border:0;padding:10px 16px;text-align:start;line-height:1.35;color:var(--ink);min-height:56px}#choose small{display:block;font-size:15px;font-weight:500;color:var(--soft)}
 [data-s=wait] .verdict svg{animation:turn 1.1s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
 .verdict{display:flex;align-items:center;gap:.12em;font:800 var(--t-verdict)/1.12 var(--display);letter-spacing:-.055em;white-space:nowrap;margin:.06em 0 0 -.03em}

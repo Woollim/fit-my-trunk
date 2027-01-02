@@ -48,6 +48,35 @@ test('실제로 틀렸던 답: 옵션 목록이나 여러 제품의 수를 모�
   assert.equal((await run(net({ items: [{ ...item, url: '1' }], pages: [list] }))).body.furniture.items.length, 0); assert.equal((await run(net({ items: [{ ...item, url: '1' }], pages: [{ ...list, content: '샘책장 SB-100 크기 80x30x199cm' }] }))).body.furniture.items.length, 1);
   assert.equal((await run(net({ items: [{ ...item, model: '데임플러스 3단 800 반문장', url: '1' }], pages: [{ ...list, title: '여백가구 쁘띠 3단 800', content: '80x30x199cm' }] }))).body.furniture.items.length, 0);
 });
+test('판매 페이지에서 흔한 표기를 읽고, 조절되는 높이는 가장 큰 값만 받는다', async () => {
+  for (const t of ['가로 길이 1200mm, 세로 길이 600mm, 높이 720mm', 'W. 1200 D. 600 H. 720', 'W=1200 D=600 H=720', '1200＊600＊720', '1200Ⅹ600Ⅹ720', '너비(W) 1200mm / 깊이(D) 600mm / 높이(H) 720mm', '(가로)1200mm (세로)600mm (높이)720mm', '가로×세로×높이(cm) 120×60×72']) assert.equal((await items(size(1200, 600, 720), t)).length, 1, t);
+  for (const t of ['W660 x D600 x H1090~1190', '가로 660mm 세로 600mm 높이 1,090~1,190mm', '660 x 600 x 1090-1190mm', '너비 66cm 깊이 60cm 높이 109 ~ 119cm', '660x600x(1090～1190)mm']) { assert.equal((await items(size(660, 600, 1190), t)).length, 1, t); assert.equal((await items(size(660, 600, 1090), t)).length, 0, t); }
+  assert.equal((await items(size(1200, 600, 720), '폭 600~1200 깊이 선택 600 720')).length, 0);
+});
+test('글에 치수가 없으면 상세 사진을 두 번 읽어 똑같이 적힌 값만 쓰고, PR로는 올리지 않는다', async () => {
+  const { shotsOf } = await import('../api/find.mjs'), both = { ...env, GEMINI_API_KEY: 'g-key' }, I = 'https://image.shop.com/editor/', q = '한샘 샘책장 5단 80cm', ask = req('q=' + encodeURIComponent(q));
+  const raw = `![라인업](${I}1.jpg)\n사이즈\n![](${I}2.jpg)\n배송과 설치 안내를 확인해 주세요. 지역에 따라 배송비가 다를 수 있습니다.\n![](${I}3.jpg)`, shop = { url: 'https://store.hanssem.com/goods/1', title: '샘 책장 5단 80cm 시공 | 한샘몰', content: '너비는 65, 80, 120cm', raw_content: raw };
+  assert.deepEqual(shotsOf(shop).map(x => [x.url.slice(-5), x.sized]), [['2.jpg', true], ['3.jpg', false], ['1.jpg', false]]); assert.deepEqual(shotsOf({}), []);
+  const S = (w, o) => ({ photo: 0, label: '', w, d: 300, h: 1990, unit: 'mm', ...o });
+  const go = async (reads, pages = [shop], r = ask, e = both) => { const seen = []; let i = 0; const out = await run({ get: async (url, o) => {
+    seen.push({ url, body: o.body }); if (url.endsWith('/usage')) return json({}); if (url.includes('tavily')) return json({ results: url.endsWith('/extract') ? pages.map(p => ({ url: p.url, raw_content: '# ' + p.title + '\n' + p.raw_content })) : pages });
+    const a = o.body.includes('완제품의 바깥 치수를 그대로') ? { brand: '한샘', model: '샘 책장 5단 80cm', sizes: reads[i++] || [] } : o.body.includes('image') ? { shapes: [] } : { items: [], error: '없음' };
+    return url.includes('google') ? json({ candidates: [{ content: { parts: [{ text: JSON.stringify(a) }] } }] }) : said(a); } }, r, e);
+    return { got: out.body.furniture.items, reads: seen.filter(x => x.body && x.body.includes('완제품의 바깥 치수를 그대로')), seen }; };
+  const ok = await go([[S(800)], [S(80, { d: 30, h: 199, unit: 'cm' })]]); assert.deepEqual(ok.got[0].parts, [{ name: '본체', w: 800, d: 300, h: 1990 }]); assert.equal(ok.got[0].photo, true); assert.equal(ok.got[0].save, undefined); assert.equal(ok.got[0].url, shop.url);
+  assert.ok(ok.reads[0].url.includes('google') && ok.reads[1].url.includes('z.ai')); assert.ok(ok.reads[0].body.includes('2.jpg') && !ok.reads[0].body.includes('1.jpg')); // 크기 사진만, 서로 다른 회사의 모델로 읽는다
+  assert.equal(ok.seen.filter(x => x.url.endsWith('/search')).length, 1); // 검색량을 더 쓰지 않는다
+  assert.equal((await go([[S(800)], [S(800)]], [shop], ask, env)).got.length, 1); // 회사가 하나뿐이어도 두 번 읽는다
+  for (const [why, ...reads] of [['두 값이 다르다', [S(800)], [S(810)]], ['두 번째에 없다', [S(800)], []], ['찾는 너비가 아니다', [S(1200)], [S(1200)]], ['한 변이 없다', [S(800, { h: null })], [S(800, { h: null })]], ['칸 수가 다르다', [S(800, { label: '3단' })], [S(800)]], ['없는 사진이다', [S(800, { photo: 9 })], [S(800, { photo: 9 })]]]) assert.equal((await go(reads)).got.length, 0, why);
+  const other = await go([[S(800)], [S(800)]], [{ ...shop, title: '다른 책장 | 한샘몰' }]); assert.equal(other.got.length, 0); assert.equal(other.reads.length, 0); // 제목이 찾는 제품이 아니면 사진을 보지 않는다
+  const link = await go([[S(800)], [S(800)]], [shop], req('url=' + encodeURIComponent(shop.url))); assert.equal(link.got.length, 1); // 제품 주소를 준 경우
+});
+test('검색 결과를 넉넉히 받아 찾는 제품의 페이지를 AI에 먼저 준다', async () => {
+  const junk = Array.from({ length: 9 }, (_, i) => ({ url: 'https://junk.example.com/' + i, title: '가구 고르는 법 ' + i, content: '글' })), n = net({ pages: [...junk, page] }), r = await run(n);
+  assert.equal(JSON.parse(n.seen.find(x => x.url.endsWith('/search')).body).max_results, 12); const sent = n.seen.find(x => x.url.includes('z.ai')).body; assert.ok(sent.includes('<자료 1>\\n주소: ' + U)); assert.ok(!sent.includes('<자료 7>')); assert.equal(r.body.furniture.items.length, 1);
+  const { about } = await import('../api/find.mjs'), at = (title, url = 'https://a.com/1') => ({ title, url });
+  for (const [q, p, ok] of [['이케아 말름 6칸', at('MALM 말름 6칸서랍장', 'https://www.ikea.com/kr/ko/p/malm'), true], ['데스커 DSAD112M', at('데스커 1200x700 책상 DSAD112M'), true], ['데스커 책상 1400', at('데스커 1400x700 책상'), true], ['데스커 책상 1400', at('데스커 1200x700 책상'), false], ['이케아 책상', at('IKEA 책상', 'https://www.ikea.com/1'), false]]) assert.equal(about(q, p), ok, q);
+});
 test('근거 없는 분해 정보는 추정으로 낮추고, 가구보다 큰 부품은 받지 않는다', async () => {
   const of = async (a, text) => { const [o] = await items({ apart: { ...apart, ...a } }, text); return o.apart; }, plain = '80x30x199cm';
   assert.equal((await of({}, plain)).source, 'estimated'); assert.equal((await of({ url: 'https://evil.example/' })).source, 'estimated');
@@ -96,8 +125,9 @@ test('키를 둘 다 넣으면 Gemini부터, FREE_AI가 glm이면 GLM부터 부�
   const d = mix(0), rd = await run(d, req(), both); assert.equal(rd.body.ai, G); assert.ok(!d.seen.some(x => x.url.includes('z.ai')));
   const first = { ...both, FREE_AI: 'glm' }, a = mix(0), ra = await run(a, req(), first); assert.equal(ra.body.ai, T); assert.ok(!a.seen.some(x => x.url.includes('google')));
   for (const s of [429, 401, 500]) { const b = mix(s), rb = await run(b, req(), first); assert.equal(rb.status, 200, s); assert.equal(rb.body.ai, G); assert.equal(rb.body.furniture.items[0].shape.source, 'photo'); assert.ok(b.seen.every(x => !x.url.includes('-key'))); }
-  const c = mix(0), rc = await run(c, req('ai=gemini&q=' + encodeURIComponent('한샘 샘책장')), both); assert.equal(rc.body.ai, G); assert.ok(!c.seen.some(x => x.url.includes('z.ai')));
-  assert.equal((await run(net(), req('ai=gemini&q=abc'))).status, 400); assert.equal((await run(net(), req('ai=gpt&q=abc'), both)).status, 400);
+  const cmp = { ...both, FREE_AI_COMPARE: '1' }, c = mix(0), rc = await run(c, req('ai=gemini&q=' + encodeURIComponent('한샘 샘책장')), cmp); assert.equal(rc.body.ai, G); assert.ok(!c.seen.some(x => x.url.includes('z.ai')));
+  assert.equal((await run(net(), req('ai=gemini&q=abc'))).status, 400); assert.equal((await run(net(), req('ai=gpt&q=abc'), cmp)).status, 400);
+  const off = mix(0); assert.equal((await run(off, req('ai=gemini&q=abc'), both)).status, 400); assert.equal(off.seen.length, 0); // 비교는 켜 둔 때만 된다
 });
 test('빈 값과 임시 글자는 키로 보지 않는다', async () => {
   const P = 'PASTE_KEY_HERE', { keys } = await import('../api/find.mjs'), { execFileSync } = require('child_process');

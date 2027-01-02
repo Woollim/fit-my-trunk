@@ -118,6 +118,7 @@ export function createServer(env) {
     if (!input) return fail(kind === 'vehicles' ? 'vehicle에 차 기록을 넣어 주세요.' : 'furniture에 가구 기록을 넣어 주세요.');
     const next = toRecord(kind, input), errors = Items.check(kind, next, kind === 'vehicles' ? vehicles : furniture);
     const proof = { ...evidence(kind, input), checks: a.checks, by: a.submittedBy }; errors.push(...proof.errors);
+    if (Items.personal([input, a.checks, a.submittedBy || ''])) errors.push('이메일, 전화번호, 로그인 정보가 든 주소는 빼 주세요');
     if (errors.length) return fail('등록하지 않았어요. 고칠 점: ' + errors.join(', ') + '. 숫자를 짐작해서 맞추지 말고 출처를 다시 확인해 주세요. 범위를 벗어났다면 단위가 mm인지 보세요.');
     if (!configured(env)) return fail('등록 기능이 아직 켜지지 않았어요. 등록되지 않았다고 사용자에게 알려 주세요.');
     try {

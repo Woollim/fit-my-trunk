@@ -197,7 +197,7 @@ function furnRecord(o) {
   const rec = { id: '', name: s(o.name, 60), brand: s(o.brand, 40), model: s(o.model, 60), aliases: (Array.isArray(o.aliases) ? o.aliases : []).slice(0, 6).map(x => s(x, 40)).filter(Boolean), url: /^https:\/\/[^\s]+$/.test(o.url || '') ? o.url : '', source: 'auto', keepUpright: o.keepUpright === true, detachable: false, parts };
   const apart = apartRecord(o.apart); if (apart) Object.assign(rec, { detachable: true, apart }); const shape = S.clean(o.shape); if (shape) rec.shape = shape;
   rec.id = (s(o.id, 60) || rec.brand + '-' + rec.model).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item-' + Date.now().toString(36);
-  if (o.existing === true) rec.existing = true; if (typeof o.save === 'string') rec.save = o.save; // existing: 저장소에 있는 가구, save: 새 가구를 올릴 때 쓰는 표
+  if (o.existing === true) rec.existing = true; if (o.photo === true) rec.photo = true; if (typeof o.save === 'string') rec.save = o.save; // existing: 저장소에 있는 가구, photo: 상세 사진 속 글자를 읽은 치수, save: 새 가구를 올릴 때 쓰는 표
   return CarModel.checkFurniture(rec).length ? null : rec;
 }
 // AI의 답을 검사해 쓸 수 있는 것만 남긴다

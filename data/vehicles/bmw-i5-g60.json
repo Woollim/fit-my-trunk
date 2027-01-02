@@ -1,0 +1,43 @@
+{
+  "id": "bmw-i5-g60",
+  "maker": "BMW",
+  "model": "i5",
+  "generation": "G60 (2023~)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "i5"
+  ],
+  "dims": {
+    "sillAboveFloor": {
+      "value": 60,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6398-bmw-i5-edrive40/bmw-i5-edrive40.pdf"
+    },
+    "floorWidth": {
+      "value": 800,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/i5/2024/berlina/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 440,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/i5/2024/berlina/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1140,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/i5/2024/berlina/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 700,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/i5/2024/berlina/mediciones-propias"
+    }
+  }
+}

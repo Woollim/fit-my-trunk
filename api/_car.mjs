@@ -19,13 +19,16 @@ const namesOf = (c, m) => [c.model, ...c.aliases].map(a => { let s = String(a).t
 
 const AXIS = { w: '폭(?!스)|너비|가로|width|\\bwide|anchura|ancho|breite|largeur', l: '길이|깊이|세로|depth|length|\\bdeep|\\blong\\b|profundidad|longitud|fondo|tiefe|länge|longueur|profondeur', h: '높이|height|\\bhigh\\b|altura|\\balto\\b|höhe|hauteur' };
 const axes = s => Object.entries(AXIS).flatMap(([k, re]) => [...s.matchAll(new RegExp(re, 'g'))].map(m => [m.index, k])).sort((a, b) => a[0] - b[0]);
-const TRUNK = /트렁크|적재|화물|짐칸|러기지|boot|trunk|cargo|luggage|maletero|mediciones|kofferraum|laderaum|coffre/, OUT = /전장|전폭|전고|축거|휠\s?베이스|외관|차체|헤드룸|레그룸|프렁크|wheelbase|overall|exterior|headroom|legroom|ground clearance|frunk|batalla|radstand/;
+const TRUNK = /트렁크|데크|\btray\b|load\s?bed|truck\s?bed|적재|화물|짐칸|러기지|boot|trunk|cargo|luggage|maletero|mediciones|kofferraum|laderaum|coffre/, OUT = /전장|전폭|전고|축거|휠\s?베이스|외관|차체|헤드룸|레그룸|프렁크|wheelbase|overall|exterior|headroom|legroom|ground clearance|frunk|batalla|radstand/;
 const OPEN = /입구|개구|개방|opening|aperture|mouth|vano|boca|öffnung/, SILL = /턱|지면|지상|땅|\bsill|\blip\b|load(?:ing)?\s(?:height|edge|floor)|lift-?\s?over|borde de carga|ladekante/, FOLD = /접|폴딩|눕히|풀플랫|앞좌석|1열|fold|front seat|abatid|abatir|umgeklapp|umgelegt/, MOST = /최대|max|máx|größte/, FLOOR = /바닥|바퀴|휠하우스|wheel|floor|techo/, STEP = /단차|선반|escal[oó]n|\bstep\b/;
 // 항목마다 어느 방향의 길이인지와, 그 숫자를 가리키는 말이 있어야 하는 것(need), 있으면 안 되는 것(not)
 const RULE = {
   floorWidth: { axis: 'w', not: [OPEN] }, ceilingHeight: { axis: 'h', not: [OPEN, SILL, STEP, /문\s?높이|tailgate|portón/] }, lengthUp: { axis: 'l', not: [FOLD, OPEN] }, lengthFolded: { axis: 'l', need: FOLD, not: [OPEN] },
   openingWidth: { axis: 'w', need: OPEN, not: [FLOOR] }, openingHeight: { axis: 'h', need: OPEN, not: [SILL, FLOOR] }, sillAboveGround: { axis: 'h', need: SILL, not: [OPEN] },
 };
+// 픽업 적재함은 바퀴집 사이 폭과 전체 폭이 크게 달라, 바퀴집을 말한 값만 바닥 폭으로 쓴다. 뒷문을 연 길이는 재는 법이 자료마다 달라 쓰지 않는다
+const BED = { floorWidth: { axis: 'w', need: /바퀴|휠\s?(?:하우스|아치)|wheel|\barch/, not: [] }, ceilingHeight: RULE.ceilingHeight, lengthUp: { axis: 'l', not: [OPEN, /뒷문|테일\s?게이트|tailgate/] }, openingWidth: RULE.openingWidth, sillAboveGround: RULE.sillAboveGround };
+const ruleOf = type => CarModel.BODY[type] && CarModel.BODY[type].bed ? BED : RULE;
 const UNIT = { mm: 1, '㎜': 1, 밀리: 1, cm: 10, '㎝': 10, 센티: 10, 센치: 10, m: 1000, in: 25.4, inch: 25.4, inches: 25.4, '"': 25.4, 인치: 25.4 };
 function numbers(s) {
   const out = [...s.matchAll(/(?<![\d.,a-z])(\d{1,3}(?:,\d{3})+|\d+(?:[.,]\d+)?)\s?(mm|㎜|밀리|cm|㎝|센티|센치|inches|inch|in(?![a-z])|인치|"|m(?![a-z²³0-9]))?(?![\d])/g)].map(m => ({ n: Number(/^\d{1,3}(?:,\d{3})+$/.test(m[1]) ? m[1].replace(/,/g, '') : m[1].replace(',', '.')), unit: m[2] && UNIT[m[2]], at: m.index, end: m.index + m[0].length }));
@@ -34,8 +37,8 @@ function numbers(s) {
   return out;
 }
 // 문구에서 이 항목의 값으로 읽히는 숫자가 있는가. before는 페이지에서 문구 바로 앞의 글
-export function reads(key, value, quote, before = '') {
-  const r = RULE[key], s = line(quote), b = line(before), xs = numbers(s), marks = axes(s);
+export function reads(key, value, quote, before = '', rule = RULE) {
+  const r = rule[key], s = line(quote), b = line(before), xs = numbers(s), marks = axes(s);
   return !!r && xs.some((x, i) => {
     if (!(Math.abs(x.mm - value) <= (x.unit === 25.4 ? 13 : 5))) return false;
     const from = i ? xs[i - 1].end : 0, told = marks.filter(a => a[0] < x.at), [p, c] = told.slice(-2), tail = s.slice(x.end, x.end + 14), after = tail.match(/^\s?\(/) || !told.length ? axes(tail)[0] : null;
@@ -55,14 +58,15 @@ export function grounded(o, pages, q = '', pageOf = () => null, seen = pages) {
   const names = namesOf(car, m), any = seen.map(p => line(p.title + ' ' + slug(p.url) + ' ' + p.text)), when = CarPicker.range(car.generation), year = yearsIn(q)[0];
   if (!names.length || !any.some(t => names.some(n => has(t, n))) || !any.some(t => (m ? m.names : [car.maker]).some(n => has(t, n)))) return null;
   if (year && when && !(year >= when[0] - 1 && year <= when[1])) return null; // 적은 연식과 다른 세대
-  for (const k in RULE) {
+  const rule = ruleOf(car.bodyType), DIMS = CarModel.dimsOf(car.bodyType);
+  for (const k in rule) {
     const d = o.dims && o.dims[k]; if (!d || typeof d !== 'object') continue;
-    const value = Number(String(d.value).replace(/,/g, '')), p = pageOf(d.url, pages), quote = line(d.quote); if (!p || !(value >= CarModel.DIMS[k][1] && value <= CarModel.DIMS[k][2]) || quote.length < 4 || quote.length > 160) continue;
+    const value = Number(String(d.value).replace(/,/g, '')), p = pageOf(d.url, pages), quote = line(d.quote); if (!p || !(value >= DIMS[k][1] && value <= DIMS[k][2]) || quote.length < 4 || quote.length > 160) continue;
     const t = line(p.text), at = t.indexOf(quote), title = head(p); if (at < 0) continue;
     const before = t.slice(Math.max(0, at - 300), at), mine = names.some(n => has(title, n)), versus = /\bvs\b|비교|versus/.test(title), year2 = yearsIn(title);
     if (!(mine && !versus) && !names.some(n => has(before + ' ' + quote, n))) continue; // 다른 차의 치수일 수 있다
     if (when && year2.length && !year2.some(y => y >= when[0] - 1 && y <= when[1] + 1)) continue; // 제목의 연식이 다른 세대다
-    if (!TRUNK.test(before + ' ' + quote + ' ' + title) || (k === 'ceilingHeight' && value > 1200 && car.bodyType !== 'van') || !reads(k, value, quote, before)) continue;
+    if (!TRUNK.test(before + ' ' + quote + ' ' + title) || (k === 'ceilingHeight' && value > 1200 && car.bodyType !== 'van') || !reads(k, value, quote, before, rule)) continue;
     const host = new URL(p.url).hostname; car.dims[k] = { value: Math.round(value), url: p.url, official: !!m && m.names.some(n => /^[a-z]{3,}$/.test(n) && new RegExp('(^|\\.)' + n + '\\.[a-z.]{2,6}$').test(host)), quote: p.text.normalize('NFC').split('\n').map(x => x.trim()).find(x => x.length < 160 && line(x) === quote) || quote };
   }
   const v = k => car.dims[k] && car.dims[k].value;
@@ -87,9 +91,10 @@ ${JSON.stringify(q)}
 
 항목:
 ${Object.keys(RULE).map(k => `- ${k}: ${CarModel.DIMS[k][0]}. ${CarModel.DIMS[k][3]}`).join('\n')}
+픽업트럭이면 bodyType을 pickup으로 하고 적재함 치수를 찾을 것: ${Object.keys(BED).map(k => `${k}는 ${CarModel.dimsOf('pickup')[k][0]}`).join(', ')}. 나머지는 null. 바퀴집 사이가 아닌 전체 폭은 floorWidth에 넣지 말 것.
 
 형식:
-{"maker":"기아","model":"쏘렌토","generation":"MQ4 (2020~)","bodyType":"sedan|hatch|suv|wagon|van","foldType":"full(2열이 접힘)|trim(트림에 따라 다름)|ski(가운데 구멍만)|none","aliases":["Sorento"],"dims":{"floorWidth":{"value":1000,"url":"2","quote":"Boot width 100 cm"},"lengthUp":null},"error":""}
+{"maker":"기아","model":"쏘렌토","generation":"MQ4 (2020~)","bodyType":"sedan|hatch|suv|wagon|van|pickup","foldType":"full(2열이 접힘)|trim(트림에 따라 다름)|ski(가운데 구멍만)|none","aliases":["Sorento"],"dims":{"floorWidth":{"value":1000,"url":"2","quote":"Boot width 100 cm"},"lengthUp":null},"error":""}
 
 [자료]
 ${pages.map((p, i) => `<자료 ${i + 1}>\n주소: ${p.url}\n제목: ${p.title}\n${p.text}\n</자료 ${i + 1}>`).join('\n')}`;

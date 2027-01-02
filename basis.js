@@ -12,7 +12,7 @@ const guessed = x => !x || x.source === 'estimated';
 // axes: 추정치로 따진 방향의 이름. 방향마다 여유가 가장 적은 치수를 본다
 function of(v, mode, list) {
   const keys = name => Object.keys(AXES[name]).map(id => keyOf(id, mode)).concat(name === '높이' ? 'ceilingHeight' : []);
-  const names = Object.keys(AXES), used = names.flatMap(keys).filter(k => mode === 'folded' || k !== 'passWidth').map(k => v.dims[k]);
+  const names = Object.keys(AXES).filter(n => !v.bed || n !== '높이') /* 픽업은 높이를 막지 않는다 */, used = names.flatMap(keys).filter(k => !v.bed || v.dims[k]).filter(k => mode === 'folded' || k !== 'passWidth').map(k => v.dims[k]);
   const axes = names.filter(name => {
     const on = (list || []).filter(m => AXES[name][m.id]).sort((a, b) => a.gap - b.gap);
     return on.length ? guessed(v.dims[keyOf(on[0].id, mode)]) : keys(name).some(k => guessed(v.dims[k]));

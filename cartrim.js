@@ -109,7 +109,7 @@ function build(T, c) { /* c: carshell.js의 ctx */
   // 사이드미러 방향지시등: 거울 집 앞면을 감싸는 얇은 띠
   if (O.mirrorLamp !== false && S.mirror) { const P = [], e = u => Math.sign(u) * Math.pow(Math.abs(u), .72), sy = -.1, cr = Math.sqrt(1 - sy * sy); for (let i = 0; i <= 10; i++) { const a = (12 + 70 * i / 10) * Math.PI / 180, z = e(Math.sin(a) * cr), y = e(sy); P.push(new T.Vector3((Math.cos(a) * cr * .150 - z * .015) * 1.015, y * .055 * (1 - .15 * z) * 1.015, z * .115 * 1.015)); }
     const ge = new T.TubeGeometry(new T.CatmullRomCurve3(P), small ? 8 : 14, .0045, 5), m = solid({ color: 0xf0a23a, roughness: .2, metalness: .1, emissive: 0x3a1c00 });
-    for (const z of [1, -1]) { const w = new T.Group(); w.position.set(S.mirror[0], S.mirror[1], z * S.mirror[2]); if (S.mirrorSize) w.scale.set(...S.mirrorSize); w.scale.z *= z; w.add(new T.Mesh(ge, m)); root.add(w); } }
+    for (const z of [1, -1]) { const w = new T.Group(); w.position.set(S.mirror[0], S.mirror[1], z * S.mirror[2]); w.scale.set(S.mirror[3] ? .7 : 1, S.mirror[3] || 1, z * (S.mirror[4] || 1)); /* carshell.js의 거울과 같은 배율 */ w.add(new T.Mesh(ge, m)); root.add(w); } }
 
   // 번호판 테두리: 빈 판 뒤에 조금 큰 검은 판을 대고 나사 머리 두 개를 얹는다. 자리는 carshell.js의 번호판과 같게 잰다
   if (O.plateFrame !== false && S.plate) { const ge = new T.BoxGeometry(.012, .124, .534), bolt = new T.CylinderGeometry(.006, .006, .004, 8).rotateZ(Math.PI / 2), hit = (y, d) => { const q = F.cast([d < 0 ? 6 : -1.5, y, 0], [d, 0, 0], 4); return q ? q[0] : null; };

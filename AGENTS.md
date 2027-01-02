@@ -78,6 +78,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 **판정(화면과 무관)**
 - `carmodel.js`: 치수의 이름과 범위(`DIMS`), 차급 기본값(`BODY`), 접은 단차가 높다고만 알려진 차(`HIGH_STEP`, 가장 높은 단차로 계산), 빈 치수 채우기(`complete`), 기록 검사
 - `fit.js`: 옆에서 본 단면에서 상자를 밀고 기울이며 들어가는 길을 찾고, 좌우 폭은 따로 비교한다. `judge`는 한 덩어리, `judgeParts`는 부품 여럿, `deciding`은 재 보면 결과가 바뀌는 치수를 고른다. 판정은 `ok`, `tight`, `no`, `unknown`, `nofold`, `each`(하나씩은 들어감)다. 추정한 부품이 섞이면 `ok`가 `tight`로 내려간다. `test/fit.test.js`가 `space`를 쓰지 않는 별도 계산으로, 들어간다고 한 자세가 차 안쪽을 파고들지 않는지 본다.
+  픽업(`bodyType`이 `pickup`)은 `carmodel.js`의 `BED` 여섯 치수만 쓰고, 좌석 상태 `up`은 뒷문을 닫은 때, `folded`는 연 때다. `bedPose`가 바닥에 다 놓이는지만 보고 높이는 막지 않는다. 바퀴집 사이보다 넓어 걸쳐야 하면(`raised`) `tight`다. 치수 이름은 `CarModel.dimsOf(bodyType)`로 읽는다.
 - `loadplan.js`: 판정이 찾은 길을 싣는 단계로 나누고 시각마다의 자리를 준다. 새 길을 만들지 않으며, `test/loadplan.test.js`가 움직이는 동안 차 안쪽을 파고들지 않는지 본다.
 - `items.js`: 기록 한 건의 중복, 출처, 개인정보 검사와 이름 비교. `publishable`은 내보내면 안 되는 출처의 값을 뺀다.
 - `shape.js`: 가구 생김새의 형식, 검사, 이름과 크기로 짐작하기
@@ -87,6 +88,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `carshapes.js`: 선택한 차만 불러오는 목록과 로더. `carshapes/<차id>.js`: 실제 사진에 맞춘 차체 값과 사진 출처. `carform.js`: 그 값으로 표면과 창, 램프를 계산. `carshell.js`: 도장, 유리, 바퀴를 입히기
 - `carwheel.js`: 바퀴 한 개(타이어, 테두리, 살, 가운데 캡과 너트, 브레이크). 차마다의 모양은 `wheelLook`. `carlamp.js`: 램프 속과 그릴 무늬. `cartrim.js`: 손잡이, 와이퍼 같은 장식. 셋 다 `carshell.js`가 부른다.
 - `carbody.js`: 차체를 만드는 입구(`build`). 차종별 모양이 로드된 차는 `carshell.js`로 넘기고, 없는 차는 치수로 만드는 공용 모형으로 그린다.
+- `carbed.js`: 픽업의 캐빈, 적재함, 아래로 열리는 뒷문. 치수로만 만드는 공용 모형이고 `carbody.js`의 `build`가 부른다.
 - `carpaints.js`: 차마다 국내에 나온 외장 색과 출처. 확인하지 못한 차는 넣지 않는다. `carcolors.js`: 보여 줄 색 목록과 고른 색
 - `furnmodel.js`: 생김새와 바깥 치수로 만드는 가구와 분해 부품. 판정한 크기를 넘지 않는다.
 - `tools/carshot.js`: 차 한 대를 화면과 같은 조명으로 크게 그려 PNG로 남기는 개발용 도구
@@ -115,6 +117,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - 사이트는 글꼴(Google Fonts)을 빼면 자기 서버에만 접속한다. 외부 주소를 부르려면 `vercel.json`의 Content-Security-Policy도 바꿔야 하는데, 되도록 `api/`를 거친다.
 - 차 치수나 입구 기울기(`rake`)를 바꾸면 사진에 맞춘 차체와 어긋날 수 있다. `test/carform.test.js`가 가구가 차체 안에 놓이는지 본다.
 - AI가 준 글과 이용자가 적은 글은 화면에 넣기 전에 `esc`를 거친다.
+- 화면 읽기 프로그램에는 `#live`(결과)와 `#playLive`(싣는 단계)로 읽어 준다. 보이는 글이 있는 단추의 `aria-label`은 그 글로 시작한다. 누른 단추를 다시 만들면 `app.js`의 `click` 처리가 `data-` 값이 같은 단추로 초점을 돌려준다.
 - 화면 구조는 자주 바뀐다. 이 문서와 코드가 다르면 코드를 따르고 이 문서를 고친다.
 
 ## PR과 배포

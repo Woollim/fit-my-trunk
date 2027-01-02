@@ -183,6 +183,7 @@ function drawBottom(p, s, paint) {
 }
 
 function build(T, v, sp, opt) {
+  if (v.bed) return g.CarBed.build(T, v, sp, opt, LIP); // 픽업
   if (g.CarShell && g.CarShapes && g.CarShapes[v.id]) return g.CarShell.build(T, v, sp, opt, g.CarShapes[v.id], LIP); // 차종별 모양이 있으면 그것을 쓴다
   const p = plan(v, sp), s = surface(T, p, sp), paint = (opt && opt.paint && opt.paint.hex) || '#e9edf4', px = opt && opt.small ? 1536 : 2048, dispose = [];
   const tex = (A, w, h, ox) => { const t = new T.CanvasTexture(A.c); t.encoding = T.sRGBEncoding; t.repeat.set(1 / w, 1 / h); t.offset.set((ox || 0) / w, 0); t.anisotropy = opt && opt.aniso || 4; dispose.push(t); return t; };

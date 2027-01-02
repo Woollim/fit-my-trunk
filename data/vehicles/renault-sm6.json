@@ -42,6 +42,12 @@
       "tol": 75,
       "source": "official",
       "url": "https://cdn.group.renault.com/ren/ma/brochure/brochure_talisman.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 160,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT5468_Renault_Talisman_Energy_dCi_160_Intens_EDC/Renault_Talisman_Energy_dCi_160_Intens_EDC.pdf"
     }
   },
   "body": {

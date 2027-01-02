@@ -1,0 +1,33 @@
+{
+  "id": "mercedes-gls-x166",
+  "maker": "벤츠",
+  "model": "GLS",
+  "generation": "X166 (2012~2019)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "gls",
+    "gl"
+  ],
+  "note": "3열을 접은 상태예요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1030,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-gls/2016/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1300,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-gls/2016/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 820,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-gls/2016/estandar/mediciones-propias"
+    }
+  }
+}

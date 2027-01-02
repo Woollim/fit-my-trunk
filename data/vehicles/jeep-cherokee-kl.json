@@ -1,0 +1,31 @@
+{
+  "id": "jeep-cherokee-kl",
+  "maker": "지프",
+  "model": "체로키",
+  "generation": "KL (2013~2023)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "cherokee"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jeep/cherokee/2014/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 830,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jeep/cherokee/2014/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jeep/cherokee/2014/estandar/mediciones-propias"
+    }
+  }
+}

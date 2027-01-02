@@ -27,3 +27,11 @@ test('한 방향을 가르는 치수를 재면 통째로 추정인 상태에서 
 test('Fit이 비교하는 치수는 모두 차 치수 이름으로 이어진다', () => {
   const v = car(FULL); for (const m of ['up', 'folded']) for (const x of list(v, m)) assert.ok(v.dims[Basis.keyOf(x.id, m)], x.id);
 });
+test('픽업은 높이를 추정치로 따지지 않는다', () => {
+  const pick = dims => CarModel.complete({ id: 'p', bodyType: 'pickup', dims }), known = { openingWidth: d(1400), floorWidth: d(1190), lengthUp: d(1510), lengthFolded: d(2000) };
+  for (const m of ['up', 'folded']) {
+    const v = pick(known); assert.deepEqual(Basis.of(v, m, list(v, m)), { none: false, level: 'known', axes: [] });
+    const all = pick({}); assert.deepEqual(Basis.of(all, m, list(all, m)), { none: true, level: 'guess', axes: ['폭', '길이'] });
+  }
+  const { lengthUp, ...rest } = known, v = pick(rest); assert.deepEqual(Basis.of(v, 'up', list(v)).axes, ['길이']);
+});

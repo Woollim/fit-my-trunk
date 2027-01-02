@@ -1,0 +1,31 @@
+{
+  "id": "lexus-ct",
+  "maker": "렉서스",
+  "model": "CT",
+  "generation": "2011~2022",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "ct200h"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/ct/2014/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 800,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/ct/2014/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 690,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/ct/2014/estandar/mediciones-propias/detalle"
+    }
+  }
+}

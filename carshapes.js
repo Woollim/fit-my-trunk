@@ -143,6 +143,7 @@
     'volvo-v40',
     'vw-arteon',
     'vw-jetta-g6',
+    'vw-t-roc-g1',
     'mercedes-b-class-w247',
     'mercedes-eqc-n293',
     'maserati-levante',

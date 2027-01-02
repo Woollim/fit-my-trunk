@@ -1,0 +1,63 @@
+{
+  "id": "mercedes-a-class-w177",
+  "maker": "벤츠",
+  "model": "A클래스",
+  "generation": "W177 해치백 (2018~)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "a-class",
+    "w177"
+  ],
+  "note": "해치백을 잰 값이에요. 세단은 달라요.",
+  "dims": {
+    "openingWidth": {
+      "value": 900,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-a/2018/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-a/2018/mediciones-propias/detalle"
+    },
+    "floorWidth": {
+      "value": 1040,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-a/2018/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 740,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-a/2018/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 760,
+      "tol": 30,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-a/2018/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1575,
+      "tol": 125,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-a/2018/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-a/2018/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 660,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-a/2018/mediciones-propias/detalle"
+    }
+  }
+}

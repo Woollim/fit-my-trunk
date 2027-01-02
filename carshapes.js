@@ -123,6 +123,14 @@
     'lexus-ct',
     'lexus-gs-g4',
     'lexus-is-xe30',
+    'landrover-evoque-g2',
+    'landrover-evoque-g1',
+    'peugeot-3008-g2',
+    'peugeot-5008-g2',
+    'mercedes-eqs-suv-x296',
+    'mercedes-eqe-v295',
+    'ford-explorer-g6',
+    'bmw-xm-g09',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

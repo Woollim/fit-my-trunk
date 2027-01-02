@@ -52,6 +52,12 @@
       "tol": 15,
       "source": "measured",
       "url": "https://willthisfitmycar.com/cars/tesla/model-y/"
+    },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6613-tesla-model-y/tesla-model-y.pdf"
     }
   },
   "body": {

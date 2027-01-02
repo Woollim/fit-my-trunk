@@ -22,10 +22,16 @@ const save = () => { if (chosen() && st.parts.every(filled)) store.set('state2',
 let last = null; // 지난번에 본 차와 가구. 처음에는 비워 두고, 누르면 이어서 본다
 
 // ---- 판정
-let timer = 0;
-function run(now) { clearTimeout(timer); save(); timer = setTimeout(compute, now ? 0 : 180); }
+let timer = 0, runEpoch = 0;
+function run(now) { clearTimeout(timer); save(); const epoch = ++runEpoch; timer = setTimeout(() => compute(epoch), now ? 0 : 180); }
 const filled = p => p.w > 0 && p.d > 0 && p.h > 0;
-function compute() {
+async function compute(epoch) {
+  // 모델을 받는 사이 다른 차나 가구를 선택하면 먼저 시작한 계산은 버린다.
+  if (view && CarShapeLoader.needs(st.car)) {
+    forms = null; blank(); $('formWrap').hidden = $('seatWrap').hidden = $('scene').hidden = true; say('wait', '차를 불러오고 있어요.', '', '');
+    await CarShapeLoader.load(st.car);
+    if (epoch !== runEpoch) return;
+  }
   pend(); if (hunt) { huntUI(); return; } $('choose').hidden = true;
   if (!chosen()) { forms = null; ask(); return; }
   const v = vehicle(), modes = ['up', 'folded'];

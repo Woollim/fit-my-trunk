@@ -1,4 +1,4 @@
-// 차종별 모양(carshapes.js)으로 만든 표면에 도장, 유리, 램프, 바퀴를 입힌다. 쓰임새는 carbody.js의 build와 같다
+// 차종별 모양(carshapes/<차id>.js)으로 만든 표면에 도장, 유리, 램프, 바퀴를 입힌다. 쓰임새는 carbody.js의 build와 같다
 (function (g) {
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const cache = new Map(); // 같은 차를 다시 그릴 때 표면을 또 계산하지 않는다

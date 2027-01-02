@@ -1,0 +1,37 @@
+{
+  "id": "mercedes-eqe-v295",
+  "maker": "벤츠",
+  "model": "EQE",
+  "generation": "V295 (2022~)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "eqe"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 930,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqe/2022/estandar/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 400,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqe/2022/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 990,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqe/2022/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqe/2022/estandar/mediciones-propias"
+    }
+  }
+}

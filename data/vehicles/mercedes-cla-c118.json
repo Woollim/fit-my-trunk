@@ -1,0 +1,37 @@
+{
+  "id": "mercedes-cla-c118",
+  "maker": "벤츠",
+  "model": "CLA",
+  "generation": "C118 (2019~2025)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "cla"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/cla/2019/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 490,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/cla/2019/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/cla/2019/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 760,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/cla/2019/mediciones-propias/detalle"
+    }
+  }
+}

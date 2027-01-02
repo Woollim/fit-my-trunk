@@ -63,10 +63,10 @@ function build(T, c) {
 
   // ---- 그릴과 흡기구: 앞에서 본 검은 면에 무늬를 입힌다
   { const Z = S.parts.filter(k => k.name === 'black' && k.at && /^f/.test(k.from) && !(k.face < 0)).map(zone).filter(z => z.area > .012).sort((a, b) => b.y - a.y), by = {};
-    Z.forEach((z, i) => { z.kind = i === 0 && (Z.length > 1 || z.y > .3 * S.height) ? G.main || 'mesh' : G.low || 'hbar'; z.pitch = (z.kind === (G.main || 'mesh') && i === 0 ? G.pitch : G.lowPitch) || { mesh: .034, hex: .04, hbar: .03, vbar: .03, dot: .03, brick: .03 }[z.kind]; });
+    Z.forEach((z, i) => { z.kind = i === 0 && (Z.length > 1 || z.y > .3 * S.height) ? G.main || 'mesh' : G.low || 'hbar'; z.tone = i === 0 && (Z.length > 1 || z.y > .3 * S.height) ? G.tone || 'black' : G.lowTone || G.tone || 'black'; /* lowTone: 아래 흡기구만 다른 색일 때 */ z.pitch = (z.kind === (G.main || 'mesh') && i === 0 ? G.pitch : G.lowPitch) || { mesh: .034, hex: .04, hbar: .03, vbar: .03, dot: .03, brick: .03 }[z.kind]; });
     const t = bins.black || []; if (Z.length) for (let i = 0; i < t.length; i += 3) { const a = P(t[i]), b = P(t[i + 1]), d = P(t[i + 2]), m = [0, 1, 2].map(j => (a[j] + b[j] + d[j]) / 3); if (!front(m[0])) continue; const n = unit([0, 1, 2].map(j => QN[t[i] * 3 + j] + QN[t[i + 1] * 3 + j] + QN[t[i + 2] * 3 + j])), z = Z.find(z => z.has(m, n)); if (!z) continue;
-      let kind = z.kind, pitch = z.pitch; for (const o of G.zones || []) if (m[1] >= o[0] && m[1] < o[1]) { kind = o[2]; pitch = o[3] || pitch; } if (!TILE[kind]) continue; const k = kind + '|' + pitch; (by[k] = by[k] || []).push(t[i], t[i + 1], t[i + 2]); }
-    for (const k in by) { const [kind, pitch] = k.split('|'); put(root, make(by[k], null, coords(kind, +pitch, p => p[2])), skin(false, kind, G.tone || 'black')); } }
+      let kind = z.kind, pitch = z.pitch; for (const o of G.zones || []) if (m[1] >= o[0] && m[1] < o[1]) { kind = o[2]; pitch = o[3] || pitch; } if (!TILE[kind]) continue; const k = kind + '|' + pitch + '|' + z.tone; (by[k] = by[k] || []).push(t[i], t[i + 1], t[i + 2]); }
+    for (const k in by) { const [kind, pitch, tone] = k.split('|'); put(root, make(by[k], null, coords(kind, +pitch, p => p[2])), skin(false, kind, tone)); } }
 
   // ---- 램프: 표면은 투명한 덮개로 바꾸고, 그 안쪽에 움푹한 바닥과 반사판, 렌즈, 빛나는 띠를 둔다
   for (const [grp, set, B, own] of [[root, body, bins, false], [gate, door, lid, true]]) {

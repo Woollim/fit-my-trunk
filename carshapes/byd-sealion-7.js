@@ -37,7 +37,7 @@
     mirror: [3.107, 1.178, 0.957, 1.084, 0.78],
     cowl: 1.1156,
     plate: { rear: .582, front: .547 },
-    grille: { main: 'none', low: 'hbar' }, headlamp: { unit: 'led' }, taillamp: { optic: 'dot', pitch: .012 }, // 램프 속과 그릴 무늬(carlamp.js): 전기차라 위 그릴이 막혀 있고 테일램프 속은 잔 점 무늬다
+    grille: { main: 'none', low: 'hbar' }, headlamp: { unit: 'led', flat: true }, taillamp: { optic: 'dot', pitch: .012 }, // 램프 속과 그릴 무늬(carlamp.js): 전기차라 위 그릴이 막혀 있고 테일램프 속은 잔 점 무늬다
     trim: { handle: { type: 'flush' }, wiper: { rear: 'none' } }, // 장식(cartrim.js): 손잡이는 문에 매립돼 있고 뒤 와이퍼가 없다
     wheelLook: { style: 'spoke', finish: 'cut', spokes: 10, twin: .14, caliper: '#c0281e' }, // 휠 디자인(carwheel.js). 이 파일 머리말의 첫 사진(Performance)에서 읽었다
     parts: [ // 사진에서 옮긴 창, 램프, 이음선

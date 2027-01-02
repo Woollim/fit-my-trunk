@@ -37,7 +37,6 @@
     mirror: [2.859, 1.111, 0.937, 0.943, 0.666],
     cowl: 1.0881,
     plate: { rear: .53, front: .47 },
-    rails: [.95, 2.6, .58, .035],
     grille: { main: 'mesh', pitch: .05, low: 'mesh', lowPitch: .05 }, headlamp: { unit: 'led' }, taillamp: { optic: 'rib' }, // 램프 속과 그릴 무늬(carlamp.js): 위 그릴이 없고 범퍼의 큰 흡기구가 마름모 그물이다
     trim: { handle: { type: 'flush' }, wiper: { rear: 'none' } }, // 장식(cartrim.js): 손잡이는 문에 매립돼 있고 뒤 와이퍼가 없다
     wheelLook: { style: 'turbine', finish: 'cut', spokes: 5, twin: 0, thick: 1.6, sweep: .3 }, // 휠 디자인(carwheel.js). 이 파일 머리말의 첫 사진에서 읽었다

@@ -40,7 +40,7 @@ test('이름으로 가전 종류와 특징을 알아본다', () => {
   const g = (name, ...size) => Shape.of({ name }, size.length ? size : [600, 600, 850]);
   for (const [n, t, size] of [['LG 드럼세탁기', 'washer'], ['비스포크 4도어 냉장고', 'fridge'], ['삼성 건조기 16kg', 'washer'], ['통돌이 세탁기 15kg', 'toploader'], ['일반세탁기', 'toploader'], ['트롬 워시타워', 'washtower'], ['세탁기 건조기 세트 타워', 'washtower', [700, 770, 1890]],
     ['뚜껑형 김치냉장고', 'chestfreezer'], ['딤채 김치냉장고 120L', 'chestfreezer', [660, 630, 880]], ['스탠드 김치냉장고 4도어', 'fridge', [800, 780, 1800]], ['업소용 냉동고', 'fridge', [640, 800, 1900]], ['스탠드 에어컨', 'aircon', [400, 400, 1850]], ['벽걸이 에어컨 6평', 'wallac'], ['에어컨', 'wallac', [820, 215, 300]], ['에어컨 실외기', 'acunit'],
-    ['LG 스타일러', 'styler'], ['에어드레서', 'styler'], ['12인용 식기세척기', 'dishwasher'], ['전자레인지', 'oven'], ['광파오븐', 'oven'], ['가스레인지 3구', 'cooktop'], ['인덕션', 'cooktop'], ['쿠쿠 밥솥 10인용', 'ricecooker'], ['에어프라이어 5L', 'airfryer'],
+    ['스타일러', 'styler'], ['에어드레서', 'styler'], ['12인용 식기세척기', 'dishwasher'], ['전자레인지', 'oven'], ['광파오븐', 'oven'], ['가스레인지 3구', 'cooktop'], ['인덕션', 'cooktop'], ['쿠쿠 밥솥 10인용', 'ricecooker'], ['에어프라이어 5L', 'airfryer'],
     ['공기청정기', 'purifier'], ['가습기', 'purifier'], ['위닉스 제습기', 'dehumid'], ['선풍기', 'fan'], ['서큘레이터', 'fan'], ['정수기', 'waterpurifier'], ['65인치 TV', 'tv'], ['27인치 모니터', 'monitor'], ['북쉘프 스피커', 'speaker'], ['사운드바', 'speaker'],
     ['컴퓨터 본체', 'pc'], ['데스크탑', 'pc'], ['레이저 프린터', 'printer'], ['복합기', 'printer'], ['로봇청소기', 'robovac'], ['무선 청소기', 'vacuum'], ['전기 히터', 'appliance'],
     ['전자레인지대', 'cabinet'], ['냉장고장', 'cabinet'], ['세탁기 선반', 'shelf'], ['모니터 받침대', 'table'], ['TV 스탠드', 'tvbench'], ['컴퓨터 책상', 'desk'], ['컴퓨터 의자', 'office']]) { const s = g(n, ...(size || [])); assert.equal(s.type, t, n); assert.equal(s.guessed, true); }

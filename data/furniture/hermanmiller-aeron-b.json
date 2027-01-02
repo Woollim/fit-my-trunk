@@ -1,0 +1,31 @@
+{
+  "id": "hermanmiller-aeron-b",
+  "name": "에어론 B 사이즈(가장 낮춘 높이)",
+  "brand": "허먼밀러",
+  "model": "Aeron Chair B Size Fully Adjustable Arms",
+  "aliases": [
+    "에어론 B",
+    "에어론 B 사이즈",
+    "aeron b"
+  ],
+  "url": "https://www.hermanmiller.com/products/seating/office-chairs/aeron-chair/specs/",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 772,
+      "d": 719,
+      "h": 935
+    }
+  ],
+  "shape": {
+    "type": "office",
+    "legs": "caster",
+    "arms": true,
+    "color": "#33363c",
+    "finish": "fabric",
+    "source": "estimated"
+  }
+}

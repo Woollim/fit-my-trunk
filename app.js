@@ -16,7 +16,12 @@ let added = store.get('cars', []);    // 이 기기에서 추가한 차
 const rec = () => cars.find(c => c.id === st.car) || cars[0];
 const vehicle = () => CarModel.complete(rec(), own[rec().id]);
 const label = c => [c.maker, c.model].join(' ');
-const trust = c => { const d = Object.assign({}, c.dims, own[c.id]), n = ['openingWidth', 'openingHeight', 'floorWidth', 'ceilingHeight', 'lengthUp', 'lengthFolded'].filter(k => d[k] && d[k].source !== 'estimated').length; return c.origin === 'average' && !n ? '차급 평균' : n >= 5 ? '실측' : n >= 2 ? '일부 추정' : '추정'; };
+// 차 치수마다 붙이는 이름표. 자료에서 본 값은 출처 있음, 차급 평균으로 채운 값은 추정치, 이용자가 잰 값은 직접 잰 값이다
+const BASIS = { known: '출처 있음', some: '일부 추정치', guess: '추정치', mine: '직접 잰 값' };
+const basis = xs => { const g = xs.filter(x => !x || x.source === 'estimated').length; return g === xs.length ? 'guess' : g ? 'some' : xs.every(x => x.source === 'user') ? 'mine' : 'known'; };
+const tagOf = (k, n) => `<span class="src ${k}">${BASIS[k]}${n ? ' ' + n : ''}</span>`;
+const MAIN = ['openingWidth', 'openingHeight', 'floorWidth', 'ceilingHeight', 'lengthUp', 'lengthFolded'];
+const trust = c => { const d = Object.assign({}, c.dims, own[c.id]); return basis(MAIN.map(k => d[k])); };
 const chosen = () => !!st.car && st.parts.length > 0;
 const save = () => { if (chosen() && st.parts.every(filled)) store.set('state2', st); }; // 비어 있는 첫 화면이 지난번에 본 것을 지우지 않게 한다
 let last = null; // 지난번에 본 차와 가구. 처음에는 비워 두고, 누르면 이어서 본다
@@ -106,7 +111,7 @@ function act(list) { // 그대로인 단추는 다시 만들지 않고, 다시 �
   const box = $('do'), html = list.filter(Boolean).slice(0, 4).map(([t, a]) => `<button type="button" data-a="${a}">${t}</button>`).join(''); if (html === acts && box.firstChild) return;
   const on = box.contains(document.activeElement) && document.activeElement.dataset.a; box.innerHTML = acts = html; if (on) ([...box.children].find(b => b.dataset.a === on) || box.firstChild || $('seatBtn')).focus();
 }
-function blank() { keep(); asking = reshoot = null; steps = []; stop(); for (const id of ['warns', 'fix', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts']) $(id).innerHTML = ''; $('play').hidden = $('measure').hidden = $('cuts').hidden = $('cutsWrap').hidden = $('clearance').hidden = $('more').hidden = true; if (view) { view.mark([], []); view.low(0); } }
+function blank() { keep(); asking = reshoot = null; steps = []; stop(); for (const id of ['warns', 'fix', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts', 'basis']) $(id).innerHTML = ''; $('basis').hidden = $('play').hidden = $('measure').hidden = $('cuts').hidden = $('cutsWrap').hidden = $('clearance').hidden = $('more').hidden = true; if (view) { view.mark([], []); view.low(0); } }
 function slot(id, name, sub) { $(id + 'Name').textContent = name; const s = $(id === 'car' ? 'carGen' : 'furnSize'); s.textContent = sub || ''; s.hidden = !sub; }
 function ask() { // 차나 가구를 아직 고르지 않은 화면. 예시를 내 결과처럼 보이지 않는다
   blank(); $('formWrap').hidden = $('seatWrap').hidden = true;
@@ -209,10 +214,15 @@ function draw(reset) {
     $('live').textContent = word + ', ' + scope + qualifier + ', ' + cells.map(([name, value]) => name + ' ' + fmt(value) + 'cm').join(', ');
   }
 
+  // 이 결과에 쓴 차 치수가 자료에서 본 값인지 추정치인지 답 바로 아래에 적는다
+  const uses = [...new Set([...Object.values(KEY), ...(st.mode === 'folded' ? ['lengthFolded', 'passHeight'] : [])])].filter(k => st.mode === 'folded' ? k !== 'lengthUp' : k !== 'passWidth').map(k => v.dims[k]);
+  const split = ['mine', 'known', 'guess'].map(k => [k, uses.filter(x => basis([x]) === k).length]).filter(x => x[1]);
+  $('basis').innerHTML = `계산에 쓴 차 치수 ${split.map(([k, n]) => tagOf(k, n + '개')).join(' ')}`; $('basis').hidden = false; $('live').textContent += `, 차 치수는 ${split.map(([k, n]) => `${BASIS[k]} ${n}개`).join(', ')}`;
+
   // 추정과 주의할 점은 아래쪽에 한 줄씩 적는다
   const warn = [], note = k => { // k: 재 보면 좋은 치수
     const x = k && v.dims[k], t = trust(rec()), guess = x && x.source === 'estimated';
-    $('warns').innerHTML = [t === '차급 평균' && '<b>이 차는 치수 자료가 없어 같은 차급의 평균으로 계산했어요.</b>', x && (t !== '차급 평균' || !guess) && `${short(CarModel.DIMS[k][0])} ${cm(x.value)}cm는 ${guess ? '추정이에요' : `오차가 ±${cm(x.tol)}cm예요`}.`, (t === '추정' || (t === '일부 추정' && !guess)) && `차 치수 ${t === '추정' ? '대부분이' : '일부가'} 추정이에요.`, ...warn].filter(Boolean).map(s => `<p>${s}</p>`).join('');
+    $('warns').innerHTML = [t === 'guess' && '<b>이 차는 주요 치수 자료가 없어 같은 차급의 평균으로 계산했어요.</b>', x && (t !== 'guess' || !guess) && `${short(CarModel.DIMS[k][0])} ${cm(x.value)}cm는 ${guess ? '추정치예요' : `오차가 ±${cm(x.tol)}cm예요`}.`, t === 'some' && !guess && '차 치수 일부가 추정치예요.', ...warn].filter(Boolean).map(s => `<p>${s}</p>`).join('');
     $('fix').innerHTML = k ? `<button type="button" aria-expanded="false" data-k="${k}">${short(CarModel.DIMS[k][0])} 재서 넣기</button>` : '';
   };
   if (outcome === 'each') warn.push('함께 실리는지는 확인하지 못했어요.');
@@ -256,7 +266,7 @@ function draw(reset) {
   const hideFail = m => !ok && (m.id === 'height' || m.id === 'length') && m !== fix;
   const left = m => o.pose && o.pose.yaw && /W$/.test(m.id) && m.gap >= 0 ? '틀어서 맞춤' : m.gap < 0 ? cm(-m.gap) + 'cm 모자람' : m.gap < 10 ? '1cm 미만' : m.gap >= 390 ? '40cm 이상' : cm(m.gap) + 'cm';
   const rows = d.list.filter(m => !hideFail(m)).sort((x, y) => (y === show) - (x === show) || x.gap - y.gap);
-  $('gaps').innerHTML = `<dl>${rows.map((m, i) => `<dt${i ? '' : ' class="first"'}>${m.label}</dt><dd class="${i ? '' : 'first'}${m.gap < 0 ? ' bad' : ''}">${left(m)}</dd>`).join('')}</dl>${vague ? '<p>여러 곳이 함께 빠듯해서 어느 한 곳 때문이라고 말하기 어려워요.</p>' : ''}`;
+  $('gaps').innerHTML = `<dl>${rows.map((m, i) => `<dt${i ? '' : ' class="first"'}>${m.label} ${tagOf(basis([v.dims[keyOf(m.id)]]))}</dt><dd class="${i ? '' : 'first'}${m.gap < 0 ? ' bad' : ''}">${left(m)}</dd>`).join('')}</dl>${vague ? '<p>여러 곳이 함께 빠듯해서 어느 한 곳 때문이라고 말하기 어려워요.</p>' : ''}`;
   const w = { ok: '들어가요', tight: '빠듯해요', fail: '안 돼요' }, good = r.options.filter(x => x.status !== 'fail').length;
   $('waySum').textContent = `${r.options.length}가지 방향 가운데 ${good ? `${good}가지로 넣을 수 있어요. 누르면 위 그림이 바뀌어요.` : '들어가는 방향이 없어요.'}`;
   $('ways').innerHTML = r.options.length > 1 ? r.options.map(x => `<button type="button" data-o="${x.axes.join('')}" aria-pressed="${x === o}"><b>${w[x.status]}</b><span>${posture(x)}</span></button>`).join('') : ''; if (forms.apart) $('ways').innerHTML += `<button type="button" data-form="1"><b>${off ? '조립' : '분해'}</b><span>${off ? '조립한 채 싣는 모습 보기' : '분해해서 싣는 모습 보기'}</span></button>`;
@@ -363,7 +373,7 @@ function setFurniture(f) {
   Object.assign(st, { parts: f.parts.map(p => ({ ...p })), part: 0, upright: !!f.keepUpright, soft: 0, pick: false, opt: '', form: 'whole', pickForm: false, pickPart: false, apart: a ? JSON.parse(JSON.stringify(a)) : null, furn: { ...f, parts: undefined, apart: undefined } }); forms = null; fillForm(); run(true);
 }
 function apartUI() {
-  const a = st.apart, src = { official: '제조사 자료', measured: '실측 자료', user: '직접 넣음', estimated: '추정' }, tag = x => `<span class="${x === 'estimated' ? 'est' : ''}">${src[x]}</span>`;
+  const a = st.apart, src = { official: '제조사 자료', measured: '실측 자료', user: '직접 넣음', estimated: '추정치' }, tag = x => `<span class="${x === 'estimated' ? 'est' : ''}">${src[x]}</span>`;
   const link = u => /^https:\/\//.test(u || '') ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">출처</a>` : '';
   const find = `<button type="button" data-apart="1">${a ? '분해 부품 다시 찾기' : '분해 부품 찾기'}</button>`;
   $('apartBox').innerHTML = !a ? `<p>분해할 수 있는지 아직 몰라요.</p>${find}`
@@ -404,9 +414,10 @@ const years = g => String(g || '').replace(/\s*\(?(\d{4})~(\d{4})?\)?$/, (m, a, 
 function carUI() {
   const on = !!st.car, c = rec(), v = vehicle(); $('carBtn').classList.toggle('empty', !on); slot('car', on ? c.model : '내 차', on ? years(c.generation) : '');
   $('carBtn').setAttribute('aria-label', on ? `차 바꾸기, 지금은 ${label(c)} ${years(c.generation)}` : '차 고르기'); if (!on) return;
-  $('dimSum').textContent = { 실측: '주요 치수는 실제로 잰 자료예요.', '일부 추정': '잰 자료와 추정이 섞여 있어요.', 추정: '대부분 같은 차급의 평균에 가까운 추정이에요.', '차급 평균': '이 세대의 치수 자료가 없어 같은 차급의 평균으로 계산해요.' }[trust(c)] + (c.origin === 'auto' ? ' AI가 찾아 추가한 차예요.' : '') + (c.saved ? ' 다른 사람도 쓸 수 있게 이 차의 등록을 신청했어요.' : '');
-  const src = { official: '제조사 자료', measured: '실측 자료', user: '직접 잰 값', estimated: '추정' };
-  $('dimRows').innerHTML = Object.entries(CarModel.DIMS).map(([k, d]) => { const x = v.dims[k], url = /^https:\/\//.test(x.url || '') ? x.url : ''; return `<div class="d"><label for="dim-${k}">${d[0]}<small>${d[3]}</small></label><span class="cm"><input id="dim-${k}" data-k="${k}" type="number" inputmode="decimal" step="0.1" value="${x.value / 10}"></span><small><span class="${x.source === 'estimated' ? 'est' : ''}">${src[x.source]}</span> ±${cm(x.tol)}cm${url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener">출처</a>` : ''}</small></div>`; }).join('') + (c.note ? `<p class="hint">${esc(c.note)}</p>` : '');
+  const all = Object.values(v.dims), count = k => all.filter(x => basis([x]) === k).length, mine = count('mine');
+  $('dimSum').textContent = `치수 ${all.length}개 중 출처가 있는 값이 ${count('known')}개${mine ? `, 직접 잰 값이 ${mine}개` : ''}, 추정치가 ${count('guess')}개예요.${count('guess') ? ' 추정치는 같은 차급의 평균에 가까운 값이라 실제와 다를 수 있어요.' : ''}${c.origin === 'auto' ? ' AI가 찾아 추가한 차예요.' : ''}${c.saved ? ' 다른 사람도 쓸 수 있게 이 차의 등록을 신청했어요.' : ''}`;
+  const src = { official: '제조사 자료', measured: '실측 자료' };
+  $('dimRows').innerHTML = Object.entries(CarModel.DIMS).map(([k, d]) => { const x = v.dims[k], url = /^https:\/\//.test(x.url || '') ? x.url : ''; return `<div class="d"><label for="dim-${k}">${d[0]}<small>${d[3]}</small></label><span class="cm"><input id="dim-${k}" data-k="${k}" type="number" inputmode="decimal" step="0.1" value="${x.value / 10}"></span><small>${tagOf(basis([x]))} ${src[x.source] ? src[x.source] + ', ' : ''}오차 ±${cm(x.tol)}cm${url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener">출처 보기</a>` : ''}</small></div>`; }).join('') + (c.note ? `<p class="hint">${esc(c.note)}</p>` : '');
   $('dimReset').hidden = !own[c.id];
 }
 // 입력 판. 칸을 누르면 열리고, 차와 가구가 같은 입력 칸을 쓴다
@@ -443,7 +454,7 @@ const carWhen = c => { const s = years(c.generation), m = s.match(/^(?:(.*?), )?
 const carYears = c => c.generation ? years(c.generation) + (/\b(?:19|20)\d{2}\b/.test(c.generation) ? '' : ' · 연식 정보 없음') : '세대·연식 정보 없음';
 function carOption(c, search) {
   const [when, gen] = carWhen(c), name = search ? [c.maker, c.model].filter(Boolean).join(' ') : when;
-  return `<button type="button" data-id="${esc(c.id)}"${c.id === st.car ? ' aria-current="true"' : ''}><span><b>${esc(name)}</b>${search || gen ? `<small>${esc(search ? carYears(c) : gen)}</small>` : ''}</span><small class="car-trust">${{ 실측: '잰 치수' }[trust(c)] || trust(c)}</small></button>`;
+  return `<button type="button" data-id="${esc(c.id)}"${c.id === st.car ? ' aria-current="true"' : ''}><span><b>${esc(name)}</b>${search || gen ? `<small>${esc(search ? carYears(c) : gen)}</small>` : ''}</span><small class="car-trust">${tagOf(trust(c))}</small></button>`;
 }
 function listCars() {
   const q = $('q').value, rawSearch = q.trim(), search = !!rawSearch, hit = cars.filter(c => CarPicker.matches(c, q));

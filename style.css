@@ -26,6 +26,9 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit
 .primary{background:var(--main);color:var(--on-main)}
 .chips,.row{display:flex;flex-wrap:wrap;gap:8px}
 .full{display:grid;gap:4px}.hint{font-size:16px;color:var(--soft)}.est{color:var(--bad);font-weight:700}
+/* 치수 이름표: 출처 있음은 채운 칸, 추정치는 점선 칸이라 색을 못 봐도 구분된다 */
+.src{display:inline-block;padding:1px 7px 2px;border:1.5px solid var(--ink);border-radius:5px;background:#fff;color:var(--ink);font:700 13px/1.4 var(--text);letter-spacing:0;white-space:nowrap}.src.known{background:var(--ink);color:#fff}.src:is(.guess,.some){border-style:dashed}.src.guess{border-color:var(--bad);color:var(--bad)}
+.legend{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:15px}#basis{font-size:15px;font-weight:700;margin-top:10px}
 svg{flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;list-style:none}summary::-webkit-details-marker{display:none}
 summary svg{width:20px;height:20px;stroke-width:3;transition:transform .2s}details[open]>summary svg{transform:rotate(45deg)}

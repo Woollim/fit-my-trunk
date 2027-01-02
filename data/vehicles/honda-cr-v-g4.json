@@ -1,0 +1,31 @@
+{
+  "id": "honda-cr-v-g4",
+  "maker": "혼다",
+  "model": "CR-V",
+  "generation": "4세대 (2011~2016)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "crv"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/honda/cr-v/2013/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 910,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/honda/cr-v/2013/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 660,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/honda/cr-v/2013/estandar/mediciones-propias"
+    }
+  }
+}

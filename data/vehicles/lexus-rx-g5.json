@@ -1,0 +1,33 @@
+{
+  "id": "lexus-rx-g5",
+  "maker": "렉서스",
+  "model": "RX",
+  "generation": "5세대 (2022~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "rx350h",
+    "rx450h",
+    "rx500h"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/rx/2023/estandar/hev/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 980,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/rx/2023/estandar/hev/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/rx/2023/estandar/hev/mediciones-propias"
+    }
+  }
+}

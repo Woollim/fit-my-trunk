@@ -1,0 +1,33 @@
+{
+  "id": "mini-cooper-g4",
+  "maker": "미니",
+  "model": "쿠퍼",
+  "generation": "4세대 3도어 (2024~)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "미니 해치",
+    "mini cooper"
+  ],
+  "note": "3도어를 잰 값이에요. 5도어는 달라요.",
+  "dims": {
+    "floorWidth": {
+      "value": 950,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mini/mini/2024/3-puertas/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 480,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mini/mini/2024/3-puertas/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 660,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mini/mini/2024/3-puertas/mediciones-propias"
+    }
+  }
+}

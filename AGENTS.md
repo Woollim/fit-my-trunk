@@ -115,6 +115,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 **서버**
 - `api/find.mjs`: 무료 AI로 가구와 차 조사. 저장해 둔 답(`api/_shelf.mjs`, Vercel Runtime Cache에 한 달), 이케아·일룸·LG전자 공식 페이지(`api/_maker.mjs`), 웹 검색(TinyFish는 `api/_tiny.mjs`, 그다음 Tavily) 순으로 보고, 찾은 글에 실제로 적힌 치수만 쓴다. `api/_car.mjs`: 차의 이름과 치수를 거른다. `api/_market.mjs`: 중고나라와 번개장터 글에서 제목과 크기만 읽는다. `api/save.mjs`: 서버가 서명한 조사 결과만 받아 가구나 차 PR을 올린다. 설명과 한도는 [docs/free-ai.md](docs/free-ai.md)
 - `api/log.mjs`: 이용 기록을 받아 `logrules.js`로 검사하고 IP 없이 PostHog로 넘긴다. 대시보드는 PostHog에 있고 로그인한 운영자만 본다. 설명은 [docs/logging.md](docs/logging.md)
+- `plugin/`: Claude와 ChatGPT(Codex)용 플러그인. `skills/check-fit`이 답하는 순서고, `.mcp.json`(Claude)과 `mcp.json`(OpenAI)에 연결 서버 주소가 있다. 목록 파일은 최상위의 `.claude-plugin/`과 `.agents/plugins/`다. 내용을 바꾸면 두 `plugin.json`의 `version`을 함께 올린다. `test/plugin.test.js`가 서로 맞는지 본다.
 - `worker/`: ChatGPT, Codex, Claude가 붙는 연결 서버(MCP). `src/server.js`가 도구, `src/record.js`가 기록과 PR 본문, `src/github.js`가 PR 올리기다. `api/`도 뒤의 두 파일을 쓴다. 설명은 [docs/ai-connect.md](docs/ai-connect.md)
 
 **빌드와 검증(`scripts/`, `tools/`, `verify/`)**

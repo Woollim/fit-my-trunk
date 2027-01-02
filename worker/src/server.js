@@ -71,7 +71,7 @@ const WHY = { opening: '입구보다 커요', length: '차 안보다 길어요',
 
 export function createServer(env) {
   const s = new McpServer({ name: 'fit-my-trunk', title: '내차에실릴까', version: '1.0.0' }, {
-    instructions: '내차에실릴까: 가구가 차 트렁크에 실리는지 판정하고, 없는 차와 시판 가구를 추가한다. 길이는 모두 mm. 편하게 부른 이름은 정확한 차 세대와 가구 모델명으로 정하고, 여럿이면 묻는다. 먼저 find_item으로 찾고, 있으면 check_fit으로 판정한다. 없으면 get_guide의 순서대로 웹에서 치수를 찾는다. 자료에서 직접 본 숫자만 쓰고 못 찾은 항목은 비운다. submit_item은 치수 표를 보여 주고 사용자가 등록에 동의한 뒤에만 부른다.',
+    instructions: '내차에실릴까: 중고 가구나 큰 짐을 내 차로 가져올지 용달을 부를지 정할 때, 차 트렁크에 실리는지 판정한다. 없는 차와 시판 가구를 추가한다. 길이는 모두 mm. 편하게 부른 이름은 정확한 차 세대와 가구 모델명으로 정하고, 여럿이면 묻는다. 먼저 find_item으로 찾고, 있으면 check_fit으로 판정한다. 없으면 get_guide의 순서대로 웹에서 치수를 찾는다. 자료에서 직접 본 숫자만 쓰고 못 찾은 항목은 비운다. submit_item은 치수 표를 보여 주고 사용자가 등록에 동의한 뒤에만 부른다.',
   });
   const read = { readOnlyHint: true, openWorldHint: false };
 
@@ -90,7 +90,7 @@ export function createServer(env) {
   });
 
   s.registerTool('check_fit', {
-    title: '실리는지 판정하기', description: '가구가 차에 실리는지 2열을 세웠을 때와 접었을 때로 나눠 판정한다. 픽업은 적재함 뒷문을 닫았을 때와 열었을 때로 나눈다. 목록에 있으면 vehicleId를, 방금 찾은 차면 vehicle을 넣는다. 가구는 목록에 있으면 furnitureId를, 없으면 조립한 크기를 parts에 넣는다. 분해 부품의 치수가 있으면(apartParts나 목록의 기록) 분해한 상태도 판정한다. 이때는 부품을 하나씩, 그리고 포개서 한 덩어리로 넣는 경우만 본다. 결과에 view3d가 있으면 답 끝에 "3D로 싣는 모습 보기" 링크로 꼭 붙인다. 주소는 고치거나 지어내지 않는다.', annotations: read,
+    title: '실리는지 판정하기', description: '중고 가구나 큰 짐을 내 차로 가져올 수 있는지, 용달이 필요한지 정할 때 쓴다. 가구가 차에 실리는지 2열을 세웠을 때와 접었을 때로 나눠 판정한다. 픽업은 적재함 뒷문을 닫았을 때와 열었을 때로 나눈다. 목록에 있으면 vehicleId를, 방금 찾은 차면 vehicle을 넣는다. 가구는 목록에 있으면 furnitureId를, 없으면 조립한 크기를 parts에 넣는다. 분해 부품의 치수가 있으면(apartParts나 목록의 기록) 분해한 상태도 판정한다. 이때는 부품을 하나씩, 그리고 포개서 한 덩어리로 넣는 경우만 본다. 결과에 view3d가 있으면 답 끝에 "3D로 싣는 모습 보기" 링크로 꼭 붙인다. 주소는 고치거나 지어내지 않는다.', annotations: read,
     inputSchema: z.object({ vehicleId: z.string().optional(), vehicle: vehicle.optional(), furnitureId: z.string().optional(), parts: z.array(part).min(1).max(8).optional(), apartParts: z.array(piece.extend({ source: z.enum(['official', 'measured', 'user', 'estimated']) })).min(1).max(12).optional().describe('떼어 낸 뒤의 부품. 짐작한 치수는 source를 estimated로 적는다'), keepUpright: z.boolean().optional(), furnitureName: z.string().trim().max(60).optional().describe('parts를 넣을 때 가구의 제품명이나 종류. 예: 1800 책상. 3D 모양을 고르는 데 쓴다. 판매자 정보나 주소는 적지 않는다') }),
   }, async a => {
     const rec = a.vehicle ? toRecord('vehicles', a.vehicle) : vehicles.find(v => v.id === a.vehicleId);

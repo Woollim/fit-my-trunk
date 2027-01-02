@@ -21,6 +21,21 @@
 - **Claude**: 커넥터 화면에서 Add → Add custom connector → 서버 주소 입력, 로그인 방식은 No sign-in. 무료 요금제는 직접 추가하는 커넥터가 1개까지다. ([안내](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp))
 - **Claude Code**: `claude mcp add --transport http fit-my-trunk https://<서버 주소>/mcp`
 
+### 플러그인으로 한 번에 설치하기
+
+`plugin/` 폴더 하나에 연결 주소와 답하는 순서(`skills/check-fit`)를 함께 담았다. Claude와 Codex가 읽는 설정 파일이 달라 둘 다 있다.
+
+- **Claude Code**: `claude plugin marketplace add Woollim/fit-my-trunk` 다음 `claude plugin install fit-my-trunk@fit-my-trunk`
+- **Codex와 ChatGPT 데스크톱 앱**: `codex plugin marketplace add Woollim/fit-my-trunk` 다음 플러그인 목록에서 설치 ([안내](https://developers.openai.com/plugins/build/plugins))
+- **Claude와 ChatGPT의 웹, 휴대폰**: 공개 목록에 오르기 전에는 위의 방법으로 서버 주소를 직접 넣는다.
+
+### 공개 목록에 올리기 (운영자)
+
+서버가 누구에게나 열려 있어야 심사를 받는다. 신청은 운영자 계정으로만 할 수 있다.
+
+- **Claude**: [디렉터리 관리 화면](https://claude.ai/directory/manage)에서 두 건을 낸다. MCP connector에는 서버 주소를, Plugin bundle에는 이 저장소와 경로 `plugin`을 넣는다. ([안내](https://claude.com/docs/plugins/submit))
+- **ChatGPT**: `plugin/` 폴더를 ZIP으로 묶어 낸다. 본인이나 사업자 확인, 서버 주소의 소유 확인 파일, 이용약관 주소, 시험 질문(되는 것 5개, 안 되는 것 3개), 시연 영상이 필요하다. ([안내](https://developers.openai.com/plugins/deploy/submission))
+
 연결한 뒤 "내차에실릴까에 ○○ 추가해 줘"라고 말하면 된다. 등록 전에 치수 표를 보여 주고 동의를 받는다.
 
 | 도구 | 하는 일 |

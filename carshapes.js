@@ -88,6 +88,11 @@
     'mercedes-cla-c118',
     'mercedes-cla-c117',
     'bmw-1series-f70',
+    'vw-touareg-g2',
+    'vw-touareg-g3',
+    'audi-q6-e-tron',
+    'mercedes-eqa-h243',
+    'volvo-v60-g2',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

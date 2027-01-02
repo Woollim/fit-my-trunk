@@ -1,0 +1,37 @@
+{
+  "id": "chevrolet-malibu-v300",
+  "maker": "쉐보레",
+  "model": "말리부",
+  "generation": "V300 (2011~2016)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "malibu"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/chevrolet/malibu/2012/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 490,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/chevrolet/malibu/2012/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/chevrolet/malibu/2012/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/chevrolet/malibu/2012/mediciones-propias"
+    }
+  }
+}

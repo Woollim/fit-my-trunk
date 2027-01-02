@@ -12,6 +12,7 @@ python3 -m http.server 8000 # http://localhost:8000
 ## 문서
 
 - [AGENTS.md](AGENTS.md): 코드 구조, 파일별 역할, 작업 규칙. 코드를 고치기 전에 읽는다. AI 도구도 이 파일을 읽는다
+- [docs/vehicles.md](docs/vehicles.md): 국내 차종을 판매량순으로 적고 지원 여부를 표시한 표
 - [TODO.md](TODO.md): 지금까지 한 일과 앞으로 할 일
 - [docs/](docs): 배포([deploy.md](docs/deploy.md)), 무료 AI([free-ai.md](docs/free-ai.md)), 쓰던 AI 연결과 PR 검증([ai-connect.md](docs/ai-connect.md)), 3D 차 성적표와 이어서 고치는 법([model-audit.md](docs/model-audit.md))
 

@@ -219,7 +219,7 @@ function draw(reset) {
 
   // 이 결과에 쓴 차 치수가 자료에서 본 값인지 추정치인지 답 바로 아래에 적는다
   const names = base.axes.join('·');
-  $('basis').innerHTML = { guess: '이 차는 트렁크 치수 자료가 없어요. <b>비슷한 차의 평균으로 어림한 결과</b>라 실제와 다를 수 있어요.', some: `차 치수 가운데 <b>${names}${josa(names, '은는').slice(names.length)} 추정치</b>예요.${base.axes.length < 3 ? ' 나머지는 출처가 있어요.' : ''}`, mine: '직접 잰 값을 넣어 계산했어요.', known: '출처가 있는 차 치수로 계산했어요.' }[base.level];
+  $('basis').innerHTML = { guess: `${base.none ? '이 차는 트렁크 치수 자료가 없어요.' : '이 결과를 가르는 폭, 높이, 길이가 모두 추정치예요.'} <b>비슷한 차의 평균으로 어림한 결과</b>라 실제와 다를 수 있어요.`, some: `차 치수 가운데 <b>${names}${josa(names, '은는').slice(names.length)} 추정치</b>예요. 나머지는 ${v.origin === 'user' || own[v.id] ? '자료에서 보거나 잰 값이에요' : '출처가 있어요'}.`, mine: '직접 잰 값을 넣어 계산했어요.', known: '출처가 있는 차 치수로 계산했어요.' }[base.level];
   $('basis').hidden = outcome === 'nofold'; if (!$('basis').hidden) $('live').textContent += '. ' + $('basis').textContent;
 
   // 추정과 주의할 점은 아래쪽에 한 줄씩 적는다
@@ -252,7 +252,7 @@ function draw(reset) {
   }, place = (o2, mode) => { view.show(v, mode === st.mode ? sp : Fit.space(v, mode, 0), o2, o2.pose, plot(o2, mode)); };
   $('scene').hidden = false; const cam = !ok && show.id === 'openW' ? 'rear' : 'iso';
   const plan = plot(o, st.mode).plan; steps = ok ? loading(o, off, plan) : blocks(v, r, o, up);
-  if (RANK[now] > 1 && RANK[there] <= 2 && RANK[there] < RANK[now]) { const c2 = { text: `뒷좌석을 ${other === 'up' ? '세우면' : '접으면'} ${Basis.of(v, other).level === 'guess' && MAYBE[there] || STATUS[there]}.`, seat: other, tone: there }; steps = ok ? steps : [...steps, c2]; }
+  if (RANK[now] > 1 && RANK[there] <= 2 && RANK[there] < RANK[now]) { const c2 = { text: `뒷좌석을 ${other === 'up' ? '세우면' : '접으면'} ${Basis.of(v, other, Fit.details(v, other, (pile && forms[st.form][other].stack || forms[st.form][other].items[Math.max(0, st.part)]).options[0], up).list).level === 'guess' && MAYBE[there] || STATUS[there]}.`, seat: other, tone: there }; steps = ok ? steps : [...steps, c2]; }
   $('cuts').className = steps.length === 2 ? 'two' : steps.length > 3 ? 'many' : ''; $('cuts').scrollLeft = 0; $('cuts').setAttribute('aria-label', ok ? '싣는 순서' : '안 들어가는 이유와 다른 방법');
   $('cuts').innerHTML = steps.map((c, i) => `<li><button type="button" data-i="${i}"${c.tone ? ` class="to-${c.tone}"` : ''}><span class="pic"><canvas width="1" height="1" aria-hidden="true"></canvas></span><span class="t">${ok ? `<span class="n">${i + 1}</span>` : ''}${c.text}</span></button></li>`).join(''); $('cuts').hidden = $('cutsWrap').hidden = false; $('cutsTitle').firstChild.textContent = ok ? '적재 과정' : '다른 적재 방법';
   step = ok ? plan.done - 1 : Math.max(0, steps.findIndex(c => c.o === o)); press(); $('play').hidden = !ok || !view; if (view) view.low(ok ? 56 : 0); if (ok) tellStep();

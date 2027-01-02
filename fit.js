@@ -32,34 +32,37 @@ function boxAt(l, h, a) {
   const c = Math.cos(a), s = Math.sin(a), X = l / 2, Z = h / 2;
   return [[-X, -Z], [X, -Z], [X, Z], [-X, Z]].map(([x, z]) => [x * c - z * s, x * s + z * c]);
 }
-function envelope(vs, x) { // 상대 x에서 상자의 아래/위 높이
-  let lo = Infinity, hi = -Infinity;
+// 길을 찾을 때 수십만 번 불리므로 배열을 새로 만들지 않는다
+let lo1 = 0, hi1 = 0; // envelope의 답: 상대 x에서 상자의 아래/위 높이
+function envelope(vs, x) {
+  lo1 = Infinity; hi1 = -Infinity;
   for (let i = 0; i < 4; i++) {
-    const a = vs[i], b = vs[(i + 1) % 4], x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]);
+    const a = vs[i], b = vs[(i + 1) & 3], ax = a[0], bx = b[0], x0 = ax < bx ? ax : bx, x1 = ax < bx ? bx : ax;
     if (x < x0 - 1e-6 || x > x1 + 1e-6) continue;
-    if (x1 - x0 < 1e-6) { lo = Math.min(lo, a[1], b[1]); hi = Math.max(hi, a[1], b[1]); continue; }
-    const z = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
-    lo = Math.min(lo, z); hi = Math.max(hi, z);
+    if (x1 - x0 < 1e-6) { lo1 = Math.min(lo1, a[1], b[1]); hi1 = Math.max(hi1, a[1], b[1]); continue; }
+    const z = a[1] + (b[1] - a[1]) * (x - ax) / (bx - ax);
+    if (z < lo1) lo1 = z; if (z > hi1) hi1 = z;
   }
-  return [lo, hi];
 }
 function interval(sp, vs, cx) { // 이 위치와 각도에서 가능한 중심 높이의 범위
-  const xs = vs.map(p => p[0]), a = Math.min(...xs), b = Math.max(...xs);
+  const a = Math.min(vs[0][0], vs[1][0], vs[2][0], vs[3][0]), b = Math.max(vs[0][0], vs[1][0], vs[2][0], vs[3][0]);
   let lo = -INF, hi = INF;
-  const scan = (segs, isFloor) => {
-    for (const s of segs) {
-      const p0 = Math.max(s[0], cx + a), p1 = Math.min(s[1], cx + b);
-      if (p1 - p0 < 1e-3) continue;
-      const pts = [p0, p1]; for (const x of xs) if (cx + x > p0 && cx + x < p1) pts.push(cx + x);
-      for (const x of pts) {
-        const e = envelope(vs, x - cx), z = at(s, x);
-        if (isFloor) lo = Math.max(lo, z - e[0]); else hi = Math.min(hi, z - e[1]);
-      }
+  for (const s of sp.floor) {
+    const p0 = Math.max(s[0], cx + a), p1 = Math.min(s[1], cx + b); if (p1 - p0 < 1e-3) continue;
+    for (let i = -2; i < 4; i++) { // 겹치는 구간의 두 끝과 그 사이의 꼭짓점
+      const x = i === -2 ? p0 : i === -1 ? p1 : cx + vs[i][0]; if (i >= 0 && !(x > p0 && x < p1)) continue;
+      envelope(vs, x - cx); const z = at(s, x) - lo1; if (z > lo) lo = z;
     }
-  };
-  scan(sp.floor, true); if (lo >= INF / 2) return null;
-  scan(sp.ceil, false);
-  return lo <= hi + .01 ? [lo, hi] : null;
+  }
+  if (lo >= INF / 2) return null;
+  for (const s of sp.ceil) {
+    const p0 = Math.max(s[0], cx + a), p1 = Math.min(s[1], cx + b); if (p1 - p0 < 1e-3) continue;
+    for (let i = -2; i < 4; i++) {
+      const x = i === -2 ? p0 : i === -1 ? p1 : cx + vs[i][0]; if (i >= 0 && !(x > p0 && x < p1)) continue;
+      envelope(vs, x - cx); const z = at(s, x) - hi1; if (z < hi) { hi = z; if (lo > hi + .01) return null; }
+    }
+  }
+  return [lo, hi];
 }
 function closed(sp, vs, cx, cz) {
   for (const [x, z] of vs) {

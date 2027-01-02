@@ -16,7 +16,8 @@ function build(records, text) {
     const n = Object.values(c.dims).filter(d => d.source !== 'estimated').length;
     return { maker: c.maker, model: SAME[c.model] || c.model, name: c.generation || '', ok: true, n, of: Object.keys(CarModel.dimsOf(c.bodyType)).length };
   });
-  const known = rows.slice();
+  // 국내 판매 기간으로 바꾼 차도 알아보게 기록에 적힌 생산 연식까지 견준다
+  const known = [...rows, ...records.map(c => ({ maker: c.maker, model: SAME[c.model] || c.model, name: c.generation || '' }))];
   for (const [maker, model, gens] of list['없는 차']) for (const name of (gens || '').split(';').map(s => s.trim())) {
     // 그사이 등록된 차는 "없는 차"에 남아 있어도 지원하는 쪽을 쓴다. 승합과 밴처럼 같은 해에 나온 다른 차는 이름으로 가린다
     if (known.some(k => k.maker === maker && k.model === model && Math.abs(start(k.name) - start(name)) <= 1 && !/승합/.test(name))) continue;

@@ -43,6 +43,11 @@ const HIGH_STEP = {
   'kia-pv5-passenger': 'https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT6611-kia-pv5-passenger-712-kwh-elite/kia-pv5-passenger-712-kwh-elite.pdf',
   'hyundai-casper-ev': 'https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6496-hyundai-inster-42-kwh-select/hyundai-inster-42-kwh-select.pdf',
 };
+// 자료에 적힌 값들로 셈한 단차. 재거나 적힌 값이 아니므로 기록(data/)에 넣지 않고 추정치로 표시한다
+const CALC_STEP = {
+  // 바닥판을 올리면 접은 등받이와 평평하다(Auto Express). 그때 턱은 2cm, 바닥판을 내리면 18cm라(ADAC) 내린 바닥에서는 16cm 차이다
+  'kia-ev3': { value: 160, tol: 40, url: 'https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6480-kia-ev3-583-kwh-earth/kia-ev3-583-kwh-earth.pdf', flat: 'https://www.autoexpress.co.uk/depth-reviews/366093/kia-ev3-boot-space-comfort-practicality' },
+};
 // 추정한 높이가 지붕을 뚫지 않게 막는 데 쓰는 전고(mm): 전고 | 차 id | 영어 위키백과 문서. 범위로 적혀 있으면 낮은 값이다
 // 차급 평균이 이 전고로 막히는 차만 적는다. 새로 더한 차도 지붕이 낮으면(패스트백, 쿠페형 SUV, 소형차) 여기에 넣는다
 const ROOF = {}, ROOF_LIST = `
@@ -137,7 +142,7 @@ function complete(rec, overrides) {
     // seatModes의 up은 뒷문을 닫은 때, folded는 연 때다
     return { id: rec.id, maker: rec.maker, model: rec.model, generation: rec.generation || '', bodyType: rec.bodyType, bed: true, foldType: 'full', origin: rec.origin || 'built-in', aliases: rec.aliases || [], note: rec.note || '', body: bodySize(rec), look: rec.look || {}, dims: D, seatModes: [{ id: 'up', floorLength: up }, { id: 'folded', floorLength: D.lengthFolded }] };
   }
-  const high = !!HIGH_STEP[rec.id], step = get('stepHeight', high ? DIMS.stepHeight[2] : b.step, 20), lift = rec.bodyType === 'sedan' ? 0 : Math.max(0, step.value - b.step); // lift: 단차가 차급 평균보다 높은 만큼 그 위의 높이가 준다. 세단의 통과 높이는 천장이 아니라 뚫린 구멍의 높이라 그대로 둔다
+  const calc = CALC_STEP[rec.id], step = calc ? get('stepHeight', calc.value, calc.tol) : get('stepHeight', HIGH_STEP[rec.id] ? DIMS.stepHeight[2] : b.step, 20), lift = rec.bodyType === 'sedan' ? 0 : Math.max(0, step.value - b.step); // lift: 단차가 차급 평균보다 높은 만큼 그 위의 높이가 준다. 세단의 통과 높이는 천장이 아니라 뚫린 구멍의 높이라 그대로 둔다
   // 추정한 높이만 지붕 아래로 막는다. 자료에 있는 값과 직접 잰 값은 그대로 쓴다
   const roof = ROOF[rec.id], ground = get('sillAboveGround', b.ground, 50), lip = get('sillAboveFloor', b.sill, 30), known = ground.source === 'estimated' && k.ceilingHeight, cap = (x, base, gap, min) => roof ? Math.max(min, Math.min(x, roof.height - base - gap)) : x;
   // bed: 땅에서 트렁크 바닥까지. 천장은 자료에 있는데 바닥 높이는 추정이면, 그 천장이 지붕 아래에 들어가는 높이로 낮춰 본다

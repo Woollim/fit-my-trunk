@@ -31,12 +31,6 @@
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6480-kia-ev3-583-kwh-earth/kia-ev3-583-kwh-earth.pdf"
     },
-    "sillAboveFloor": {
-      "value": 180,
-      "tol": 40,
-      "source": "measured",
-      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6480-kia-ev3-583-kwh-earth/kia-ev3-583-kwh-earth.pdf"
-    },
     "openingWidth": {
       "value": 930,
       "tol": 20,
@@ -52,12 +46,6 @@
     "lengthFolded": {
       "value": 1610,
       "tol": 20,
-      "source": "measured",
-      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6480-kia-ev3-583-kwh-earth/kia-ev3-583-kwh-earth.pdf"
-    },
-    "stepHeight": {
-      "value": 160,
-      "tol": 40,
       "source": "measured",
       "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6480-kia-ev3-583-kwh-earth/kia-ev3-583-kwh-earth.pdf"
     }

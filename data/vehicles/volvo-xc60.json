@@ -37,6 +37,12 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/volvo/xc60/2017/mediciones-propias/detalle"
     },
+    "openingHeight": {
+      "value": 700,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6562-volvo-xc60-plug-in-hybrid-t6-ultra-dark-awd-geartronic/volvo-xc60-plug-in-hybrid-t6-ultra-dark-awd-geartronic.pdf"
+    },
     "sillAboveFloor": {
       "value": 0,
       "tol": 15,

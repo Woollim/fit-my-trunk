@@ -6,7 +6,7 @@ const meta = k => (html.match(new RegExp('<meta (?:property|name)="' + k + '" co
 test('미리보기의 제목, 설명, 그림이 있다', () => {
   for (const k of ['og:title', 'og:description', 'og:image', 'og:url']) assert.ok(meta(k), k);
   assert.strictEqual(meta('og:description'), meta('description'));
-  const m = meta('og:image').match(/^https:\/\/fit-my-trunk\.vercel\.app\/([\w.-]+\.png)$/);
+  const m = meta('og:image').match(/^https:\/\/fit-my-trunk\.vercel\.app\/([\w.-]+\.png)(?:\?v=\d+)?$/); // 그림을 바꾸면 ?v= 숫자를 올린다. 같은 주소면 메신저가 예전 그림을 계속 보여 준다
   assert.ok(m, '그림 주소는 전체 주소여야 미리보기에 나온다');
   const png = fs.readFileSync(path.join(root, m[1]));
   assert.strictEqual(png.toString('latin1', 1, 4), 'PNG');

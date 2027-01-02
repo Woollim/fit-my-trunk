@@ -29,6 +29,7 @@
       <p class="gap" id="gap" hidden></p>
       <p class="how" id="how">차 자료를 불러오고 있어요.</p>
       <div id="clearance" hidden></div>
+      <p id="basis" hidden></p>
     </div>
     <div id="choose" role="group" aria-label="찾은 가구" hidden></div>
     <button type="button" id="pending" hidden></button>
@@ -60,6 +61,7 @@
     <details id="waysBox"><summary>다른 적재 방향<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div><p id="waySum"></p><div id="ways"></div></div></details>
     <details id="dimsBox"><summary><span id="dimAsk">차 치수는 어디서 왔어요?</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><div>
       <p id="dimSum"></p>
+      <ul class="legend"><li><span class="src known">출처 있음</span> 제조사 자료나 실제로 잰 자료에서 본 값</li><li><span class="src guess">추정치</span> 자료를 찾지 못해 차급 평균으로 채운 값</li></ul>
       <div id="dimRows"></div>
       <p>잰 값을 넣으면 바로 다시 계산해요.</p>
       <div class="row"><button type="button" id="dimReset">잰 값 지우기</button><button type="button" id="carExport">차 데이터 내보내기</button><button type="button" id="furnExport">가구 데이터 내보내기</button></div>

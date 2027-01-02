@@ -152,7 +152,7 @@ export function grounded(items, pages, wide) {
 // 찾는 말에 적힌 칸 수나 품번과 어긋나는 가구는 다른 제품이다. "3단"을 찾았는데 6단을, DSAD112M을 찾았는데 DSAD112D를 답하는 일이 있었다
 export function asked(q, item) {
   const text = counts([item.model, item.name].join(' ')), n = s => s.match(/\d{1,2}칸/g) || [], want = n(counts(q)), clash = s => { const got = n(counts(s)); return got.length && !want.some(x => got.includes(x)); };
-  const codes = s => (String(s).match(/(?<![a-z\d])[a-z]{2,}-?\d{2,}[a-z\d-]*/gi) || []).map(flat), c = codes(String(q).replace(/(\d[a-z]*)-[a-z]{1,3}(?![a-z\d])/gi, '$1')), has = codes(text);
+  const codes = s => (String(s).match(/(?<![a-z\d])[a-z]{2,}-?\d{2,}[a-z\d-]*/gi) || []).map(flat), c = codes(String(q).replace(/(\d[a-z]*)-[a-z]{1,3}(?![a-z\d])/gi, '$1')), own = codes(item.model), has = own.length ? own : codes(text);
   return !(want.length && (clash(item.model) || clash(item.name))) && !(c.length && has.length && !c.some(x => has.some(y => y.startsWith(x) && !/^\d/.test(y.slice(x.length)))));
 }
 

@@ -11,7 +11,7 @@
 - 저장소는 공개다. 비밀 키, 개인정보, 중고 거래 글의 내용을 코드, 커밋, PR에 넣지 않는다.
 - 길이는 mm로 저장하고 화면에서만 cm로 바꾼다. 3D 코드(`view.js`, `carbody.js`, `carform.js`, `carshell.js`, `carshapes/`)는 m를 쓴다. `carmodel.js`는 판정용이라 mm다.
 - 모르는 치수를 지어내지 않는다. 비워 두면 `carmodel.js`가 차급 기본값으로 채우고 "추정"으로 표시한다.
-- 차를 추가하거나 고칠 때는 `.agents/skills/add-vehicle/SKILL.md`, 가구는 `.agents/skills/add-furniture/SKILL.md`를 따른다. 두 파일의 "공통" 부분은 똑같이 유지한다.
+- 차를 추가하거나 고칠 때는 `.agents/skills/add-vehicle/SKILL.md`, 가구는 `.agents/skills/add-furniture/SKILL.md`를 따른다. 두 파일의 "공통" 부분은 똑같이 유지한다. 6번은 사이트의 요청문이 읽는 답 형식이라 `finder.js`와 맞춘다.
 - 데이터는 한 건에 파일 하나다. `data/vehicles.json`, `data/furniture.json`, `worker/src/generated.js`, `dist/`는 만들어지는 파일이라 직접 고치지 않고 커밋하지 않는다.
 - `carmodel.js`, `fit.js`, `items.js`, `shape.js`는 브라우저, 검사, 서버가 함께 쓴다. 화면 코드(DOM)를 넣지 않는다.
 - 3D는 판정 결과를 그릴 뿐이다. `carshapes/<차id>.js`, `look`, `body`, `shape` 같은 모양 값을 판정에 쓰지 않는다.
@@ -51,8 +51,8 @@ data/**/*.json ─ build-data.js ─┬─ data/vehicles.json, furniture.json �
 
 적은 글 ─ finder.js ─ 차와 가구 기록 ─ carmodel.js(빈 치수 채움) ─ fit.js(판정) ─ app.js(문장, 결과)
                 │                                                        └─ loadplan.js(싣는 단계) ─ view.js(3D)
-                └─ 저장소에 없는 가구 ─ connect.js ─ free.js ─ /api/find(웹 검색, 무료 AI)
-                                                                └─ 새 가구면 /api/save ─ 봇이 PR을 올림
+                └─ 저장소에 없는 차나 가구 ─ connect.js ─ free.js ─ /api/find(웹 검색, 무료 AI)
+                                                                └─ 새 것이면 /api/save ─ 봇이 PR을 올림
 ```
 
 Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연결 서버(`worker/`). 둘 다 `main`만 배포한다.
@@ -65,9 +65,9 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `index.html`, `style.css`: 뼈대와 모양. 색과 글꼴은 `style.css` 맨 위의 변수다. 화면 전체가 "쏘렌토에 말름 6칸 서랍장, 뒷좌석을 접으면 들어가요." 같은 한 문장이고, 흰 칸이 입력, 색면이 답이다. `body`의 `data-s`가 판정이며 색을 정한다. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`에 있다.
 - `app.js`: 상태와 화면 전체. `st`가 고른 차, 가구, 뒷좌석이고 `run` → `compute`(판정) → `draw`(그리기) 순서로 돈다. `hunt`는 가구를 조사하는 중의 상태, `keep`과 `pass`는 판정이 바뀔 때의 전환, `go`는 싣는 순서 재생이다. 공유 주소는 `#car=…&item=…`이나 `#car=…&size=…` 꼴이고 `link`가 만들고 `fromLink`가 읽는다. 브라우저에 남기는 값은 `localStorage`의 `fit.`으로 시작하는 이름이다.
 - `caryears.js`: 등록된 차의 연식과, 치수 자료가 아직 없는 세대의 목록. 연식마다 확인한 문서를 적는다. 더한 세대는 `dims`가 비어 있어 모두 차급 평균으로 계산하고 화면에 "차급 평균"으로 표시한다. 같은 id의 기록을 `data/vehicles`에 넣으면 그 기록을 쓴다. 브라우저에서만 더하므로 `worker/`와 `api/`는 모른다.
-- `carpicker.js`: 등록 차의 제조사, 모델, 연식 탐색과 텍스트·연식 검색. 없는 연식은 추정하지 않는다. "그랜져", "모델와이"처럼 다르게 적는 이름은 `MODEL`과 `MAKER`에 넣고, `finder.js`도 `spell`로 함께 쓴다.
+- `carpicker.js`: 등록 차의 제조사, 모델, 연식 탐색과 텍스트·연식 검색. 없는 연식은 추정하지 않는다. `twin`은 같은 세대가 목록에 있는지 본다(`api/`도 쓴다). "그랜져", "모델와이"처럼 다르게 적는 이름은 `MODEL`과 `MAKER`에 넣고, `finder.js`도 `spell`로 함께 쓴다.
 - `clearance.js`: 최종 적재 자세에서 좌·우·위로 남는 길이(mm)를 화면용으로 계산한다. 판정을 바꾸지 않는다.
-- `finder.js`: 적은 글에서 차와 가구 알아보기(`split`), 다른 AI에 붙여 넣을 요청문, AI가 준 답 검사
+- `finder.js`: 적은 글에서 차와 가구 알아보기(`split`), 다른 AI에 붙여 넣을 요청문(깃허브의 스킬 주소를 준다), 깃허브에 차를 요청하는 주소, AI가 준 답 검사
 - `connect.js`: 사이트에서 AI를 부르는 공통 자리(`Connect.add`). `free.js`: 무료 AI를 여기에 붙인다. `index.html`에 `free-ai` 메타 태그가 있을 때만 켜지고, 그 태그는 키가 등록된 배포에서 `build-site.js`가 넣는다.
 
 **판정(화면과 무관)**
@@ -86,7 +86,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `tools/car-match/`: 3D 차를 사진의 정답 그림과 견줘 점수를 내는 도구. 사이트에는 올라가지 않는다. 쓰는 법과 차별 점수는 [docs/model-audit.md](docs/model-audit.md)
 
 **서버**
-- `api/find.mjs`: 무료 AI로 가구 조사. Tavily로 찾은 글에 실제로 적힌 치수만 쓴다. `api/save.mjs`: 서버가 서명한 조사 결과만 받아 가구 PR을 올린다. 설명과 한도는 [docs/free-ai.md](docs/free-ai.md)
+- `api/find.mjs`: 무료 AI로 가구와 차 조사. Tavily로 찾은 글에 실제로 적힌 치수만 쓴다. `api/_car.mjs`: 차의 이름과 치수를 거른다. `api/save.mjs`: 서버가 서명한 조사 결과만 받아 가구나 차 PR을 올린다. 설명과 한도는 [docs/free-ai.md](docs/free-ai.md)
 - `worker/`: ChatGPT, Codex, Claude가 붙는 연결 서버(MCP). `src/server.js`가 도구, `src/record.js`가 기록과 PR 본문, `src/github.js`가 PR 올리기다. `api/`도 뒤의 두 파일을 쓴다. 설명은 [docs/ai-connect.md](docs/ai-connect.md)
 
 **빌드와 검증**

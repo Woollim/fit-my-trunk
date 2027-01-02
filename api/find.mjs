@@ -1,11 +1,12 @@
-// 무료 AI로 가구 조사하기(/api/find). Tavily로 웹을 찾고 Z.ai의 GLM이나 Google의 Gemini 무료 모델이 찾은 글과 제품 사진에서 치수, 분해 부품, 생김새를 골라낸다.
+// 무료 AI로 가구와 차 조사하기(/api/find). Tavily로 웹을 찾고 Z.ai의 GLM이나 Google의 Gemini 무료 모델이 찾은 글과 제품 사진에서 치수, 분해 부품, 생김새를 골라낸다.
 // 키는 이 서버에만 있다. 누구나 부를 수 있으므로 정해진 일만 하고, 무료 한도를 넘으면 멈춘다. 설정은 docs/free-ai.md
 import '../shape.js';
-import { pack, furniture } from './save.mjs';
-const { Shape } = globalThis;
+import { pack, packCar, furniture } from './save.mjs';
+import * as Car from './_car.mjs';
+const { Shape, CarPicker } = globalThis;
 const TEXT = 'glm-4.7-flash', LOOK = 'glm-4.6v-flash', GEM = 'gemini-3.5-flash-lite', SEARCH = 'https://api.tavily.com', GLM = 'https://api.z.ai/api/paas/v4/chat/completions', GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${GEM}:generateContent`; // 모두 무료 모델이다. 단, Gemini는 결제를 연결한 Google 프로젝트의 키를 넣으면 요금이 나온다. 이름이 비슷한 FlashX와 GLM-5.3-Flash는 유료다
-const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', many: '잠시 뒤에 다시 찾아 주세요. 한 사람이 10분에 10번까지 찾을 수 있어요.', out: '무료로 조사할 수 있는 양을 다 썼어요. 내일 다시 찾아 주세요.', busy: '무료 AI가 붐벼요. 조금 뒤에 다시 찾아 주세요.', broken: '무료 AI가 답을 끝내지 못했어요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
-const CODE = { many: 'wait', out: 'limit', bad: 'none', link: 'none' }; // 화면이 문구와 버튼을 가르는 데 쓴다. 나머지는 모두 down
+const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', car: '차 이름을 2자에서 60자 사이로 적어 주세요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', many: '잠시 뒤에 다시 찾아 주세요. 한 사람이 10분에 10번까지 찾을 수 있어요.', out: '무료로 조사할 수 있는 양을 다 썼어요. 내일 다시 찾아 주세요.', busy: '무료 AI가 붐벼요. 조금 뒤에 다시 찾아 주세요.', broken: '무료 AI가 답을 끝내지 못했어요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
+const CODE = { many: 'wait', out: 'limit', bad: 'none', car: 'none', link: 'none' }; // 화면이 문구와 버튼을 가르는 데 쓴다. 나머지는 모두 down
 const reply = (status, body, cache) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', Vary: 'x-vercel-ip-country, sec-fetch-site', 'Cache-Control': cache ? 'public, max-age=0, s-maxage=86400' : 'no-store' } });
 const stop = (status, why) => Object.assign(new Error(why), { status, why });
 
@@ -252,9 +253,9 @@ async function read(prompt, env, get, now, until, only) {
 // GLM이 읽는 형식은 jpg와 png다
 const photo = x => { const u = typeof x === 'string' ? x : (x && x.url) || ''; try { const p = new URL(u); return p.protocol === 'https:' && /\.(jpe?g|png)$/i.test(p.pathname) && u.length < 600 && !/logo|icon|banner|sprite|badge|btn|button|blank|loading/i.test(p.pathname) ? u : null; } catch (e) { return null; } };
 const page = (x, max) => ({ url: x.url, title: String(x.title || '').slice(0, 200), text: excerpt((x.content ? x.content + '\n' : '') + (x.raw_content || ''), max), photos: (Array.isArray(x.images) ? x.images : []).map(photo).filter(Boolean).slice(0, 3) });
-async function search(query, link, auth, get, more) {
+async function search(query, link, auth, get, more, abroad) {
   const r = link ? await call(SEARCH + '/extract', auth, { urls: [link], format: 'markdown', include_images: true }, 25000, get)
-    : await call(SEARCH + '/search', auth, { query, search_depth: more ? 'advanced' : 'basic', max_results: 6, include_raw_content: 'markdown', include_images: true, country: 'south korea' }, 25000, get);
+    : await call(SEARCH + '/search', auth, { query, search_depth: more ? 'advanced' : 'basic', max_results: 6, include_raw_content: 'markdown', include_images: !abroad, ...(!abroad && { country: 'south korea' }) }, 25000, get);
   return (r.results || []).filter(x => /^https:\/\//.test(x.url || '')).slice(0, 6).map(x => page(x, link ? 15000 : 6000));
 }
 // 제품 사진은 AI가 주소로 직접 읽는다. 우리 서버는 모르는 주소에 접속하지 않는다
@@ -309,6 +310,25 @@ export async function find({ q, link, size, only }, env, now = Date.now(), get =
   return { furniture: { items, error: '' }, ai: o.ai, ...(seen && { seen }) };
 }
 
+// 차 한 대의 트렁크 치수. 먼저 한국어로 찾고, 모자라면 AI가 알려 준 영문 이름으로 해외 시험 기관의 실측을 한 번 더 찾는다
+export async function findCar(q, env, now = Date.now(), get = fetch, only) {
+  const auth = { Authorization: 'Bearer ' + env.TAVILY_API_KEY }, until = Date.now() + 105000, count = c => c ? Object.keys(c.dims).length : 0;
+  if (!await budget(auth, now, get)) throw stop(503, 'out');
+  const usable = ps => ps.filter(p => !/(^|\.)ridc\.org\.uk$/i.test(new URL(p.url).hostname)); // RiDC는 약관으로 복제를 금지한다
+  let pages = usable(await search(q + ' 트렁크 크기 실측 폭 길이 높이 cm', '', auth, get)), o = pages.length ? await read(Car.prompt(q, pages), env, get, now, until - 5000, only) : {}, car = Car.grounded(o, pages, q, pageOf);
+  const en = o.model && Car.latin({ maker: o.maker, model: o.model, aliases: Array.isArray(o.aliases) ? o.aliases : [] }), from = CarPicker.range(o.generation);
+  if (count(car) < 4 && until - Date.now() > 40000) try {
+    const more = usable(await search(`${en ? [en.maker, en.model, from && from[0]].filter(Boolean).join(' ') : q} boot trunk dimensions maletero medidas width depth height cm`, '', auth, get, false, true)).filter(p => !pages.some(x => same(x.url) === same(p.url)));
+    if (more.length) {
+      const b = await read(Car.prompt(q, more), env, get, now, until - 5000, only), seen = [...pages, ...more], next = Car.grounded(b, more, q, pageOf, seen); if (!car) car = Car.grounded(o, pages, q, pageOf, seen); pages = seen;
+      if (!car) { car = next; o = b; } else if (next && CarPicker.twin([next], car)) car.dims = Object.fromEntries(Object.entries({ ...next.dims, ...car.dims })); // 같은 세대로 읽은 것만 합친다
+    }
+  } catch (e) { console.error('car', String((e && (e.why || e.message)) || '').slice(0, 80)); }
+  if (!car) return { car: null, error: String(o.error || '').slice(0, 200) || '어떤 차인지 확인하지 못했어요. 제조사와 연식을 함께 적어 주세요.', ai: o.ai };
+  let save; try { save = packCar(car, pages.map(all).join('\n'), q, o.ai, env, now); } catch (e) { console.error('pack', String(e && e.message).slice(0, 100)); }
+  return { car: { ...car, ...(save && { save }) }, ai: o.ai };
+}
+
 const ours = (h, url) => h('sec-fetch-site') ? h('sec-fetch-site') === 'same-origin' : h('referer').startsWith(url.origin + '/'); // 예전 사파리는 sec-fetch-site를 보내지 않는다
 // 빈 값과 자리만 만들어 둔 임시 글자(PASTE_KEY_HERE)는 키가 없는 것으로 본다
 export const keys = env => Object.fromEntries(['ZAI_API_KEY', 'GEMINI_API_KEY', 'TAVILY_API_KEY', 'FREE_AI'].map(k => [k, String(env[k] || '').trim()]).filter(([, v]) => /^(?!PASTE_)\S+$/i.test(v)));
@@ -320,10 +340,11 @@ export async function handle(request, given = process.env, get = fetch, now = Da
   const h = k => request.headers.get(k) || '', url = new URL(request.url), get1 = k => url.searchParams.get(k) || '';
   if (!ours(h, url)) return fail(403, 'site'); // 다른 사이트가 우리 한도를 쓰지 못하게 한다
   if (h('x-vercel-ip-country') !== 'KR') return fail(403, 'where'); // 한국만 대상이다. 적은 무료 한도를 아낀다
-  const q = get1('q').replace(/\s+/g, ' ').trim(), link = get1('url'), dims = get1('size'), size = dims ? dims.split('x').map(Number) : null, only = get1('ai');
-  if (q.length > 120 || (!link && q.length < 2) || (size && !(q.length > 1 && /^\d{2,4}x\d{2,4}x\d{2,4}$/.test(dims))) || (only && !order(env, only).length) || !['', 'glm', 'gemini'].includes(only)) return fail(400, 'bad');
+  const q = get1('q').replace(/\s+/g, ' ').trim(), link = get1('url'), dims = get1('size'), size = dims ? dims.split('x').map(Number) : null, only = get1('ai'), car = get1('car').replace(/\s+/g, ' ').trim();
+  if (car && (car.length < 2 || car.length > 60 || q || link || dims || !['', 'glm', 'gemini'].includes(only) || (only && !order(env, only).length))) return fail(400, 'car');
+  if (!car && (q.length > 120 || (!link && q.length < 2) || (size && !(q.length > 1 && /^\d{2,4}x\d{2,4}x\d{2,4}$/.test(dims))) || (only && !order(env, only).length) || !['', 'glm', 'gemini'].includes(only))) return fail(400, 'bad');
   if (link) { try { const u = new URL(link); if (link.length > 500 || u.protocol !== 'https:' || u.username || u.port || !/\.[a-z]{2,}$/i.test(u.hostname)) throw 0; } catch (e) { return fail(400, 'link'); } }
   if (limited(h('x-real-ip') || 'x', now)) return fail(429, 'many');
-  try { const o = await find({ q, link: size ? '' : link, size, only }, env, now, get); return reply(200, o, !!(o.apart || (o.furniture && o.furniture.items.length))); } catch (e) { return fail(e.status || 502, e.why || (e.name === 'TimeoutError' ? 'slow' : 'fail')); }
+  try { if (car) { const o = await findCar(car, env, now, get, only); return reply(200, o, !!(o.car && Object.keys(o.car.dims).length)); } const o = await find({ q, link: size ? '' : link, size, only }, env, now, get); return reply(200, o, !!(o.apart || (o.furniture && o.furniture.items.length))); } catch (e) { return fail(e.status || 502, e.why || (e.name === 'TimeoutError' ? 'slow' : 'fail')); }
 }
 export default { fetch: request => handle(request) };

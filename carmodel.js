@@ -93,9 +93,10 @@ function fromSearch(r) {
   const dims = {}, dropped = [];
   for (const k in DIMS) {
     const d = r.dims && r.dims[k]; if (!d || d.value == null) continue;
+    if (d.source === 'estimated') { dropped.push(k); continue; }
     const v = Number(d.value), url = String(d.url || '');
     if (!(v >= DIMS[k][1] && v <= DIMS[k][2]) || !/^https:\/\/[^\s]+$/.test(url)) { dropped.push(k); continue; }
-    dims[k] = { value: Math.round(v), tol: 20, source: d.official === true ? 'official' : 'measured', url };
+    dims[k] = { value: Math.round(v), tol: d.tol > 0 && d.tol <= 100 ? Math.round(d.tol) : 20, source: d.official === true || d.source === 'official' ? 'official' : 'measured', url };
   }
   if (dims.lengthFolded && dims.lengthUp && dims.lengthFolded.value < dims.lengthUp.value + 200) { delete dims.lengthFolded; dropped.push('lengthFolded'); }
   if (dims.openingHeight && dims.ceilingHeight && dims.openingHeight.value > dims.ceilingHeight.value + 60) { delete dims.openingHeight; dropped.push('openingHeight'); }

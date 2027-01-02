@@ -379,7 +379,7 @@ function lookupApart(btn) {
     if (!a) { box.innerHTML = '<p>분해할 수 있다는 자료를 찾지 못했어요. 직접 확인했다면 아래에서 부품을 넣어 주세요.</p>'; return; }
     st.apart = JSON.parse(JSON.stringify(a)); st.pickForm = st.pickPart = false; st.part = 0; st.opt = ''; box.innerHTML = '';
     if (f.id) { savedApart[f.id] = a; store.set('apart', savedApart); } run(true); if (a.parts.length) { panel(); scrollTo(0, 0); }
-  }, st.parts.length === 1 ? { q: [f.brand, f.name, f.model].filter(Boolean).join(' '), size: [st.parts[0].w, st.parts[0].d, st.parts[0].h] } : undefined).then(() => { box.className = box.textContent ? 'old' : ''; }); // 끝났으면 기다리는 표시를 걷고, 남은 안내가 있으면 판을 닫았을 때 알린다
+  }, st.parts.length === 1 ? { q: [f.brand, f.name, f.model].filter(Boolean).join(' '), size: [st.parts[0].w, st.parts[0].d, st.parts[0].h] } : undefined, Finder.apartPaste({ ...f, parts: st.parts })).then(() => { box.className = box.textContent ? 'old' : ''; }); // 끝났으면 기다리는 표시를 걷고, 남은 안내가 있으면 판을 닫았을 때 알린다
 }
 // 고친 값은 직접 넣은 것으로 표시한다. 추정한 부품은 세 변을 모두 고치거나 확인했을 때만 추정을 푼다
 function sure(p) { p.source = 'user'; delete p.url; delete p.fixed; }
@@ -404,7 +404,7 @@ const years = g => String(g || '').replace(/\s*\(?(\d{4})~(\d{4})?\)?$/, (m, a, 
 function carUI() {
   const on = !!st.car, c = rec(), v = vehicle(); $('carBtn').classList.toggle('empty', !on); slot('car', on ? c.model : '내 차', on ? years(c.generation) : '');
   $('carBtn').setAttribute('aria-label', on ? `차 바꾸기, 지금은 ${label(c)} ${years(c.generation)}` : '차 고르기'); if (!on) return;
-  $('dimSum').textContent = { 실측: '주요 치수는 실제로 잰 자료예요.', '일부 추정': '잰 자료와 추정이 섞여 있어요.', 추정: '대부분 같은 차급의 평균에 가까운 추정이에요.', '차급 평균': '이 세대의 치수 자료가 없어 같은 차급의 평균으로 계산해요.' }[trust(c)] + (c.origin === 'auto' ? ' AI가 찾아 추가한 차예요.' : '');
+  $('dimSum').textContent = { 실측: '주요 치수는 실제로 잰 자료예요.', '일부 추정': '잰 자료와 추정이 섞여 있어요.', 추정: '대부분 같은 차급의 평균에 가까운 추정이에요.', '차급 평균': '이 세대의 치수 자료가 없어 같은 차급의 평균으로 계산해요.' }[trust(c)] + (c.origin === 'auto' ? ' AI가 찾아 추가한 차예요.' : '') + (c.saved ? ' 다른 사람도 쓸 수 있게 이 차의 등록을 신청했어요.' : '');
   const src = { official: '제조사 자료', measured: '실측 자료', user: '직접 잰 값', estimated: '추정' };
   $('dimRows').innerHTML = Object.entries(CarModel.DIMS).map(([k, d]) => { const x = v.dims[k], url = /^https:\/\//.test(x.url || '') ? x.url : ''; return `<div class="d"><label for="dim-${k}">${d[0]}<small>${d[3]}</small></label><span class="cm"><input id="dim-${k}" data-k="${k}" type="number" inputmode="decimal" step="0.1" value="${x.value / 10}"></span><small><span class="${x.source === 'estimated' ? 'est' : ''}">${src[x.source]}</span> ±${cm(x.tol)}cm${url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener">출처</a>` : ''}</small></div>`; }).join('') + (c.note ? `<p class="hint">${esc(c.note)}</p>` : '');
   $('dimReset').hidden = !own[c.id];
@@ -462,12 +462,15 @@ function listCars() {
     else box.innerHTML = CarPicker.generations(cars, carMaker, carModel).map(c => carOption(c, false)).join('');
   }
   const raw = q.trim(); $('carAdd').hidden = raw.length < 2 || both(q);
-  if (raw.length >= 2) $('carAdd').innerHTML = `<p>${hit.length ? '찾는 차가 위에 없나요?' : '웹에서 치수를 찾아 바로 추가할 수 있어요.'} ${window.claude && claude.use ? `내 Claude 사용량을 쓰고 1~2분 걸릴 수 있습니다.</p><button type="button" class="primary" id="carFind">‘${esc(raw)}’ 찾아서 추가</button><button type="button" id="carOther">다른 AI로 찾기</button>` : '쓰던 AI에 물어보고 답을 붙여 넣으면 추가됩니다.</p><button type="button" class="primary" id="carOther">쓰던 AI로 찾기</button>'}<label class="full">차급 평균으로 추가<select id="carType"><option value="">차급 고르기</option>${Object.entries(CarModel.BODY).map(([k, b]) => `<option value="${k}">${b.label}</option>`).join('')}</select></label><div id="carMsg" role="status"></div>`;
+  if (raw.length >= 2) $('carAdd').innerHTML = `<p>${hit.length ? '찾는 차가 위에 없나요?' : '웹에서 치수를 찾아 바로 추가할 수 있어요.'} ${canFind(raw) ? `${Connect.note({ car: raw })} 1~2분 걸릴 수 있어요.</p><button type="button" class="primary" id="carFind">‘${esc(raw)}’ 찾아서 추가</button><button type="button" id="carOther">쓰던 AI로 찾기</button>` : '쓰던 AI에 물어보고 답을 붙여 넣으면 추가됩니다.</p><button type="button" class="primary" id="carOther">쓰던 AI로 찾기</button>'}${issueLink(raw)}<label class="full">차급 평균으로 추가<select id="carType"><option value="">차급 고르기</option>${Object.entries(CarModel.BODY).map(([k, b]) => `<option value="${k}">${b.label}</option>`).join('')}</select></label><div id="carMsg" role="status"></div>`;
 }
+const canFind = name => Connect.on({ car: name }) || !!(window.claude && claude.use);
+const issueLink = name => `<a class="ask-issue" href="${esc(Finder.carIssue(name))}" target="_blank" rel="noopener">깃허브에 추가 요청하기<small>깃허브 계정이 필요해요</small></a>`;
 async function addCar(r, searching) {
   const c = r.rec, twin = cars.find(x => x.id === c.id); if (twin && twin.origin !== 'auto') c.id += '-' + Date.now().toString(36).slice(-4);
   cars = cars.filter(x => x.id !== c.id); cars.unshift(c); added = [c, ...added.filter(x => x.id !== c.id)]; store.set('cars', added);
   pickCar(c.id, searching);
+  if (r.save) Finder.save(r).then(ok => { if (ok) { c.saved = true; store.set('cars', added); if (st.car === c.id) carUI(); } }, () => {}); // 등록은 결과와 상관없어 실패해도 알리지 않는다
   if (db) try { await db.doc('vehicles/' + c.id).set({ json: JSON.stringify(c) }); } catch (e) {}
 }
 function manual(box, prompt, done, msg) { // 다른 AI에 물어보고 답 붙여 넣기
@@ -476,12 +479,28 @@ function manual(box, prompt, done, msg) { // 다른 AI에 물어보고 답 붙�
   a.onclick = async () => { try { await navigator.clipboard.writeText(prompt); a.textContent = '복사했어요'; } catch (e) { t.value = prompt; t.select(); m.textContent = '복사가 막혀 있어 아래 칸에 요청문을 넣었어요. 직접 복사하세요.'; } };
   b.onclick = () => { try { done(t.value); } catch (e) { m.textContent = e.message; } };
 }
-async function find(btn, box, prompt, done, job) {
+async function find(btn, box, prompt, done, job, paste) {
   btn.disabled = true; box.innerHTML = '<p>웹에서 치수를 찾고 있어요. 이 화면을 열어 두세요.</p>';
-  try { done(await Finder.ask(prompt, undefined, job)); } catch (e) { e.manual ? manual(box, prompt, done, e.message) : box.innerHTML = `<p>${esc(e.message)}</p>`; }
+  try { done(await Finder.ask(prompt, undefined, job)); } catch (e) { e.manual ? manual(box, paste, done, e.message) : box.innerHTML = `<p>${esc(e.message)}</p>`; }
   btn.disabled = false;
 }
-const carDone = (t, searching) => { const r = Finder.toCar(t); if (r.empty) throw new Error('출처가 있는 치수를 하나도 찾지 못했어요. 차급 평균으로 추가할 수 있습니다.'); addCar(r, searching === true); };
+// 찾은 차가 목록에 있으면 그 기록을 쓴다. 치수 자료가 없던 세대면 찾은 값을 새로 넣는다
+function carDone(t, searching) {
+  const r = Finder.toCar(t), twin = CarPicker.twin(cars.filter(c => !['auto', 'user'].includes(c.origin)), r.rec);
+  if (twin && (twin.origin !== 'average' || r.empty)) return pickCar(twin.id, searching === true);
+  if (r.empty) throw Object.assign(new Error('어떤 차인지는 알았지만 출처가 있는 트렁크 치수를 찾지 못했어요.'), { rec: r.rec });
+  addCar(r, searching === true);
+}
+// 차를 못 찾았을 때: 까닭, 차급 평균으로 넣기, 깃허브에 요청하기(차 목록에는 바로 위에 이미 있다), 쓰던 AI에 물어보기
+function carLost(box, name, done, e) {
+  const c = e.rec, full = c && [label(c), years(c.generation)].filter(Boolean).join(' ');
+  box.innerHTML = `<p>${esc(e.message)}</p>${c ? `<button type="button" class="primary" data-avg>${esc(full)}, ${CarModel.BODY[c.bodyType].label} 평균으로 추가</button>` : ''}${box.id === 'carMsg' ? '' : issueLink(full || name)}<div></div>`;
+  if (c) box.querySelector('[data-avg]').onclick = () => done(null, c);
+  manual(box.lastElementChild, Finder.carPaste(full || name), done, '쓰던 AI에 물어볼 수도 있어요.'); box.scrollIntoView({ block: 'nearest' });
+}
+async function findCar(name, box, done, on) { // on: 기다리는 사이 다른 차를 고르거나 다시 찾기 시작했으면 늦게 온 답은 버린다
+  try { const t = await Finder.ask(Finder.carPrompt(name), undefined, { car: name }); if (on()) done(t); } catch (e) { if (on()) carLost(box, name, done, e); }
+}
 
 // ---- 이름으로 찾기: 목록에 있으면 바로, 없으면 AI가 정확한 모델을 찾는다
 let asked = 0;
@@ -515,25 +534,18 @@ async function lookup(text, k, skip) {
   if (r.furn) setFurniture(r.furn);
   if (r.dims) setFurniture({ name: need.car ? '직접 넣은 가구' : r.rest.replace(/[\d.]+x[\d.]+x[\d.]+\s*(mm|cm)?/, '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: [{ name: '', w: r.dims[0], d: r.dims[1], h: r.dims[2] }] });
   if (need.furn) {
-    hunt = { s: 'pick', q: tail, full: [tail, ...urls].filter(Boolean).join(' '), list: near, job: { q: tail, url: urls[0] }, prompt: Finder.askPrompt(tail || '아래 주소의 제품', { furn: true }, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : '') };
+    hunt = { s: 'pick', q: tail, full: [tail, ...urls].filter(Boolean).join(' '), list: near, job: { q: tail, url: urls[0] }, paste: Finder.furnPaste(tail || '아래 주소의 제품', urls), prompt: Finder.askPrompt(tail || '아래 주소의 제품', { furn: true }, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : '') };
     editFurn(false); if (near.length) run(true); else seek(hunt);
   }
   if (r.cars.length) useCars(r.cars);
   hold = false; if (!need.car) return arrive();
   // 저장된 차가 아니면 어느 차인지 먼저 알아보고, 없는 차면 치수까지 찾아 추가한다
-  const name = need.furn || r.furn || r.dims ? (r.name.match(/^(.*?\S)에\s/) || [0, r.furn || r.dims ? r.rest : q])[1] : q, prompt = Finder.askPrompt(name, { car: true }, cars);
-  const other = (w, m) => { w.className = 'old'; manual(w, prompt, t => { Finder.toAnswer(t, { car: true }, cars); w.remove(); finish(t); }, `저장된 차에서 찾지 못했어요. ${window.claude ? m : '이름을 더 적거나 쓰던 AI에 물어보세요.'}`); };
-  const finish = text => { const a = Finder.toAnswer(text, { car: true }, cars); if (me !== asked) return; box.querySelectorAll('.wait').forEach(e => e.remove()); if (a.cars.length) useCars(a.cars); else if (a.carName) newCar(a.carName); else line('<p>차 이름을 찾지 못했어요. 목록에서 골라 주세요.</p>', 'fail'); };
-  const newCar = async name => {
-    const w = line(`<p>${esc(name)}의 트렁크 치수를 찾고 있어요. 1~2분 걸릴 수 있어요.</p>`, 'wait');
-    const add = t => { carDone(t, true); if (w.isConnected) w.remove(); arrive(); }, lost = m => { w.className = 'old'; manual(w, Finder.carPrompt(name), add, `${m} 차 목록에서 차급 평균으로 추가할 수도 있어요.`); $('q').value = name; panel('car', true); };
-    busy(); try { const t = await Finder.ask(Finder.carPrompt(name)); if (me === asked) add(t); } catch (e) { if (me === asked) lost(e.message); }
-    if (me === asked) ready();
-  };
-  const w = line(`<p>AI가 정확한 차를 찾고 있어요. ${Connect.note()} 1분 안팎 걸려요. 화면을 열어 두세요.</p>`, 'wait'); $('q').value = name; panel('car', true); busy(); let found;
-  try { found = await Finder.ask(prompt); } catch (e) { if (me === asked) { ready(); other(w, e.message); } return; }
-  if (me !== asked) return; ready();
-  try { finish(found); } catch (e) { other(w, e.message); }
+  const name = need.furn || r.furn || r.dims ? (r.name.match(/^(.*?\S)에\s/) || [0, r.furn || r.dims ? r.rest : q])[1] : q, on = () => me === asked;
+  const w = line(`<p>${esc(name)}의 트렁크 치수를 찾고 있어요. ${Connect.note({ car: name })} 1~2분 걸릴 수 있어요. 화면을 열어 두세요.</p>`, 'wait'); $('q').value = name; panel('car', true);
+  const done = (t, c) => { if (c) addCar({ rec: c }, true); else carDone(t, true); w.remove(); arrive(); }, lost = e => { w.className = 'old'; carLost(w, name, done, e); };
+  if (!canFind(name)) return lost(new Error('저장된 차에서 찾지 못했어요. 이름을 더 적거나 다른 방법을 골라 주세요.'));
+  busy(); try { const t = await Finder.ask(Finder.carPrompt(name), undefined, { car: name }); if (on()) done(t); } catch (e) { if (on()) lost(e); }
+  if (on()) ready();
 }
 async function exportJson(o, kind) {
   const text = JSON.stringify(o, null, 2) + '\n', box = $('expMsg'); box.innerHTML = '';
@@ -605,7 +617,7 @@ $('do').onclick = e => {
   if (a === 'dims') { panel('furn', true); $('inW').focus(); }
   if (a === 'undo') { editFurn(false); const car = st.car; resume({ ...undo, car }); undo = null; fillForm(); carUI(); run(true); up(); $('tell').focus({ preventScroll: true }); }
   if (a === 'quit') { editFurn(false); leave(); up(); if (st.parts.length) $('tell').focus({ preventScroll: true }); else editFurn(true, ''); } if (a === 'rename') editFurn(true, hunt.full); if (a === 'size') sizeFurn(hunt.q); if (a === 'again') seek(hunt);
-  if (a === 'other') { const h = hunt; $('qMsg').innerHTML = '<div class="old"></div>'; manual($('qMsg').firstChild, h.prompt, t => { Finder.toAnswer(t, { furn: true }, cars); if (hunt === h) answer(h, t); panel(); }); panel('furn', true); }
+  if (a === 'other') { const h = hunt; $('qMsg').innerHTML = '<div class="old"></div>'; manual($('qMsg').firstChild, h.paste, t => { Finder.toAnswer(t, { furn: true }, cars); if (hunt === h) answer(h, t); panel(); }); panel('furn', true); }
   if (a === 'last') { resume(last); fillForm(); carUI(); run(true); $('carBtn').focus({ preventScroll: true }); }
   if (a === 'sample') { const f = furniture.find(x => x.id === SAMPLE.item) || furniture[0]; st.car = SAMPLE.car; carUI(); setFurniture(f); $('furnBtn').focus({ preventScroll: true }); }
 };
@@ -622,7 +634,9 @@ $('carList').onclick = e => {
 };
 $('carTrail').onclick = e => { const b = e.target.closest('[data-step]'); if (!b) return; if (b.dataset.step === '0') carMaker = null; carModel = null; listCars(); $('carListTitle').focus(); };
 $('carClear').onclick = () => { $('q').value = ''; carMaker = carModel = null; listCars(); $('q').focus(); };
-$('carAdd').addEventListener('click', e => { const q = $('q').value.trim(); if (e.target.id === 'carFind') find(e.target, $('carMsg'), Finder.carPrompt(q), carDone); if (e.target.id === 'carOther') manual($('carMsg'), Finder.carPrompt(q), carDone); });
+$('carAdd').addEventListener('click', e => { const q = $('q').value.trim(); const box = $('carMsg'), done = (t, c) => c ? addCar({ rec: c }) : carDone(t);
+  if (e.target.id === 'carOther') manual(box, Finder.carPaste(q), done);
+  if (e.target.id === 'carFind') { const b = e.target, was = st.car; b.disabled = true; box.innerHTML = '<p>웹에서 트렁크 치수를 찾고 있어요. 이 화면을 열어 두세요.</p>'; box.scrollIntoView({ block: 'nearest' }); findCar(q, box, done, () => box.isConnected && st.car === was).then(() => { b.disabled = false; }); } });
 $('carAdd').addEventListener('change', e => { if (e.target.id === 'carType' && e.target.value) addCar({ rec: { id: 'car-' + Date.now().toString(36), maker: '', model: $('q').value.trim().slice(0, 40), generation: '', bodyType: e.target.value, foldType: 'full', aliases: [], origin: 'user', dims: {} } }); });
 for (const [id, k] of [['inW', 'w'], ['inD', 'd'], ['inH', 'h']]) $(id).oninput = e => { if (st.part < 0) return; list()[st.part][k] = Math.round(parseFloat(e.target.value) * 10) || 0; edited(k); };
 $('inName').oninput = e => { if (st.form !== 'apart' || st.part < 0) return; list()[st.part].name = e.target.value.slice(0, 20); furnUI(); save(); };

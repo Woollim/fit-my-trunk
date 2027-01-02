@@ -1,7 +1,7 @@
 // 차량 기록(아는 치수만 있음)을 판정에 필요한 전체 치수로 채운다. 단위 mm.
 // 치수 = {value, tol(±), source, url}, source: official 제조사 | measured 제3자 실측 | user 직접 잰 값 | estimated 추정
 (function (g) {
-// 차급 기본값: 실측이 없는 항목에만 쓰고 화면에 "추정"으로 표시한다.
+// 차급 기본값: 실측이 없는 항목에만 쓰고 화면에 "추정치"로 표시한다.
 // fold(2열을 접으면 늘어나는 길이)는 두 길이를 모두 아는 SUV 17대의 가운데 값(약 790mm)을 어림한 것이다. 다른 차급은 아는 차가 적어 추정에 가깝다
 const BODY = {
   sedan: { label: '세단', w: 1000, d: 1050, h: 500, openW: () => 1000, openH: () => 430, sill: 150, ground: 700, rake: 250, fold: 800, foldTol: 80, step: 60, passH: () => 370, passW: 950, cabin: 750 },

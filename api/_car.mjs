@@ -51,7 +51,7 @@ const yearsIn = s => (String(s).match(/(?<!\d)(?:19[89]|20[0-4])\d(?!\d)/g) || [
 export function grounded(o, pages, q = '', pageOf = () => null, seen = pages) {
   if (!o || typeof o !== 'object' || !o.maker || !o.model) return null;
   const s = (x, n = 40) => String(x || '').replace(/[<>`|\\[\]@#*\n\r]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n), m = makerOf(o.maker);
-  const car = { maker: m ? m.name : s(o.maker), model: CarPicker.spell(s(o.model)), generation: s(o.generation), bodyType: CarModel.BODY[o.bodyType] ? o.bodyType : 'suv', foldType: ['full', 'trim', 'ski', 'none'].includes(o.foldType) ? o.foldType : 'full', aliases: (Array.isArray(o.aliases) ? o.aliases : []).slice(0, 6).map(x => s(x)).filter(Boolean), dims: {} };
+  const car = { maker: m ? m.name : s(o.maker), model: CarPicker.spell(s(o.model)), generation: s(o.generation), bodyType: Object.hasOwn(CarModel.BODY, o.bodyType) ? o.bodyType : 'suv', foldType: ['full', 'trim', 'ski', 'none'].includes(o.foldType) ? o.foldType : 'full', aliases: (Array.isArray(o.aliases) ? o.aliases : []).slice(0, 6).map(x => s(x)).filter(Boolean), dims: {} };
   const names = namesOf(car, m), any = seen.map(p => line(p.title + ' ' + slug(p.url) + ' ' + p.text)), when = CarPicker.range(car.generation), year = yearsIn(q)[0];
   if (!names.length || !any.some(t => names.some(n => has(t, n))) || !any.some(t => (m ? m.names : [car.maker]).some(n => has(t, n)))) return null;
   if (year && when && !(year >= when[0] - 1 && year <= when[1])) return null; // 적은 연식과 다른 세대

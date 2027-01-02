@@ -134,7 +134,7 @@ test('저장소에 있는 가구는 페이지에 치수가 다 없어도 저장�
 });
 test('칸 수나 품번이 찾는 말과 다르면 버리고, 못 찾으면 말을 바꿔 한 번 더 찾는다', async () => {
   const { asked } = await import('../api/find.mjs');
-  for (const [q, model, ok] of [['데임플러스 3단 800', '데임플러스 6단 800', 0], ['데스커 DSAD112M', 'DSAD112D', 0], ['데스커 DSAD112', 'DSAD112M', 1], ['말름 서랍장', 'MALM 6칸', 1], ['말름 6단 서랍장', 'MALM 6 drawers', 1], ['이케아 미케 105', 'MICKE 803.542.76', 1]]) assert.equal(asked(q, { model, name: '' }), !!ok, q + ' / ' + model);
+  for (const [q, model, ok] of [['데임플러스 3단 800', '데임플러스 6단 800', 0], ['데스커 DSAD112M', 'DSAD112D', 0], ['데스커 DSAD112', 'DSAD112M', 1], ['데스커 DSAD112M-WH', 'DSAD112M', 1], ['책상 NB-100', 'NB-1000', 0], ['말름 서랍장', 'MALM 6칸', 1], ['말름 6단 서랍장', 'MALM 6 drawers', 1], ['이케아 미케 105', 'MICKE 803.542.76', 1]]) assert.equal(asked(q, { model, name: '' }), !!ok, q + ' / ' + model);
   const thin = { ...page, content: 'SB-100 80x199 cm', raw_content: '' }, n = net({ items: [{ ...item, url: '1' }] }), get = (u, o) => u.endsWith('/extract') ? json({ results: [] }) : u.endsWith('/search') && !o.body.includes('advanced') ? (n.seen.push({ url: u, ...o }), json({ results: [thin] })) : n.get(u, o);
   const same = await run({ get }); assert.equal(same.body.furniture.items.length, 0); // 같은 페이지만 또 나오면 다시 묻지 않는다
   const n2 = net({ items: [{ ...item, url: '1' }], pages: [{ ...page, url: 'https://shop.example.com/3' }] }), two = await run({ get: (u, o) => u.endsWith('/extract') ? json({ results: [] }) : u.endsWith('/search') && !o.body.includes('advanced') ? json({ results: [thin] }) : n2.get(u, o) });

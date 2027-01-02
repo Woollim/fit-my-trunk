@@ -138,6 +138,13 @@
     'hyundai-ioniq-ae',
     'ford-kuga-g2',
     'jaguar-e-pace',
+    'volvo-s60-g3',
+    'volvo-s60-g2',
+    'volvo-v90-cc',
+    'volvo-v40',
+    'vw-arteon',
+    'vw-jetta-g6',
+    'vw-t-roc-g1',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

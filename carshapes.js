@@ -40,6 +40,11 @@
     'mercedes-cle-c236',
     'toyota-rav4-xa60',
     'toyota-rav4-xa40',
+    'bmw-i5-g60',
+    'audi-q5-8r',
+    'audi-q5-g3',
+    'mercedes-s-class-w223',
+    'kia-carens-g3',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

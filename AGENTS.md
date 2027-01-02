@@ -71,6 +71,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `basis.js`: 판정에 쓴 차 치수가 추정치인지 화면용으로 가른다. 결과를 가르는 폭, 높이, 길이가 모두 추정치면 `guess`(회색 빗금 화면과 "가능할 듯"), 일부면 `some`("일부 추정")이다. 판정을 바꾸지 않는다.
 - `clearance.js`: 최종 적재 자세에서 좌·우·위로 남는 길이(mm)를 화면용으로 계산한다. 판정을 바꾸지 않는다.
 - `finder.js`: 적은 글에서 차와 가구 알아보기(`split`), 다른 AI에 붙여 넣을 요청문(깃허브의 스킬 주소를 준다), 깃허브에 차를 요청하는 주소, AI가 준 답 검사
+- `market.js`: 당근, 중고나라, 번개장터 글의 주소 알아보기(`of`)와 글 제목에서 가구 이름만 남기기(`clean`). 서버의 `api/_market.mjs`도 쓴다. 당근은 자동 접근을 막으므로 읽지 않고 주소에 든 제목만 쓴다. 글을 읽고 이어서 찾는 곳은 `app.js`의 `readDeal`이다.
 - `icon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og.png`: 사이트 아이콘과 카카오톡 같은 곳에 공유할 때 나오는 미리보기 그림. 모두 직접 그렸고 아이콘의 원본은 `icon.svg`, 미리보기 그림의 원본은 `tools/share-image/og.html`이다. 미리보기의 제목과 설명은 `index.html`의 `og:` 메타 태그이고, 그림 주소는 전체 주소로 적어야 해서 `build-site.js`가 `og.png`를 따로 챙긴다.
 - `connect.js`: 사이트에서 AI를 부르는 공통 자리(`Connect.add`). `free.js`: 무료 AI를 여기에 붙인다. `index.html`에 `free-ai` 메타 태그가 있을 때만 켜지고, 그 태그는 키가 등록된 배포에서 `build-site.js`가 넣는다.
 
@@ -90,7 +91,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 - `tools/car-match/`: 3D 차를 사진의 정답 그림과 견줘 점수를 내는 도구. 사이트에는 올라가지 않는다. 쓰는 법과 차별 점수는 [docs/model-audit.md](docs/model-audit.md)
 
 **서버**
-- `api/find.mjs`: 무료 AI로 가구와 차 조사. Tavily로 찾은 글에 실제로 적힌 치수만 쓴다. `api/_car.mjs`: 차의 이름과 치수를 거른다. `api/save.mjs`: 서버가 서명한 조사 결과만 받아 가구나 차 PR을 올린다. 설명과 한도는 [docs/free-ai.md](docs/free-ai.md)
+- `api/find.mjs`: 무료 AI로 가구와 차 조사. Tavily로 찾은 글에 실제로 적힌 치수만 쓴다. `api/_car.mjs`: 차의 이름과 치수를 거른다. `api/_market.mjs`: 중고나라와 번개장터 글에서 제목과 크기만 읽는다. `api/save.mjs`: 서버가 서명한 조사 결과만 받아 가구나 차 PR을 올린다. 설명과 한도는 [docs/free-ai.md](docs/free-ai.md)
 - `worker/`: ChatGPT, Codex, Claude가 붙는 연결 서버(MCP). `src/server.js`가 도구, `src/record.js`가 기록과 PR 본문, `src/github.js`가 PR 올리기다. `api/`도 뒤의 두 파일을 쓴다. 설명은 [docs/ai-connect.md](docs/ai-connect.md)
 
 **빌드와 검증**

@@ -16,7 +16,7 @@
 | `car_pick` | 차를 고를 때 | `car` id, `name`, `origin` 이 기기에서 더한 차, `trust` 치수의 근거 |
 | `car_miss` | 차를 검색했는데 목록에 없을 때(1.5초 멈추면) | `q` 적은 말 |
 | `car_find` | 없는 차를 웹에서 찾은 뒤 | `q`, `result` found·nodims·none·limit·wait·down |
-| `furn_pick` | 가구가 정해질 때 | `item` id, `name`, `source` 저장된 가구(official, measured)·auto·user, `market` 중고 거래 사이트, `size` 가로x세로x높이(mm). 판매 글의 크기로 정했으면 `name`을 비운다 |
+| `furn_pick` | 가구가 정해질 때 | `item` id, `name`, `source` 저장된 가구(official, measured)·auto·user, `market` 중고 거래 사이트, `size` 가로x세로x높이(mm). 판매 글의 크기로 정했거나 공유 주소로 받은 가구면(판매 글의 제목일 수 있다) `name`을 비운다 |
 | `furn_miss` | 가구를 못 찾았을 때 | `q` 적은 말, `code` none·limit·wait·down, `link` 넣은 주소의 도메인, `market` 중고 거래 사이트. 판매 글의 제목으로 찾았으면 `q`를 비운다 |
 | `result` | 판정이 나올 때 | `car`, `item`, `size`, `status`, `seat` 뒷좌석, `form` 조립·분해, `basis` 추정 정도 |
 | `measure` | 차 치수를 직접 재서 넣을 때 | `car`, `dim` 치수 이름, `value`(mm) |

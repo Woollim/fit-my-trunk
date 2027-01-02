@@ -398,7 +398,7 @@ function fillForm() {
 }
 const savedApart = store.get('apart', {}); // AI가 찾은 분해 정보 {가구 id: apart}
 function setFurniture(f) {
-  hunt = undo = null; editFurn(false); if (f.parts.every(filled)) log('furn_pick', { item: f.id, name: f.market ? undefined : [f.brand, f.name].filter(Boolean).join(' '), source: f.source || 'repo', market: f.market, size: sizes(f.parts) });
+  hunt = undo = null; editFurn(false); if (f.parts.every(filled)) log('furn_pick', { item: f.id, name: f.market || f.shared ? undefined : [f.brand, f.name].filter(Boolean).join(' '), source: f.source || 'repo', market: f.market, size: sizes(f.parts) });
   const own = savedApart[f.id], a = f.apart && f.apart.source !== 'estimated' && f.apart.parts.length ? f.apart : own || f.apart; $('apartMsg').innerHTML = '';
   Object.assign(st, { parts: f.parts.map(p => ({ ...p })), part: 0, upright: !!f.keepUpright, soft: 0, pick: false, opt: '', form: 'whole', pickForm: false, pickPart: false, apart: a ? JSON.parse(JSON.stringify(a)) : null, furn: { ...f, parts: undefined, apart: undefined } }); forms = null; fillForm(); run(true);
 }

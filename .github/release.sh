@@ -43,12 +43,22 @@ done
 [ -n "$pick" ] || [ -z "$from" ] || pick=${unchecked:-$from}
 [ -n "$pick" ] || { say "검사를 통과한 커밋이 없어 배포하지 않아요."; exit 0; }
 
+last=
+[ -z "$from" ] || last=$(tree "$from")
 new=$(tree "$pick")
-if [ -n "$old" ] && [ "$new" = "$(git rev-parse "$old^{tree}")" ]; then
-  # 하루 횟수 제한에 걸려 못 나간 배포는 같은 내용으로 다시 올린다
-  limited=$(gh api "repos/$repo/commits/$old/status" --jq '[.statuses[] | select((.context | startswith("Vercel")) and .state == "failure" and ((.description // "") | contains("rate limited")))] | length')
-  [ "$limited" -gt 0 ] || { say "새로 배포할 것이 없어요."; exit 0; }
-  say "횟수 제한에 걸려 못 나간 배포를 다시 올려요."
+if [ "$new" = "$last" ]; then
+  # 하루 횟수 제한에 걸려 못 나간 배포는 같은 내용으로 다시 올린다. 이미 나간 프로젝트는 꺼서 남은 횟수를 못 나간 쪽이 쓰게 한다
+  limited=$(gh api "repos/$repo/commits/$old/status" --jq '.statuses[] | select(.state == "failure" and ((.description // "") | contains("rate limited"))) | .context')
+  again=
+  for one in 'fit-my-trunk vercel.json' 'fit-my-trunk-mcp worker/vercel.json'; do
+    name=${one% *} file=${one#* }
+    if grep -qx "Vercel – $name" <<< "$limited"; then again="$again $name"; continue; fi
+    blob=$(git show "$pick:$file" | sed 's/"release": true/"release": false/' | git hash-object -w --stdin)
+    GIT_INDEX_FILE=$index git update-index --cacheinfo "100644,$blob,$file"
+  done
+  [ -n "$again" ] || { say "새로 배포할 것이 없어요."; exit 0; }
+  new=$(GIT_INDEX_FILE=$index git write-tree)
+  say "횟수 제한에 걸려 못 나간 배포를 다시 올려요:$again"
 fi
 say "배포할 커밋: $(git log -1 --format='%h %s' "$pick")"
 [ -z "${DRY:-}" ] || exit 0

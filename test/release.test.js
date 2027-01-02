@@ -11,16 +11,16 @@ function setup(t) {
     GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' };
   const git = (...a) => execFileSync('git', a, { cwd: work, env, encoding: 'utf8' }).trim();
   fs.mkdirSync(work); fs.mkdirSync(bin);
-  // 가짜 gh: 검사 결과는 <sha> 파일, 배포가 제한에 걸린 수는 limited 파일에서 읽는다
-  fs.writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\ncase $2 in\n*/check-runs*) s=${2%/check-runs*}; cat "$GH_DIR/${s##*/}" 2>/dev/null || echo none;;\n*/status) cat "$GH_DIR/limited" 2>/dev/null || echo 0;;\nesac\n', { mode: 0o755 });
+  // 가짜 gh: 검사 결과는 <sha> 파일, 제한에 걸린 프로젝트는 limited 파일에서 읽는다
+  fs.writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\ncase $2 in\n*/check-runs*) s=${2%/check-runs*}; cat "$GH_DIR/${s##*/}" 2>/dev/null || echo none;;\n*/status) cat "$GH_DIR/limited" 2>/dev/null || true;;\nesac\n', { mode: 0o755 });
   execFileSync('git', ['init', '-q', '--bare', path.join(dir, 'origin')], { env });
   git('init', '-q', '-b', 'main'); git('remote', 'add', 'origin', path.join(dir, 'origin'));
   return {
     git,
-    limited: n => fs.writeFileSync(path.join(bin, 'limited'), String(n)),
-    commit(file, state, age = 3600) {
+    limited: (...names) => fs.writeFileSync(path.join(bin, 'limited'), names.map(n => `Vercel – ${n}\n`).join('')),
+    commit(file, state, age = 3600, body = 'x') {
       fs.mkdirSync(path.dirname(path.join(work, file)), { recursive: true });
-      fs.appendFileSync(path.join(work, file), 'x');
+      fs.appendFileSync(path.join(work, file), body);
       git('add', '.');
       execFileSync('git', ['commit', '-qm', file], { cwd: work, env: { ...env, GIT_COMMITTER_DATE: `${Math.floor(Date.now() / 1000) - age} +0000` } });
       git('push', '-q', 'origin', 'main');
@@ -45,7 +45,7 @@ test('처음에는 release를 만들고 배포에 안 쓰는 파일은 뺀다', 
 
 test('모인 변경은 커밋 하나로 나가고, 바뀐 것이 없거나 문서만 바뀌면 그대로 둔다', t => {
   const r = setup(t);
-  r.commit('index.html', 'ok'); r.run();
+  r.commit('index.html', 'ok'); r.commit('vercel.json', 'ok'); r.commit('worker/vercel.json', 'ok'); r.run();
   const first = r.head();
   r.run(); assert.equal(r.head(), first);
   r.commit('docs/a.md', 'ok'); r.run(); assert.equal(r.head(), first);
@@ -83,13 +83,20 @@ test('최신 커밋이 아직 검사 중이고 문서를 고쳤어도 배포에 
   assert.equal(r.git('ls-tree', '-r', '--name-only', 'FETCH_HEAD'), 'index.html');
 });
 
-test('횟수 제한에 걸린 배포는 바뀐 것이 없어도 다시 올린다', t => {
-  const r = setup(t);
-  const sha = r.commit('index.html', 'ok'); r.run();
-  const first = r.head();
-  r.limited(1); r.run();
-  assert.notEqual(r.head(), first);
-  assert.equal(r.from(), sha);
+test('횟수 제한에 걸린 배포는 못 나간 프로젝트만 켜서 다시 올린다', t => {
+  const r = setup(t), on = '{"git":{"deploymentEnabled":{"**":false,"release": true}}}', off = on.replace('true', 'false');
+  r.commit('vercel.json', 'ok', 3600, on);
+  const sha = r.commit('worker/vercel.json', 'ok', 3600, on);
+  const files = () => { r.from(); return ['vercel.json', 'worker/vercel.json'].map(f => r.git('show', `FETCH_HEAD:${f}`)); };
+  r.run(); assert.deepEqual(files(), [on, on]);
+  let head = r.head();
+  const again = (names, want) => { r.limited(...names); r.run(); assert.notEqual(r.head(), head); head = r.head(); assert.equal(r.from(), sha); assert.deepEqual(files(), want); };
+  again(['fit-my-trunk', 'fit-my-trunk-mcp'], [on, on]);
+  again(['fit-my-trunk'], [on, off]);
+  again(['fit-my-trunk'], [on, off]);
+  again(['fit-my-trunk-mcp'], [off, on]);
+  r.limited(); r.run(); assert.equal(r.head(), head);
+  r.commit('a.js', 'ok'); r.run(); assert.deepEqual(files(), [on, on]); // 새 내용은 둘 다 내보낸다
 });
 
 test('release에 다른 커밋이 있으면 멈춘다', t => {

@@ -73,6 +73,13 @@
     'bmw-ix-i20',
     'landrover-range-rover-sport-g3',
     'tesla-model-s-2012',
+    'landrover-defender-110',
+    'landrover-defender-90',
+    'landrover-defender-130',
+    'landrover-discovery-sport',
+    'lexus-ct',
+    'lexus-gs-g4',
+    'lexus-is-xe30',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

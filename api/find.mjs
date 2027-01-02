@@ -3,7 +3,7 @@
 import '../shape.js';
 const { Shape } = globalThis;
 const TEXT = 'glm-4.7-flash', LOOK = 'glm-4.6v-flash', GEM = 'gemini-3.5-flash-lite', SEARCH = 'https://api.tavily.com', GLM = 'https://api.z.ai/api/paas/v4/chat/completions', GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${GEM}:generateContent`; // 모두 무료 모델이다. 단, Gemini는 결제를 연결한 Google 프로젝트의 키를 넣으면 요금이 나온다. 이름이 비슷한 FlashX와 GLM-5.3-Flash는 유료다
-const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', many: '잠시 뒤에 다시 찾아 주세요. 한 사람이 10분에 5번까지 찾을 수 있어요.', out: '무료로 조사할 수 있는 양을 다 썼어요. 내일 다시 찾아 주세요.', busy: '무료 AI가 붐벼요. 조금 뒤에 다시 찾아 주세요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
+const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', many: '잠시 뒤에 다시 찾아 주세요. 한 사람이 10분에 5번까지 찾을 수 있어요.', out: '무료로 조사할 수 있는 양을 다 썼어요. 내일 다시 찾아 주세요.', busy: '무료 AI가 붐벼요. 조금 뒤에 다시 찾아 주세요.', broken: '무료 AI가 답을 끝내지 못했어요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
 const CODE = { many: 'wait', out: 'limit', bad: 'none', link: 'none' }; // 화면이 문구와 버튼을 가르는 데 쓴다. 나머지는 모두 down
 const reply = (status, body, cache) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', Vary: 'x-vercel-ip-country, sec-fetch-site', 'Cache-Control': cache ? 'public, max-age=0, s-maxage=86400' : 'no-store' } });
 const stop = (status, why) => Object.assign(new Error(why), { status, why });
@@ -48,7 +48,7 @@ export function excerpt(text, max = 6000) {
 // ---- AI의 답 가운데 찾은 페이지에 실제로 적힌 것만 남긴다. 지어낸 값과 주소를 여기서 거른다
 const flat = s => String(s || '').normalize('NFC').toLowerCase().replace(/[^0-9a-z가-힣à-ÿ]/g, '');
 const same = u => { try { const x = new URL(u); return x.hostname.replace(/^www\./, '') + x.pathname.replace(/\/$/, '') + x.search; } catch (e) { return ''; } };
-const pageOf = (u, pages) => /^\d{1,2}$/.test(String(u).trim()) ? pages[u - 1] : same(u) && pages.find(p => same(p.url) === same(u)); // AI는 자료 번호로 답한다. 긴 주소를 옮겨 적다 틀리는 일이 없다
+const pageOf = (u, pages) => /^\D{0,5}\d{1,2}\D{0,2}$/.test(String(u).trim()) ? pages[String(u).match(/\d+/)[0] - 1] : same(u) && pages.find(p => same(p.url) === same(u)); // AI는 자료 번호로 답한다. 긴 주소를 옮겨 적다 틀리는 일이 없다
 const num = v => Number(String(v === undefined || v === null ? '' : v).replace(/,/g, '').replace(/\s*mm$/i, '')), UNIT = { mm: 1, '㎜': 1, cm: 10, '㎝': 10, 센티: 10, 센치: 10, m: 1000 };
 const sizeOf = p => p && [num(p.w), num(p.d), num(p.h)];
 const GLUE = /^(?:[\s|x×*,·:：()\[\]/~-]|가로|세로|너비|폭|깊이|높이|길이|width|depth|height|[wdhl])*$/i; // 한 제품의 세 변 사이에 오는 글자
@@ -92,7 +92,14 @@ export function apartOf(a, whole, pages) {
   return { source: told ? 'official' : 'estimated', url: told ? p.url : '', tools: String(a.tools || '').slice(0, 40), parts };
 }
 // 모델명이 자료에 있는가. "MALM 6칸 403.546.45"처럼 덧붙인 말은 봐주되, 품번은 모두 자료에 있어야 한다
-const named = (model, text) => { const t = flat(text), m = flat(model), bits = String(model || '').split(/[\s,()/]+/).map(flat).filter(b => b.length > 1), codes = bits.filter(b => /\d/.test(b) && b.length > 4); return m.length > 1 && (t.includes(m) || (codes.every(b => t.includes(b)) && bits.some(b => !/^\d{1,4}\D{0,2}$/.test(b) && t.includes(b)))); };
+// 색이나 가구 종류만으로는 통과하지 않고, 칸 수는 자료에 칸 수가 아예 없을 때만 봐준다
+const PLAIN = /^(?:화이트|블랙|그레이|브라운|오크|월넛|내추럴|아이보리|white|black|gr[ae]y|brown|oak|walnut|natural|책상|책장|서랍장|옷장|소파|의자|식탁|테이블|침대|선반|수납장|협탁)$/, COUNT = /^\d{1,2}(칸|단|인|인용|도어)$/;
+function named(model, text) {
+  const t = flat(text), m = flat(model), words = new Set(text.split(/[^0-9a-zA-Z가-힣à-ÿ.-]+/).map(flat));
+  const key = String(model || '').split(/[\s,()/]+/).map(flat).filter(b => b && !PLAIN.test(b)), codes = key.filter(b => /[0-9a-z]/.test(b) && !COUNT.test(b));
+  const has = b => { const n = b.match(COUNT); return (n && !new RegExp('\\d\\s?' + n[1]).test(text)) || (b.length > 4 || !/\d/.test(b) ? t.includes(b) : words.has(b)); }; // 짧은 숫자는 다른 수의 일부일 수 있어 낱말로 비교한다
+  return m.length > 1 && key.length > 0 && (t.includes(m) || (codes.length ? codes.concat(key.filter(b => COUNT.test(b))).every(has) : key.every(has)));
+}
 export function grounded(items, pages) {
   return (Array.isArray(items) ? items : []).slice(0, 5).flatMap(o => {
     const p = o && pageOf(o.url, pages); if (!p || !Array.isArray(o.parts) || !o.parts.length || o.parts.length > 8) return [];
@@ -109,7 +116,7 @@ const APART_RULES = `- apart는 떼었다가 다시 조립할 수 있는 부품.
 - 판재로 모두 분해되는 조립식 가구는 자료에 포장 상자 치수가 있으면 그것을 써도 된다. 이때 이름은 "판재 묶음 1(포장 크기)"처럼 쓸 것.
 - 분해하거나 조립한다는 내용이 자료에 있으면 apart.source는 official, url은 그 자료의 번호. 제품 구조만 보고 짐작했으면 estimated, url은 빈 문자열. 부품 치수도 자료에 적힌 값이면 official, 조립 치수로 계산하거나 짐작한 값이면 estimated.
 - 분해할 수 없거나 모르면 apart는 null. 분해는 되는데 부품 치수를 짐작조차 못 하면 apart.parts를 비울 것.`;
-const APART_FORM = '{"source":"official|estimated","url":"자료 번호","tools":"필요한 공구","parts":[{"name":"다리","w":50,"d":50,"h":700,"count":4,"source":"official|estimated","url":"자료 번호"}]}';
+const APART_FORM = '{"source":"official|estimated","url":"2","tools":"필요한 공구","parts":[{"name":"다리","w":50,"d":50,"h":700,"count":4,"source":"official|estimated","url":"2"}]}';
 const sources = pages => `[자료]\n${pages.map((p, i) => `<자료 ${i + 1}>\n주소: ${p.url}\n제목: ${p.title}\n${p.text}\n</자료 ${i + 1}>`).join('\n')}`;
 const findPrompt = (q, pages) => `아래 [찾는 가구]의 정확한 모델, 완제품 바깥 치수, 분해 부품을 [자료]에서 찾아 JSON 하나로만 답하세요. ${SAFE}
 
@@ -126,7 +133,7 @@ ${JSON.stringify(q)}
 ${APART_RULES}
 
 형식:
-{"items":[{"id":"브랜드-모델 영문 소문자","name":"제품명과 크기","brand":"브랜드","model":"모델명이나 품번","aliases":["부르는 말"],"url":"자료 번호","keepUpright":false,"parts":[{"name":"본체","w":800,"d":400,"h":1200}],"apart":${APART_FORM}}],"error":""}
+{"items":[{"id":"브랜드-모델 영문 소문자","name":"제품명과 크기","brand":"브랜드","model":"모델명이나 품번","aliases":["부르는 말"],"url":"2","keepUpright":false,"parts":[{"name":"본체","w":800,"d":400,"h":1200}],"apart":${APART_FORM}}],"error":""}
 
 ${sources(pages)}`;
 const apartPrompt = (q, size, pages) => `아래 [찾는 가구]를 분해해 차에 실으려고 합니다. 떼어 낼 수 있는 부품과 떼어 낸 뒤의 치수를 [자료]에서 찾아 JSON 하나로만 답하세요. 다른 모델의 치수로 대신하지 마세요. ${SAFE}
@@ -167,18 +174,19 @@ function request(model, parts, env, max) {
 const answer = (model, r) => model === GEM ? ((((r.candidates || [])[0] || {}).content || {}).parts || []).filter(p => !p.thought).map(p => p.text || '').join('') : String((((r.choices || [])[0] || {}).message || {}).content || '');
 // 무료 모델은 한꺼번에 받는 요청이 적고 붐빌 때가 있어, 막히거나 늦으면 다음 모델로 바꾼다
 async function ask(parts, env, get, until, models, { max = 6000, ms = 50000 } = {}) {
-  let r, model, late = 0;
-  for (let i = 0; !r; i++) {
-    if (i && models.indexOf(models[i]) < i) await new Promise(ok => setTimeout(ok, memo.pause));
-    const left = until - Date.now(); if (left < 5000 || !models[i]) throw stop(504, 'slow'); model = models[i];
+  let late = 0;
+  for (let i = 0; ; i++) {
+    const model = models[i], after = models[i + 1]; if (i && models.indexOf(model) < i) await new Promise(ok => setTimeout(ok, memo.pause));
+    const left = until - Date.now(); if (left < 5000 || !model) throw stop(504, 'slow');
     const [url, key, body] = request(model, parts, env, max);
-    try { r = await call(url, key, body, Math.min(ms, left), get); }
-    catch (e) { const next = e.why === 'busy' || ((e.down || e.name === 'TimeoutError') && !late++) || (e.why === 'fail' && models[i + 1] && (model === GEM) !== (models[i + 1] === GEM)); if (!next || i + 1 >= models.length) throw e; } // 늦거나 고장 나면 한 번만, 키나 요청이 틀렸으면 다른 회사로만 바꾼다
+    try {
+      const r = await call(url, key, body, Math.min(ms, left), get), text = answer(model, r), end = (r.candidates || r.choices || [])[0] || {};
+      try { const o = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); if (o && typeof o === 'object') return { ...o, ai: model }; } catch (e) {}
+      console.error('free-ai', model, 'not-json', text.length, end.finishReason || end.finish_reason || ''); throw stop(502, 'broken');
+    } catch (e) { // 늦거나 고장 났거나 답이 깨졌으면 한 번만, 키나 요청이 틀렸으면 다른 회사로만 바꾼다
+      const next = e.why === 'busy' || ((e.down || e.why === 'broken' || e.name === 'TimeoutError') && !late++) || (e.why === 'fail' && after && (model === GEM) !== (after === GEM)); if (!next || !after) throw e;
+    }
   }
-  const text = answer(model, r);
-  try { const o = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); if (o && typeof o === 'object') return { ...o, ai: model }; } catch (e) {}
-  console.error('free-ai', model, 'not-json', text.length, ((r.candidates || r.choices || [])[0] || {}).finishReason || ((r.choices || [])[0] || {}).finish_reason || '');
-  throw stop(502, 'fail');
 }
 // 치수나 부품을 묻는다. 끝내 막히면 검색량까지 헛되이 쓰지 않게 1분부터 10분까지 늘려 가며 쉰다
 async function read(prompt, env, get, now, until, only) {
@@ -205,7 +213,7 @@ async function shapes(items, pages, env, get, until, only) {
       const o = await ask([{ type: 'text', text: shapePrompt(items) }, ...list], env, get, until, order(env, only, true), { max: 3000, ms: 20000 });
       for (const x of Array.isArray(o.shapes) ? o.shapes : []) { const it = x && items[x.i], s = it && Shape.clean(x.shape); if (s) it.shape = s; }
       return;
-    } catch (e) { if (e.why !== 'fail' || n === 1) return; } // 생김새는 없어도 된다. 화면이 이름으로 짐작한다
+    } catch (e) { if (!['fail', 'broken'].includes(e.why) || n === 1) return; } // 생김새는 없어도 된다. 화면이 이름으로 짐작한다
   }
 }
 export async function find({ q, link, size, only }, env, now = Date.now(), get = fetch) {
@@ -216,7 +224,7 @@ export async function find({ q, link, size, only }, env, now = Date.now(), get =
   const none = (error, ai, seen) => ({ furniture: { items: [], error }, ai, ...(seen && { seen }) });
   if (!pages.length) return none(link ? '제품 페이지를 읽지 못했어요. 제품명과 품번을 적어 주세요.' : '제품 자료를 찾지 못했어요. 브랜드와 품번을 함께 적어 주세요.');
   const o = await read(findPrompt(q || '자료에 있는 제품', pages), env, get, now, until, only), items = grounded(o.items, pages);
-  const seen = only && { pages: pages.map(p => [p.url, p.text.length, p.photos.length]), said: (o.items || []).slice(0, 5).map(x => [x.model, x.url, ...(x.parts || []).map(sizeOf)]), note: o.error }; // 비교할 때만, 왜 걸러졌는지 본다
+  const seen = only && { pages: pages.map(p => [p.url, p.text.length, p.photos.length]), said: JSON.stringify(o.items || '').slice(0, 1500), note: String(o.error || '').slice(0, 200) }; // 비교할 때만, 왜 걸러졌는지 본다
   if (!items.length) return none((!(o.items || []).length && String(o.error || '').slice(0, 200)) || '자료에서 치수를 확인하지 못했어요. 브랜드와 품번을 함께 적어 주세요.', o.ai, seen);
   await shapes(items, pages, env, get, until, only);
   return { furniture: { items, error: '' }, ai: o.ai, ...(seen && { seen }) };

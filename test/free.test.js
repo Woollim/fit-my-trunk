@@ -76,6 +76,7 @@ test('무료 GLM이 막히면 다른 무료 모델로 바꾸고, 유료 모델�
   const c = net({ glm: busy }); assert.equal((await run(c)).status, 503); assert.deepEqual(models(c), ['glm-4.7-flash', 'glm-4.6v-flash', 'glm-4.7-flash']);
   const d = net({ glm: json({}, 500) }); assert.equal((await run(d)).status, 502); assert.equal(models(d).length, 2);
   const late = net({ glm: m => { if (m === 'glm-4.7-flash') throw new DOMException('', 'TimeoutError'); } }); assert.equal((await run(late)).status, 200);
+  const torn = net({ glm: m => m === 'glm-4.7-flash' && json({ choices: [{ message: { content: '{"items":[' } }] }) }); assert.equal((await run(torn)).status, 200);
   const poor = net({ glm: json({ error: { code: '1113' } }, 429) }); assert.equal((await run(poor)).status, 502); assert.equal(models(poor).length, 1);
   const bad = net({ glm: json({ error: { code: '1211' } }, 400) }); assert.equal((await run(bad)).status, 502); assert.equal(models(bad).length, 1);
   const f = JSON.parse(a.seen.find(x => x.url.includes('z.ai')).body); assert.equal(typeof f.messages[0].content, 'string'); assert.equal(f.response_format.type, 'json_object');
@@ -102,6 +103,9 @@ test('빈 값과 임시 글자는 키로 보지 않는다', async () => {
 test('자료 번호와 덧붙인 모델명을 알아듣고, 없는 품번은 버린다', async () => {
   assert.equal((await items({ url: '1' }))[0].url, U); assert.equal((await items({ url: 1 })).length, 1); assert.equal((await items({ url: '9' })).length, 0);
   assert.equal((await items({ model: 'SB-100 5단 화이트' })).length, 1); assert.equal((await items({ model: 'SB-100 SB-20099' })).length, 0); assert.equal((await items({ model: '1200 책상' })).length, 0);
+  for (const u of ['자료 1', '1번', '[1]', '<자료 1>']) assert.equal((await items({ url: u })).length, 1, u);
+  const as = async (model, title) => (await run(net({ items: [{ ...item, model }], pages: [{ ...page, title, raw_content: '' }] }))).body.furniture.items.length, H = '한샘 샘책장 SB-100 화이트 책상';
+  for (const [m, t, ok] of [['이즈마인 책상', H, 0], ['M200 화이트', H, 0], ['SB 200 화이트', H, 0], ['B-20 책상', H, 0], ['한샘 X9', H, 0], ['KALLAX 화이트', 'IKEA BILLY 화이트 책장', 0], ['말름 6칸', '이케아 말름 4칸 서랍장', 0], ['MALM 6칸', 'MALM 말름 4칸 서랍장', 0], ['MALM 6 drawer', 'IKEA MALM 4 drawer', 0], ['MALM 6칸 403.546.45', 'MALM 말름 서랍장 403.546.45', 1], ['MALM 말름 6칸 서랍장', 'MALM 말름 6칸서랍장', 1]]) assert.equal(await as(m, t), ok, m);
 });
 test('오류마다 화면이 쓸 종류를 붙인다', async () => {
   const code = async (n, r) => (await run(n, r)).body.code;

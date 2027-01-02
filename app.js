@@ -16,7 +16,7 @@ let added = store.get('cars', []);    // 이 기기에서 추가한 차
 const rec = () => cars.find(c => c.id === st.car) || cars[0];
 const vehicle = () => CarModel.complete(rec(), own[rec().id]);
 const label = c => [c.maker, c.model].join(' ');
-const trust = c => { const d = Object.assign({}, c.dims, own[c.id]), n = ['openingWidth', 'openingHeight', 'floorWidth', 'ceilingHeight', 'lengthUp', 'lengthFolded'].filter(k => d[k] && d[k].source !== 'estimated').length; return n >= 5 ? '실측' : n >= 2 ? '일부 추정' : '추정'; };
+const trust = c => { const d = Object.assign({}, c.dims, own[c.id]), n = ['openingWidth', 'openingHeight', 'floorWidth', 'ceilingHeight', 'lengthUp', 'lengthFolded'].filter(k => d[k] && d[k].source !== 'estimated').length; return c.origin === 'average' && !n ? '차급 평균' : n >= 5 ? '실측' : n >= 2 ? '일부 추정' : '추정'; };
 const chosen = () => !!st.car && st.parts.length > 0;
 const save = () => { if (chosen() && st.parts.every(filled)) store.set('state2', st); }; // 비어 있는 첫 화면이 지난번에 본 것을 지우지 않게 한다
 let last = null; // 지난번에 본 차와 가구. 처음에는 비워 두고, 누르면 이어서 본다
@@ -211,11 +211,12 @@ function draw(reset) {
 
   // 결과를 바꿀 수 있는 것만 짧게 알린다
   const warn = []; let est = ''; if (outcome === 'each') warn.push('각 물건을 따로 실을 수 있는지 확인했어요. 함께 실리는지는 확인하지 못했어요.'); if (o.k) warn.push('입력된 치수 그대로는 실리는지 확인되지 않았어요. 치수 오차가 유리할 때만 가능해요.');
-  if (trust(rec()) !== '실측') { est = d.list.map(m => keyOf(m.id)).find(k => v.dims[k].source === 'estimated') || ''; if (est) warn.push(`<b>이 차는 치수 ${trust(rec()) === '추정' ? '대부분이' : '일부가'} 추정이에요.</b> 싣기 전에 재 보세요.`); }
+  if (trust(rec()) !== '실측') { est = d.list.map(m => keyOf(m.id)).find(k => v.dims[k].source === 'estimated') || ''; if (est) warn.push(trust(rec()) === '차급 평균' ? '<b>이 차는 치수 자료가 없어 같은 차급의 평균으로 계산했어요.</b> 싣기 전에 꼭 재 보세요.' : `<b>이 차는 치수 ${trust(rec()) === '추정' ? '대부분이' : '일부가'} 추정이에요.</b> 싣기 전에 재 보세요.`); }
   if (v.foldType === 'trim' && st.mode === 'folded') warn.push('트림이나 옵션에 따라 뒷좌석이 안 접힐 수 있어요.');
   if (off && st.apart.source === 'estimated') warn.push('분해할 수 있는지는 짐작이에요. 먼저 확인하세요.');
   if (off && list().some(p => p.source === 'estimated')) warn.push('부품 치수에 추정이 있어요. 재 보세요.');
   if (off && packed()) warn.push('<b>새 제품 상자 크기로 계산했어요.</b> 완전히 분해되는지 먼저 확인하세요.');
+  const mean = trust(rec()) === '차급 평균', notes = $('resultNotes'); if (mean !== !!notes.dataset.mean) { notes.open = mean; notes.dataset.mean = mean ? 1 : ''; } // 잰 값이 하나도 없는 차는 확인하라는 말을 접어 두지 않는다
   const tell = k => { $('warns').innerHTML = warn.map(t => `<p>${t}</p>`).join(''); $('resultNotes').hidden = !warn.length; const m = k && [`${short(CarModel.DIMS[k][0])} 재서 넣기`, 'measure:' + k];
     act(now === 'ok' ? [m] : [RANK[there] < RANK[now] && RANK[there] <= 2 && [st.mode === 'up' ? '뒷좌석을 접어서 보기' : '뒷좌석을 세워서 보기', 'seat'], m, !off && RANK[now] > 1 && [forms.apart ? '분해해서 보기' : '분해할 수 있는지 보기', 'apart'], bad && ['다른 차로 보기', 'car']]); };
   tell(est);
@@ -404,7 +405,7 @@ const years = g => String(g || '').replace(/\s*\(?(\d{4})~(\d{4})?\)?$/, (m, a, 
 function carUI() {
   const on = !!st.car, c = rec(), v = vehicle(); $('carBtn').classList.toggle('empty', !on); slot('car', on ? c.model : '내 차', on ? years(c.generation) : '');
   $('carBtn').setAttribute('aria-label', on ? `차 바꾸기, 지금은 ${label(c)} ${years(c.generation)}` : '차 고르기'); if (!on) return;
-  $('dimSum').textContent = { 실측: '주요 치수는 실제로 잰 자료예요.', '일부 추정': '잰 자료와 추정이 섞여 있어요.', 추정: '대부분 같은 차급의 평균에 가까운 추정이에요.' }[trust(c)] + (c.origin === 'auto' ? ' AI가 찾아 추가한 차예요.' : '');
+  $('dimSum').textContent = { 실측: '주요 치수는 실제로 잰 자료예요.', '일부 추정': '잰 자료와 추정이 섞여 있어요.', 추정: '대부분 같은 차급의 평균에 가까운 추정이에요.', '차급 평균': '이 세대의 치수 자료가 없어 같은 차급의 평균으로 계산해요.' }[trust(c)] + (c.origin === 'auto' ? ' AI가 찾아 추가한 차예요.' : '');
   const src = { official: '제조사 자료', measured: '실측 자료', user: '직접 잰 값', estimated: '추정' };
   $('dimRows').innerHTML = Object.entries(CarModel.DIMS).map(([k, d]) => { const x = v.dims[k], url = /^https:\/\//.test(x.url || '') ? x.url : ''; return `<div class="d"><label for="dim-${k}">${d[0]}<small>${d[3]}</small></label><span class="cm"><input id="dim-${k}" data-k="${k}" type="number" inputmode="decimal" step="0.1" value="${x.value / 10}"></span><small><span class="${x.source === 'estimated' ? 'est' : ''}">${src[x.source]}</span> ±${cm(x.tol)}cm${url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener">출처</a>` : ''}</small></div>`; }).join('') + (c.note ? `<p class="hint">${esc(c.note)}</p>` : '');
   $('dimReset').hidden = !own[c.id];
@@ -544,7 +545,7 @@ async function exportJson(o, kind) {
 
 // ---- 공유와 처음부터. 차와 가구를 주소의 # 뒤에 적어, 그 내용이 서버로 가지 않게 한다
 const filledAll = () => chosen() && st.parts.every(filled);
-function barUI() { $('again').hidden = !st.car && !st.parts.length && !hunt; $('share').hidden = !!hunt || !filledAll() || !!rec().origin; $('shared').textContent = ''; }
+function barUI() { $('again').hidden = !st.car && !st.parts.length && !hunt; $('share').hidden = !!hunt || !filledAll() || ['user', 'auto'].includes(rec().origin); $('shared').textContent = ''; }
 function link() {
   const f = st.furn || {}, q = new URLSearchParams({ car: st.car }), known = furniture.find(x => x.id === f.id && !x.at);
   if (known && !f.edited) q.set('item', f.id); else { q.set('size', st.parts.map(p => [p.w, p.d, p.h].join('x')).join(',')); q.set('name', furnName().slice(0, 40)); }
@@ -672,6 +673,7 @@ async function start(old) {
   if (!view) { document.body.classList.add('flat'); $('view').innerHTML = '<p>이 브라우저에서는 3D 그림을 볼 수 없어요. 결과는 그대로 맞습니다.</p>'; } else view.onturn = () => press2();
   try { [cars, furniture] = await Promise.all(['vehicles', 'furniture'].map(n => fetch('data/' + n + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }))); } catch (e) { say('', '', '차 자료를 불러오지 못했어요.', '인터넷 연결을 확인하고 다시 불러와 주세요.'); act([['다시 불러오기', 'retry']]); return; }
   for (const id of ['go', 'carBtn', 'furnGo']) $(id).disabled = false;
+  cars = CarYears.apply(cars);
   const order = ['테슬라', '현대', '기아', '제네시스', '쉐보레', '르노코리아', 'KGM'], rk = c => (order.indexOf(c.maker) + 1) || 99;
   cars.sort((a, b) => rk(a) - rk(b) || a.maker.localeCompare(b.maker) || a.model.localeCompare(b.model, 'ko')); cars = [...added.filter(c => !cars.some(x => x.id === c.id)), ...cars];
   const legacy = f => f && f.detachable && !f.apart ? { ...f, detachable: false } : f; // 분해 정보가 생기기 전에 저장한 가구

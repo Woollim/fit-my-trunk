@@ -150,7 +150,7 @@ function wellZ(F, x, y, in_) { return Math.max(F.zAt(x, Math.max(y, F.bottom(x) 
 function bed(S, v, sp, LIP) {
   const B = S.bed, depth = v.dims.ceilingHeight.value / 1e3, len = v.dims.lengthUp.value / 1e3, ow = sp.openW / 2e3, G = B.rail - depth, x0 = B.x, front = x0 + len, in_ = Math.max(ow, B.half || 0), gate = Math.min(Math.max(ow + .003, B.gate || 0), in_);
   const hole = { name: 'open', from: 'top', r: 0, at: [[x0 - .002, 0, -.1], [front, 0, -.1], [front, 0, in_, .03], [x0 - .002, 0, in_]] }; // 적재함 위는 뚫는다. 안쪽은 carbed.js가 그린다
-  return { S: { ...S, lid: { hinge: x0 + .004, from: G - .035, half: [[0, gate], [3, gate]] }, parts: S.parts.concat(hole) }, E: x0 - LIP, G, rail: B.rail, depth, len, x0, front, in_, gate, sail: B.sail, well: v.dims.floorWidth.value / 2e3, key: [depth, len, ow].join() };
+  return { S: { ...S, lid: { hinge: x0 + .004, from: G - .035, half: [[0, gate], [3, gate]] }, parts: [hole].concat(S.parts) }, E: x0 - LIP, G, rail: B.rail, depth, len, x0, front, in_, gate, sail: B.sail, well: v.dims.floorWidth.value / 2e3, key: [depth, len, ow].join() };
 }
 g.CarForm = { wellZ, inset, bed, build, field, table, DIR };
 })(typeof window === 'undefined' ? globalThis : window);

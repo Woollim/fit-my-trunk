@@ -101,7 +101,8 @@ test('한도를 넘으면 멈추고 검색량을 헛되이 쓰지 않는다', as
   assert.equal((await run(net({ tavily: json({}, 432) }))).status, 503);
   const m = await import('../api/find.mjs'), n = net({ glm: json({}, 429) }); m.reset(0);
   assert.equal((await m.handle(req(), env, n.get, NOW)).status, 503); const was = n.seen.length; assert.equal((await m.handle(req(), env, n.get, NOW + 1000)).status, 503); assert.equal(n.seen.length, was);
-  m.reset(0); const ok = net(), s = []; for (let i = 0; i < 11; i++) s.push((await m.handle(req(), env, ok.get, NOW + i)).status); assert.deepEqual([s.filter(x => x === 200).length, s[10]], [10, 429]);
+  const many = async given => { m.reset(0); const ok = net(), s = []; for (let i = 0; i < 11; i++) s.push((await m.handle(req(), { ...env, ...given }, ok.get, NOW + i)).status); return [s.filter(x => x === 200).length, s[10]]; };
+  assert.deepEqual(await many({ FIND_LIMIT: '10' }), [10, 429]); assert.deepEqual(await many({}), [11, 200]); // 사람마다의 제한은 FIND_LIMIT을 넣었을 때만 켜진다
   assert.ok(m.paced(0, 1000, Date.UTC(2027, 0, 1))); assert.ok(!m.paced(90, 1000, Date.UTC(2027, 0, 1))); assert.ok(!m.paced(996, 1000, Date.UTC(2027, 0, 31)));
 });
 test('무료 GLM이 막히면 다른 무료 모델로 바꾸고, 유료 모델은 부르지 않는다', async () => {
@@ -147,7 +148,7 @@ test('자료 번호와 덧붙인 모델명을 알아듣고, 없는 품번은 버
 test('오류마다 화면이 쓸 종류를 붙인다', async () => {
   const code = async (n, r) => (await run(n, r)).body.code;
   assert.equal(await code(net({ used: 600 })), 'limit'); assert.equal(await code(net({ tavily: json({}, 432) })), 'limit'); assert.equal(await code(net({ glm: json({}, 429) })), 'down'); assert.equal(await code(net(), req('q=a')), 'none');
-  const m = await import('../api/find.mjs'), n = net(); m.reset(0); let r; for (let i = 0; i < 11; i++) r = await m.handle(req(), env, n.get, NOW + i); assert.equal((await r.json()).code, 'wait');
+  const m = await import('../api/find.mjs'), n = net(); m.reset(0); let r; for (let i = 0; i < 11; i++) r = await m.handle(req(), { ...env, FIND_LIMIT: '10' }, n.get, NOW + i); assert.equal((await r.json()).code, 'wait');
 });
 test('고른 자료에 세 변이 없으면 다른 자료를 보고, 그래도 없으면 그 페이지를 깊게 읽는다', async () => {
   const thin = { ...page, content: '한샘 샘책장 SB-100 80x199 cm', raw_content: '' }, full = { ...page, url: 'https://shop.example.com/2' }, list = { ...full, title: '인기 상품 모음', content: 'SB-100 샘책장도 있어요 ' + '설명 '.repeat(200) + ' 다른 책장 80x30x199cm', raw_content: '' };

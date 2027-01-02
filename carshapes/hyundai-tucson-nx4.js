@@ -2,11 +2,16 @@
 // 단위 m, 좌표는 carform.js와 같다. 제조사 도면이나 외부 3D 모델은 쓰지 않았고 로고와 상표도 넣지 않는다.
 (function (g) {
   // 사진: Wikimedia Commons "0 Hyundai Tucson (NX4)", "0 Hyundai Tucson (NX4)" 1, 2(Benespit)와 "Hyundai Tucson NX4 1.6 GLS HEV Pine Green Matte - rear"(Ethan Llamas, 사양이 달라 램프와 장식 모양은 쓰지 않음). 모두 CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  // 보정 참조: Damian B Oh, Hyundai Tucson Inspiration 1.6T NX4 Amazon Gray Metallic (3), (4) (cropped), CC BY-SA 4.0.
+  // https://commons.wikimedia.org/wiki/File:Hyundai_Tucson_Inspiration_1.6T_NX4_Amazon_Gray_Metallic_(3).jpg
+  // 제조사 2021 카탈로그의 235/55R19 타이어와 1665mm(루프랙 포함) 전고를 화면 모형에만 적용한다.
+  // https://org1.hyundai.com/content/dam/hyundai/ww/en/images/footer/downloads/suv/tucson-nx4/tucson-ebrochure-2021.pdf#page=16
+  // 루프레일의 위치와 길이는 사진에서 본 대략값. 적재 판정의 치수에는 관여하지 않는다.
   g.CarShapes['hyundai-tucson-nx4'] = {
-    length: 4.64,
-    height: 1.655,
+    length: 4.63,
+    height: 1.665,
     axle: [1.01, 3.765],
-    tyre: 0.365,
+    tyre: 0.37055,
     archR: 0.42,
     arch: 0.012,
     beltY: 1.1535,
@@ -33,10 +38,11 @@
     tumble: [.3984, .1527],
     round: { hood: 0.1, deck: 0.07, nose: 0.06, tail: 0.05, bottom: 0.06, roof: 0.07, belt: 0.03, back: 0.03 },
     lid: { hinge: 0.6966, from: 0.597, half: [[0.5015, 0.5581], [0.6018, 0.5683, 0.02], [0.7222, 0.619, 0.02], [0.8526, 0.6444, 0.02], [1.1735, 0.6495], [1.2538, 0.6343], [1.5045, 0.6251], [1.7052, 0.6089]] },
-    wheel: { rim: 0.238, width: 0.235, face: 0.9336, spokes: 10, twin: 0.16 },
+    wheel: { rim: 0.2413, width: 0.235, face: 0.9336, spokes: 10, twin: 0.16 },
     mirror: [2.975, 1.2036, 0.9945],
     cowl: 1.0933,
     plate: { rear: 0.992, front: 0.505 },
+    rails: [.55, 2.60, .55, .038],
     railColor: 1381661,
     parts: [ // 사진에서 옮긴 창, 램프, 이음선
       { name: 'trim', from: 'side', r: .01, at: [[3.217, 1.108, .79, .004], [3.001, 1.272, .741], [2.742, 1.413, .694], [2.443, 1.507, .659], [2.106, 1.545, .645], [1.483, 1.551, .634], [1.168, 1.53, .639], [.734, 1.367, .69, .004], [1.175, 1.237, .778], [2.195, 1.154, .825], [2.805, 1.095, .831]] },

@@ -5,30 +5,50 @@ for (const f of ['carform', 'carshapes']) require(path.join(R, f + '.js'));
 const { CarForm, CarShapes, CarShapeLoader } = globalThis;
 
 // 견주는 부분. 사진에서 경계를 또렷하게 볼 수 있는 것만 둔다
-const PARTS = { body: 1, glass: 2, lamp: 3, tail: 4, wheel: 5 };
-const KIND = { glass: 'glass', tint: 'glass', lamp: 'lamp', lens: 'lamp', lit: 'lamp', tail: 'tail', glow: 'tail' };
+const PARTS = { body: 1, glass: 2, lamp: 3, tail: 4, wheel: 5 }, MIRROR = 6; // 거울은 자리만 알려 주고 점수에서는 차체로 본다
+const flat = d => { const D = CarForm.DIR[d], h = Math.hypot(D[0], D[2]) || 1, u = D[1] > .9 ? [1, 0, 0] : [D[2] / h, 0, -D[0] / h], v = [D[1] * u[2] - D[2] * u[1], D[2] * u[0] - D[0] * u[2], D[0] * u[1] - D[1] * u[0]]; return p => [u, v].map(e => e[0] * p[0] + e[1] * p[1] + e[2] * p[2]); };
+const inside = (C, [x, y]) => { let ok = false; for (let a = 0, b = C.length - 1; a < C.length; b = a++) if (C[a][1] > y !== C[b][1] > y && x < C[a][0] + (C[b][0] - C[a][0]) * (y - C[a][1]) / (C[b][1] - C[a][1])) ok = !ok; return ok; };
+// 램프 하나의 바깥 도형. 검은 커버 안에 붉은 띠만 그린 차는 커버가 램프다
+function lamps(S) {
+  const mid = S.length / 2, cen = p => { const L = p.at || p.line; return [0, 1, 2].map(a => L.reduce((t, c) => t + c[a], 0) / L.length); }, out = [], flatParts = S.parts.filter(p => p.at);
+  for (const p of flatParts) { const rear = cen(p)[0] < mid, kind = rear ? 'tail' : 'lamp'; if (p.name === kind) { out.push({ p, kind }); continue; } if (!['trim', 'black', 'red', 'silver', 'chrome'].includes(p.name) || p.from === 'side' || p.of) continue;
+    const to = flat(p.from), C = p.at.map(to), kids = S.parts.filter(c => !c.seam && c.of === p.name && inside(C, to(cen(c)))); if (kids.some(c => c.name === kind) || !kids.some(c => c.name === (rear ? 'glow' : 'lit') || rear && p.name !== 'red' && c.name === 'red' && S.parts.some(e => e.name === 'glow' && e.of === 'red'))) continue; out.push({ p, kind }); }
+  // 램프라는 이름 없이 커버와 렌즈로만 그린 차: 바깥쪽에 있는 커버, 그것도 없으면 붉은 조각을 램프로 본다
+  for (const kind of ['tail', 'lamp']) { if (out.some(u => u.kind === kind)) continue; const rear = kind === 'tail', near = flatParts.filter(p => p.from !== 'side' && p.from !== 'top' && cen(p)[0] < mid === rear && cen(p)[1] > .55);
+    const cover = near.filter(p => ['trim', 'black', 'lens', 'chrome'].includes(p.name) && Math.min(...p.at.map(c => c[2])) > .25 && S.parts.some(c => !c.seam && c.of === p.name && (rear ? ['red', 'glow'] : ['lens', 'lit', 'black']).includes(c.name) && inside(p.at.map(flat(p.from)), flat(p.from)(cen(c)))) && (rear || p.name !== 'black' || cen(p)[1] > .6)), top = cover.filter(p => !cover.some(c => c !== p && c.name === p.of));
+    for (const p of top.length ? top : rear ? near.filter(p => p.name === 'red') : []) out.push({ p, kind }); }
+  // 이름으로 밝히지 않은 커버가 진짜 램프보다 25cm 넘게 낮으면 반사판이나 안개등이 붙은 범퍼다
+  const y = u => cen(u.p)[1]; return out.filter(u => u.p.name === u.kind || Math.min(...u.p.at.map(c => c[1])) > .66 || !out.some(o => o.kind === u.kind && y(o) > y(u) + .25));
+}
 function shape(id) { if (!CarShapeLoader.ids.includes(id)) throw Error('차체가 없는 차: ' + id); if (!CarShapes[id]) require(path.join(R, 'carshapes', id + '.js')); return CarShapes[id]; }
 
 // 그릴 삼각형. 바퀴, 거울, 루프랙은 carshell.js와 같은 자리에 단순한 모양으로 놓는다
 function scene(S) {
   const { F, M, bins, gate } = CarForm.build(S, .04, [[.018], [.010]]), pos = Array.from(M.pos), tri = [], kind = [];
-  const put = (idx, k) => { for (let i = 0; i < idx.length; i += 3) { tri.push(idx[i], idx[i + 1], idx[i + 2]); kind.push(typeof k === 'function' ? k(pos[idx[i] * 3], idx[i]) : k); } };
-  // 같은 재질 이름이 램프 안에도 범퍼 장식에도 쓰인다. 앞 램프는 앞쪽, 뒤 램프는 뒤쪽에 있는 것만 램프로 본다
-  const mid = S.length / 2, red = S.parts.some(p => p.name === 'red' && p.of === 'tail') ? 'tail' : 'body';
-  for (const B of [bins, gate]) for (const k in B) { const t = k === 'red' ? red : KIND[k] || 'body'; put(B[k], x => PARTS[t === 'lamp' && x < mid || t === 'tail' && x > mid ? 'body' : t]); }
+  const put = (idx, k) => { for (let i = 0; i < idx.length; i += 3) { tri.push(idx[i], idx[i + 1], idx[i + 2]); kind.push(typeof k === 'function' ? k([0, 1, 2].map(a => (pos[idx[i] * 3 + a] + pos[idx[i + 1] * 3 + a] + pos[idx[i + 2] * 3 + a]) / 3)) : k); } };
+  // 램프 도형 안에 든 것은 재질이 무엇이든(렌즈, 장식) 램프로 본다. 범퍼의 반사판이나 그릴에 쓴 렌즈는 차체다
+  const unit = lamps(S).map(({ p, kind }) => { const to = flat(p.from), C = p.at.map(to), b = [0, 1, 2].map(a => [Math.min(...p.at.map(c => c[a])) - .06, Math.max(...p.at.map(c => c[a])) + .06]); return { kind, has: q => b.every(([l, h], a) => q[a] >= l && q[a] <= h) && inside(C, to(q)) }; });
+  for (const B of [bins, gate]) for (const k in B) put(B[k], k === 'glass' || k === 'tint' ? PARTS.glass : k === 'paint' ? PARTS.body : q => { const u = unit.find(u => u.has(q)); return u ? PARTS[u.kind] : PARTS.body; });
   const grid = (n, m, at, k) => { const o = pos.length / 3; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) pos.push(...at(i / n, j / m)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = o + i * (m + 1) + j, b = a + m + 1; put([a, b, a + 1, a + 1, b, b + 1], k); } };
-  const W = S.wheel, t = Math.PI * 2, [mx, my, mz] = S.mirror;
-  for (const X of S.axle) { const q = (r, z) => a => [X + r * Math.cos(a * t), S.tyre + r * Math.sin(a * t), z]; grid(48, 1, (a, u) => q(S.tyre * u, W.face)(a), PARTS.wheel); grid(48, 1, (a, u) => q(S.tyre, W.face - W.width * u)(a), PARTS.wheel); }
+  const W = S.wheel, t = Math.PI * 2, [mx, my, mz] = S.mirror, [ax, ay, az] = S.mirrorSize || [1, 1, 1];
+  const b = W.width, prof = [[0, .02], [W.rim, .02], [S.tyre - .035, .004], [S.tyre - .008, .026], [S.tyre, .05], [S.tyre, b - .05], [S.tyre - .008, b - .026], [S.tyre - .035, b]], wr = S.archR + .012;
+  let front; for (const X of S.axle) {
+    front = [pos.length / 3]; grid(48, prof.length - 1, (a, u) => { const q = prof[Math.round(u * (prof.length - 1))]; return [X + q[0] * Math.cos(a * t), S.tyre + q[0] * Math.sin(a * t), W.face - q[1]]; }, PARTS.wheel); front.push(pos.length / 3);
+    // 바퀴집 안쪽 벽. carshell.js처럼 차체 아랫선까지만 내린다
+    const zw = F.zAt(X, S.tyre + S.archR + .03), dip = e => { let d = .9; for (; d > 0; d -= .04) { const x = X + e * wr * Math.cos(d), q = F.cast([x + e * .05, -.5, zw - .06], [0, 1, 0], 1.5); if (q && S.tyre - wr * Math.sin(d) > q[1] - .01) break; } return Math.max(0, d); }, f0 = dip(1), r0 = dip(-1), at = a => { const q = -f0 + a * (Math.PI + f0 + r0); return [X + wr * Math.cos(q), S.tyre + wr * Math.sin(q)]; };
+    grid(36, 1, (a, u) => { const q = at(a); return [...q, u ? zw - .315 : Math.max(zw - .3, F.zAt(q[0], Math.max(q[1], F.bottom(q[0]) + .08)) - .006)]; }, PARTS.body);
+    grid(36, 1, (a, u) => { const q = at(a); return [X + (q[0] - X) * u, S.tyre + (q[1] - S.tyre) * u, zw - .315]; }, PARTS.body);
+  }
   const e = (u, k) => Math.sign(u) * Math.pow(Math.abs(u), k);
-  grid(16, 24, (a, b) => { const p = a * Math.PI, x = Math.max(-.35, Math.sin(p) * Math.cos(b * t)), y = e(Math.cos(p), .72), z = e(Math.sin(p) * Math.sin(b * t), .72); return [mx + x * .15 - z * .015, my + (y < 0 ? y * .055 : y * .075) * (1 - .15 * z), mz + z * .115]; }, PARTS.body);
+  grid(16, 24, (a, b) => { const p = a * Math.PI, x = Math.max(-.35, Math.sin(p) * Math.cos(b * t)), y = e(Math.cos(p), .72), z = e(Math.sin(p) * Math.sin(b * t), .72); return [mx + (x * .15 - z * .015) * ax, my + (y < 0 ? y * .055 : y * .075) * (1 - .15 * z) * ay, mz + z * .115 * az]; }, MIRROR);
   if (S.rails) { const [x0, x1, z0, up] = S.rails, line = []; for (let i = 0; i <= 24; i++) { const x = x0 + (x1 - x0) * i / 24, top = F.cast([x, 3, z0], [0, -1, 0], 3); if (top) line.push([x, top[1] - .012 + (up + .012) * Math.min(1, Math.min(i, 24 - i) / 2.5)]); } if (line.length > 1) grid(line.length - 1, 8, (a, b) => { const q = line[Math.round(a * (line.length - 1))]; return [q[0], q[1] + .013 * Math.sin(b * t), z0 + .013 * Math.cos(b * t)]; }, PARTS.body); }
   // 좌우 대칭인 나머지 절반
   const n = pos.length / 3, half = tri.length; for (let i = 0; i < n; i++) pos.push(pos[i * 3], pos[i * 3 + 1], -pos[i * 3 + 2]);
   for (let i = 0; i < half; i += 3) { tri.push(tri[i] + n, tri[i + 2] + n, tri[i + 1] + n); kind.push(kind[i / 3]); }
-  return { pos: Float64Array.from(pos), tri: Uint32Array.from(tri), kind: Uint8Array.from(kind), S };
+  return { pos: Float64Array.from(pos), tri: Uint32Array.from(tri), kind: Uint8Array.from(kind), S, front: { at: [front, front.map(i => i + n)], x: S.axle[1], z: W.face - b / 2 } };
 }
 
-// 카메라 [x, y, z, 좌우각, 위아래각, 기울기, 초점거리 / 사진 너비]. 화면 가운데가 광축이다
+// 카메라 [x, y, z, 좌우각, 위아래각, 기울기, 초점거리 / 사진 너비, 앞바퀴를 꺾은 각]. 화면 가운데가 광축이고, 마지막 값은 없으면 0이다
 function axes(c) {
   const [cy, sy, cp, sp, cr, sr] = [Math.cos(c[3]), Math.sin(c[3]), Math.cos(c[4]), Math.sin(c[4]), Math.cos(c[5]), Math.sin(c[5])];
   const n = [cy * cp, sp, sy * cp], a = [-sy, 0, cy], b = [-cy * sp, cp, -sy * sp], r = a.map((q, i) => q * cr + b[i] * sr), u = b.map((q, i) => q * cr - a[i] * sr); return { n, r, u };
@@ -39,10 +59,14 @@ function projector(c, w, h) {
 }
 const look = (az, dist, L, f) => { const y = 1.4, x = L / 2 + dist * Math.cos(az), z = dist * Math.sin(az); return [x, y, z, Math.atan2(-z, L / 2 - x), Math.atan2(.75 - y, dist), 0, f]; };
 
+// 주차한 차는 앞바퀴가 꺾여 있을 때가 많다. 차 모양이 아니라 사진마다 다른 자세라서 카메라와 함께 둔다
+function turn(sc, a) { const pos = sc.pos.slice(), { at, x, z } = sc.front, c = Math.cos(a), s = Math.sin(a); at.forEach(([i, e], k) => { const z0 = k ? -z : z; for (; i < e; i++) { const u = pos[i * 3] - x, v = pos[i * 3 + 2] - z0; pos[i * 3] = x + u * c + v * s; pos[i * 3 + 2] = z0 - u * s + v * c; } }); return pos; }
+
 // 삼각형을 깊이순으로 칠해 화소마다 어느 부분인지 적는다. 0은 배경
 function render(sc, cam, w, h, depth) {
   const P = projector(cam, w, h), n = sc.pos.length / 3, X = new Float64Array(n), Y = new Float64Array(n), D = new Float64Array(n), out = new Uint8Array(w * h), zb = depth || new Float64Array(w * h);
-  for (let i = 0; i < n; i++) { const q = P(sc.pos[i * 3], sc.pos[i * 3 + 1], sc.pos[i * 3 + 2]); X[i] = q[0]; Y[i] = q[1]; D[i] = q[2] > .1 ? 1 / q[2] : 0; }
+  const pos = cam[7] && sc.front ? turn(sc, cam[7]) : sc.pos;
+  for (let i = 0; i < n; i++) { const q = P(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); X[i] = q[0]; Y[i] = q[1]; D[i] = q[2] > .1 ? 1 / q[2] : 0; }
   for (let t = 0; t < sc.kind.length; t++) {
     const a = sc.tri[t * 3], b = sc.tri[t * 3 + 1], c = sc.tri[t * 3 + 2]; if (!D[a] || !D[b] || !D[c]) continue;
     const ar = (X[b] - X[a]) * (Y[c] - Y[a]) - (X[c] - X[a]) * (Y[b] - Y[a]); if (!ar) continue;
@@ -62,10 +86,13 @@ function paint(polys, w, h, k, out = new Uint8Array(w * h)) {
 }
 function target(mark, w, h) { const k = w / mark.size[0], out = new Uint8Array(w * h); for (const name of Object.keys(PARTS)) { const p = (mark.parts[name] || []).slice(); p.label = PARTS[name]; paint(p, w, h, k, out); } return out; }
 
+const SLIVER = .003, GHOST = .01; // 사진에서 차의 0.3%도 안 되게 걸쳐 보이는 부분은 경계를 믿을 수 없어 재지 않는다. 사진에 없는데 모형에만 1% 넘게 있으면 잰다
 // 겹친 넓이 / 합친 넓이(IoU). outline은 차 전체의 윤곽이고, 어느 쪽에도 없는 부분은 null
 function score(a, b) {
-  const one = ok => { let i = 0, u = 0; for (let k = 0; k < a.length; k++) { const p = ok(a[k]), q = ok(b[k]); if (p && q) i++; if (p || q) u++; } return u ? i / u : null; };
-  const s = { outline: one(q => q > 0) }; for (const k of Object.keys(PARTS)) if (k !== 'body') s[k] = one(q => q === PARTS[k]); return s;
+  const N = MIRROR + 1, C = new Uint32Array(N * N); for (let k = 0; k < a.length; k++) C[a[k] * N + b[k]]++;
+  const sum = (A, B) => { let n = 0; for (const i of A) for (const j of B) n += C[i * N + j]; return n; }, all = [...C.keys()].slice(0, N), car = all.slice(1), photo = sum(all, car);
+  const iou = A => { const p = sum(A, all), q = sum(all, A), i = sum(A, A); return p + q - i ? i / (p + q - i) : null; };
+  const s = { outline: iou(car) }; for (const k of Object.keys(PARTS)) if (k !== 'body') { const A = [PARTS[k]]; s[k] = sum(all, A) < photo * SLIVER && sum(A, all) < photo * GHOST ? null : iou(A); } return s;
 }
 const mean = s => { const v = Object.values(s).filter(q => q != null); return v.reduce((a, b) => a + b, 0) / v.length; };
 
@@ -119,5 +146,5 @@ function measure(mark, W = 1200) {
   }
   return { car: mark.car, photos: out, mean: out.reduce((a, b) => a + b.mean, 0) / out.length };
 }
-module.exports = { PARTS, shape, scene, projector, look, render, paint, target, score, mean, solve, refine, point, measure };
+module.exports = { lamps, PARTS, MIRROR, axes, distance, shape, scene, projector, look, render, paint, target, score, mean, solve, refine, point, measure };
 if (require.main === module) for (const f of process.argv.slice(2)) { const r = measure(JSON.parse(fs.readFileSync(f, 'utf8'))), pc = q => q == null ? '-' : (q * 100).toFixed(1); for (const p of r.photos) console.log(r.car, p.view, Object.entries(p.score).map(([k, q]) => k + ' ' + pc(q)).join('  '), '평균 ' + pc(p.mean)); console.log(r.car, '전체 평균', pc(r.mean)); }

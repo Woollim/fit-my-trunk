@@ -1,0 +1,25 @@
+{
+  "id": "landrover-discovery-sport",
+  "maker": "랜드로버",
+  "model": "디스커버리 스포츠",
+  "generation": "2014~2026",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "discovery sport"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/land-rover/discovery-sport/2015/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 850,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/land-rover/discovery-sport/2015/mediciones-propias"
+    }
+  }
+}

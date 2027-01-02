@@ -1,0 +1,26 @@
+{
+  "id": "peugeot-308-g3",
+  "maker": "푸조",
+  "model": "308",
+  "generation": "3세대 (2022~)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "peugeot 308"
+  ],
+  "note": "해치백 기준이에요. 왜건(SW)은 달라요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.peugeot.co.uk/content/dam/peugeot/uk/b2c/buy/price-and-spec-guides/pdfs/new-308-price-spec-guide.pdf"
+    },
+    "lengthUp": {
+      "value": 770,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.peugeot.co.uk/content/dam/peugeot/uk/b2c/buy/price-and-spec-guides/pdfs/new-308-price-spec-guide.pdf"
+    }
+  }
+}

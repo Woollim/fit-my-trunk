@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#eef0f3;font:13px sans-serif}#g{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:6px;padding:6px}figure{margin:0;background:#fff;border-radius:8px;overflow:hidden}figcaption{padding:4px 8px;color:#333}img{width:100%;display:block}</style>
 <div id="g"></div>
 <script src="../../vendor/three-r128.min.js"></script><script src="../../shape.js"></script><script src="../../shapes/bed.js"></script><script src="../../shapes/storage.js"></script><script src="../../shapes/appliance.js"></script><script src="../../shapes/misc.js"></script><script src="../../shapes/sofa.js"></script><script src="../../shapes/chair.js"></script><script src="../../shapes/table.js"></script><script src="../../shapes/gear.js"></script><script src="../../furnmodel.js"></script><script src="../../furn/storage.js"></script><script src="../../furn/table.js"></script><script src="../../furn/chair.js"></script><script src="../../furn/sofa.js"></script><script src="../../furn/bed.js"></script><script src="../../furn/appliance.js"></script><script src="../../furn/misc.js"></script><script src="../../furn/gear.js"></script><script src="../../view.js"></script>
-<script src="list.js"></script>
+<script src="list.js"></script><script src="lists/sofa.js"></script><script src="lists/table.js"></script><script src="lists/bed.js"></script><script src="lists/chair.js"></script><script src="lists/storage.js"></script><script src="lists/appliance.js"></script><script src="lists/misc.js"></script><script src="lists/gear.js"></script>
 <script>
 // 가구 모형을 스튜디오 조명 아래 한 칸씩 그려 모아 본다. 사이트에는 올라가지 않는다. 주소 뒤 ?only=소파 로 고르고 ?n=3 으로 칸 수, ?az=0.6 으로 보는 방향을 바꾼다
 (async () => {
@@ -12,7 +12,7 @@
   const sun = scene.children.find(o => o.isDirectionalLight); sun.position.set(-2.5, 6, 3.5); sun.target.position.set(0, 0, 0);
   const cam = new T.PerspectiveCamera(26, 1, .1, 80), G = document.getElementById('g'); G.style.setProperty('--n', q.get('n') || 4);
   let data = []; try { data = await (await fetch('../../data/furniture.json')).json(); } catch (e) {}
-  const all = [...data.map(f => ({ name: f.name, item: f })), ...LIST.map(([name, w, d, h, shape]) => ({ name, item: { name, parts: [{ w, d, h }], ...(shape && { shape: { source: 'photo', ...shape } }) } }))].filter(x => !q.get('only') || x.name.includes(q.get('only')));
+  const all = [...data.map(f => ({ name: f.name, item: f })), ...LIST.map(([name, w, d, h, shape]) => ({ name, item: { name, parts: [{ w, d, h }], ...(shape && { shape: { source: 'photo', ...shape } }) } }))].filter(x => !q.get('only') || q.get('only').split(',').some(w => x.name.includes(w)));
   const stat = [];
   for (const x of all) {
     const p = x.item.parts[0], s = Shape.of(x.item, [p.w, p.d, p.h]), t0 = performance.now(), m = FurnModel.build(T, { shape: s }, p.w, p.d, p.h), ms = performance.now() - t0; m.position.y = p.h / 2000; scene.add(m);

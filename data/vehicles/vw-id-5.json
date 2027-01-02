@@ -1,0 +1,31 @@
+{
+  "id": "vw-id-5",
+  "maker": "폭스바겐",
+  "model": "ID.5",
+  "generation": "2021~",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "id5"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/id5/2022/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 940,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/id5/2022/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volkswagen/id5/2022/estandar/mediciones-propias"
+    }
+  }
+}

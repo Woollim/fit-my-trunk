@@ -40,7 +40,7 @@
     cowl: 1.1336,
     plate: { rear: 1, front: .8 },
     rails: [1.0332, 2.8523, .5616, .035],
-    grille: { main: 'brick', pitch: .06, low: 'hbar' }, headlamp: { unit: 'led', count: 2 }, taillamp: { optic: 'rib', cover: 'smoke' }, // 램프 속과 그릴 무늬(carlamp.js): 그릴은 엇갈린 네모, 세로 테일램프는 꺼지면 검게 보이는 그을린 덮개
+    grille: { main: 'brick', pitch: .06, low: 'hbar' }, headlamp: { unit: 'none' }, taillamp: { optic: 'rib', cover: 'smoke' }, // 램프 속과 그릴 무늬(carlamp.js): 그릴은 엇갈린 네모, 세로 테일램프는 꺼지면 검게 보이는 그을린 덮개
     lampGlow: .7,
     trim: { handle: { type: 'flush', at: [[2.95, 1.17, .2, .04, 0], [1.85, 1.17, .2, .04, 0]] } }, // 장식(cartrim.js): 문에 매립된 손잡이
     wheelLook: { style: 'spoke', finish: 'silver', spokes: 10, twin: 0, thick: 1.3 }, // 휠 디자인(carwheel.js): 사진의 은색 살 열 개

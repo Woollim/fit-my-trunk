@@ -37,3 +37,17 @@ test('접은 뒷좌석 통로보다 넓은 짐은 통로에 걸치지 않는 길
 test('눕히면 안 되는 짐은 기울어진 채로 실리지 않는다', () => {
   for (const id of ['hyundai-i30-pd', 'kia-stonic', 'kia-sorento-mq4']) for (const mode of ['up', 'folded']) for (const size of [[300, 300, 780], [400, 500, 600]]) for (const o of Fit.judge(car(id), size, mode, { upright: true }).options) if (o.pose) assert.ok(Math.abs(o.pose.path[o.pose.path.length - 1].a) <= 10.1 * Math.PI / 180, `${id} ${size}`);
 });
+test('추정한 높이는 차 지붕을 뚫지 않는다', () => {
+  require('../caryears.js'); const files = fs.readdirSync(path.join(__dirname, '../data/vehicles')), recs = [...files.map(f => JSON.parse(fs.readFileSync(path.join(__dirname, '../data/vehicles', f), 'utf8'))), ...globalThis.CarYears.more.map(m => m.rec)], guess = x => x.source === 'estimated';
+  for (const [id, roof] of Object.entries(CarModel.ROOF)) {
+    const rec = recs.find(r => r.id === id); assert.ok(rec, id); assert.ok(roof.height > 1300 && roof.height < 2000 && /^https:/.test(roof.url), id);
+    const v = CarModel.complete(rec), d = v.dims, ground = d.sillAboveGround.value, bed = ground - d.sillAboveFloor.value; if (guess(d.sillAboveGround) && !guess(d.ceilingHeight)) continue; // 바닥 높이가 짐작이고 천장이 자료면 견줄 바닥이 없다
+    if (guess(d.ceilingHeight)) assert.ok(bed + d.ceilingHeight.value <= roof.height - 160, id + ' 천장'); if (guess(d.openingHeight) && d.openingHeight.value > 250) assert.ok(ground + d.openingHeight.value <= roof.height - 240, id + ' 입구');
+    if (guess(d.passHeight)) assert.ok(bed + d.stepHeight.value + d.passHeight.value <= roof.height - 60, id + ' 2열 위'); assert.ok(bed + d.stepHeight.value + v.seatModes[1].cabinHeight.value <= roof.height - 60, id + ' 실내');
+  }
+});
+test('자료에 있거나 직접 잰 높이는 지붕 때문에 바꾸지 않는다', () => {
+  assert.equal(car('hyundai-casper-ev').dims.ceilingHeight.value, 920); const rec = { id: 'porsche-panamera-971', bodyType: 'hatch', dims: {} }, own = { ceilingHeight: { value: 700, tol: 5, source: 'user' }, openingHeight: { value: 600, tol: 5, source: 'user' } }, d = CarModel.complete(rec, own).dims;
+  assert.equal(d.ceilingHeight.value, 700); assert.equal(d.openingHeight.value, 600);
+});
+test('지붕이 낮은 파나메라에 높이 65cm 짐은 들어간다고 하지 않는다', () => { for (const m of ['up', 'folded']) assert.ok(!fits(Fit.judge(car('porsche-panamera-971'), [700, 650, 650], m, {}).status), m); });

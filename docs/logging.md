@@ -44,7 +44,7 @@ PostHog의 무료 범위(월 100만 건, 보관 1년, 프로젝트 1개, 카드 
 
 - 다른 사이트에서 부른 요청은 거절한다(`sec-fetch-site`).
 - 한 요청은 8KB, 이벤트 20건까지다. 한 방문은 200건, 요청 40번까지만 보낸다.
-- IP마다 10분에 60번, 서버 하나가 하루에 3만 건까지만 넘긴다. 서버 메모리로 세는 거친 제한이라 Vercel 방화벽 규칙을 함께 둔다.
+- IP마다 10분에 60번, 서버 하나가 하루에 3만 건까지만 넘긴다. 서버 메모리로 세는 거친 제한이다. Vercel 무료 요금제는 횟수 제한(Rate Limit) 규칙이 프로젝트에 하나뿐이라([문서](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting#limits), 2027-01-02 확인) 그 하나는 돈이 드는 `/api/find`에 쓰고 여기에는 두지 않는다. 한 규칙에 두 경로를 묶으면 횟수를 함께 세어 `/api/find`의 제한이 흐트러진다.
 - 검색 로봇과 미리보기 로봇의 요청은 버린다.
 - PostHog가 고장 나도 화면에는 영향이 없다.
 
@@ -53,8 +53,7 @@ PostHog의 무료 범위(월 100만 건, 보관 1년, 프로젝트 1개, 카드 
 1. [PostHog](https://posthog.com)에 가입한다. 카드를 넣지 않는다. 서버 위치는 EU를 고른다(`privacy.html`에 유럽 서버라고 적었다). US를 골랐으면 환경 변수 `POSTHOG_HOST`에 `https://us.i.posthog.com`을 넣고 `privacy.html`을 고친다.
 2. PostHog의 Settings > Project에서 Project API key(`phc_`로 시작)를 복사한다. 기록을 넣기만 하는 키다.
 3. Vercel의 웹사이트 프로젝트(`fit-my-trunk`) > Settings > Environment Variables에 `POSTHOG_KEY`를 **Production만** 골라 넣고 다시 배포한다.
-4. 같은 프로젝트의 Firewall에 규칙을 하나 더한다. Request Path가 `/api/log`이면 IP마다 10분(600초)에 60번으로 제한(Rate Limit)한다.
-5. 사이트를 열어 차와 가구를 골라 본 뒤 PostHog의 Activity에 이벤트가 보이는지 확인한다.
+4. 사이트를 열어 차와 가구를 골라 본 뒤 PostHog의 Activity에 이벤트가 보이는지 확인한다.
 
 ## 대시보드
 

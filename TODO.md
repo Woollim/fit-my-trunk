@@ -15,7 +15,6 @@
 - [ ] 저장소의 [보안 설정](https://github.com/Woollim/fit-my-trunk/settings/security_analysis)에서 비공개 취약점 신고, 비밀 값 검사(Secret scanning), 올리기 전 차단(Push protection) 켜기
 - [ ] 연결 서버를 누구나 쓰게 열지 정하기. 지금은 잠겨 있다.
 - [ ] 코드에 붙일 라이선스 정하기([LICENSE.md](LICENSE.md))
-- [ ] 이용 기록의 방화벽 규칙: Vercel 방화벽에 `/api/log` 규칙을 더한다([방법](docs/logging.md#켜기)). 키와 대시보드는 2027-01-02에 끝났다.
 - [ ] 개인정보 문의를 받을 비공개 연락처(이메일이나 설문) 정하기. 정하면 `privacy.html`의 "문의와 삭제 요청"에 넣는다. 지금은 공개 이슈뿐이다.
 
 ## 다음에 할 일

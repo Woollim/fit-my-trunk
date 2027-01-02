@@ -37,7 +37,7 @@
     mirror: [2.703, 1.084, 0.895, 1.172, 0.612],
     cowl: 0.9933,
     plate: { rear: 0.492, front: 0.517 },
-    grille: { main: 'dot', pitch: .015, tone: 'dark', low: 'hbar' }, headlamp: { unit: 'led' }, taillamp: { optic: 'prism' }, // 램프 속과 그릴 무늬(carlamp.js): 램프 사이 판은 잔 점 무늬, 아래 흡기구는 가로살
+    grille: { main: 'dot', pitch: .015, tone: 'dark', low: 'hbar' }, headlamp: { unit: 'led', count: 3 }, taillamp: { optic: 'prism' }, // 램프 속과 그릴 무늬(carlamp.js): 램프 사이 판은 잔 점 무늬, 아래 흡기구는 가로살
     wheelLook: { style: 'turbine', finish: 'cut', spokes: 5, twin: 0, thick: 1.7, sweep: .2 }, // 휠 디자인(carwheel.js). 머리말 첫 사진: 넓은 살 다섯 개, 밝은 앞면과 검은 바탕
     parts: [ // 사진에서 옮긴 창, 램프, 이음선
       { name: 'trim', from: 'side', r: .012, at: [[3.143, 1.013, .793], [2.957, 1.138, .735], [2.714, 1.261, .708], [2.451, 1.382, .668], [2.202, 1.458, .634], [1.868, 1.501, .609], [1.442, 1.499, .603], [1.037, 1.466, .608], [.865, 1.438, .619], [.649, 1.413, .619], [.592, 1.4, .619], [.364, 1.172, .629], [.833, 1.152, .705], [.892, 1.158, .707], [1.887, 1.109, .743], [2.76, 1.048, .764]] },

@@ -21,7 +21,7 @@ g.Shape.family({
     rack: '행거, 옷걸이', mirror: '거울', box: '그 밖의 상자 모양',
     lamp: '스탠드 조명', plant: '화분, 식물', rug: '러그, 카펫(말거나 펼친)', picture: '액자, 캔버스', partition: '파티션, 병풍', dryrack: '빨래 건조대', ironboard: '다리미판',
     suitcase: '캐리어', storagebox: '리빙박스, 플라스틱 수납함', carton: '이사 박스, 종이 상자', bin: '쓰레기통, 우산꽂이, 빨래 바구니', ladder: '사다리', pole: '커튼 봉, 각목, 롤처럼 긴 것',
-    whiteboard: '화이트보드, 칠판', aquarium: '어항, 수조', trolley: '바퀴 달린 트롤리',
+    whiteboard: '화이트보드, 칠판', aquarium: '어항, 수조',
   },
   // 이름에서 종류 알아보기. 가장 뒤에서 끝나는 말이 이긴다. 셋째 칸이 1이면 다른 말이 없을 때만 본다
   names: [
@@ -43,7 +43,6 @@ g.Shape.family({
     ['pole', /커튼\s?봉|압축\s?봉|커튼\s?레일|파이프|각목|각재|몰딩|블라인드|롤\s?스크린|장판/],
     ['whiteboard', /화이트\s?보드|칠판/],
     ['aquarium', /어항|수조|aquarium/],
-    ['trolley', /트롤리|trolley|(?:주방|수납)\s?웨건/],
     ['box', /상자|박스|리빙박스|캐리어|유모차|box/, 1],
   ],
   keys: { outline: OUTLINE, mirrorStand: STAND, rackStyle: RACK, rackShelf: RACKSHELF, lampStyle: LAMP, lampShade: SHADE, plantStyle: PLANT, dryStyle: DRY, surface: SURFACE, boxLid: LID, panels: [1, 6, 'int'], clear: 'flag' },
@@ -81,7 +80,6 @@ g.Shape.family({
     if (t === 'ladder') D({ color: '#c9ccd0', finish: 'metal', legColor: '#2d2e31' });
     if (t === 'pole') { D({ round: true }); const m = mid(w, d, h); D(!s.round ? { color: '#d9b98a', finish: 'wood' } : m < 60 ? { color: '#2d2e31', finish: 'metal' } : { color: '#d8d2c6', finish: 'fabric' }); }
     if (t === 'aquarium') D({ legs: h > 900 ? 'plinth' : 'none', boxLid: 'none', color: '#2b2b2e', finish: 'paint' });
-    if (t === 'trolley') D({ surface: 'solid', legs: 'caster', color: '#f0efeb', finish: 'paint' });
   },
   hint(s, q, num, w, d, h) { // 이름(q, 소문자)에서 읽을 수 있는 특징
     const t = s.type, set = (k, rows) => { const hit = rows.find(([r]) => r.test(q)); if (hit) s[k] = hit[1]; };
@@ -98,7 +96,6 @@ g.Shape.family({
     if (t === 'bin') { set('surface', [[/라탄|바구니|바스켓|해초/, 'rattan'], [/철망|메쉬|메시|우산/, 'mesh']]); set('boxLid', [[/페달|분리수거/, 'flat'], [/쓰레기통|휴지통/, h > 400 ? 'swing' : 'none']]); }
     if (t === 'pole' && /각목|각재|몰딩|레일/.test(q)) s.round = false;
     if (t === 'aquarium' && /받침|축양장|스탠드|장\s?포함/.test(q)) s.legs = 'plinth';
-    if (t === 'trolley') set('surface', [[/메쉬|메시|철망/, 'mesh'], [/원목|우드|나무/, 'slat']]);
   },
 });
 })(typeof window === 'undefined' ? globalThis : window);

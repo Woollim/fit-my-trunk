@@ -62,6 +62,4 @@ LIST.push(
   ['롤 장판', 1800, 250, 250, { type: 'pole', color: '#b9a58c' }],
   ['벽걸이 칠판', 1500, 30, 1000, { type: 'whiteboard', mirrorStand: 'wall', frontColor: '#2f4a3c' }],
   ['탁상 어항', 600, 300, 400, { type: 'aquarium', boxLid: 'flat' }],
-  ['철망 트롤리', 500, 380, 850, { type: 'trolley', surface: 'mesh', color: '#2d2e31' }],
-  ['원목 트롤리', 600, 400, 800, { type: 'trolley', surface: 'slat', color: '#c79a66', finish: 'wood' }],
 );

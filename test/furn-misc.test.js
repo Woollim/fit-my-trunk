@@ -4,7 +4,7 @@ global.window = globalThis;
 const T = global.THREE = require('../vendor/three-r128.min.js');
 require('../shape.js'); require('../furnmodel.js');
 
-const MINE = ['rack', 'mirror', 'box', 'lamp', 'plant', 'rug', 'picture', 'partition', 'dryrack', 'ironboard', 'suitcase', 'storagebox', 'carton', 'bin', 'ladder', 'pole', 'whiteboard', 'aquarium', 'trolley'];
+const MINE = ['rack', 'mirror', 'box', 'lamp', 'plant', 'rug', 'picture', 'partition', 'dryrack', 'ironboard', 'suitcase', 'storagebox', 'carton', 'bin', 'ladder', 'pole', 'whiteboard', 'aquarium'];
 const PICK = { outline: ['rect', 'arch', 'round', 'oval'], mirrorStand: ['lean', 'easel', 'wheels', 'wall'], rackStyle: ['single', 'double', 'twin', 'pole', 'a', 'cover'], rackShelf: ['none', 'bottom', 'both'], lampStyle: ['straight', 'arc', 'tripod', 'torch'], lampShade: ['drum', 'cone', 'globe', 'dome', 'none'], plantStyle: ['bush', 'palm', 'tree', 'cactus', 'snake', 'none'], dryStyle: ['x', 'wing', 'tower'], surface: ['solid', 'slat', 'mesh', 'rattan', 'glass'], boxLid: ['none', 'flat', 'hinged', 'dome', 'swing'] };
 // 흔한 크기와, 얇거나 눕히거나 아주 크거나 아주 작은 크기
 const SIZES = [[500, 40, 1600], [1000, 450, 1600], [450, 450, 450], [1400, 250, 250], [2000, 1400, 12], [40, 600, 900], [300, 1800, 80], [2600, 1500, 850], [120, 90, 60], [30, 30, 2000]];

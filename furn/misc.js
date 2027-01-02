@@ -1,4 +1,4 @@
-// 그 밖의 살림: 거울, 행거, 조명, 화분, 러그, 액자, 파티션, 건조대, 다리미판, 캐리어, 상자, 통, 사다리, 긴 것, 화이트보드, 어항, 트롤리.
+// 그 밖의 살림: 거울, 행거, 조명, 화분, 러그, 액자, 파티션, 건조대, 다리미판, 캐리어, 상자, 통, 사다리, 긴 것, 화이트보드, 어항.
 // 그리는 법만 담는다. 종류와 변수의 형식은 shapes/misc.js에 있다.
 // make의 함수는 (k, s, W, H, D)를 받는다. k는 조각을 모으는 통(furnmodel.js의 kit), s는 빈 곳까지 채운 생김새, W, H, D는 바깥 가로, 높이, 세로(mm).
 // 좌표는 x 가로, y 위, z 앞이고 원점은 상자 가운데다. 통이 모든 꼭짓점을 바깥 치수 안으로 누르므로 판정한 크기를 넘지 않는다.
@@ -356,19 +356,6 @@ g.FurnModel.family({ kind: {}, make: {
     if (lh) k.box('dark', dk, -x, x, y1, y, -z, z, { r: Math.min(8, lh * .3) });
   },
 
-  // 트롤리: 네 기둥과 바퀴, 여러 단의 바구니나 판
-  trolley(k0, s, W0, H, D0) {
-    const [k, W, , D] = wide(k0, W0, H, D0), x = W / 2, y = H / 2, z = D / 2, f = s.finish, c = s.color, sur = s.surface || 'solid', wheel = s.legs === 'caster' && H > 300, wh = wheel ? clamp(H * .08, 30, 64) : 0, pr = clamp(Math.min(W, D) * .022, 3, 10), n = clamp(Math.round((H - wh) / 250), 2, 4), td = clamp((H - wh) / n * .3, 12, 110), ins = pr * 2 + 3, pf = f === 'wood' ? 'metal' : f, pc = f === 'wood' ? '#2d2e31' : c;
-    const ring = (yy, q) => rrect((W - ins * 2) * q, (D - ins * 2) * q, yy, pr * 2 * q, 4);
-    for (const q of [-1, 1]) for (const e of [-1, 1]) { const px = q * (x - pr - 1), pz = e * (z - pr - 1); k.rod(pf, pc, [px, -y + wh * .8, pz], [px, y, pz], pr, pr, 8); if (wheel) k.disc('plastic', '#2a2b2e', px, -y + wh * .42, pz, wh * .42, Math.min(wh * .36, pr * 2), 'x', 16); }
-    for (let i = 0; i < n; i++) {
-      const yb = lerp(-y + wh + 4, y - td, i / (n - 1));
-      if (sur === 'slat') { k.box(f, c, -x + pr, x - pr, yb, yb + Math.min(18, td * .5), -z + pr, z - pr, { r: 3 }); for (const e of [-1, 1]) { k.rod(pf, pc, [-x + pr, yb + td, e * (z - pr - 1)], [x - pr, yb + td, e * (z - pr - 1)], pr * .5, pr * .5, 6); k.rod(pf, pc, [e * (x - pr - 1), yb + td, -z + pr], [e * (x - pr - 1), yb + td, z - pr], pr * .5, pr * .5, 6); } }
-      else if (sur === 'mesh') { const P0 = ring(yb + 3, .94), P1 = ring(yb + td - 2, 1); loft(k, f, c, [ring(yb, .94), ring(yb + 3, .94)], { cap0: 1, cap1: 1 }); loft(k, f, c, [ring(yb + td - 6, 1), ring(yb + td - 6, 1.04), ring(yb + td, 1.04), ring(yb + td, 1)]); for (let j = 0; j < P0.length; j++) k.rod(f, c, P0[j], P1[j], 1.8, 1.8, 4); }
-      else loft(k, f, c, [ring(yb, .95), ring(yb + td - 5, 1.03), ring(yb + td, 1.03), ring(yb + td, .98), ring(yb + 4, .91), ring(yb + 4, .002)], { cap0: 1 });
-      for (const q of [-1, 1]) k.box(pf, pc, q < 0 ? -x + pr : x - ins - 2, q < 0 ? -x + ins + 2 : x - pr, yb + td * .35, yb + td * .6, -z + pr, z - pr, { r: 1 });
-    }
-  },
 
   box(k, s, W, H, D) { const x = W / 2, y = H / 2, z = D / 2, flat = Math.min(W, H, D) < 60, r = Math.min(flat ? 4 : 14, Math.min(W, H, D) * .2); if (flat) { k.box(s.finish, s.color, -x, x, -y, y, -z, z, { r }); return; } const h = Math.min(50, H * .16); k.box(s.finish, s.color, -x + 6, x - 6, -y, y - h - 3, -z + 6, z - 6, { r, seg: 2 }); k.box(s.finish, shade(s.color, .94), -x, x, y - h, y, -z, z, { r: Math.min(10, h * .3), seg: 2 }); for (const e of [-1, 1]) k.box('dark', shade(s.color, .5), e < 0 ? -x + 4 : x - 8, e < 0 ? -x + 8 : x - 4, y - h - 60, y - h - 34, -55, 55, { r: 1 }); },
 } });

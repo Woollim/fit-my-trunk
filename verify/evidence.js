@@ -66,7 +66,7 @@ function toText(html) {
     .replace(/&(#x?[\da-f]+|\w+);/gi, (m, e) => { if (e[0] !== '#') return ENT[e.toLowerCase()] || m; const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : Number(e.slice(1)); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m; })
     .replace(/[^\S\n]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim();
 }
-const norm = s => String(s).toLowerCase().replace(/[×✕*]/g, 'x').replace(/[\s|:,.'"`·-]/g, '');
+const norm = s => String(s).toLowerCase().replace(/[×✕*]/g, 'x').replace(/[\s|/:,.'"`·-]/g, '');
 const hasQuote = (text, quote) => { const q = norm(quote); return q.length > 2 && norm(text).includes(q); };
 // 긴 페이지는 앞부분과, 원문 속 숫자 주변만 남긴다
 function trim(text, quotes) {

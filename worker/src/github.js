@@ -29,7 +29,8 @@ export function openItemPr(...a) {
 export const configured = env => !!(env.GITHUB_APP_ID && env.GITHUB_INSTALLATION_ID && env.GITHUB_PRIVATE_KEY);
 
 // prepare(현재 기록 또는 null) -> { record, title, body, comment }. 값이 같으면 null
-async function submit(env, kind, id, prepare) {
+// once(PR): 같은 항목이나, once가 같다고 본 PR을 올린 적이 있으면(닫힌 것도) 아무것도 하지 않는다
+async function submit(env, kind, id, prepare, { once } = {}) {
   const [owner, name] = (env.GITHUB_REPO || 'Woollim/fit-my-trunk').split('/'), repo = `/repos/${owner}/${name}`, jwt = appJwt(env, Math.floor(Date.now() / 1000));
   const token = (await call(jwt, 'POST', `/app/installations/${env.GITHUB_INSTALLATION_ID}/access_tokens`, { repositories: [name], permissions: { contents: 'write', pull_requests: 'write' } })).data.token;
   const ours = p => p.head.ref.startsWith('item/') && String(p.head.repo && p.head.repo.full_name).toLowerCase() === `${owner}/${name}`.toLowerCase(); // 포크의 PR은 세지 않는다
@@ -41,6 +42,7 @@ async function submit(env, kind, id, prepare) {
   const made = prepare(cur.status === 404 ? null : JSON.parse(fromB64(cur.data.content)));
   if (!made) return { same: true };
 
+  if (once) { const was = (await call(token, 'GET', `${repo}/pulls?state=all&head=${encodeURIComponent(owner + ':' + branch)}`)).data[0] || (await call(token, 'GET', `${repo}/pulls?state=all&sort=created&direction=desc&per_page=100`)).data.find(p => ours(p) && once(p)); if (was) return { same: true, url: was.html_url }; }
   // 같은 항목의 PR이 열려 있으면 새로 만들지 않고 의견으로 남긴다
   const mine = (await call(token, 'GET', `${repo}/pulls?state=open&head=${encodeURIComponent(owner + ':' + branch)}`)).data[0];
   if (mine) {

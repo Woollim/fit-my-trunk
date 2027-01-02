@@ -1,9 +1,10 @@
 // 무료 AI로 가구 조사하기(/api/find). Tavily로 웹을 찾고 Z.ai의 GLM이나 Google의 Gemini 무료 모델이 찾은 글과 제품 사진에서 치수, 분해 부품, 생김새를 골라낸다.
 // 키는 이 서버에만 있다. 누구나 부를 수 있으므로 정해진 일만 하고, 무료 한도를 넘으면 멈춘다. 설정은 docs/free-ai.md
 import '../shape.js';
+import { pack, furniture } from './save.mjs';
 const { Shape } = globalThis;
 const TEXT = 'glm-4.7-flash', LOOK = 'glm-4.6v-flash', GEM = 'gemini-3.5-flash-lite', SEARCH = 'https://api.tavily.com', GLM = 'https://api.z.ai/api/paas/v4/chat/completions', GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${GEM}:generateContent`; // 모두 무료 모델이다. 단, Gemini는 결제를 연결한 Google 프로젝트의 키를 넣으면 요금이 나온다. 이름이 비슷한 FlashX와 GLM-5.3-Flash는 유료다
-const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', many: '잠시 뒤에 다시 찾아 주세요. 한 사람이 10분에 5번까지 찾을 수 있어요.', out: '무료로 조사할 수 있는 양을 다 썼어요. 내일 다시 찾아 주세요.', busy: '무료 AI가 붐벼요. 조금 뒤에 다시 찾아 주세요.', broken: '무료 AI가 답을 끝내지 못했어요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
+const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', many: '잠시 뒤에 다시 찾아 주세요. 한 사람이 10분에 10번까지 찾을 수 있어요.', out: '무료로 조사할 수 있는 양을 다 썼어요. 내일 다시 찾아 주세요.', busy: '무료 AI가 붐벼요. 조금 뒤에 다시 찾아 주세요.', broken: '무료 AI가 답을 끝내지 못했어요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
 const CODE = { many: 'wait', out: 'limit', bad: 'none', link: 'none' }; // 화면이 문구와 버튼을 가르는 데 쓴다. 나머지는 모두 down
 const reply = (status, body, cache) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', Vary: 'x-vercel-ip-country, sec-fetch-site', 'Cache-Control': cache ? 'public, max-age=0, s-maxage=86400' : 'no-store' } });
 const stop = (status, why) => Object.assign(new Error(why), { status, why });
@@ -13,7 +14,7 @@ const WINDOW = 600000, hits = new Map(), memo = { at: 0, ok: true, rest: 0, wait
 export const reset = (pause = 4000) => { hits.clear(); Object.assign(memo, { at: 0, ok: true, rest: 0, wait: 0, pause }); };
 function limited(ip, now) {
   if (hits.size > 5000) hits.clear();
-  const list = (hits.get(ip) || []).filter(t => now - t < WINDOW); if (list.length >= 5) return true;
+  const list = (hits.get(ip) || []).filter(t => now - t < WINDOW); if (list.length >= 10) return true;
   hits.set(ip, [...list, now]); return false;
 }
 async function call(url, key, body, ms, get = fetch) {
@@ -70,26 +71,34 @@ function written(size, text, mmPage) {
   const { mm, bare } = numbers(text), big = Math.max(...size), small = Math.min(...size);
   return size.every(v => mm.has(Math.round(v))) || [1, 10].some(k => (mmPage || big / k > 400 || small / k > 150 ? k === 1 : k === 10) && size.every(v => mm.has(Math.round(v)) || bare.has(v / k)));
 }
+// 세 변이 적힌 가장 짧은 원문. PR의 증적으로 쓴다
+function quote(size, t, mmPage) {
+  const cut = [...t.matchAll(/\s+/g)].map(m => m.index); let a = 0, b = t.length;
+  for (const i of [...cut].reverse()) { if (!written(size, t.slice(a, i), mmPage)) break; b = i; }
+  for (const i of cut) { if (i >= b || !written(size, t.slice(i, b), mmPage)) break; a = i; }
+  a -= (t.slice(0, a).match(/(?:가로|너비|폭|넓이|width|w)[\s:：(가-힣]{0,6}$/i) || [''])[0].length; b += (t.slice(b).match(/^\s?\(?(?:mm|cm|㎜|㎝|센티|센치)\)?/i) || [''])[0].length; return t.slice(a, b).replace(/\s+/g, ' ').trim();
+}
 // 다른 옵션이나 부품의 수가 섞이지 않게, 세 변이 가까이 적힌 곳이 있어야 한다
 function together(size, text, span) {
   if (!size || !size.every(v => v > 0 && v < 5000)) return false;
   const mmPage = /단위\s?[:：(]?\s?(?:mm|㎜|밀리)/i.test(text);
   for (let i = 0; i < text.length; i += span / 2) {
     let t = text.slice(i, i + span); if (i) t = t.replace(/^[\d.,]+/, ''); if (i + span < text.length) t = t.replace(/[\d.,]+\s?[a-z㎜㎝]{0,2}$/i, ''); // 잘린 수는 뺀다
-    if (written(size, t, mmPage)) return true;
+    if (written(size, t, mmPage)) return quote(size, t, mmPage);
   }
-  return false;
+  return '';
 }
+export const excerptQuote = (size, text) => together(size, text, 400);
 const unboxed = t => t.replace(/(?:포장|배송|박스|상자|패키지)\s?(?:박스|상자)?\s?(?:크기|사이즈|규격|치수)[^\d]{0,16}\d[\d.,]*(?:[^\d\n]{1,8}\d[\d.,]*){1,2}\s?(?:mm|cm|㎜|㎝)?/gi, ' | '); // 포장 상자 크기는 제품 크기가 아니다
 const all = p => (p.title + '\n' + p.text).normalize('NFC'), APART = /분해|조립|해체|탈부착|탈착|assembl|knock.?down/i;
 // 분해 정보. 자료에 없는 것은 추정으로 낮추고, 부품이 조립한 가구보다 크면 부품을 비운다
 export function apartOf(a, whole, pages) {
   if (!a || typeof a !== 'object' || !whole) return null;
   const p = pageOf(a.url, pages), told = a.source === 'official' && p && APART.test(all(p)), up = l => [...l].sort((x, y) => x - y), box = up(whole);
-  let parts = (Array.isArray(a.parts) ? a.parts : []).slice(0, 13).map(x => { const size = sizeOf(x) || [], from = pageOf(x && x.url, pages) || p, seen = x && x.source === 'official' && from && together(size, all(from), 200), n = Math.round(Number(x && x.count)); return { name: String((x && x.name) || '').slice(0, 20), w: Math.round(size[0]), d: Math.round(size[1]), h: Math.round(size[2]), count: n > 1 ? Math.min(20, n) : 1, source: seen ? 'official' : 'estimated', url: seen ? from.url : '' }; });
+  let parts = (Array.isArray(a.parts) ? a.parts : []).slice(0, 13).map(x => { const size = sizeOf(x) || [], from = pageOf(x && x.url, pages) || p, seen = x && x.source === 'official' && from && together(size, all(from), 200) || '', n = Math.round(Number(x && x.count)); return { name: String((x && x.name) || '').slice(0, 20), w: Math.round(size[0]), d: Math.round(size[1]), h: Math.round(size[2]), count: n > 1 ? Math.min(20, n) : 1, source: seen ? 'official' : 'estimated', url: seen ? from.url : '', ...(seen && { quote: seen }) }; });
   if (parts.length > 12 || !parts.every(x => { const s = up([x.w, x.d, x.h]); return s[0] > 0 && s.every((v, i) => v <= box[i] * 1.1 + 20); })) parts = [];
   if (!told && !parts.length) return null;
-  return { source: told ? 'official' : 'estimated', url: told ? p.url : '', tools: String(a.tools || '').slice(0, 40), parts };
+  return { source: told ? 'official' : 'estimated', url: told ? p.url : '', tools: String(a.tools || '').slice(0, 40), parts, ...(told && { quote: (all(p).match(/[^\n.!?]{0,50}(?:분해|조립|해체|탈부착|탈착|assembl|knock.?down)[^\n.!?]{0,50}/i) || [''])[0].trim() }) };
 }
 // 모델명이 자료에 있는가. "MALM 6칸 403.546.45"처럼 덧붙인 말은 봐주되, 품번은 모두 자료에 있어야 한다
 // 색이나 가구 종류만으로는 통과하지 않고, 칸 수는 자료에 칸 수가 아예 없을 때만 봐준다
@@ -106,11 +115,18 @@ const slug = u => { try { return decodeURIComponent(new URL(u).pathname).replace
 export function grounded(items, pages) {
   return (Array.isArray(items) ? items : []).slice(0, 5).flatMap(o => {
     const p = o && pageOf(o.url, pages); if (!p || !Array.isArray(o.parts) || !o.parts.length || o.parts.length > 8) return [];
-    const text = all(p), sizes = unboxed(text); if (!o.parts.every(x => { const s = sizeOf(x); return together(s, sizes, 400) && Math.max(...s) >= 150; })) return [];
+    const text = all(p), sizes = unboxed(text), quotes = o.parts.map(x => { const s = sizeOf(x); return Math.max(...(s || [0])) >= 150 && together(s, sizes, 400); }); if (!quotes.every(Boolean)) return [];
     if (!named(o.model, text + ' ' + slug(p.url))) return [];
     const parts = o.parts.map(x => { const [w, d, h] = sizeOf(x); return { name: x.name, w, d, h }; }), apart = parts.length === 1 ? apartOf(o.apart, sizeOf(parts[0]), pages) : null;
-    return [{ id: o.id, name: o.name, brand: o.brand, model: o.model, aliases: o.aliases, url: p.url, keepUpright: o.keepUpright === true, parts, ...(apart && { apart }) }];
+    return [{ id: o.id, name: o.name, brand: o.brand, model: o.model, aliases: o.aliases, url: p.url, keepUpright: o.keepUpright === true, parts, quote: [...new Set(quotes)].join(' / '), ...(apart && { apart }) }];
   });
+}
+
+// 조사해 보니 이미 저장소에 있는 가구면 저장된 기록을 쓴다. 브랜드와 이름이 맞고 크기가 1cm 안에서 같아야 같은 가구다
+const plainWord = b => b.length < 2 || PLAIN.test(b) || COUNT.test(b) || /테이블$|책상$|책장$|의자$|체어$|가림판|^tv$|장식장|선반/.test(b), SAME = { 이케아: 'ikea', 데스커: 'desker', 한샘: 'hanssem', 일룸: 'iloom', 시디즈: 'sidiz' }, maker = b => SAME[flat(b)] || flat(b);
+export function known(item, list = furniture) {
+  const words = counts([item.model, item.name].join(' ')).split(/[\s,()/]+/).map(flat).filter(b => !plainWord(b));
+  return item.parts.length === 1 && list.find(f => f.parts.length === 1 && String(item.brand).split(/[\s()/]+/).some(b => b && maker(b) === maker(f.brand)) && ['w', 'd', 'h'].every(k => Math.abs(f.parts[0][k] - item.parts[0][k]) <= 10) && counts([f.model, f.name].join(' ')).split(/[\s,()/]+/).map(flat).some(b => !plainWord(b) && !/^[\d×.]+$/.test(b) && words.includes(b)));
 }
 
 // ---- AI에 보내는 말
@@ -228,9 +244,12 @@ export async function find({ q, link, size, only }, env, now = Date.now(), get =
   const none = (error, ai, seen) => ({ furniture: { items: [], error }, ai, ...(seen && { seen }) });
   if (!pages.length) return none(link ? '제품 페이지를 읽지 못했어요. 제품명과 품번을 적어 주세요.' : '제품 자료를 찾지 못했어요. 브랜드와 품번을 함께 적어 주세요.');
   const o = await read(findPrompt(q || '자료에 있는 제품', pages), env, get, now, until, only), items = grounded(o.items, pages);
-  const seen = only && { pages: pages.map(p => [p.url, p.text.length, p.photos.length]), said: JSON.stringify(o.items || '').slice(0, 1500), note: String(o.error || '').slice(0, 200) }; // 비교할 때만, 왜 걸러졌는지 본다
+  const seen = only && { pages: pages.map(p => [p.url, p.text.length, p.photos.length]), said: JSON.stringify(o.items || '').slice(0, 1500), note: String(o.error || '').slice(0, 200), near: (o.items || []).slice(0, 2).map(x => { const p = x && pageOf(x.url, pages); return p ? (all(p).match(/[^\n]{0,24}\d\s?(?:mm|cm|㎜|㎝)[^\n]{0,12}/gi) || []).slice(0, 12).join(' ¶ ').slice(0, 500) : ''; }) }; // 비교할 때만, 왜 걸러졌는지 본다
   if (!items.length) return none((!(o.items || []).length && String(o.error || '').slice(0, 200)) || '자료에서 치수를 확인하지 못했어요. 브랜드와 품번을 함께 적어 주세요.', o.ai, seen);
-  await shapes(items, pages, env, get, until, only);
+  const fresh = items.filter((it, i) => { const k = known(it); if (k) items[i] = { ...k, existing: true }; return !k; });
+  items.splice(0, items.length, ...items.filter((it, i) => !it.existing || items.findIndex(x => x.id === it.id) === i));
+  if (fresh.length) await shapes(fresh, pages, env, get, until, only);
+  if (!link) for (const it of fresh) { try { const save = pack(it, all(pageOf(it.url, pages)), q, o.ai, env, now); if (save) it.save = save; } catch (e) { console.error('pack', String(e && e.message).slice(0, 100)); } } // 화면이 이 가구를 고르면 그대로 /api/save로 보낸다. 이용자가 준 주소는 꾸민 페이지일 수 있어 올리지 않는다
   return { furniture: { items, error: '' }, ai: o.ai, ...(seen && { seen }) };
 }
 
@@ -238,7 +257,7 @@ const ours = (h, url) => h('sec-fetch-site') ? h('sec-fetch-site') === 'same-ori
 // 빈 값과 자리만 만들어 둔 임시 글자(PASTE_KEY_HERE)는 키가 없는 것으로 본다
 export const keys = env => Object.fromEntries(['ZAI_API_KEY', 'GEMINI_API_KEY', 'TAVILY_API_KEY', 'FREE_AI'].map(k => [k, String(env[k] || '').trim()]).filter(([, v]) => /^(?!PASTE_)\S+$/i.test(v)));
 export async function handle(request, given = process.env, get = fetch, now = Date.now()) {
-  const env = keys(given);
+  const env = { ...keys(given), ...Object.fromEntries(['GITHUB_APP_ID', 'GITHUB_INSTALLATION_ID', 'GITHUB_PRIVATE_KEY'].map(k => [k, given[k]])) };
   const fail = (s, why) => reply(s, { error: SAY[why], code: CODE[why] || 'down' });
   if (request.method !== 'GET') return fail(405, 'site');
   if (!env.TAVILY_API_KEY || !(env.ZAI_API_KEY || env.GEMINI_API_KEY)) return fail(503, 'off');

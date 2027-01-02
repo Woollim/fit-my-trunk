@@ -9,6 +9,12 @@
     "golf"
   ],
   "dims": {
+    "sillAboveFloor": {
+      "value": 200,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT4180_VW_Golf_14_TSI_Comfortline/VW_Golf_14_TSI_Comfortline.pdf"
+    },
     "floorWidth": {
       "value": 1006,
       "tol": 20,
@@ -26,6 +32,12 @@
       "tol": 20,
       "source": "measured",
       "url": "https://www.angurten.de/is/innenraum/174-Golf+VI"
+    },
+    "sillAboveGround": {
+      "value": 700,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/AT4180_VW_Golf_14_TSI_Comfortline/VW_Golf_14_TSI_Comfortline.pdf"
     }
   }
 }

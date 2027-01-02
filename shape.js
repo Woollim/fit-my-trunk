@@ -24,7 +24,7 @@ const valid = (f, v) => f === 'color' ? typeof v === 'string' && HEX.test(v) : f
 //   models: 제품 전용 모형 { id: [이름, 정규식, 종류] }, rules: AI에 보내는 설명 한두 줄, fill(s, w, d, h, D, n): 빈 항목 채우기, hint(s, q, num, w, d, h): 이름에서 특징 읽기 }
 function family(def) {
   for (const t in def.types) { if (has(TYPES, t)) throw new Error('겹치는 종류 ' + t); TYPES[t] = def.types[t]; }
-  for (const k in def.keys || {}) { if (has(SPEC, k) || k === 'type' || k === 'source') throw new Error('겹치는 항목 ' + k); SPEC[k] = def.keys[k]; KEYS.push(k); }
+  for (const k in def.keys || {}) { if (has(SPEC, k) && JSON.stringify(SPEC[k]) === JSON.stringify(def.keys[k])) continue; /* 형식이 똑같으면 묶음끼리 함께 쓴다 */ if (has(SPEC, k) || k === 'type' || k === 'source') throw new Error('겹치는 항목 ' + k); SPEC[k] = def.keys[k]; KEYS.push(k); }
   for (const m in def.models || {}) { if (has(MODELS, m)) throw new Error('겹치는 제품 ' + m); MODELS[m] = def.models[m]; }
   Object.assign(LEGS, def.legs); Object.assign(HANDLES, def.handles); NAMES.push(...(def.names || [])); FAMILIES.push(def);
 }

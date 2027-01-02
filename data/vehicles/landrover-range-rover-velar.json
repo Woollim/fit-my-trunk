@@ -1,0 +1,39 @@
+{
+  "id": "landrover-range-rover-velar",
+  "maker": "랜드로버",
+  "model": "레인지로버 벨라",
+  "generation": "2017~",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "벨라",
+    "velar",
+    "range rover velar"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.com/content/dam/lrdx/pdfs/xi/Range-Rover-Velar-WLTP-Insert-1L5602310000WXXEN01P.pdf"
+    },
+    "ceilingHeight": {
+      "value": 687,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.com/content/dam/lrdx/pdfs/xi/Range-Rover-Velar-WLTP-Insert-1L5602310000WXXEN01P.pdf"
+    },
+    "lengthUp": {
+      "value": 988,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.com/content/dam/lrdx/pdfs/xi/Range-Rover-Velar-WLTP-Insert-1L5602310000WXXEN01P.pdf"
+    },
+    "lengthFolded": {
+      "value": 1791,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.com/content/dam/lrdx/pdfs/xi/Range-Rover-Velar-WLTP-Insert-1L5602310000WXXEN01P.pdf"
+    }
+  }
+}

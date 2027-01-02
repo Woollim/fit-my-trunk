@@ -50,6 +50,7 @@
     'porsche-cayenne-g3',
     'porsche-taycan',
     'mercedes-g-class-w465',
+
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

@@ -52,7 +52,7 @@ export function describe(kind, old, rec, proof) {
   if (car) {
     const changed = Object.keys(rec.dims).filter(k => !old || JSON.stringify(old.dims[k]) !== JSON.stringify(rec.dims[k]));
     const mine = changed.filter(k => rec.dims[k].source === 'user');
-    head = `## 차\n\n- 구분: ${act}\n- 차: ${name}\n- 2열 접힘: ${FOLD[rec.foldType]}\n- 이유: 서비스 사용자가 자기 AI로 치수를 찾아 제출했어요.`;
+    head = `## 차\n\n- 구분: ${act}\n- 차: ${name}\n- 2열 접힘: ${FOLD[rec.foldType]}\n- 이유: ${proof.why || '서비스 사용자가 자기 AI로 치수를 찾아 제출했어요.'}`;
     dims = table(['항목', '이전(mm)', '새 값(mm)', '오차(±mm)', '출처', '자료에 적힌 그대로'], changed.map(k => { const a = old && old.dims[k], b = rec.dims[k]; return [CarModel.DIMS[k][0], a ? a.value : '', b.value, b.tol, link(b.url), code(proof.quotes[k])]; }));
     extra = `## 못 찾은 항목\n\n${Object.keys(CarModel.DIMS).filter(k => !rec.dims[k]).map(k => CarModel.DIMS[k][0]).join(', ') || '없음'}\n\n## 사진\n\n${mine.length ? '사진 없이 잰 방법만 제출됐어요: ' + mine.map(k => CarModel.DIMS[k][0]).join(', ') : '없음'}`;
   } else {

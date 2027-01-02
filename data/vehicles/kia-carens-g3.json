@@ -1,0 +1,32 @@
+{
+  "id": "kia-carens-g3",
+  "maker": "기아",
+  "model": "카렌스",
+  "generation": "3세대 (2013~2018)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "carens"
+  ],
+  "note": "3열을 접거나 3열이 없는 상태예요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1020,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/carens/2013/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 910,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/carens/2013/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 710,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/carens/2013/estandar/mediciones-propias/detalle"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- 직접 그린 아이콘. 특정 차를 본뜨지 않았다 -->
+<rect width="512" height="512" rx="112" fill="#35c29a"/>
+<path d="M150 96h212a22 22 0 0 1 22 22v34H128v-34a22 22 0 0 1 22-22z" fill="#141b3c"/>
+<rect x="160" y="112" width="192" height="24" rx="10" fill="#35c29a"/>
+<rect x="104" y="372" width="76" height="76" rx="22" fill="#141b3c"/><rect x="332" y="372" width="76" height="76" rx="22" fill="#141b3c"/>
+<path d="M150 152h212l34 96a40 40 0 0 1 12 28v98a30 30 0 0 1-30 30H134a30 30 0 0 1-30-30v-98a40 40 0 0 1 12-28z" fill="#141b3c"/>
+<path d="M172 180h168l24 82v72a14 14 0 0 1-14 14H162a14 14 0 0 1-14-14v-72z" fill="#e9ecf3"/>
+<rect x="188" y="222" width="136" height="126" rx="8" fill="#fff" stroke="#141b3c" stroke-width="14"/>
+<path d="M256 222v40" stroke="#141b3c" stroke-width="12" stroke-linecap="round"/>
+<rect x="116" y="284" width="20" height="44" rx="10" fill="#ffcf2b"/><rect x="376" y="284" width="20" height="44" rx="10" fill="#ffcf2b"/>
+</svg>

@@ -26,6 +26,30 @@
       "tol": 15,
       "source": "measured",
       "url": "https://myride.tistory.com/1468"
+    },
+    "openingWidth": {
+      "value": 985,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://trunk-space.ru/kia/seltos/1-krossover"
+    },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://trunk-space.ru/kia/seltos/1-krossover"
+    },
+    "sillAboveGround": {
+      "value": 790,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://trunk-space.ru/kia/seltos/1-krossover"
+    },
+    "lengthFolded": {
+      "value": 1520,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://trunk-space.ru/kia/seltos/1-krossover"
     }
   },
   "body": {

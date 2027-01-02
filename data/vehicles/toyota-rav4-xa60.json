@@ -1,0 +1,37 @@
+{
+  "id": "toyota-rav4-xa60",
+  "maker": "토요타",
+  "model": "RAV4",
+  "generation": "XA60 (2025~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "라브4"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://motor-fan.jp/article/1630103/"
+    },
+    "ceilingHeight": {
+      "value": 790,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://motor-fan.jp/article/1630103/"
+    },
+    "lengthUp": {
+      "value": 980,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://motor-fan.jp/article/1630103/"
+    },
+    "sillAboveGround": {
+      "value": 670,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://motor-fan.jp/article/1630103/"
+    }
+  }
+}

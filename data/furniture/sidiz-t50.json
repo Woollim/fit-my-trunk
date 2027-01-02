@@ -1,0 +1,31 @@
+{
+  "id": "sidiz-t50",
+  "name": "T50 의자(가장 낮춘 높이)",
+  "brand": "시디즈",
+  "model": "T50",
+  "aliases": [
+    "시디즈 T50",
+    "T50 의자",
+    "sidiz t50"
+  ],
+  "url": "https://crestline.co.nz/products/sidiz-t50-chair/",
+  "source": "auto",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 678,
+      "d": 565,
+      "h": 1000
+    }
+  ],
+  "shape": {
+    "type": "office",
+    "legs": "caster",
+    "arms": true,
+    "color": "#33363c",
+    "finish": "fabric",
+    "source": "estimated"
+  }
+}

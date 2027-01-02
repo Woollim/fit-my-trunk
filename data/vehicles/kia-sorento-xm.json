@@ -1,0 +1,33 @@
+{
+  "id": "kia-sorento-xm",
+  "maker": "기아",
+  "model": "쏘렌토",
+  "generation": "쏘렌토 R (2009~2014)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "sorento",
+    "쏘렌토R",
+    "쏘렌토 R"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1130,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sorento/2013/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 940,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sorento/2013/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/sorento/2013/estandar/mediciones-propias/detalle"
+    }
+  }
+}

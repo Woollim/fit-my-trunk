@@ -1,0 +1,31 @@
+{
+  "id": "desker-dsad114d",
+  "name": "컴퓨터 책상 1400×700",
+  "brand": "데스커",
+  "model": "DSAD114D",
+  "aliases": [
+    "dsad114d",
+    "데스커 1400 컴퓨터 책상"
+  ],
+  "url": "https://store.ohou.se/goods/421620",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1400,
+      "d": 700,
+      "h": 720
+    }
+  ],
+  "shape": {
+    "type": "desk",
+    "legs": "metal",
+    "color": "#f1efea",
+    "finish": "paint",
+    "legColor": "#e8e8e6",
+    "legFinish": "paint",
+    "source": "estimated"
+  }
+}

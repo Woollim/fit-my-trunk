@@ -1,0 +1,31 @@
+{
+  "id": "chevrolet-trax-g1",
+  "maker": "쉐보레",
+  "model": "트랙스",
+  "generation": "1세대 (2013~2022)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "trax"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/chevrolet/trax/2013/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 720,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/chevrolet/trax/2013/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 710,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/chevrolet/trax/2013/estandar/mediciones-propias"
+    }
+  }
+}

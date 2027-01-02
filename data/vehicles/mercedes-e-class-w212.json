@@ -1,0 +1,35 @@
+{
+  "id": "mercedes-e-class-w212",
+  "maker": "벤츠",
+  "model": "E클래스",
+  "generation": "W212 (2009~2016)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2009/berlina/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 470,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2009/berlina/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1140,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2009/berlina/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 680,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-e/2009/berlina/mediciones-propias/detalle"
+    }
+  }
+}

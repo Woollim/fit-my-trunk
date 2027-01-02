@@ -39,6 +39,24 @@
       "tol": 20,
       "source": "measured",
       "url": "https://kofferraum-check.de/kofferraum-check/der-kofferraum-check-kia-picanto-2025-bis/"
+    },
+    "openingWidth": {
+      "value": 950,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/picanto/2017/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1210,
+      "tol": 110,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/picanto/2017/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 170,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/picanto/2017/mediciones-propias/detalle"
     }
   },
   "body": {

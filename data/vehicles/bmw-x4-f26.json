@@ -1,0 +1,31 @@
+{
+  "id": "bmw-x4-f26",
+  "maker": "BMW",
+  "model": "X4",
+  "generation": "F26 (2014~2018)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "x4"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1100,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x4/2014/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 880,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x4/2014/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 800,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x4/2014/estandar/mediciones-propias"
+    }
+  }
+}

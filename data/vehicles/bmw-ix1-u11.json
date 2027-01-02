@@ -1,0 +1,31 @@
+{
+  "id": "bmw-ix1-u11",
+  "maker": "BMW",
+  "model": "iX1",
+  "generation": "U11 (2022~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "ix1"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix1/2023/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 850,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix1/2023/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 720,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix1/2023/estandar/mediciones-propias/detalle"
+    }
+  }
+}

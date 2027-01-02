@@ -1,0 +1,50 @@
+{
+  "id": "bmw-1series-f40",
+  "maker": "BMW",
+  "model": "1시리즈",
+  "generation": "F40 (2019~2024)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "1 series",
+    "f40"
+  ],
+  "dims": {
+    "openingWidth": {
+      "value": 880,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2020/5-puertas/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 70,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2020/5-puertas/mediciones-propias/detalle"
+    },
+    "floorWidth": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2020/5-puertas/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 660,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2020/5-puertas/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 745,
+      "tol": 25,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2020/5-puertas/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 700,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-1/2020/5-puertas/mediciones-propias/detalle"
+    }
+  }
+}

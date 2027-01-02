@@ -49,7 +49,11 @@ function make(T, S, o) {
   const bend = (ge, depth, back) => { ge.translate(0, 0, -depth); const q = ge.attributes.position, nq = ge.attributes.normal; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), r = Math.hypot(x, y) || 1e-6; q.setZ(i, q.getZ(i) + zf(r) - (back || 0)); if (nq.getZ(i) > .9) { const sl = (zf(r + .002) - zf(r - .002)) / .004, k = 1 / Math.hypot(sl, 1); nq.setXYZ(i, -sl * x / r * k, -sl * y / r * k, k); } } return ge; };
   const extrude = (sh, d, back) => bend(new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelSize: .0025, bevelThickness: .004, bevelSegments: 1, curveSegments: 4 }), d + .004, back);
   const parts = [], arcR = 2 * Math.PI * r1 / N, arc0 = 2 * Math.PI * r0 / N;
-  if (style === 'aero') { // 접시형 캡: 통판에 길쭉한 창만 뚫는다
+  if (W.art) { // 사진에서 옮긴 휠 모양 한 조각(o = 살, h = 구멍, 테두리 반지름의 1/1000, n = 돌려 붙이는 수). 있으면 style보다 먼저 쓴다
+    const pts = q => { const v = []; for (let i = 0; i < q.length; i += 2) v.push(new T.Vector2(q[i] * rr / 1e3, q[i + 1] * rr / 1e3)); return v; }, hole = (W.art.h || []).map(pts), has = (Q, q) => { let c = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) if (Q[i].y > q.y !== Q[j].y > q.y && q.x < (Q[j].x - Q[i].x) * (q.y - Q[i].y) / (Q[j].y - Q[i].y) + Q[i].x) c = !c; return c; };
+    const ge = extrude(W.art.o.map(q => { const Q = pts(q), sh = new T.Shape(Q); sh.holes = hole.filter(hh => has(Q, hh[0])).map(hh => new T.Path(hh)); return sh; }), .016);
+    for (let k = 0; k < W.art.n; k++) parts.push([ge, rot(k * Math.PI * 2 / W.art.n), [0, 1]]);
+  } else if (style === 'aero') { // 접시형 캡: 통판에 길쭉한 창만 뚫는다
     const sh = new T.Shape(), c = small ? 32 : 56; for (let i = 0; i < c; i++) { const q = P(i / c * 2 * Math.PI, r1); i ? sh.lineTo(q.x, q.y) : sh.moveTo(q.x, q.y); } sh.closePath();
     const hole = pts => { const p = new T.Path(); pts.forEach((q, i) => i ? p.lineTo(q.x, q.y) : p.moveTo(q.x, q.y)); p.closePath(); sh.holes.push(p); };
     hole(Array.from({ length: 16 }, (_, i) => P(-i / 16 * 2 * Math.PI, r0 - .01)));

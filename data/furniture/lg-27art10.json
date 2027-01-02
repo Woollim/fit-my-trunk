@@ -1,0 +1,30 @@
+{
+  "id": "lg-27art10",
+  "name": "스탠바이미 1세대",
+  "brand": "LG",
+  "model": "27ART10DKPL",
+  "aliases": [
+    "스탠바이미 1세대",
+    "스탠바이미 1",
+    "27art10"
+  ],
+  "url": "https://www.lge.co.kr/tvs/27art10dkpl?dpType=careTab",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 621,
+      "d": 397,
+      "h": 1077
+    }
+  ],
+  "shape": {
+    "type": "tv",
+    "legs": "pedestal",
+    "color": "#f1f1ef",
+    "finish": "paint",
+    "source": "estimated"
+  }
+}

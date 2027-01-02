@@ -2,7 +2,7 @@
 // 좌표: x = 트렁크 턱에서 앞쪽으로, z = 트렁크 바닥에서 위로.
 // 옆에서 본 단면에서 상자를 밀고 기울이며(x, 각도) 넣는 길을 찾고, 좌우 폭은 따로 비교한다.
 (function (g) {
-const DX = 15, DA = 1.5 * Math.PI / 180, NA = 28, INF = 1e6, LEAN = 4.7; // 등받이 약 12도
+const DX = 15, DA = 1.5 * Math.PI / 180, NA = 28, INF = 1e6, LEAN = 4.7, STAND = 10 * Math.PI / 180; // LEAN: 등받이 약 12도. STAND: 눕히면 안 되는 짐이 다 실린 뒤에 기울어도 되는 정도
 const val = (d, k) => d.value + k * d.tol;
 
 // k: -1 불리하게, 0 표기값, 1 유리하게
@@ -11,18 +11,18 @@ function space(v, modeId, k) {
   const sill = Math.max(0, o.sillAboveFloor.value), oh = val(o.height, k), H = val(v.cabin.ceilingHeight, k), rake = o.rake.value;
   const L0 = val(up.floorLength, k), folded = modeId === 'folded', L = folded ? val(m.floorLength, k) : L0;
   const step = folded ? m.stepHeight.value : 0, base = step;
-  const top = Math.max(H, sill + oh);
+  // 천장은 기록한 높이 그대로 쓴다. 세단은 입구 윗변이 트렁크 천장(뒷유리 아래 선반)보다 높지만, 안쪽까지 그 높이인 것은 아니다
   const floor = [[-9000, -180, -o.sillAboveGround.value + sill, -o.sillAboveGround.value + sill], [-180, 0, sill, sill], [0, L0, 0, 0]];
   const ceil = [[rake, rake + 60, sill + oh, sill + oh]];
   if (folded) {
     floor.push([L0, L, step, step]);
-    ceil.push([rake + 60, L0 - 150, top, top], [L0 - 150, L0 + 80, step + val(m.passHeight, k), step + val(m.passHeight, k)], [L0 + 80, L + 9000, step + val(m.cabinHeight, k), step + val(m.cabinHeight, k)]);
-  } else ceil.push([rake + 60, L + 9000, top, top]);
+    ceil.push([rake + 60, L0, H, H], [L0 - 150, L0 + 80, step + val(m.passHeight, k), step + val(m.passHeight, k)], [L0 + 80, L + 9000, step + val(m.cabinHeight, k), step + val(m.cabinHeight, k)]);
+  } else ceil.push([rake + 60, L + 9000, H, H]);
   floor.push([L, L + 9000, INF, INF]);
   ceil.push([L - 1500 / LEAN, L, base + 1500, base]);
   // 트렁크 문을 닫았을 때의 안쪽 면 (약간 볼록한 꺾은선)
   const lid = [[0, sill], [rake * .25, sill + oh * .7], [rake, sill + oh]];
-  return { floor, ceil, lid, L, L0, sill, oh, H: top, rake, step, folded, ground: o.sillAboveGround.value - sill,
+  return { floor, ceil, lid, L, L0, sill, oh, H, rake, step, folded, ground: o.sillAboveGround.value - sill,
     openW: val(o.width, k), floorW: val(v.cabin.floorWidth, k), passW: folded ? val(m.passWidth, k) : Infinity, passH: folded ? val(m.passHeight, k) : 0, cabinH: folded ? val(m.cabinHeight, k) : 0 };
 }
 
@@ -32,34 +32,37 @@ function boxAt(l, h, a) {
   const c = Math.cos(a), s = Math.sin(a), X = l / 2, Z = h / 2;
   return [[-X, -Z], [X, -Z], [X, Z], [-X, Z]].map(([x, z]) => [x * c - z * s, x * s + z * c]);
 }
-function envelope(vs, x) { // 상대 x에서 상자의 아래/위 높이
-  let lo = Infinity, hi = -Infinity;
+// 길을 찾을 때 수십만 번 불리므로 배열을 새로 만들지 않는다
+let lo1 = 0, hi1 = 0; // envelope의 답: 상대 x에서 상자의 아래/위 높이
+function envelope(vs, x) {
+  lo1 = Infinity; hi1 = -Infinity;
   for (let i = 0; i < 4; i++) {
-    const a = vs[i], b = vs[(i + 1) % 4], x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]);
+    const a = vs[i], b = vs[(i + 1) & 3], ax = a[0], bx = b[0], x0 = ax < bx ? ax : bx, x1 = ax < bx ? bx : ax;
     if (x < x0 - 1e-6 || x > x1 + 1e-6) continue;
-    if (x1 - x0 < 1e-6) { lo = Math.min(lo, a[1], b[1]); hi = Math.max(hi, a[1], b[1]); continue; }
-    const z = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
-    lo = Math.min(lo, z); hi = Math.max(hi, z);
+    if (x1 - x0 < 1e-6) { lo1 = Math.min(lo1, a[1], b[1]); hi1 = Math.max(hi1, a[1], b[1]); continue; }
+    const z = a[1] + (b[1] - a[1]) * (x - ax) / (bx - ax);
+    if (z < lo1) lo1 = z; if (z > hi1) hi1 = z;
   }
-  return [lo, hi];
 }
 function interval(sp, vs, cx) { // 이 위치와 각도에서 가능한 중심 높이의 범위
-  const xs = vs.map(p => p[0]), a = Math.min(...xs), b = Math.max(...xs);
+  const a = Math.min(vs[0][0], vs[1][0], vs[2][0], vs[3][0]), b = Math.max(vs[0][0], vs[1][0], vs[2][0], vs[3][0]);
   let lo = -INF, hi = INF;
-  const scan = (segs, isFloor) => {
-    for (const s of segs) {
-      const p0 = Math.max(s[0], cx + a), p1 = Math.min(s[1], cx + b);
-      if (p1 - p0 < 1e-3) continue;
-      const pts = [p0, p1]; for (const x of xs) if (cx + x > p0 && cx + x < p1) pts.push(cx + x);
-      for (const x of pts) {
-        const e = envelope(vs, x - cx), z = at(s, x);
-        if (isFloor) lo = Math.max(lo, z - e[0]); else hi = Math.min(hi, z - e[1]);
-      }
+  for (const s of sp.floor) {
+    const p0 = Math.max(s[0], cx + a), p1 = Math.min(s[1], cx + b); if (p1 - p0 < 1e-3) continue;
+    for (let i = -2; i < 4; i++) { // 겹치는 구간의 두 끝과 그 사이의 꼭짓점
+      const x = i === -2 ? p0 : i === -1 ? p1 : cx + vs[i][0]; if (i >= 0 && !(x > p0 && x < p1)) continue;
+      envelope(vs, x - cx); const z = at(s, x) - lo1; if (z > lo) lo = z;
     }
-  };
-  scan(sp.floor, true); if (lo >= INF / 2) return null;
-  scan(sp.ceil, false);
-  return lo <= hi + .01 ? [lo, hi] : null;
+  }
+  if (lo >= INF / 2) return null;
+  for (const s of sp.ceil) {
+    const p0 = Math.max(s[0], cx + a), p1 = Math.min(s[1], cx + b); if (p1 - p0 < 1e-3) continue;
+    for (let i = -2; i < 4; i++) {
+      const x = i === -2 ? p0 : i === -1 ? p1 : cx + vs[i][0]; if (i >= 0 && !(x > p0 && x < p1)) continue;
+      envelope(vs, x - cx); const z = at(s, x) - hi1; if (z < hi) { hi = z; if (lo > hi + .01) return null; }
+    }
+  }
+  return [lo, hi];
 }
 function closed(sp, vs, cx, cz) {
   for (const [x, z] of vs) {
@@ -71,20 +74,21 @@ function closed(sp, vs, cx, cz) {
   return true;
 }
 
-// 가장 덜 기울이는 길을 찾는다 (다익스트라)
-function route(sp, l, h) {
+// 가장 덜 기울이는 길을 찾는다 (다익스트라). far: 상자 앞쪽 끝이 넘으면 안 되는 자리, rest: 마지막 자세가 기울어도 되는 정도
+function route(sp, l, h, far = Infinity, rest = Infinity) {
   if (l <= 0 || h <= 0) return { path: [] };
   const x0 = -l / 2 - 300, nx = Math.ceil((sp.L - x0) / DX) + 1, na = 2 * NA + 1, n = nx * na;
   const boxes = []; for (let j = 0; j < na; j++) boxes.push(boxAt(l, h, (j - NA) * DA));
   const memo = new Array(n), dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), done = new Uint8Array(n);
-  const iv = q => memo[q] !== undefined ? memo[q] : (memo[q] = interval(sp, boxes[q % na], x0 + ((q / na) | 0) * DX));
+  const reach = boxes.map(b => Math.max(...b.map(p => p[0])));
+  const iv = q => { if (memo[q] === undefined) { const x = x0 + ((q / na) | 0) * DX; memo[q] = x + reach[q % na] > far ? null : interval(sp, boxes[q % na], x); } return memo[q]; };
   const heap = [], push = (d, q) => { let i = heap.push([d, q]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
   const pop = () => { const t = heap[0], e = heap.pop(); if (heap.length) { heap[0] = e; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return t; };
   const start = NA; dist[start] = 0; push(0, start);
   while (heap.length) {
     const [d, q] = pop(); if (done[q]) continue; done[q] = 1;
     const i = (q / na) | 0, j = q % na, I = iv(q); if (!I) continue;
-    if (closed(sp, boxes[j], x0 + i * DX, I[0])) {
+    if (Math.abs(j - NA) * DA <= rest && closed(sp, boxes[j], x0 + i * DX, I[0])) {
       const path = []; for (let p = q; p >= 0; p = prev[p]) path.push(p);
       let z = I[0];
       const out = path.map(p => { const r = iv(p); z = Math.min(Math.max(z, r[0]), r[1]); return { x: x0 + ((p / na) | 0) * DX, z, a: (p % na - NA) * DA }; }).reverse();
@@ -120,16 +124,21 @@ function orientations(size, upright) {
   }
   return out;
 }
+// 접은 뒷좌석 위는 트렁크보다 좁을 수 있다. 그 통로보다 넓은 짐은 앞쪽 끝이 뒷좌석 자리를 넘지 않는 길만 쓴다(far).
+// 길이가 트렁크보다 짧아도 키가 크면 입구 기울기 때문에 앞으로 밀려 통로에 걸린다
 function tryPose(sp, o, upright) {
-  const wEnter = Math.min(sp.openW, sp.floorW), needPass = o.l > sp.L0 - 20 && sp.folded;
-  const avail = needPass ? Math.min(wEnter, sp.passW) : wEnter;
-  const cands = [];
-  if (o.w <= avail) cands.push({ roll: 0, yaw: 0, W: o.w, L: o.l, H: o.h });
-  else if (!upright) { const t = shrinkAngle(o.w, o.h, avail); if (t !== null && t < 1.2) cands.push({ roll: t, yaw: 0, W: o.w * Math.cos(t) + o.h * Math.sin(t), L: o.l, H: o.w * Math.sin(t) + o.h * Math.cos(t) }); }
-  if (o.l > sp.L - 60 && o.w < avail) { const t = growAngle(o.l, o.w, avail); const L = o.l * Math.cos(t) + o.w * Math.sin(t); if (t > 0 && L < o.l) cands.push({ roll: 0, yaw: t, W: avail, L, H: o.h }); }
+  const wEnter = Math.min(sp.openW, sp.floorW), edge = sp.L0 - 20, rest = upright ? STAND : Infinity, cands = [];
+  for (const avail of sp.folded && sp.passW < wEnter ? [wEnter, sp.passW] : [wEnter]) {
+    if (o.w <= avail) cands.push({ roll: 0, yaw: 0, W: o.w, L: o.l, H: o.h, avail });
+    else if (!upright) { const t = shrinkAngle(o.w, o.h, avail); if (t !== null && t < 1.2) cands.push({ roll: t, yaw: 0, W: o.w * Math.cos(t) + o.h * Math.sin(t), L: o.l, H: o.w * Math.sin(t) + o.h * Math.cos(t), avail }); }
+    if (o.l > sp.L - 60 && o.w < avail) { const t = growAngle(o.l, o.w, avail); const L = o.l * Math.cos(t) + o.w * Math.sin(t); if (t > 0 && L < o.l) cands.push({ roll: 0, yaw: t, W: avail, L, H: o.h, avail }); }
+  }
   for (const c of cands) {
+    const far = sp.folded && c.W > sp.passW ? edge : Infinity;
     if (c.L > Math.hypot(sp.L, sp.H) || c.H > Math.hypot(sp.oh, sp.rake) + 400) continue;
-    const r = route(sp, c.L, c.H); if (r) return Object.assign({ path: r.path, avail, needPass }, c);
+    const r = route(sp, c.L, c.H, far, rest); if (!r) continue;
+    const needPass = sp.folded && r.path.some(p => p.x + Math.max(...boxAt(c.L, c.H, p.a).map(q => q[0])) > edge);
+    return Object.assign({ path: r.path, needPass, far, rest }, c);
   }
   return null;
 }
@@ -144,15 +153,15 @@ const FURN_TOL = 10; // 가구 치수도 ±1cm 틀릴 수 있다고 본다
 function margins(sp, o, pose, upright) {
   // 여유 = 다른 치수를 그대로 두고 그 방향만 키우거나 줄여서 들어가는 한계
   const lim = (fn, cur) => { const ok = d => cur + d > 0 && !!fn(d); return ok(0) ? Math.max(0, search(ok, 0, 400, 6)) : -search(d => !ok(-d), 0, cur - 1, 9); };
-  const W = pose ? pose.W : o.w, L = pose ? pose.L : o.l, H = pose ? pose.H : o.h, need = pose ? pose.needPass : o.l > sp.L0 - 20 && sp.folded;
+  const W = pose ? pose.W : o.w, L = pose ? pose.L : o.l, H = pose ? pose.H : o.h, need = pose ? pose.needPass : o.l > sp.L0 - 20 && sp.folded, far = pose ? pose.far : Infinity, rest = pose ? pose.rest : upright ? STAND : Infinity;
   const out = [
     { id: 'openW', group: 'opening', label: '입구 폭', gap: sp.openW - W },
     { id: 'floorW', group: 'inside', label: '안쪽 바닥 폭', gap: sp.floorW - W },
   ];
   if (need) out.push({ id: 'passW', group: 'inside', label: '2열 통로 폭', gap: sp.passW - W });
   out.push({ id: 'openH', group: 'opening', label: '입구 높이', gap: lim(d => passOpening(sp, L, H + d), H) });
-  out.push({ id: 'height', group: 'inside', label: '안쪽 높이(넣는 동안)', gap: lim(d => route(sp, L, H + d), H) });
-  out.push({ id: 'length', group: 'inside', label: '안쪽 길이', gap: lim(d => route(sp, L + d, H), L) });
+  out.push({ id: 'height', group: 'inside', label: '안쪽 높이(넣는 동안)', gap: lim(d => route(sp, L, H + d, far, rest), H) });
+  out.push({ id: 'length', group: 'inside', label: '안쪽 길이', gap: lim(d => route(sp, L + d, H, far, rest), L) });
   return out;
 }
 // 입구만 본다: 턱과 입구 윗변 사이를 (기울여서라도) 지나는가

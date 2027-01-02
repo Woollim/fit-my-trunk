@@ -22,3 +22,7 @@ test('계산에 실패한 자세나 폭이 부족하면 여유를 표시하지 �
   assert.equal(Clearance.final(fixture, {pose:null}), null);
   assert.equal(Clearance.final(fixture, option(1001,300,300,500,150)), null);
 });
+test('작은 짐이 천장이 시작되기 전에 놓이면 입구 윗변까지 잰다', () => {
+  const sp = {...fixture, ceil: [[280, 2000, 800, 800]], sill: 20, oh: 700};
+  assert.equal(Clearance.final(sp, option(300,200,200,110,100)).top, 520);
+});

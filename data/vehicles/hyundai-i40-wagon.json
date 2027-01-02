@@ -1,0 +1,29 @@
+{
+  "id": "hyundai-i40-wagon",
+  "maker": "현대",
+  "model": "i40",
+  "generation": "왜건 (2011~2019)",
+  "bodyType": "wagon",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/i40/2015/cw/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/i40/2015/cw/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 590,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/i40/2015/cw/mediciones-propias/detalle"
+    }
+  }
+}

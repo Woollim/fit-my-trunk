@@ -167,6 +167,13 @@
     'peugeot-308-g3',
     'bmw-i3-i01',
     'citroen-c4-picasso-g2',
+    'nissan-qashqai-g2',
+    'nissan-xtrail-t32',
+    'peugeot-2008-g1',
+    'peugeot-2008-g2',
+    'peugeot-208-g2',
+    'peugeot-508-g1',
+    'porsche-macan-g1',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

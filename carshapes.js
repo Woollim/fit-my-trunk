@@ -24,6 +24,11 @@
     'toyota-rav4', 'mini-countryman-f60', 'vw-id-4', 'byd-atto-3',
     'byd-dolphin', 'byd-seal', 'byd-sealion-7', 'tesla-model-x-2015',
     'hyundai-grand-starex-van', 'toyota-prius-xw60', 'polestar-2', 'kia-stinger',
+    'mercedes-c-class-w205',
+    'mini-countryman-g1',
+    'bmw-ix-i20',
+    'landrover-range-rover-sport-g3',
+    'tesla-model-s-2012',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

@@ -1,0 +1,55 @@
+{
+  "id": "kia-niro-de",
+  "maker": "기아",
+  "model": "니로",
+  "generation": "1세대 (2016~2021)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "niro"
+  ],
+  "dims": {
+    "openingWidth": {
+      "value": 1010,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/niro/2019/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 140,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/niro/2019/mediciones-propias/detalle"
+    },
+    "floorWidth": {
+      "value": 990,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/niro/2019/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 820,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/niro/2019/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 820,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/niro/2019/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 140,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/niro/2019/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/niro/2019/mediciones-propias/detalle"
+    }
+  }
+}

@@ -93,6 +93,11 @@
     'audi-q6-e-tron',
     'mercedes-eqa-h243',
     'volvo-v60-g2',
+    'audi-q3-g2',
+    'audi-q3-g1',
+    'audi-q3-g3',
+    'bmw-ix2-u10',
+    'vw-id-5',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

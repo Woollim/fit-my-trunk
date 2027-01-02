@@ -1,0 +1,31 @@
+{
+  "id": "audi-q3-g3",
+  "maker": "아우디",
+  "model": "Q3",
+  "generation": "3세대 (2026~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "audi q3"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q3/2026/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 850,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q3/2026/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q3/2026/estandar/mediciones-propias/detalle"
+    }
+  }
+}

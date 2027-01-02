@@ -24,6 +24,7 @@
     'toyota-rav4', 'mini-countryman-f60', 'vw-id-4', 'byd-atto-3',
     'byd-dolphin', 'byd-seal', 'byd-sealion-7', 'tesla-model-x-2015',
     'hyundai-grand-starex-van', 'toyota-prius-xw60', 'polestar-2', 'kia-stinger',
+    'kia-tasman-tk', 'kgm-musso-q300', 'kgm-musso-q300-long', 'kgm-musso-ev', 'kgm-rexton-sports', 'kgm-rexton-sports-khan', 'chevrolet-colorado-g2', 'chevrolet-colorado-g3',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

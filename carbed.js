@@ -104,5 +104,31 @@ function build(T, v, sp, opt, LIP) {
   setPaint(opt && opt.paint); setCut(null);
   return { root, gate, plan: p, surf: { zAt: zs, yT: x => x < front ? rail : top(x), belt: () => belt }, setCut, setPaint, M, clip, openGate(t) { gate.rotation.z = Math.PI / 2 * t; }, dispose() { dispose.forEach(d => d.dispose()); root.traverse(o => o.geometry && o.geometry.dispose()); } };
 }
-g.CarBed = { build, plan };
+// 차종별 모양(carshapes/<차id>.js)으로 그린 픽업의 적재함 안쪽: 바닥, 앞벽, 옆벽 안쪽 면, 바퀴집, 뒷문 속. 바깥 철판은 carshell.js가 그리고, 여기 자리는 모두 판정 치수에서 온다(CarForm.bed)
+function inner(T, c) {
+  const { S, F, bed: b, root, gate, solid, paint } = c, { x0, G, rail, front, in_, depth, len } = b, a = S.axle[0], R = S.tyre, h = b.gate, D = T.DoubleSide;
+  const liner = solid({ color: 0x3b4048, roughness: .9, side: D }), liner2 = solid({ color: 0x4c525c, roughness: .9, side: D }), trim = solid({ color: 0x1b1e23, roughness: .75, side: D }), white = solid({ color: 0xffffff, roughness: 1, emissive: 0xffffff });
+  const wall = new T.Group(), cut = new T.Group(); root.add(wall, cut); // wall: 가까운 쪽 옆벽에 딸린 것. 안을 보여 줄 때 숨긴다. cut: 그때만 보이는 자른 자리
+  const put = (grp, ge, m, x, y, z, cast = true) => { const q = new T.Mesh(ge, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = cast; grp.add(q); return q; }, box = (grp, w, hh, d, m, x, y, z, cast) => put(grp, new T.BoxGeometry(w, hh, d), m, x, y, z, cast);
+  box(root, len + .03, .05, in_ * 2 + .02, liner, x0 + len / 2, G - .026, 0);
+  const n = Math.floor(in_ * 2 / .13); for (let i = 1; i < n; i++) box(root, len - .06, .004, .045, liner2, x0 + len / 2, G + .0005, -in_ + i * in_ * 2 / n, false); // 바닥의 골
+  box(root, .07, depth + .03, in_ * 2 + .02, liner, front + .035, G + depth / 2 - .019, 0);
+  const xs = (F.cast([-1, G + depth * .5, 0], [1, 0, 0], 3) || [x0 - .06])[0], t = Math.max(.02, x0 - xs); // 뒷문 바깥 면의 자리와 두께
+  for (const z of [1, -1]) { const grp = z > 0 ? wall : root;
+    put(grp, new T.PlaneGeometry(len + t, depth), liner, x0 - t + (len + t) / 2, G + depth / 2, z * in_);
+    if (in_ - h > .004) { put(grp, new T.PlaneGeometry(in_ - h, depth).rotateY(Math.PI / 2), liner, x0 - .002, G + depth / 2, z * (in_ + h) / 2); put(grp, new T.PlaneGeometry(t, depth), liner, x0 - t / 2, G + depth / 2, z * h); } // 뒷문 옆 기둥의 안쪽
+    if (in_ - b.well > .05) { // 바퀴집: 판정에 쓰는 바퀴집 사이 폭까지 안쪽으로 나온다. 높이는 모르므로 그림에서만 어림한다
+      const sh = new T.Shape(), wr = R + .10, top = clamp(R + wr - G, .20, .26), w1 = Math.min(wr, a - x0 - .04, front - a - .04); sh.moveTo(-w1, 0); for (let i = 0; i <= 20; i++) { const u = Math.PI * (1 - i / 20); sh.lineTo(Math.cos(u) * w1, Math.pow(Math.sin(u), .7) * top); } sh.closePath();
+      put(root, new T.ExtrudeGeometry(sh, { depth: in_ - b.well - .02, bevelEnabled: true, bevelThickness: .02, bevelSize: .015, bevelOffset: -.015, bevelSegments: 3, curveSegments: 20 }), liner2, a, G, z > 0 ? b.well + .02 : -in_); }
+  }
+  // 뒷문: 바깥 철판과 안쪽 판 사이를 채운다. 판정의 뒷문 길이가 옆벽보다 길면 그만큼 덧댄다
+  const gh = c.sp.G / 1e3; box(gate, t - .018, depth + .02, h * 2 - .012, paint, -t / 2 + .003, depth / 2 - .02, 0); box(gate, .008, depth - .05, h * 2 - .06, liner, -.004, depth / 2, 0, false); if (gh > depth + .01) box(gate, .03, gh - depth, h * 2 - .10, trim, -.016, (gh + depth) / 2, 0);
+  // 옆벽을 걷었을 때: 벽이 잘린 자리를 덮는 띠와, 적재함 자리를 알려 주는 흰 선
+  { const P = [], I = [], m = 48, xa = xs + .01, xb = S.cabinX[0] - .03; for (let i = 0; i <= m; i++) { const x = xa + (xb - xa) * i / m; P.push(x, G - .004, Math.min(in_, F.zAt(x, G)) - .004, x, G - .004, F.zAt(x, G)); if (i) { const e = i * 2; I.push(e - 2, e - 1, e, e, e - 1, e + 1); } }
+    const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setIndex(I); q.computeVertexNormals(); put(cut, q, liner2, 0, 0, 0, false);
+    const bar = (xA, xB, yA, yB) => box(cut, Math.max(.010, xB - xA), Math.max(.010, yB - yA), .010, white, (xA + xB) / 2, (yA + yB) / 2, in_, false); bar(x0, front, G, G); bar(front, front, G, rail); }
+  if (S.step) { const [xa, xb, y, z, w] = S.step; for (const k of [1, -1]) box(root, xb - xa, .035, w || .16, trim, (xa + xb) / 2, y, k * z); } // 옆 발판
+  return { show(on) { wall.visible = on; cut.visible = !on; } };
+}
+g.CarBed = { build, plan, inner };
 })(window);

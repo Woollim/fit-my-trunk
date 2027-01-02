@@ -145,5 +145,12 @@ function inset(F, sp, LIP) {
 }
 // 바퀴집 벽의 바깥 끝. 차 옆면 바로 안쪽이고, 바닥 아래처럼 옆면이 없는 높이는 바닥 바로 위에서 잰다. in_은 벽의 안쪽 끝
 function wellZ(F, x, y, in_) { return Math.max(F.zAt(x, Math.max(y, F.bottom(x) + .08)) - .006, in_ + .2); }
-g.CarForm = { wellZ, inset, build, field, table, DIR };
+// 픽업: 사진에 맞춘 차체(bed 값이 있는 모양)에 판정 치수로 적재함 자리를 잡는다. 옆벽 윗선(bed.rail)은 사진에서, 깊이와 길이와 폭은 판정에서 오고, 바닥은 윗선에서 깊이만큼 내려 그린다
+// bed.x는 닫은 뒷문의 안쪽 면(바닥의 뒤쪽 끝), bed.half는 옆벽 안쪽 면, bed.gate는 뒷문의 반폭이다. 판정의 입구 폭보다 좁게는 그리지 않는다
+function bed(S, v, sp, LIP) {
+  const B = S.bed, depth = v.dims.ceilingHeight.value / 1e3, len = v.dims.lengthUp.value / 1e3, ow = sp.openW / 2e3, G = B.rail - depth, x0 = B.x, front = x0 + len, in_ = Math.max(ow, B.half || 0), gate = Math.min(Math.max(ow + .003, B.gate || 0), in_);
+  const hole = { name: 'open', from: 'top', r: 0, at: [[x0 - .002, 0, -.1], [front, 0, -.1], [front, 0, in_, .03], [x0 - .002, 0, in_]] }; // 적재함 위는 뚫는다. 안쪽은 carbed.js가 그린다
+  return { S: { ...S, lid: { hinge: x0 + .004, from: G - .035, half: [[0, gate], [3, gate]] }, parts: S.parts.concat(hole) }, E: x0 - LIP, G, rail: B.rail, depth, len, x0, front, in_, gate, well: v.dims.floorWidth.value / 2e3, key: [depth, len, ow].join() };
+}
+g.CarForm = { wellZ, inset, bed, build, field, table, DIR };
 })(typeof window === 'undefined' ? globalThis : window);

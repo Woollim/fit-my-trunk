@@ -34,6 +34,7 @@
     round: { hood: 0.06, deck: 0.06, nose: 0.05, tail: 0.04, bottom: 0.06, roof: 0.06, belt: 0.02, back: 0.025 },
     lid: { hinge: .42, from: .56, half: [[.5, .50], [.58, .53], [.70, .56], [.9, .52], [1.08, .52], [1.19, .655], [1.5, .63], [1.62, .61]] },
     wheel: { rim: 0.1803, width: 0.235, face: 0.7957, spokes: 10, twin: 0.16 },
+    wheelLook: { style: 'aero', finish: 'silver', spokes: 5, nuts: 4 }, // 휠 디자인(carwheel.js). 이 파일 머리말의 사진에서 읽었다
     mirror: [2.3671, 1.2552, 0.8727],
     cowl: 1.1366,
     plate: { rear: .80, front: .44 },

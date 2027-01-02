@@ -12,6 +12,7 @@
 
 - [ ] Vercel의 웹사이트와 연결 서버 프로젝트에 `GITHUB_PRIVATE_KEY` 넣기. 새 가구를 PR로 올리는 기능이 이 키를 기다린다([방법](docs/free-ai.md#새-가구를-pr로-올리기)).
 - [ ] GitHub App의 설명과 로고 저장에 필요한 본인 확인
+- [ ] 저장소의 [보안 설정](https://github.com/Woollim/fit-my-trunk/settings/security_analysis)에서 비공개 취약점 신고, 비밀 값 검사(Secret scanning), 올리기 전 차단(Push protection) 켜기
 - [ ] 연결 서버를 누구나 쓰게 열지 정하기. 지금은 잠겨 있다.
 - [ ] 코드에 붙일 라이선스 정하기([LICENSE.md](LICENSE.md))
 - [ ] 개인정보 문의를 받을 비공개 연락처(이메일이나 설문) 정하기. 정하면 `privacy.html`의 "문의와 삭제 요청"에 넣는다. 지금은 공개 이슈뿐이다.

@@ -2,7 +2,7 @@
 
 Vercel의 GitHub 연결을 쓴다. 비밀값은 무료 AI를 켤 때만 등록한다([free-ai.md](free-ai.md)).
 
-- `main`에 합쳐지면 사이트를 새로 배포한다.
+- `main`에 합친 것을 30분마다 모아 `release` 브랜치에 올리고, Vercel은 `release`만 배포한다([30분마다 배포하기](#30분마다-배포하기)).
 - 다른 브랜치는 배포하지 않는다. 환경은 Production 하나만 쓰고 미리보기 주소는 만들지 않는다. 환경 변수도 Production에만 넣는다.
 - 빌드는 `node scripts/build-data.js && node scripts/build-site.js`이고, 결과는 `dist/`다. 데이터 검사가 실패하면 배포하지 않고 이전 사이트를 둔다.
 
@@ -15,12 +15,13 @@ Vercel의 GitHub 연결을 쓴다. 비밀값은 무료 AI를 켤 때만 등록�
 3. 팀 설정의 Deployment Protection에서 새 프로젝트의 기본값을 **All Deployments**, **Vercel Authentication**으로 둔다.
 4. [새 프로젝트](https://vercel.com/new)에서 이 저장소를 고르고 그대로 Deploy를 누른다. 빌드 설정은 `vercel.json`이 정한다.
 5. 로그인하지 않은 브라우저 창으로 `프로젝트이름.vercel.app`을 열어 Vercel 로그인 화면이 나오는지 확인한다. 사이트가 바로 보이면 프로젝트의 Settings > Deployment Protection에서 다시 All Deployments로 바꾼다.
+6. 웹사이트와 연결 서버 두 프로젝트에서 Settings > Environments > Production > Branch Tracking을 `release`로 바꾸고, GitHub의 Actions > 배포 > Run workflow로 첫 배포를 한다.
 
 ## 하루 배포 횟수
 
-무료 요금제는 계정 전체에서 [하루 100번](https://vercel.com/docs/limits)까지 배포한다. 푸시 한 번에 웹사이트와 연결 서버가 각각 한 번씩 쓴다. 넘으면 커밋 상태에 `Deployment rate limited`가 뜨고, `main`에 합친 것도 하루 뒤에야 배포할 수 있다.
+무료 요금제는 계정 전체에서 [하루 100번](https://vercel.com/docs/limits)까지 배포한다. `release`에 한 번 올릴 때 웹사이트와 연결 서버가 각각 한 번씩 쓴다. 넘으면 커밋 상태에 `Deployment rate limited`가 뜨고, 제한이 풀릴 때까지 배포할 수 없다.
 
-그래서 `vercel.json`과 `worker/vercel.json`의 `git.deploymentEnabled`에서 `main`만 켰다. 제한에 걸려 빠진 배포는 제한이 풀린 뒤 Vercel의 Deployments에서 다시 하거나, 다음에 `main`에 합칠 때 함께 나간다.
+그래서 합칠 때마다 배포하지 않고 모아서 배포하며, `vercel.json`과 `worker/vercel.json`의 `git.deploymentEnabled`에서 `release`만 켰다.
 
 취소한 배포도 횟수에 들어간다. [Ignored Build Step으로 건너뛴 것도 센다](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step).
 
@@ -28,7 +29,7 @@ Vercel의 GitHub 연결을 쓴다. 비밀값은 무료 AI를 켤 때만 등록�
 
 `.github/workflows/release.yml`이 30분마다 `.github/release.sh`를 돌려, `main`에서 검사를 통과한 가장 최근 내용을 `release` 브랜치에 커밋 하나로 올린다. 온종일 배포해도 두 프로젝트를 합쳐 하루 96번이다.
 
-**지금은 준비 단계라 Vercel은 아직 `main`을 배포한다.** 두 프로젝트(`fit-my-trunk`, `fit-my-trunk-mcp`)의 Settings > Environments > Production > Branch Tracking을 `release`로 바꾼 뒤, `vercel.json`과 `worker/vercel.json`의 `git.deploymentEnabled`에서 `main` 대신 `release`를 켜면 전환이 끝난다. 설정보다 `vercel.json`을 먼저 바꾸면 실제 사이트가 더는 바뀌지 않는다.
+두 프로젝트(`fit-my-trunk`, `fit-my-trunk-mcp`)의 Settings > Environments > Production > Branch Tracking이 `release`여야 한다. `main`으로 두면 실제 사이트가 바뀌지 않는다.
 
 - 바로 배포하려면 GitHub의 Actions > 배포 > Run workflow를 누른다. 저장소에 쓰기 권한이 있는 사람만 누를 수 있다. 바뀐 것이 있으면 횟수를 두 번 더 쓴다.
 - 바뀐 것이 없거나 문서, 시험, 개발 도구만 바뀌었으면 올리지 않는다. 배포에 쓰지 않는 파일은 `release.sh`의 `UNUSED`에 있고 `release`에는 넣지 않는다.

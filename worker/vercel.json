@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": { "**": false, "main": true } },
+  "git": { "deploymentEnabled": { "**": false, "release": true } },
   "framework": null,
   "installCommand": "npm ci",
   "buildCommand": "node ../scripts/build-data.js",

@@ -116,6 +116,13 @@
     'bmw-1series-f20',
     'mercedes-gls-x166',
     'mercedes-gls-x167',
+    'landrover-defender-110',
+    'landrover-defender-90',
+    'landrover-defender-130',
+    'landrover-discovery-sport',
+    'lexus-ct',
+    'lexus-gs-g4',
+    'lexus-is-xe30',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

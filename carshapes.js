@@ -58,6 +58,7 @@
     'audi-q4-e-tron',
     'lexus-rx-al20',
     'lexus-rx-g5',
+    'volvo-ex30',
     'mercedes-g-class-w463-g2',
     'bmw-x4-g02',
     'bmw-4series-g22',

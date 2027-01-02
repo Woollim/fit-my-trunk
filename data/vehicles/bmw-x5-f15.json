@@ -1,0 +1,29 @@
+{
+  "id": "bmw-x5-f15",
+  "maker": "BMW",
+  "model": "X5",
+  "generation": "F15 (2013~2018)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1090,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x5/2013/estandar/iperformance/x5-xdrive40e/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1030,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x5/2013/estandar/iperformance/x5-xdrive40e/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 800,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x5/2013/estandar/iperformance/x5-xdrive40e/mediciones-propias/detalle"
+    }
+  }
+}

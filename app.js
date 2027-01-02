@@ -476,20 +476,20 @@ async function lookup(text, k, skip) {
   const full = text.trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked, tell = (b, t) => { if (k === 'furn') editFurn(true, full, `${b} ${t}`.trim()); else { box.innerHTML = `<p><b>${esc(b)}</b> ${esc(t)}</p>`; $('q').focus(); } }; if (cars.length) ready();
   if (!full) return tell(k === 'car' ? '차 이름을 적어 주세요.' : '가구 이름을 적어 주세요.', k === 'car' ? '예: 쏘렌토' : '');
   if (!cars.length) return tell('차 자료를 아직 불러오지 못했어요.', '잠시 뒤에도 그대로면 새로고침해 주세요.');
-  const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!r.rest && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && (!!r.rest || urls.length > 0 || (k === 'furn' && !!r.name)) };
+  const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!r.rest && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && (urls.length > 0 || (!!(r.rest || r.name) && (k === 'furn' || !r.cars.length || both(q)))) };
   if (need.car && need.furn && !both(q)) need[k === 'car' ? 'furn' : 'car'] = false; // 둘 다 모르는 이름이고 "무엇에 무엇" 꼴이 아니면 글을 적은 칸의 것으로 본다
   if (skip) need.car = false;
   if (r.dims && r.dims.some(x => x < 10 || x > 4000)) return tell('가구 크기를 다시 봐 주세요.', '한 변은 1cm에서 400cm 사이여야 해요. 예: 80x48x123');
   // 이름이 모자라 하나로 정하지 못했어도, 적은 말이 모두 맞는 가구가 저장돼 있으면 그 가운데서 고르게 한다
-  const cut = s => need.car ? s.replace(/^.*?\S에\s+/, '') : s, rest = cut(r.rest), tail = cut(r.name) || rest, words = (rest || tail).split(/\s+/).filter(norm); // "포터에 말름"처럼 차를 모르면 뒤쪽만 가구로 본다
+  const tail = need.car ? r.name.replace(/^.*?\S에\s+/, '') : r.name, words = tail.split(/\s+/).filter(norm).map(w => w.length > 2 ? w.replace(/[을를이가]$/, '') : w); // "포터에 말름"처럼 차를 모르면 뒤쪽만 가구로 본다
   const near = need.furn && !skip && !urls.length && words.some(w => norm(w).length > 1) ? furniture.filter(f => among(words.join(' '), itemNames(f))) : [];
   if (!r.cars.length && !r.furn && !r.dims && !need.car && !need.furn) return tell('이름을 알아보지 못했어요.', '조금 더 적어 주세요.');
   if (near.length > 5) { if (r.cars.length === 1) pickCar(r.cars[0].id, true); panel(); return editFurn(true, r.cars.length > 1 ? full : tail, '비슷한 제품이 많아요. 제품 이름이나 크기를 더 적어 주세요.'); }
-  if (near.length && rest === r.rest) need.car = false;
+  if (near.length && tail === r.name) need.car = false;
   box.innerHTML = ''; seeking = { car: need.car };
   const line = (html, cls) => { const e = document.createElement('div'); e.className = cls || ''; e.innerHTML = html; box.append(e); return e; };
   let hold = true; // 차와 가구를 모두 처리할 때까지 판을 닫지 않는다
-  const arrive = () => { if (hold || me !== asked || box.querySelector('.ask,.wait,.fail,.old')) return; $('q').value = ''; panel(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); if (!st.car && !(hunt && hunt.s === 'pick')) panel('car', true); else if (!st.parts.length && !hunt) editFurn(true); };
+  const arrive = () => { if (hold || me !== asked || box.querySelector('.ask,.wait,.fail,.old')) return; $('q').value = ''; panel(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); if (!st.car && !(hunt && hunt.s === 'pick')) panel('car', true); else if (!st.parts.length && !hunt) editFurn(true, ''); };
   const useCars = list => { if (list.length === 1) { pickCar(list[0].id, true); arrive(); return; } const e = line('<p><b>어느 세대인가요?</b></p>' + list.map((c, i) => `<button type="button" data-i="${i}">${esc(label(c))} ${esc(years(c.generation))}</button>`).join(''), 'ask'); e.dataset.k = 'car'; e.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b) return; pickCar(list[+b.dataset.i].id, true); e.remove(); arrive(); }; panel('car', true); };
   if (r.furn) setFurniture(r.furn);
   if (r.dims) setFurniture({ name: need.car ? '직접 넣은 가구' : r.rest.replace(/[\d.]+x[\d.]+x[\d.]+\s*(mm|cm)?/, '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: [{ name: '', w: r.dims[0], d: r.dims[1], h: r.dims[2] }] });
@@ -500,7 +500,7 @@ async function lookup(text, k, skip) {
   if (r.cars.length) useCars(r.cars);
   hold = false; if (!need.car) return arrive();
   // 저장된 차가 아니면 어느 차인지 먼저 알아보고, 없는 차면 치수까지 찾아 추가한다
-  const name = need.furn || r.furn || r.dims ? (r.rest.match(/^(.*?\S)에\s/) || [0, r.furn || r.dims ? r.rest : q])[1] : q, prompt = Finder.askPrompt(name, { car: true }, cars);
+  const name = need.furn || r.furn || r.dims ? (r.name.match(/^(.*?\S)에\s/) || [0, r.furn || r.dims ? r.rest : q])[1] : q, prompt = Finder.askPrompt(name, { car: true }, cars);
   const other = (w, m) => { w.className = 'old'; manual(w, prompt, t => { Finder.toAnswer(t, { car: true }, cars); w.remove(); finish(t); }, `저장된 차에서 찾지 못했어요. ${window.claude ? m : '이름을 더 적거나 쓰던 AI에 물어보세요.'}`); };
   const finish = text => { const a = Finder.toAnswer(text, { car: true }, cars); if (me !== asked) return; box.querySelectorAll('.wait').forEach(e => e.remove()); if (a.cars.length) useCars(a.cars); else if (a.carName) newCar(a.carName); else line('<p>차 이름을 찾지 못했어요. 목록에서 골라 주세요.</p>', 'fail'); };
   const newCar = async name => {
@@ -546,7 +546,7 @@ $('do').onclick = e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const [a, k] = b.dataset.a.split(':');
   if (a === 'retry') location.reload(); if (a === 'seat') { flip(); $('seatBtn').focus({ preventScroll: true }); } if (a === 'car') panel('car', true); if (a === 'apart') { if (forms && forms.apart) $('formBtn').click(); else return lookupApart(b); if (!$('formWrap').hidden) $('formBtn').focus({ preventScroll: true }); }
   if (a === 'dims') { panel('furn', true); $('inW').focus(); }
-  if (a === 'undo') { const car = st.car; resume({ ...undo, car }); undo = null; fillForm(); carUI(); run(true); up(); $('tell').focus({ preventScroll: true }); }
+  if (a === 'undo') { editFurn(false); const car = st.car; resume({ ...undo, car }); undo = null; fillForm(); carUI(); run(true); up(); $('tell').focus({ preventScroll: true }); }
   if (a === 'quit') { editFurn(false); leave(); up(); if (st.parts.length) $('tell').focus({ preventScroll: true }); else editFurn(true, ''); } if (a === 'rename') editFurn(true, hunt.full); if (a === 'size') sizeFurn(hunt.q); if (a === 'again') seek(hunt);
   if (a === 'other') { const h = hunt; $('qMsg').innerHTML = '<div class="old"></div>'; manual($('qMsg').firstChild, h.prompt, t => { Finder.toAnswer(t, { furn: true }, cars); if (hunt === h) answer(h, t); panel(); }); panel('furn', true); }
   if (a === 'last') { resume(last); fillForm(); carUI(); run(true); $('carBtn').focus({ preventScroll: true }); }

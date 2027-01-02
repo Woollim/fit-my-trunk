@@ -62,6 +62,8 @@
     'volvo-ex30',
     'mercedes-g-class-w463-g2',
     'bmw-x4-g02',
+    'bmw-x4-f26',
+    'porsche-panamera-971',
     'bmw-4series-g22',
     'volvo-s90',
     'mercedes-eqb',

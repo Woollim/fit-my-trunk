@@ -15,7 +15,7 @@ const norm = s => String(s || '').normalize('NFC').toLowerCase().replace(/[^0-9a
 // 블로그나 영상은 제품 정보를 옮겨 적은 글이라 저장소의 출처로 쓰지 않는다
 const SELF = /(^|\.)(blog\.[a-z.]+|tistory\.com|brunch\.co\.kr|youtube\.com|youtu\.be|cafe\.naver\.com|instagram\.com|facebook\.com|threads\.net|reddit\.com|pinterest\.[a-z.]+|medium\.com|velog\.io|namu\.wiki|dcinside\.com)$/i;
 
-const CONTACT = /[\w.+-]+(?:@|%40)[\w-]+\.[a-z]|(?<![\d.])(?:\(?0\d{1,3}\)?|\+?82[\s-]?\d{1,2})[\s.)-]{1,3}\d{3,4}[\s.-]{1,3}\d{4}(?!\d)|(?<!\d)1[568]\d{2}[\s-]{1,3}\d{4}(?!\d)|(?<!\d)01\d{8,9}(?!\d)|[?&](?:token|session|sid|user|userid|member|email|key|auth)[\w-]*=/i; // 이메일, 전화번호, 로그인 표
+const CONTACT = { test: s => Items.personal(s) || /(?<!\d)1[568]\d{2}[\s-]{1,3}\d{4}(?!\d)/.test(s) }; // 개인 연락처(items.js)와 1588 같은 대표 번호
 const guard = (text, q) => { const t = norm(text), typed = new Set(String(q).split(/\s+/).map(norm)), fine = w => { const n = norm(w); return !n || t.includes(n) || ![...typed].some(x => x && (x.includes(n) || n.includes(x))); };
   return { only: s => String(s || '').split(/\s+/).filter(fine).join(' ').trim(), whole: s => String(s || '').split(/\s+/).every(fine) }; };
 // 찾은 차를 저장소 기록으로 바꾼다. 못 올릴 것이면 null. text는 찾은 페이지 전체의 글

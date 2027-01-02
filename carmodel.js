@@ -72,11 +72,12 @@ function bodySize(rec) {
   if (out.length - out.wheelbase < 900) out.wheelbase = out.length - 1500;
   return out;
 }
+const hasBody = k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(BODY, k); // "constructor" 같은 이름이 차급으로 통하지 않게 한다
 function check(o) {
   const e = [];
   if (!/^[a-z0-9-]+$/.test(o.id || '')) e.push('id는 영문 소문자, 숫자, 하이픈');
   if (!o.maker || !o.model) e.push('제조사와 모델 필요');
-  if (!BODY[o.bodyType]) e.push('bodyType');
+  if (!hasBody(o.bodyType)) e.push('bodyType');
   if (!['full', 'trim', 'ski', 'none'].includes(o.foldType)) e.push('foldType');
   for (const k in o.dims || {}) {
     const d = o.dims[k], r = dimsOf(o.bodyType)[k];
@@ -118,7 +119,7 @@ function fromSearch(r) {
   if (dims.lengthFolded && dims.lengthUp && dims.lengthFolded.value < dims.lengthUp.value + 200) { delete dims.lengthFolded; dropped.push('lengthFolded'); }
   if (dims.openingHeight && dims.ceilingHeight && dims.openingHeight.value > dims.ceilingHeight.value + 60) { delete dims.openingHeight; dropped.push('openingHeight'); }
   const s = x => String(x || '').slice(0, 40), id = s(r.id).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return { rec: { id: id || 'car-' + Date.now().toString(36), maker: s(r.maker), model: s(r.model), generation: s(r.generation), bodyType: BODY[r.bodyType] ? r.bodyType : 'suv',
+  return { rec: { id: id || 'car-' + Date.now().toString(36), maker: s(r.maker), model: s(r.model), generation: s(r.generation), bodyType: hasBody(r.bodyType) ? r.bodyType : 'suv',
     foldType: ['full', 'trim', 'ski', 'none'].includes(r.foldType) ? r.foldType : 'full', aliases: (Array.isArray(r.aliases) ? r.aliases : []).slice(0, 6).map(s), origin: 'auto', dims }, dropped };
 }
 g.CarModel = { BODY, DIMS, dimsOf, complete, check, checkFurniture, fromSearch };

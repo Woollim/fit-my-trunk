@@ -3,6 +3,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>내차에실릴까</title>
 <meta name="description" content="중고로 산 가구가 내 차에 실리는지 한 문장으로 알려 줘요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="내차에실릴까">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://fit-my-trunk.vercel.app/">
+<meta property="og:title" content="내차에실릴까">
+<meta property="og:description" content="중고로 산 가구가 내 차에 실리는지 한 문장으로 알려 줘요.">
+<meta property="og:image" content="https://fit-my-trunk.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="내 차에 중고 서랍장, 실릴까요? 트렁크에 상자를 실은 차 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="차와 가구 이름을 적으면 정확한 모델의 치수를 찾아 트렁크에 실리는지 알려 주는 3D 적재 시뮬레이터. 2열을 세웠을 때와 접었을 때를 나눠 판정하고, 넣는 방향과 가장 빠듯한 곳을 보여 준다. 목록에 없는 차와 가구는 AI가 웹에서 찾는다. 문장 속 흰 칸에 차와 가구를 넣으면 화면 색이 초록, 노랑, 빨강으로 바뀌며 답하고, 트렁크를 연 흰 차에 가구가 실린 3D 그림이 나온다. 트렁크 테트리스, 짐 싣기 계산기.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asta+Sans:wght@500;700&family=Hahmlet:wght@600;800&display=swap">
@@ -74,6 +88,8 @@
         <li><b>안돼요</b> 어느 방향으로도 자리가 없어요.</li>
         <li><b>확인 필요</b> 방법을 찾지 못했어요. 불가능하다는 뜻은 아니에요.</li>
         <li><b>개별 가능</b> 하나씩은 들어가요. 함께 실리는지는 확인하지 못했어요.</li>
+        <li><b>추정</b> 폭, 높이, 길이를 모두 추정치로 계산했어요. 비슷한 차의 평균이라 실제와 다를 수 있어 회색 화면에 “가능할 듯”처럼 적어요.</li>
+        <li><b>일부 추정</b> 폭, 높이, 길이 가운데 한두 가지를 추정치로 계산했어요.</li>
       </ul>
       <p>남는 공간은 짐을 좌우 가운데에 놓고 잰 길이예요. 가구는 딱딱한 상자로 보고, 트렁크로 넣고 문을 닫는 것으로 계산해요. 픽업은 적재함 바닥에 눕거나 선 채로 다 올라가는지를 보고, 높이는 제한하지 않아요. 짐의 무게, 묶는 방법, 뒷문을 연 채 달려도 되는지는 판정하지 않아요. 3D 그림은 참고용이에요.</p>
     </div></details>
@@ -117,5 +133,5 @@
 </dialog>
 <noscript><p class="nojs">자바스크립트를 켜야 계산할 수 있어요.</p></noscript>
 <script src="vendor/three-r128.min.js"></script>
-<script src="carmodel.js"></script><script src="fit.js"></script><script src="clearance.js"></script><script src="shape.js"></script><script src="furnmodel.js"></script><script src="carform.js"></script><script src="carshapes.js"></script><script src="carshell.js"></script><script src="carbed.js"></script><script src="carbody.js"></script><script src="loadplan.js"></script><script src="view.js"></script><script src="carpaints.js"></script><script src="carcolors.js"></script><script src="caryears.js"></script><script src="carpicker.js"></script><script src="finder.js"></script><script src="connect.js"></script><script src="free.js"></script><script src="app.js"></script>
+<script src="carmodel.js"></script><script src="fit.js"></script><script src="clearance.js"></script><script src="basis.js"></script><script src="shape.js"></script><script src="furnmodel.js"></script><script src="carform.js"></script><script src="carshapes.js"></script><script src="carshell.js"></script><script src="carbed.js"></script><script src="carbody.js"></script><script src="loadplan.js"></script><script src="view.js"></script><script src="carpaints.js"></script><script src="carcolors.js"></script><script src="caryears.js"></script><script src="carsales.js"></script><script src="carpicker.js"></script><script src="finder.js"></script><script src="connect.js"></script><script src="free.js"></script><script src="app.js"></script>
 </body></html>

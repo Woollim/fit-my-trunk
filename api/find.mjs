@@ -73,28 +73,33 @@ function triples(text) {
   for (let i = 0; i < n.length; i++) {
     const [p, q, r, s] = n.slice(i, i + 4);
     if (r && q.times && r.times && !p.times && !(s && s.times)) add([p, q, r], p.start); // 1200x600x740
-    if (r && ((q.comma && r.comma) || (p.unit && q.unit && r.unit && q.near && r.near)) && !p.kind && !(s && (s.near || s.comma)) && !/\//.test(q.gap + r.gap) && !/(?:선택|옵션|종류)[^\d\n]{0,12}$/.test(text.slice(Math.max(0, p.at - 20), p.at))) add([p, q, r], p.start); // 1,200mm 600mm 740mm
+    if (r && ((q.comma && r.comma) || (p.unit && q.unit && r.unit && q.near && r.near)) && !(p.kind && p.start < p.at) && !(s && (s.near || s.comma)) && !/\//.test(q.gap + r.gap) && !/(?:선택|옵션|종류)[^\d\n]{0,12}$/.test(text.slice(Math.max(0, p.at - 20), p.at))) add([p, q, r], p.start); // 1,200mm 600mm 740mm
     const head = r && q.near && r.near && !/\|/.test(q.gap + r.gap) && text.slice(Math.max(0, p.at - 80), p.at).match(HEAD); if (head && !(s && s.times)) add([p, q, r], p.at - head[0].length); // 표의 제목 줄 아래
     const got = [], kinds = new Set(); // 폭 120 깊이 60 높이 74
     for (let j = i; j < n.length && n[j].at - p.at < 200; j++) { const x = n[j]; if (!x.kind) { if (j === i || /[a-z]-?$/i.test(text.slice(x.at - 2, x.at))) break; continue; } if (kinds.has(x.kind)) break; kinds.add(x.kind); got.push(x); if (x.kind === 'r') got.push(x); if (got.length >= 3) { add(got.slice(0, 3), p.start); break; } }
   }
   // 표는 제목 줄의 칸 순서대로 읽는다
-  const rows = []; let at = 0; for (const line of text.split('\n')) { if (line.includes('|')) { let c = at; rows.push({ at, line, cells: line.split('|').map(t => { const o = { t: t.trim(), a: c }; c += t.length + 1; return o; }) }); } at += line.length + 1; }
+  const rows = []; let at = 0, lines = 0; for (const line of text.split('\n')) { lines++; if (line.includes('|')) { let c = at; rows.push({ at, no: lines, line, cells: line.split('|').map(t => { const o = { t: t.trim(), a: c }; c += t.length + 1; return o; }) }); } at += line.length + 1; }
   rows.forEach((h, i) => {
     const cols = {}; h.cells.forEach((c, j) => { const k = c.t.match(new RegExp(`^(${LABEL})\\s?(?:\\((mm|cm|㎜|㎝)\\))?$`, 'i')); if (k && !(KIND[k[1].toLowerCase()] in cols)) cols[KIND[k[1].toLowerCase()]] = [j, k[2]]; });
     const want = Object.values(cols).slice(0, 3); if (want.length < 3) return;
-    for (const row of rows.slice(i + 1, i + 12)) {
+    for (let n = i + 1; n < rows.length && n < i + 12; n++) {
+      const row = rows[n], rule = x => x && /^[\s|:-]+$/.test(x.line) && x.line.includes('-'); if (row.no !== rows[n - 1].no + 1 || (n > i + 1 && rule(rows[n + 1]))) break; // 표가 끝나거나 다른 표가 시작된다
+      if (row.cells.some(c => /포장|박스|상자|패키지|좌석|좌판|시트|서랍|내부|내경|다리|상판|매트리스|선반|쿠션|box|package/i.test(c.t.replace(/서랍장|선반장|수납박스/g, '')))) continue;
       const xs = want.map(([j, u]) => { const c = row.cells[j], v = c && c.t.match(/^(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(mm|cm|㎜|㎝)?$/i), unit = v && (v[2] || u); return v && { v: Number(v[1].replace(/,/g, '')), unit: unit && UNIT[unit.toLowerCase()] }; });
-      if (xs.every(Boolean)) out.push({ xs, a: row.at, b: row.at + row.line.length });
+      const last = row.cells[Math.max(...want.map(([j]) => j))]; if (xs.every(Boolean)) out.push({ xs, a: row.at, b: last.a + last.t.length + 1 });
     }
   });
   return out;
 }
 // 세 변이 적힌 원문. PR의 증적으로 쓴다. 단위가 없는 수는 세 변에 같은 단위를 대 보고, 가구로 보기에 너무 큰 cm면 mm로 본다
-function together(size, text) {
+// 바로 앞에 다른 제품의 품번이 적혀 있으면 그 제품의 크기다
+const others = (model, text, a, b) => { const from = Math.max(text.lastIndexOf('\n', a - 1) + 1, a - 60), codes = (text.slice(from, b).match(/(?<![a-z\d])[a-z]{2,}-?\d{2,}[a-z\d-]*/gi) || []).map(flat), m = flat(model); return /[a-z]{2,}\d{2,}/.test(m) && codes.length > 0 && !codes.some(c => m.includes(c) || c.includes(m)); };
+function together(size, text, model = '') {
   if (!size || !size.every(v => v > 0 && v < 5000)) return '';
   const mmPage = /단위\s?[:：(]?\s?(?:mm|㎜|밀리)/i.test(text), big = Math.max(...size), small = Math.min(...size), want = size.map(Math.round).sort((a, b) => a - b).join();
   for (const { xs, a, b } of triples(text)) {
+    if (others(model, text, a, b)) continue;
     const last = xs.map(x => x.unit).filter(Boolean).pop(), ks = last ? [last] : [1, 10].filter(k => mmPage || big / k > 400 || small / k > 150 ? k === 1 : k === 10);
     if (ks.some(k => xs.map((x, i) => Math.round(x.v * (x.unit || (xs.slice(i).find(y => y.unit) || {}).unit || k))).sort((p, q) => p - q).join() === want)) return (text.slice(a, b) + (text.slice(b).match(/^\s?\(?(?:mm|cm|㎜|㎝|센티|센치)\)?/i) || [''])[0]).replace(/\s+/g, ' ').trim();
   }
@@ -131,7 +136,7 @@ export function grounded(items, pages, wide) {
   });
   function on(p, o, other) {
     if (!Array.isArray(o.parts) || !o.parts.length || o.parts.length > 8) return [];
-    const text = all(p), sizes = unboxed(text), head = p.title.normalize('NFC') + ' ' + slug(p.url), find = t => o.parts.map(x => { const s = sizeOf(x); return Math.max(...(s || [0])) >= 150 && together(s, t); });
+    const text = all(p), sizes = unboxed(text), head = p.title.normalize('NFC') + ' ' + slug(p.url), find = t => o.parts.map(x => { const s = sizeOf(x); return Math.max(...(s || [0])) >= 150 && together(s, t, o.model); });
     let quotes = find(sizes); if (!quotes.every(Boolean)) return [];
     // 여러 제품을 모은 페이지에서는 모델명 둘레에 적힌 크기만 그 제품의 것으로 본다
     if (!named(o.model, head)) { quotes = ['']; for (let i = 0; i < sizes.length && !quotes.every(Boolean); i += 300) { const t = sizes.slice(i, i + 900); if (named(o.model, t)) quotes = find(t); } if (!quotes.every(Boolean)) return []; }

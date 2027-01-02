@@ -99,6 +99,15 @@ test('빈 값과 임시 글자는 키로 보지 않는다', async () => {
   const build = e => execFileSync(process.execPath, [path.join(__dirname, '../build-site.js')], { env: { PATH: process.env.PATH, ...e }, cwd: path.join(__dirname, '..') }).toString();
   assert.match(build({ ZAI_API_KEY: 'z', GEMINI_API_KEY: P, TAVILY_API_KEY: 't' }), /켬\(glm\)/); assert.match(build({ ZAI_API_KEY: P, GEMINI_API_KEY: P, TAVILY_API_KEY: P }), /무료 AI 끔/);
 });
+test('자료 번호와 덧붙인 모델명을 알아듣고, 없는 품번은 버린다', async () => {
+  assert.equal((await items({ url: '1' }))[0].url, U); assert.equal((await items({ url: 1 })).length, 1); assert.equal((await items({ url: '9' })).length, 0);
+  assert.equal((await items({ model: 'SB-100 5단 화이트' })).length, 1); assert.equal((await items({ model: 'SB-100 SB-20099' })).length, 0); assert.equal((await items({ model: '1200 책상' })).length, 0);
+});
+test('오류마다 화면이 쓸 종류를 붙인다', async () => {
+  const code = async (n, r) => (await run(n, r)).body.code;
+  assert.equal(await code(net({ used: 600 })), 'limit'); assert.equal(await code(net({ tavily: json({}, 432) })), 'limit'); assert.equal(await code(net({ glm: json({}, 429) })), 'down'); assert.equal(await code(net(), req('q=a')), 'none');
+  const m = await import('../api/find.mjs'), n = net(); m.reset(0); let r; for (let i = 0; i < 6; i++) r = await m.handle(req(), env, n.get, NOW + i); assert.equal((await r.json()).code, 'wait');
+});
 test('제품 주소를 주면 그 페이지만 읽는다', async () => { const n = net(); assert.equal((await run(n, req('url=' + encodeURIComponent(U)))).status, 200); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes(U))); });
 test('긴 페이지는 치수가 적힌 둘레를 남기고, 괴롭히는 글에도 금방 끝난다', async () => {
   const { excerpt } = await import('../api/find.mjs'), t = excerpt('가'.repeat(9000) + ' 가로 80cm ' + '나'.repeat(9000)); assert.ok(t.length <= 6000); assert.match(t, /가로 80cm/);

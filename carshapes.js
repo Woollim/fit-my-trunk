@@ -131,6 +131,13 @@
     'mercedes-eqe-v295',
     'ford-explorer-g6',
     'bmw-xm-g09',
+    'hyundai-i30-pd',
+    'hyundai-i30-fd',
+    'hyundai-i40-saloon',
+    'hyundai-i40-wagon',
+    'hyundai-ioniq-ae',
+    'ford-kuga-g2',
+    'jaguar-e-pace',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

@@ -126,7 +126,11 @@ function inner(T, c) {
   // 옆벽을 걷었을 때: 벽이 잘린 자리를 덮는 띠와, 적재함 자리를 알려 주는 흰 선
   { const P = [], I = [], m = 48, xa = xs + .01, xb = S.cabinX[0] - .03; for (let i = 0; i <= m; i++) { const x = xa + (xb - xa) * i / m; P.push(x, G - .004, Math.min(in_, F.zAt(x, G)) - .004, x, G - .004, F.zAt(x, G)); if (i) { const e = i * 2; I.push(e - 2, e - 1, e, e, e - 1, e + 1); } }
     const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(P, 3)); q.setIndex(I); q.computeVertexNormals(); put(cut, q, liner2, 0, 0, 0, false);
+    const zs = F.zAt(front + .05, G + depth * .6) - .006; if (xb - front > .075) box(cut, xb - front - .07, depth + .03, zs, liner, (front + .07 + xb) / 2, G + depth / 2 - .019, zs / 2, false); // 앞벽과 캐빈 사이
+    const wt = R + S.archR + .03; if (wt > G + .01) { const w2 = Math.sqrt(Math.max(.01, (S.archR + .05) ** 2 - (G - R) ** 2)), zo = F.zAt(a, G + .02) - .006; box(cut, w2 * 2, wt - G, zo - in_, liner2, a, (wt + G) / 2, (zo + in_) / 2, false); } // 바닥 위로 올라온 바퀴집
     const bar = (xA, xB, yA, yB) => box(cut, Math.max(.010, xB - xA), Math.max(.010, yB - yA), .010, white, (xA + xB) / 2, (yA + yB) / 2, in_, false); bar(x0, front, G, G); bar(front, front, G, rail); }
+  if (b.sail) { const [sl, top] = b.sail, cx = S.cabinX[0], sh = new T.Shape(); sh.moveTo(cx - sl, rail - .01); sh.lineTo(cx - sl + .06, rail + .03); sh.lineTo(cx - .02, top); sh.lineTo(cx + .02, top); sh.lineTo(cx + .02, rail - .01); sh.closePath(); // 캐빈에서 옆벽으로 비스듬히 내려오는 기둥
+    for (const k of [1, -1]) { const zo = F.zAt(cx - .1, rail - .03) - .012, q = put(k > 0 ? wall : root, new T.ExtrudeGeometry(sh, { depth: zo - in_ - .004, bevelEnabled: false }), paint, 0, 0, k > 0 ? in_ + .004 : -zo); } }
   if (S.step) { const [xa, xb, y, z, w] = S.step; for (const k of [1, -1]) box(root, xb - xa, .035, w || .16, trim, (xa + xb) / 2, y, k * z); } // 옆 발판
   return { show(on) { wall.visible = on; cut.visible = !on; } };
 }

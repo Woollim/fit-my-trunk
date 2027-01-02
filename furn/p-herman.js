@@ -113,9 +113,9 @@ g.FurnModel.family({ models: {
     base5(k, -y, ys - 80 * sc, R, sc, fc, { arch: 30 });
     k.box('plastic', shade(fc, .85), -100 * sc, 100 * sc, ys - 112 * sc, ys - 62 * sc, zr + 40 * sc, zr + 260 * sc, { r: 22 * sc, seg: 2 });
     k.box('plastic', fc, -sw * .9, sw * .9, ys - 70 * sc, ys - 48 * sc, zr + 16 * sc, zf - 40 * sc, { r: 10 * sc, seg: 2 }); cushion(k, 'fabric', s.seatColor && s.seatColor !== s.color ? s.seatColor : '#3b3d42', sw, ys - 52 * sc, ys, zr, zf, sc);
-    const hb = v => bw * lerp(.64, 1, smooth(v / .72)) * corner(v, .16, .7);
+    const hb = v => bw * lerp(.6, 1, smooth(v / .7)) * lerp(1, .93, smooth((v - .8) / .2)) * corner(v, .1, .8);
     const zc = v => zr - D * .05 - D * .19 * v + D * .05 * Math.sin(PI * clamp(v * 1.5, 0, 1));
-    const back = (u, v) => { const e = 2 * u - 1, w = hb(v); return [e * w, lerp(yb0, yb1, v) - 8 * sc * e * e * smooth((v - .8) / .2), zc(v) + D * .04 * e * e * (w / bw) * (w / bw)]; };
+    const back = (u, v) => { const e = 2 * u - 1, w = hb(v); return [e * w, lerp(yb0, yb1, v) - 30 * sc * (1 - e * e) * smooth((v - .72) / .28), zc(v) + D * .04 * e * e * (w / bw) * (w / bw)]; };
     // 마름모 그물: 양쪽으로 비스듬한 줄
     const paths = [], a = .5; for (let c = -a + .04; c < 1; c += .052) for (const d of [1, -1]) { const u0 = d > 0 ? c : 1 - c, v0 = clamp((d > 0 ? -u0 : u0 - 1) / (a * d) * d, 0, 1), v1 = clamp((d > 0 ? 1 - u0 : -u0) / (a * d), 0, 1), p0 = Math.min(v0, v1), p1 = Math.max(v0, v1); if (p1 - p0 > .02) paths.push([u0 + a * d * p0, p0, u0 + a * d * p1, p1]); }
     sheet(k, 'glass', bc, shift(back, 0, 0, -3 * sc), 10, 20); net(k, 'plastic', bc, back, paths, 6 * sc, 12); net(k, 'plastic', bc, back, [[0, 0, 0, 1], [1, 0, 1, 1], [0, 1, 1, 1], [0, 0, 1, 0]].map(p => [...p, 2.4]), 5 * sc, 20);
@@ -137,13 +137,14 @@ g.FurnModel.family({ models: {
     const seat = (u, v) => { const e = 2 * u - 1; return [e * hs(v), ys + 12 * sc * e * e - 50 * sc * Math.pow(smooth((v - .66) / .34), 2) + 14 * sc * (1 - v) * (1 - v) - 12 * sc * (1 - e * e) * Math.sin(PI * v), lerp(zr, zf, v)]; };
     mesh(k, mc, seat, [...across(44), ...along(24)], 5.6 * sc, [0, -3 * sc, 0], 10, 16, 8); rim(k, 'plastic', fc, seat, 15 * sc);
     for (const e of [-1, 1]) pipe(k, 'plastic', fc, [[e * 60 * sc, ys - 84 * sc, zr + 150 * sc], [e * sw * .7, ys - 50 * sc, zr + 170 * sc], seat(e < 0 ? .04 : .96, .45)], 13 * sc, 12); // 좌판 틀을 받치는 팔
-    const hb = v => bw * lerp(.88, 1, smooth(v / .6)) * corner(v, .2, .45);
+    const hb = v => bw * lerp(1, .84, smooth(v)) * corner(v, .2, .5);
     const zc = v => zr - D * .03 - D * .21 * v + D * .055 * Math.sin(PI * clamp(v * 1.4, 0, 1));
     const back = (u, v) => { const e = 2 * u - 1, w = hb(v); return [e * w, lerp(yb0, yb1, v) - 14 * sc * e * e * smooth((v - .8) / .2), zc(v) + D * .06 * e * e * (w / bw) * (w / bw)]; };
     mesh(k, mc, back, [...across(Math.round(clamp((yb1 - yb0) / (11 * sc), 10, 70))), ...along(22)], 5.6 * sc, [0, 0, -3 * sc], 10, 20); rim(k, 'plastic', fc, back, 15 * sc);
-    // 뒤: 가운데 기둥이 올라와 등판 양옆을 잡는다
-    const rear = shift(back, 0, 0, -16 * sc), vy = clamp((ys + 150 * sc - yb0) / (yb1 - yb0), .1, .5), top = [0, lerp(yb0, yb1, vy) - 30 * sc, zc(vy) - 44 * sc];
-    pipe(k, 'plastic', fc, [[0, ys - 92 * sc, zr + 70 * sc], [0, ys - 60 * sc, zr - 50 * sc], top], 20 * sc); pipe(k, 'plastic', fc, [rear(0, vy), rear(.18, vy - .03), top, rear(.82, vy - .03), rear(1, vy)], 14 * sc);
+    // 뒤: 가운데 기둥이 등판 절반쯤까지 올라와 Y자로 갈라져 등판 양옆을 잡는다. 메쉬 너머로 앞에서도 보인다
+    const rear = shift(back, 0, 0, -14 * sc), vf = .44, vt = .7, fork = [0, lerp(yb0, yb1, vf), zc(vf) - 22 * sc];
+    k.strip('plastic', fc, [[zr + 70 * sc, ys - 92 * sc], [zr - 40 * sc, ys - 56 * sc], [zc(.12) - 40 * sc, lerp(yb0, yb1, .12)], [zc(.3) - 30 * sc, lerp(yb0, yb1, .3)], [fork[2], fork[1]]], -34 * sc, 34 * sc, 20 * sc, { n: 20 });
+    for (const e of [-1, 1]) { const t = rear(e < 0 ? .03 : .97, vt); pipe(k, 'plastic', fc, [[e * 18 * sc, fork[1] - 10 * sc, fork[2]], [t[0] * .5, lerp(fork[1], t[1], .45), lerp(fork[2], t[2], .5) - 6 * sc], t], 15 * sc, 16); }
     if (s.arms !== false) for (const e of [-1, 1]) { // 나뭇잎 팔걸이
       const u = e < 0 ? 0 : 1, at = yy => back(u, clamp((yy - yb0) / (yb1 - yb0), 0, 1)), lo = at(armY - 130 * sc), hi = at(armY + 4 * sc), ax = e * (x - 26 * sc), bez = (a, b, c, t) => a.map((q, i) => (1 - t) * (1 - t) * q + 2 * t * (1 - t) * b[i] + t * t * c[i]);
       const t1 = [ax, armY + 14 * sc, zr + 95 * sc], t2 = [ax, armY - 6 * sc, zr + 270 * sc], b1 = [ax - e * 8 * sc, armY - 92 * sc, zr + 120 * sc];
@@ -158,15 +159,15 @@ g.FurnModel.family({ models: {
     k.box('plastic', shade(fr, .85), -90 * sc, 90 * sc, ys - 140 * sc, ys - 84 * sc, zr + 40 * sc, zr + 250 * sc, { r: 22 * sc, seg: 2 });
     // 좌판: 두꺼운 천 쿠션 아래로 좁은 층이 하나 더 보인다
     k.box('plastic', px, -sw * .86, sw * .86, ys - 88 * sc, ys - 58 * sc, zr + 24 * sc, zf - 46 * sc, { r: 12 * sc, seg: 2 }); cushion(k, 'fabric', s.seatColor && s.seatColor !== s.color ? s.seatColor : bc, sw, ys - 62 * sc, ys, zr, zf, sc, { r: 28, drop: 44, rear: .8, wing: 6 });
-    const hb = v => bw * (v < .36 ? lerp(.84, .7, smooth(v / .36)) : lerp(.7, 1, smooth((v - .36) / .46))) * corner(v, .16, .55);
+    const hb = v => bw * (v < .4 ? lerp(.96, .84, smooth(v / .4)) : lerp(.84, 1, smooth((v - .4) / .45))) * corner(v, .12, .6);
     const zc = v => zr - D * .04 - D * .2 * v + D * .055 * Math.sin(PI * clamp(v * 1.5, 0, 1));
     const back = (u, v) => { const e = 2 * u - 1, w = hb(v); return [e * w, lerp(yb0, yb1, v) - 12 * sc * e * e * smooth((v - .8) / .2), zc(v) + D * .05 * e * e * (w / bw) * (w / bw)]; };
     sheet(k, 'fabric', bc, back, 10, 20); rim(k, 'fabric', bc, back, 9 * sc); net(k, 'fabric', shade(bc, 1.5), shift(back, 0, 0, 2 * sc), across(30, .1, .9), 3 * sc, 8); // 앞면 천의 가로 누빔
-    const mat = shift(back, 0, 0, -13 * sc); net(k, 'plastic', px, mat, across(26, .06, .94), 11 * sc); net(k, 'plastic', shade(px, .8), shift(back, 0, 0, -11 * sc), along(9, .04, .96), 5 * sc, 18); // 뒤의 격자 층
+    const mat = shift(back, 0, 0, -13 * sc), ribs = []; net(k, 'plastic', px, mat, across(26, .06, .94), 11 * sc); net(k, 'plastic', shade(px, .8), shift(back, 0, 0, -11 * sc), along(9, .04, .96), 5 * sc, 18); // 뒤의 격자 층
+    for (const v of [.2, .32, .44, .56, .68, .8]) for (const e of [-1, 1]) ribs.push([.5 + e * .1, v, .5 + e * .36, v], [.5 + e * .36, v - .045, .5 + e * .36, v + .045, .8], [.5 + e * .24, v - .03, .5 + e * .24, v + .03, .7]); // 등뼈에서 뻗는 H자 살
+    net(k, 'plastic', fr, shift(back, 0, 0, -20 * sc), ribs, 15 * sc, 4);
+    k.strip('plastic', fr, [[zr + 60 * sc, ys - 100 * sc], [zr - 40 * sc, ys - 40 * sc], ...[.06, .2, .35, .5, .65, .8, .92].map(v => [zc(v) - 34 * sc, lerp(yb0, yb1, v)])], -bw * .2, bw * .2, 22 * sc, { n: 28 }); // 넓은 가운데 등뼈
     for (const e of [-1, 1]) {
-      const sx = e * 24 * sc, sp = v => [sx, lerp(yb0, yb1, v), zc(v) - 36 * sc];
-      pipe(k, 'plastic', fr, [[sx, ys - 100 * sc, zr + 60 * sc], [sx, ys - 40 * sc, zr - 40 * sc], sp(.1), sp(.3), sp(.5), sp(.7), sp(.9)], 10 * sc, 30);
-      for (const v of [.16, .29, .42, .55, .68, .81]) { const t = mat(.5 + e * .4, v + .03); t[2] -= 8 * sc; pipe(k, 'plastic', fr, [sp(v), [lerp(sx, t[0], .55), lerp(sp(v)[1], t[1], .4), sp(v)[2] + 4 * sc], t], 6.5 * sc, 6); bead(k, 'plastic', fr, ...t, 10 * sc); } // 갈비뼈 살
       if (s.arms === false) continue; const ax = e * (x - 46 * sc);
       pipe(k, 'plastic', fr, [[e * 90 * sc, ys - 110 * sc, zr + 110 * sc], [e * sw * .8, ys - 100 * sc, zr + 112 * sc], [ax, ys - 20 * sc, zr + 112 * sc], [ax, armY - 26 * sc, zr + 112 * sc]], 15 * sc); armpad(k, shade(fr, .8), ax, armY, zr - 6 * sc, zr + 240 * sc, sc);
     }

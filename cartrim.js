@@ -128,6 +128,11 @@ function build(T, c) { /* c: carshell.js의 ctx */
   if (O.exhaust) { const chrome = std({ color: 0xcfd4da, roughness: .2, metalness: 1, side: T.DoubleSide }), hole = std({ color: 0x050506, roughness: 1 });
     for (const [z, y, wd, ht] of O.exhaust) { const q = rear(y, z); if (!q) continue; const rw = (wd || .07) / 2, rh = (ht || wd || .07) / 2, k = ht ? 4 : 2, n = small ? 12 : 20, ring = d => Array.from({ length: n }, (_, j) => { const a = j / n * 2 * Math.PI, cz = Math.cos(a), sz = Math.sin(a); return [q.p[0] + d, y + rh * Math.sign(sz) * Math.pow(Math.abs(sz), 2 / k), z + rw * Math.sign(cz) * Math.pow(Math.abs(cz), 2 / k)]; });
       put(loft(T, [ring(.05), ring(-.012)], true, false), chrome); const inner = ring(.03).map(p => [p[0], y + (p[1] - y) * .9, z + (p[2] - z) * .9]); put(loft(T, [inner, inner], true, true), hole); } }
+  // 뒷문에 다는 예비 바퀴: 값이 있을 때만 그린다. { y: 가운데 높이, z: 가운데에서 옆으로, r: 반지름, w: 두께 }
+  if (O.spare) { const sp = O.spare, z = sp.z || 0, r = sp.r || .36, wd = sp.w || .2, q = rear(sp.y, z);
+    if (q) { const n = small ? 24 : 40, cyl = (rr, d) => new T.CylinderGeometry(rr, rr, d, n).rotateZ(Math.PI / 2), x = q.p[0] - wd / 2 + .03, w = new T.Group();
+      for (const [ge, m, dx] of [[cyl(r, wd), solid({ color: 0x0a0b0c, roughness: .9 }), 0], [cyl(r * .87, wd), door.paint, -.012], [cyl(r * .93, .012), solid({ color: 0xcfd4da, roughness: .2, metalness: 1 }), -wd / 2 - .002], [cyl(r * .3, .01), solid({ color: 0x0d0f12, roughness: .5 }), -wd / 2 - .016]]) { const c = new T.Mesh(ge, m); c.position.set(x + dx - hx, sp.y - hy, z); w.add(c); }
+      gate.add(w); } }
 }
 g.CarTrim = { build };
 })(window);

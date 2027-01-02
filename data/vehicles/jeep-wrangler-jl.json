@@ -1,0 +1,26 @@
+{
+  "id": "jeep-wrangler-jl",
+  "maker": "지프",
+  "model": "랭글러",
+  "generation": "JL 4도어 (2017~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "wrangler"
+  ],
+  "note": "4도어를 잰 값이에요. 2도어는 훨씬 짧아요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1020,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jeep/wrangler/2018/5-puertas/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 940,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jeep/wrangler/2018/5-puertas/mediciones-propias"
+    }
+  }
+}

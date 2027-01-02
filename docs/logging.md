@@ -58,55 +58,55 @@ PostHog의 무료 범위(월 100만 건, 보관 1년, 프로젝트 1개, 카드 
 
 ## 대시보드
 
-PostHog에서 New insight > SQL을 골라 아래 질의를 붙여 넣고 대시보드에 더한다. 기간은 `30 day`를 바꾼다.
+PostHog의 "내차에실릴까 이용 현황" 대시보드에 아래 표와 그림이 들어 있다(2027-01-02에 만듦). 다시 만들 때는 New insight > SQL에 질의를 붙여 넣는다. 한글 열 이름은 백틱으로 감싸야 한다. 기간은 `30 day`를 바꾼다.
 
 검색했는데 없던 차
 
 ```sql
-select properties.q as 적은_말, count() as 횟수, max(timestamp) as 마지막 from events
-where event = 'car_miss' and timestamp > now() - interval 30 day group by 적은_말 order by 횟수 desc limit 100
+select properties.q as `적은 말`, count() as `횟수`, max(timestamp) as `마지막` from events
+where event = 'car_miss' and timestamp > now() - interval 30 day group by `적은 말` order by `횟수` desc limit 100
 ```
 
 웹에서도 못 찾은 차
 
 ```sql
-select properties.q as 차, properties.result as 결과, count() as 횟수 from events
-where event = 'car_find' and properties.result != 'found' and timestamp > now() - interval 30 day group by 차, 결과 order by 횟수 desc limit 100
+select properties.q as `차`, properties.result as `결과`, count() as `횟수` from events
+where event = 'car_find' and properties.result != 'found' and timestamp > now() - interval 30 day group by `차`, `결과` order by `횟수` desc limit 100
 ```
 
 많이 고른 차
 
 ```sql
-select properties.name as 차, properties.trust as 치수_근거, count() as 횟수 from events
-where event = 'car_pick' and timestamp > now() - interval 30 day group by 차, 치수_근거 order by 횟수 desc limit 50
+select properties.name as `차`, properties.trust as `치수 근거`, count() as `횟수` from events
+where event = 'car_pick' and timestamp > now() - interval 30 day group by `차`, `치수 근거` order by `횟수` desc limit 50
 ```
 
 많이 찾은 가구
 
 ```sql
-select properties.name as 가구, properties.source as 출처, count() as 횟수 from events
-where event = 'furn_pick' and properties.source != 'user' and timestamp > now() - interval 30 day group by 가구, 출처 order by 횟수 desc limit 50
+select properties.name as `가구`, properties.source as `출처`, count() as `횟수` from events
+where event = 'furn_pick' and properties.source != 'user' and timestamp > now() - interval 30 day group by `가구`, `출처` order by `횟수` desc limit 50
 ```
 
 못 찾은 가구
 
 ```sql
-select properties.q as 적은_말, properties.code as 까닭, properties.link as 주소의_도메인, count() as 횟수 from events
-where event = 'furn_miss' and timestamp > now() - interval 30 day group by 적은_말, 까닭, 주소의_도메인 order by 횟수 desc limit 100
+select properties.q as `적은 말`, properties.code as `까닭`, properties.link as `주소의 도메인`, count() as `횟수` from events
+where event = 'furn_miss' and timestamp > now() - interval 30 day group by `적은 말`, `까닭`, `주소의 도메인` order by `횟수` desc limit 100
 ```
 
 안 들어간 차와 가구
 
 ```sql
-select properties.car as 차, coalesce(properties.item, properties.size) as 가구, properties.status as 판정, count() as 횟수 from events
-where event = 'result' and properties.status in ('no', 'nofold', 'unknown') and timestamp > now() - interval 30 day group by 차, 가구, 판정 order by 횟수 desc limit 50
+select properties.car as `차`, coalesce(properties.item, properties.size) as `가구`, properties.status as `판정`, count() as `횟수` from events
+where event = 'result' and properties.status in ('no', 'nofold', 'unknown') and timestamp > now() - interval 30 day group by `차`, `가구`, `판정` order by `횟수` desc limit 50
 ```
 
 직접 잰 차 치수(빈 치수를 채울 후보)
 
 ```sql
-select properties.car as 차, properties.dim as 치수, properties.value as mm, count() as 횟수 from events
-where event = 'measure' and timestamp > now() - interval 90 day group by 차, 치수, mm order by 차, 치수
+select properties.car as `차`, properties.dim as `치수`, properties.value as mm, count() as `횟수` from events
+where event = 'measure' and timestamp > now() - interval 90 day group by `차`, `치수`, mm order by `차`, `치수`
 ```
 
 나머지는 질의 없이 만든다.

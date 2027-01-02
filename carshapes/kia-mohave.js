@@ -39,6 +39,9 @@
     plate: { rear: 1, front: .511 },
     rails: [1, 2.85, .6364, .0608],
     mirrorSize: [1, 1.4, .925],
+    grille: { main: 'mesh', pitch: .02, tone: 'dark', low: 'hbar' }, headlamp: { unit: 'led', count: 2 }, taillamp: { optic: 'flute', cover: 'smoke' }, // 램프 속과 그릴 무늬(carlamp.js): 세로 크롬 살은 parts가 그린다
+    trim: { handle: { finish: 'chrome' }, wiper: { rear: 'none' } }, // 장식(cartrim.js): 크롬 손잡이, 뒤 와이퍼는 스포일러 밑에 숨어 있다
+    wheelLook: { style: 'spoke', finish: 'cut', spokes: 10, twin: .14, thick: 1.3 }, // 휠 디자인(carwheel.js): 굵은 살 다섯 쌍, 두 색 절삭. 이 파일 머리말의 사진에서 읽었다
     parts: [ // 사진에서 옮긴 창, 램프, 이음선
       { name: 'trim', from: 'side', r: .012, at: [[3.3786, 1.1986, .9079, .004], [3.1837, 1.3595, .8643], [2.9824, 1.5783, .7973], [2.7657, 1.6768, .7601], [2.3274, 1.7242, .7384], [2.3982, 1.2251, .8781], [2.9822, 1.1916, .9039]] },
       { name: 'trim', from: 'side', r: .012, at: [[2.2281, 1.725, .7346], [1.5009, 1.7213, .7147], [1.4425, 1.6573, .7481], [1.2819, 1.2677, .8577], [2.2495, 1.2268, .8755]] },

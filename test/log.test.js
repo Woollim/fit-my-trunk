@@ -90,4 +90,5 @@ test('중고 거래 글의 제목은 남기지 않는다', () => {
   assert.deepEqual(missed({ q: '급처 원목 책장', sold: '번개장터' }), { code: 'none', market: '번개장터' }); assert.deepEqual(missed({ q: '당근 글', deal: true }), { code: 'none' });
   assert.deepEqual(missed({ q: '한샘 샘책장' }), { q: '한샘 샘책장', code: 'none' });
   assert.match(src, /\.\.\.\(seen && \{ sold: seen\.site \}\)/); // 판매 글에서 시작한 찾기라는 표시
+  assert.equal(picked({ name: '급처 원목 책장', source: 'user', shared: true }).name, undefined); // 공유 주소로 받은 이름도 판매 글의 제목일 수 있다
 });

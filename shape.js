@@ -91,7 +91,7 @@ function of(item, size) {
   const p = (item && item.parts && item.parts[0]) || {}, [w, d, h] = size || [p.w, p.d, p.h], known = item && item.shape && !check(item.shape).length ? item.shape : null;
   const text = [item && item.brand, item && item.name, item && item.model, ...((item && item.aliases) || [])].filter(Boolean).join(' ').toLowerCase(), made = known && known.model ? null : Object.keys(MODELS).find(m => MODELS[m][1].test(text));
   const raw = known ? { ...known } : guess(item && item.name, w, d, h, [...((item && item.aliases) || []), item && item.model].filter(Boolean).join(' ')); if (made) { raw.model = made; if (!known) raw.type = MODELS[made][2]; }
-  const s = fill(raw, w, d, h);
+  const bare = raw.color === undefined, s = fill(raw, w, d, h); if (bare) s.uncolored = true; // 기록과 이름에 색이 없어 종류의 기본색을 넣었다. 제품 전용 모형이 제 색을 쓸 때 본다
   s.guessed = !s.model && (!known || known.source !== 'photo'); return s; // 제품 전용 모형은 짐작이 아니다
 }
 // 분해한 부품이 무엇인지 이름으로 본다

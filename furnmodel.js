@@ -99,7 +99,7 @@ function kit(T, W, H, D, flat) {
   const pad = (finish, color, x0, x1, y0, y1, z0, z1, r, puff = .12, o) => box(finish, color, x0, x1, y0, y1, z0, z1, { r, seg: 3, puff, ...o });
   // p에서 q까지 가는 원기둥
   function rod(finish, color, p, q, r0, r1 = r0, seg = 12, o) { const a = new T.Vector3(...p), b = new T.Vector3(...q), d = b.clone().sub(a); if (!(d.length() > 1) || !(r0 > 0 && r1 > 0)) return; const geo = new T.CylinderGeometry(r1, r0, d.length(), seg); geo.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize()))); geo.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); add(finish, color, geo, { grain: 1, ...o }); }
-  const ball = (finish, color, x, y, z, r, sy = 1) => { const q = new T.SphereGeometry(r, 14, 10); q.scale(1, sy, 1); q.translate(x, y, z); add(finish, color, q); };
+  const ball = (finish, color, x, y, z, r, sy = 1) => { const q = new T.SphereGeometry(r, r < 8 ? 8 : r < 16 ? 12 : 14, r < 8 ? 6 : r < 16 ? 8 : 10); q.scale(1, sy, 1); q.translate(x, y, z); add(finish, color, q); };
   // 띠를 옆모습(z, y) 길을 따라 굽힌다. 두께 t, 가로 x0~x1
   function strip(finish, color, pts, x0, x1, t, o = {}) {
     const cv = new T.CatmullRomCurve3(pts.map(([z, y]) => new T.Vector3(0, y, z)), !!o.closed, 'catmullrom', o.tension === undefined ? .5 : o.tension), n = o.n || 40, P = [], I = [], C = cv.getSpacedPoints(n);

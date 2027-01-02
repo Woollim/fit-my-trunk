@@ -125,7 +125,7 @@ let hunt = null; // { s: wait 찾는 중 | pick 고르기 | lost 못 찾음, q �
 const LOST = { // 못 찾은 까닭마다 [판정 자리의 말, 이어서 할 일]
   limit: ['한도를 다 썼어요.', ['size', 'other']], wait: ['잠깐 쉬어 가요.', ['again', 'size']], down: ['찾다가 멈췄어요.', ['again', 'size', 'other']], none: ['못 찾았어요.', ['rename', 'size', 'other']],
 };
-const DO = { size: '크기 직접 넣기', other: '쓰던 AI에 물어보기', again: '다시 찾기', rename: '이름 고쳐 적기' };
+const DO = { size: '크기 직접 넣기', other: '쓰던 AI에 물어보기', again: '다시 찾기', rename: '이름이나 주소 다시 적기' };
 const SLOW = '조금 더 걸리고 있어요. 화면을 켜 두세요.';
 function huntUI() {
   const h = hunt, name = h.q || '붙여 넣은 상품 주소', back = st.parts.length ? '보던 결과로 돌아가기' : '그만두기'; blank(); $('formWrap').hidden = $('seatWrap').hidden = true; slot('furn', name.length > 40 ? name.slice(0, 40) + '…' : name, ''); $('furnBtn').setAttribute('aria-label', `가구 이름 고치기, 지금은 ${name}`); $('choose').hidden = h.s !== 'pick';
@@ -134,7 +134,7 @@ function huntUI() {
     say('pick', h.list.length > 1 ? '어느 거예요?' : '이거예요?', '', '이름만으로는 정할 수 없어요. 맞는 제품을 눌러 주세요.'); act([[back, 'quit']]);
     $('choose').innerHTML = h.list.map((f, i) => `<button type="button" data-i="${i}"><b>${esc([f.brand, plain(f.name)].filter(Boolean).join(' '))}</b><small>${f.parts.map(p => [p.w, p.d, p.h].map(cm).join('×')).slice(0, 2).join(', ')}cm${f.model ? ', ' + esc(f.model) : ''}</small></button>`).join('') + `<button type="button" data-i="-1"><b>여기 없어요</b><small>${h.found ? '이름을 더 자세히 적을게요' : '새로 조사할게요'}</small></button>`;
   }
-  if (h.s === 'lost') { const [word, next] = LOST[h.code] || LOST.none; say('lost', word, '', h.msg); act([...next.map(k => [DO[k], k]), [back, 'quit']]); }
+  if (h.s === 'lost') { const [word, next] = LOST[h.code] || LOST.none; say('lost', word, '', h.msg + (h.code === 'none' && !h.job.url ? ' 상품 주소를 넣으면 찾을 수도 있어요.' : '')); act([...next.map(k => [DO[k], k]), [back, 'quit']]); }
   bare();
 }
 function leave() { hunt = null; furnUI(); fillForm(); run(true); } // 찾기를 그만둔다. 늦게 온 답은 버린다

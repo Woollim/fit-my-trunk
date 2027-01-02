@@ -24,6 +24,12 @@
       "tol": 15,
       "source": "measured",
       "url": "https://www.km77.com/coches/mercedes/clase-glc/2023/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-glc/2023/estandar/mediciones-propias/detalle"
     }
   },
   "body": {

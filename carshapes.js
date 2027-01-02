@@ -39,6 +39,7 @@
     'bmw-x4-g02',
     'bmw-4series-g22',
     'volvo-s90',
+    'porsche-panamera-971',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

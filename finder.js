@@ -114,8 +114,19 @@ function findFurn(words, furniture) { // 별칭의 낱말이 순서와 띄어쓰
   if (words.some((w, i) => i >= from && i <= to && !FILL.test(w) && !(used[i] ? T[i].every((t, k) => fine(t) || k === T[i].length - 1 && k > 0) : T[i].every(fine)))) return null;
   return [hit[0], words.filter((w, i) => used[i])];
 }
+// "가로 120 세로 60 높이 72"나 "120 60 72"처럼 적은 크기를 120x60x72 꼴로 바꾼다
+const LEN = '(\\d{1,4}(?:\\.\\d+)?)\\s*(cm|mm|센치|센티)?', SIDE = { w: '가로|폭|너비', d: '세로|깊이', h: '높이' };
+function sized(line) {
+  const long = /길이/.test(line) && !/가로/.test(line), side = long ? { ...SIDE, w: '길이', d: /세로|깊이/.test(line) ? SIDE.d : '폭|너비' } : SIDE; // "길이 120 폭 60"이면 긴 쪽이 가로다
+  const at = Object.values(side).map(n => line.match(new RegExp(`(?:${n})(?:은|는|이|가)?\\s*:?\\s*${LEN}(?![\\d.])`))), join = (v, u) => ` ${v.join('x')}${u.includes('mm') ? 'mm' : u.some(Boolean) ? 'cm' : ''} `;
+  if (at.every(Boolean)) { const first = at.reduce((a, b) => b.index < a.index ? b : a); return at.reduce((s, m) => s.replace(m[0], m === first ? '\0' : ' '), line).replace('\0', join(at.map(m => m[1]), at.map(m => m[2]))); }
+  const word = '(\\d{2,4}(?:\\.\\d+)?)(cm|mm|센치|센티)?', m = line.match(new RegExp(`(?:^|\\s)${word}\\s+${word}\\s+${word}(?=\\s|$)`)); if (!m) return line;
+  const v = [m[1], m[3], m[5]], near = line.slice(0, m.index).match(/\d\s*$/) || /^\s+\d/.test(line.slice(m.index + m[0].length)); // 수가 넷 이상 이어지면 무엇이 크기인지 알 수 없다
+  return near || v.some(x => /^20(?:0[1-9]|1[1-9]|2\d)$/.test(x)) ? line : line.replace(m[0], join(v, [m[2], m[4], m[6]]));
+}
 function split(q, cars, furniture) {
-  let words = low(q).replace(/(\d),(?=\d{3})/g, '$1').replace(/[,?!+/]/g, ' ').split(/\s+/).filter(Boolean); const out = { cars: [], furn: null, dims: null, rest: '' };
+  const spell = s => g.CarPicker ? CarPicker.spell(s) : s;
+  let words = sized(low(spell(q)).replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/[,?!+/]/g, ' ')).split(/\s+/).filter(Boolean); const out = { cars: [], furn: null, dims: null, rest: '' };
   const best = (list, names) => { let hit = [], len = 0; for (const o of list) for (const n of names(o)) { const r = spot(words, n), l = flat(n).length; if (!r) continue; if (l > len) { hit = [o]; len = l; hit.at = r; } else if (l === len && !hit.includes(o)) hit.push(o); } return hit; };
   // 가로x세로x높이를 그대로 적은 경우. 단위가 없으면 400이 넘는 수가 있을 때 mm로 본다
   const line = words.join(' '), m = line.match(/(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)\s*(mm|cm)?/);
@@ -129,11 +140,11 @@ function split(q, cars, furniture) {
     words.splice(car.at[0], car.at[1] - car.at[0] + 1);
     // 세대 이름이나 연식이 같이 적혀 있으면 하나로 좁힌다
     const gen = car.length > 1 ? car.filter(c => String(c.generation).split(/[\s()~·]+/).some(g => g.length > 1 && !/^\d+$/.test(g) && words.some(w => flat(w).startsWith(flat(g))))) : [];
-    let year = null; for (const w of words) { const y = w.match(/^(?:20)?(\d\d)년?(?:식|형)?$/); if (y && /^20\d\d|년|식|형/.test(w)) year = 2000 + +y[1]; }
+    let year = null; for (const w of words) { const y = w.match(/^(?:20)?(\d\d)년?(?:식|형)?에?$/); if (y && /^20\d\d|년|식|형/.test(w)) year = 2000 + +y[1]; }
     const byYear = c => { const g = String(c.generation).match(/(\d{4})~(\d{4})?/); return g && year >= +g[1] && (!g[2] || year <= +g[2]); };
     const pick = gen.length ? gen : year && car.length > 1 ? car.filter(byYear) : []; out.cars = pick.length ? pick : car.slice();
     if (!gen.length && year && car.every(c => /\d{4}~/.test(c.generation) && !byYear(c))) { out.cars = []; words.push(car[0].model); } // 목록에 없는 연식
-    if (pick.length) words = words.filter(w => !/^(20)?\d\d년?(식|형)?$/.test(w) && !pick.some(c => String(c.generation).split(/[\s()~·]+/).some(g => g.length > 1 && flat(w).startsWith(flat(g)))));
+    if (pick.length) words = words.filter(w => !/^(20)?\d\d년?(식|형)?에?$/.test(w) && !pick.some(c => String(c.generation).split(/[\s()~·]+/).some(g => g.length > 1 && flat(w).startsWith(flat(g)))));
     words = words.filter(w => !cars.some(c => c.maker === w));
   }
   out.name = (car.length ? words : String(q).trim().split(/\s+/)).filter(w => w && !NOISE.test(w)).join(' '); // 차를 뺀 나머지. 가구를 새로 조사할 때 쓴다

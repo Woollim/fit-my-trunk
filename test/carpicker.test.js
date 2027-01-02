@@ -21,3 +21,7 @@ test('텍스트와 연식 범위를 함께 검색한다', () => {
   assert.ok(!C.matches(cars[2], '레이 2021'));
   assert.ok(!C.matches(cars[0], '쏘렌토 2099'));
 });
+test('흔히 다르게 적는 이름과 두 자리 연식도 찾는다', () => {
+  const list = [...cars, { id: 'gn7', maker: '현대', model: '그랜저', generation: 'GN7 (2022~)' }, { id: 'y', maker: '테슬라', model: '모델 Y', generation: '' }, { id: 'k5', maker: '기아', model: 'K5', generation: 'DL3 (2019~)' }, { id: 'sm6', maker: '르노코리아', model: 'SM6' }];
+  for (const [q, id] of [['그랜져', 'gn7'], ['현대차 그렌저 23년식', 'gn7'], ['모델와이', 'y'], ['모델 와이', 'y'], ['케이5', 'k5'], ['기아 케이 5', 'k5'], ['르노삼성 sm6', 'sm6'], ['소렌토 22년형', 'mq4'], ['쏘렌토 2016 년식', 'um'], ['산타페', 'dm']]) assert.deepEqual(list.filter(c => C.matches(c, q)).map(c => c.id), [id], q);
+});

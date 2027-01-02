@@ -11,7 +11,7 @@
 <main>
 <section class="top" id="top">
   <div id="wash" aria-hidden="true"></div>
-  <div class="bar"><b id="brand">내차에실릴까</b><details id="ai" hidden><summary>무료 AI</summary><div></div></details></div>
+  <div class="bar"><b id="brand">내차에실릴까</b><button type="button" id="share" hidden>공유</button><button type="button" id="again" hidden>처음부터</button><details id="ai" hidden><summary>무료 AI</summary><div></div></details></div>
   <div class="words">
     <h1>
       <span class="say">
@@ -24,6 +24,7 @@
       <span class="verdict" id="verdict"><span>실릴까요?</span></span>
     </h1>
     <p id="live" class="sr" role="status"></p>
+    <div id="shared" role="status"></div>
     <div id="tell" tabindex="-1">
       <p class="gap" id="gap" hidden></p>
       <p class="how" id="how">차 자료를 불러오고 있어요.</p>
@@ -41,7 +42,7 @@
     <div id="partPick" role="group" aria-label="보고 있는 부품"></div>
   </div>
   <div class="scene" id="scene" hidden>
-    <div id="view" tabindex="0" role="img" aria-label="트렁크를 연 차와 가구를 보여 주는 3D 그림. 끌거나 화살표 키로 돌려 볼 수 있어요."></div>
+    <div id="view" tabindex="0" role="img" aria-label="트렁크를 연 차와 가구를 보여 주는 3D 그림. 아래 단추로 각도를 바꿔요. 마우스로 끌거나 화살표 키로도 돌려 볼 수 있어요."></div>
     <div id="play" role="group" aria-label="싣는 모습" hidden><div id="bar" aria-hidden="true"></div><button type="button" id="playBtn"></button><button type="button" id="prev" aria-label="앞 단계"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg></button><button type="button" id="next" aria-label="다음 단계"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg></button></div>
     <div id="tools">
       <div id="cams" role="group" aria-label="보는 각도"></div>
@@ -85,7 +86,7 @@
 <dialog id="sheet" tabindex="-1" aria-labelledby="sheetTitle">
 <form id="form" autocomplete="off" novalidate>
   <div class="head"><label for="q" id="sheetTitle">차량 선택</label><button type="button" id="close" aria-label="닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
-  <div class="ask-row" id="askRow"><textarea id="q" rows="1" maxlength="1000" enterkeyhint="search" placeholder="제조사, 차종, 연식 검색"></textarea><button type="button" id="carClear" aria-label="검색 지우기" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button><button type="submit" class="primary" id="go" disabled>찾기</button></div>
+  <div class="ask-row" id="askRow"><textarea id="q" rows="1" maxlength="1000" enterkeyhint="search" placeholder="제조사, 모델, 연식 검색"></textarea><button type="button" id="carClear" aria-label="검색 지우기" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button><button type="submit" class="primary" id="go" disabled>찾기</button></div>
   <p class="hint" id="qHint">차와 가구를 함께 적어도 돼요. 예: 쏘렌토에 말름 6칸</p>
   <div id="qMsg" role="status"></div>
   <div id="carBox" hidden><nav id="carTrail" aria-label="차량 선택 단계"></nav><h2 id="carListTitle" tabindex="-1"></h2><div id="carList" class="list"></div><div id="carAdd" hidden></div></div>
@@ -115,5 +116,5 @@
 </dialog>
 <noscript><p class="nojs">자바스크립트를 켜야 계산할 수 있어요.</p></noscript>
 <script src="vendor/three-r128.min.js"></script>
-<script src="carmodel.js"></script><script src="fit.js"></script><script src="clearance.js"></script><script src="shape.js"></script><script src="furnmodel.js"></script><script src="carform.js"></script><script src="carshapes.js"></script><script src="carshell.js"></script><script src="carbody.js"></script><script src="loadplan.js"></script><script src="view.js"></script><script src="carpaints.js"></script><script src="carcolors.js"></script><script src="carpicker.js"></script><script src="finder.js"></script><script src="connect.js"></script><script src="free.js"></script><script src="app.js"></script>
+<script src="carmodel.js"></script><script src="fit.js"></script><script src="clearance.js"></script><script src="shape.js"></script><script src="furnmodel.js"></script><script src="carform.js"></script><script src="carshapes.js"></script><script src="carshell.js"></script><script src="carbody.js"></script><script src="loadplan.js"></script><script src="view.js"></script><script src="carpaints.js"></script><script src="carcolors.js"></script><script src="caryears.js"></script><script src="carpicker.js"></script><script src="finder.js"></script><script src="connect.js"></script><script src="free.js"></script><script src="app.js"></script>
 </body></html>

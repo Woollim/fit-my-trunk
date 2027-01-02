@@ -14,7 +14,7 @@
 - [ ] GitHub App의 설명과 로고 저장에 필요한 본인 확인
 - [ ] 저장소의 [보안 설정](https://github.com/Woollim/fit-my-trunk/settings/security_analysis)에서 비공개 취약점 신고, 비밀 값 검사(Secret scanning), 올리기 전 차단(Push protection) 켜기
 - [ ] 연결 서버를 누구나 쓰게 열지 정하기. 지금은 잠겨 있다.
-- [ ] AI 찾기(`/api/find`)의 사람마다 횟수 제한을 다시 켤지 정하기. 2027-01-02부터 꺼 두었다([켜는 법](docs/free-ai.md#한도와-남용)).
+- [ ] AI 찾기(`/api/find`)의 사람마다 횟수 제한(`FIND_LIMIT`)과 날짜별로 나눠 쓰는 장치(`FIND_PACE`)를 다시 켤지 공개 전에 정하기. 2027-01-02부터 둘 다 꺼 두었다([켜는 법](docs/free-ai.md#한도와-남용)).
 - [ ] 코드에 붙일 라이선스 정하기([LICENSE.md](LICENSE.md))
 - [ ] 개인정보 문의를 받을 비공개 연락처(이메일이나 설문) 정하기. 정하면 `privacy.html`의 "문의와 삭제 요청"에 넣는다. 지금은 공개 이슈뿐이다.
 

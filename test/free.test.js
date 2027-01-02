@@ -97,8 +97,12 @@ test('우리 사이트에서 한국으로 부른 짧은 요청만 받는다', as
   const n = net(); assert.equal((await run(n, req(), {})).status, 503); assert.equal(n.seen.length, 0);
 });
 test('한도를 넘으면 멈추고 검색량을 헛되이 쓰지 않는다', async () => {
-  const over = net({ used: 600 }); assert.equal((await run(over)).status, 503); assert.equal(over.seen.length, 1);
+  const over = net({ used: 996 }); assert.equal((await run(over)).status, 503); assert.equal(over.seen.length, 1);
   assert.equal((await run(net({ tavily: json({}, 432) }))).status, 503);
+  assert.equal((await run(net({ used: 600 }))).status, 200); // 날짜별 몫은 FIND_PACE를 켰을 때만 본다
+  const say = async (n, e) => { const r = await run(n, req(), { ...env, ...e }); return [r.status, r.body.code, /이번 달/.test(r.body.error), /오늘 몫/.test(r.body.error)]; };
+  assert.deepEqual(await say(net({ used: 600 }), { FIND_PACE: '1' }), [503, 'limit', false, true]); assert.deepEqual(await say(net({ used: 996 }), { FIND_PACE: '1' }), [503, 'limit', true, false]);
+  assert.deepEqual(await say(net({ tavily: json({}, 432) })), [503, 'limit', true, false]); assert.deepEqual(await say(net({ tavily: json({}, 429) })), [503, 'down', false, false]); // 429는 잠깐 몰린 것이다
   const m = await import('../api/find.mjs'), n = net({ glm: json({}, 429) }); m.reset(0);
   assert.equal((await m.handle(req(), env, n.get, NOW)).status, 503); const was = n.seen.length; assert.equal((await m.handle(req(), env, n.get, NOW + 1000)).status, 503); assert.equal(n.seen.length, was);
   const many = async given => { m.reset(0); const ok = net(), s = []; for (let i = 0; i < 11; i++) s.push((await m.handle(req(), { ...env, ...given }, ok.get, NOW + i)).status); return [s.filter(x => x === 200).length, s[10]]; };
@@ -147,7 +151,7 @@ test('자료 번호와 덧붙인 모델명을 알아듣고, 없는 품번은 버
 });
 test('오류마다 화면이 쓸 종류를 붙인다', async () => {
   const code = async (n, r) => (await run(n, r)).body.code;
-  assert.equal(await code(net({ used: 600 })), 'limit'); assert.equal(await code(net({ tavily: json({}, 432) })), 'limit'); assert.equal(await code(net({ glm: json({}, 429) })), 'down'); assert.equal(await code(net(), req('q=a')), 'none');
+  assert.equal(await code(net({ used: 996 })), 'limit'); assert.equal(await code(net({ tavily: json({}, 432) })), 'limit'); assert.equal(await code(net({ glm: json({}, 429) })), 'down'); assert.equal(await code(net(), req('q=a')), 'none');
   const m = await import('../api/find.mjs'), n = net(); m.reset(0); let r; for (let i = 0; i < 11; i++) r = await m.handle(req(), { ...env, FIND_LIMIT: '10' }, n.get, NOW + i); assert.equal((await r.json()).code, 'wait');
 });
 test('고른 자료에 세 변이 없으면 다른 자료를 보고, 그래도 없으면 그 페이지를 깊게 읽는다', async () => {

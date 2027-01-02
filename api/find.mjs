@@ -6,14 +6,14 @@ import * as Car from './_car.mjs';
 import { listing } from './_market.mjs';
 const { Shape, CarPicker, Market } = globalThis;
 const TEXT = 'glm-4.7-flash', LOOK = 'glm-4.6v-flash', GEM = 'gemini-3.5-flash-lite', SEARCH = 'https://api.tavily.com', GLM = 'https://api.z.ai/api/paas/v4/chat/completions', GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${GEM}:generateContent`; // 모두 무료 모델이다. 단, Gemini는 결제를 연결한 Google 프로젝트의 키를 넣으면 요금이 나온다. 이름이 비슷한 FlashX와 GLM-5.3-Flash는 유료다
-const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', car: '차 이름을 2자에서 60자 사이로 적어 주세요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', market: '판매 글을 읽지 못했어요.', many: '잠시 뒤에 다시 찾아 주세요. 짧은 시간에 너무 많이 찾았어요.', out: '무료로 조사할 수 있는 양을 다 썼어요. 내일 다시 찾아 주세요.', busy: '무료 AI가 붐벼요. 조금 뒤에 다시 찾아 주세요.', broken: '무료 AI가 답을 끝내지 못했어요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
-const CODE = { many: 'wait', out: 'limit', bad: 'none', car: 'none', link: 'none', market: 'none' }; // 화면이 문구와 버튼을 가르는 데 쓴다. 나머지는 모두 down
+const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', car: '차 이름을 2자에서 60자 사이로 적어 주세요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', market: '판매 글을 읽지 못했어요.', many: '잠시 뒤에 다시 찾아 주세요. 짧은 시간에 너무 많이 찾았어요.', out: '이번 달에 무료로 찾을 수 있는 양을 다 썼어요. 다음 달 1일 오전 9시부터 다시 찾을 수 있어요.', today: '오늘 몫으로 나눠 둔 검색량을 다 썼어요. 오전 9시가 지나면 다시 찾을 수 있어요.', busy: '무료 AI가 붐벼요. 조금 뒤에 다시 찾아 주세요.', broken: '무료 AI가 답을 끝내지 못했어요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
+const CODE = { many: 'wait', out: 'limit', today: 'limit', bad: 'none', car: 'none', link: 'none', market: 'none' }; // 화면이 문구와 버튼을 가르는 데 쓴다. 나머지는 모두 down
 const reply = (status, body, cache) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', Vary: 'x-vercel-ip-country, sec-fetch-site', 'Cache-Control': cache ? 'public, max-age=0, s-maxage=86400' : 'no-store' } });
 const stop = (status, why) => Object.assign(new Error(why), { status, why });
 
 // 한 사람이 10분에 찾는 횟수의 제한. 지금은 꺼 두었고, 환경 변수 FIND_LIMIT에 횟수를 넣으면 켜진다. 서버 하나가 기억하는 만큼만 세므로 거칠다
-const WINDOW = 600000, hits = new Map(), memo = { at: 0, ok: true, rest: 0, wait: 0, pause: 4000 };
-export const reset = (pause = 4000) => { hits.clear(); Object.assign(memo, { at: 0, ok: true, rest: 0, wait: 0, pause }); };
+const WINDOW = 600000, hits = new Map(), memo = { at: 0, over: '', rest: 0, wait: 0, pause: 4000 };
+export const reset = (pause = 4000) => { hits.clear(); Object.assign(memo, { at: 0, over: '', rest: 0, wait: 0, pause }); };
 function limited(ip, now, max) {
   if (!(max > 0)) return false;
   if (hits.size > 5000) hits.clear();
@@ -25,19 +25,20 @@ async function call(url, key, body, ms, get = fetch) {
   if (!r.ok) {
     let code = ''; try { code = Number((await r.json()).error.code) || ''; } catch (e) {}
     console.error('free-ai', new URL(url).hostname, r.status, code); // 찾은 말과 키는 남기지 않는다
-    if (![1113, 1309, 1311].includes(code) && [429, 432, 433].includes(r.status)) throw stop(503, url.startsWith(SEARCH) ? 'out' : 'busy'); // 세 번호는 잔액이나 이용권이 없다는 뜻이라 기다려도 풀리지 않는다
+    if (![1113, 1309, 1311].includes(code) && [429, 432, 433].includes(r.status)) throw stop(503, url.startsWith(SEARCH) && r.status !== 429 ? 'out' : 'busy'); // Tavily의 429는 잠깐 몰린 것이고 432와 433이 한도를 다 쓴 것이다. 세 번호는 잔액이나 이용권이 없다는 뜻이라 기다려도 풀리지 않는다
     throw Object.assign(stop(502, 'fail'), { down: r.status >= 500 });
   }
   return r.json();
 }
-// 한 달 검색량을 날짜에 맞춰 나눠 쓴다(Tavily는 매달 1일에 채워진다). 누가 하루에 몰아 써도 다음 날 다시 쓸 수 있다
+// 한 달 검색량을 날짜에 맞춰 나눈 몫이 남았는지 본다(Tavily는 매달 1일에 채워진다). 지금은 꺼 두었고, 환경 변수 FIND_PACE에 1을 넣으면 켜진다
 export const paced = (used, limit, now) => { const d = new Date(now), days = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); return used < Math.min(limit - 5, limit * d.getUTCDate() / days + limit * 0.05); };
-async function budget(auth, now, get) {
+// 더 찾아도 되면 빈 글, 아니면 멈출 까닭(out 이번 달 한도, today 오늘 몫)
+async function budget(auth, now, get, pace) {
   if (now < memo.rest) throw stop(503, 'busy');
-  if (now - memo.at < 120000) return memo.ok;
+  if (now - memo.at < 120000) return memo.over;
   memo.at = now;
-  try { const a = (await call(SEARCH + '/usage', auth, null, 5000, get)).account || {}; memo.ok = !(a.plan_limit > 0) || paced(a.plan_usage || 0, a.plan_limit, now); } catch (e) {} // 확인이 안 되면 직전에 안 값을 쓴다. 마지막은 Tavily의 월 한도가 막는다
-  return memo.ok;
+  try { const a = (await call(SEARCH + '/usage', auth, null, 5000, get)).account || {}; const used = a.plan_usage || 0, max = a.plan_limit; memo.over = !(max > 0) ? '' : used >= max - 5 ? 'out' : pace && !paced(used, max, now) ? 'today' : ''; } catch (e) {} // 확인이 안 되면 직전에 안 값을 쓴다. 마지막은 Tavily의 월 한도가 막는다
+  return memo.over;
 }
 
 // 긴 페이지에서 앞부분과, 치수나 조립 이야기가 적힌 둘레만 남긴다
@@ -330,7 +331,7 @@ export async function fromShots(q, pages, env, get, until, only, tried) {
 }
 export async function find({ q, link, size, only }, env, now = Date.now(), get = fetch) {
   const auth = { Authorization: 'Bearer ' + env.TAVILY_API_KEY }, until = Date.now() + 105000; // 화면은 115초, 서버는 120초까지 기다린다
-  if (!await budget(auth, now, get)) throw stop(503, 'out');
+  const over = await budget(auth, now, get, env.FIND_PACE === '1'); if (over) throw stop(503, over);
   let pages = await search(q + (size ? ' 조립 설명서 분해 부품 크기' : ' 제품 크기 가로 세로 높이 조립'), link, auth, get, false, false, size ? '' : q);
   if (size) { if (!pages.length) return { apart: null }; const o = await read(apartPrompt(q, size, pages), env, get, now, until, only); return { apart: apartOf(o.apart, size, pages), ai: o.ai }; }
   const none = (error, ai, seen) => ({ furniture: { items: [], error }, ai, ...(seen && { seen }) });
@@ -378,7 +379,7 @@ export async function find({ q, link, size, only }, env, now = Date.now(), get =
 // 차 한 대의 트렁크 치수. 먼저 한국어로 찾고, 모자라면 AI가 알려 준 영문 이름으로 해외 시험 기관의 실측을 한 번 더 찾는다
 export async function findCar(q, env, now = Date.now(), get = fetch, only) {
   const auth = { Authorization: 'Bearer ' + env.TAVILY_API_KEY }, until = Date.now() + 105000, count = c => c ? Object.keys(c.dims).length : 0;
-  if (!await budget(auth, now, get)) throw stop(503, 'out');
+  const over = await budget(auth, now, get, env.FIND_PACE === '1'); if (over) throw stop(503, over);
   const usable = ps => ps.filter(p => !/(^|\.)ridc\.org\.uk$/i.test(new URL(p.url).hostname)); // RiDC는 약관으로 복제를 금지한다
   let pages = usable(await search(q + ' 트렁크 크기 실측 폭 길이 높이 cm', '', auth, get)), o = pages.length ? await read(Car.prompt(q, pages), env, get, now, until - 5000, only) : {}, car = Car.grounded(o, pages, q, pageOf);
   const en = o.model && Car.latin({ maker: o.maker, model: o.model, aliases: Array.isArray(o.aliases) ? o.aliases : [] }), from = CarPicker.range(o.generation);
@@ -398,7 +399,7 @@ const ours = (h, url) => h('sec-fetch-site') ? h('sec-fetch-site') === 'same-ori
 // 빈 값과 자리만 만들어 둔 임시 글자(PASTE_KEY_HERE)는 키가 없는 것으로 본다
 export const keys = env => Object.fromEntries(['ZAI_API_KEY', 'GEMINI_API_KEY', 'TAVILY_API_KEY', 'FREE_AI'].map(k => [k, String(env[k] || '').trim()]).filter(([, v]) => /^(?!PASTE_)\S+$/i.test(v)));
 export async function handle(request, given = process.env, get = fetch, now = Date.now()) {
-  const env = { ...keys(given), ...Object.fromEntries(['GITHUB_APP_ID', 'GITHUB_INSTALLATION_ID', 'GITHUB_PRIVATE_KEY'].map(k => [k, given[k]])) };
+  const env = { ...keys(given), ...Object.fromEntries(['FIND_PACE', 'GITHUB_APP_ID', 'GITHUB_INSTALLATION_ID', 'GITHUB_PRIVATE_KEY'].map(k => [k, given[k]])) };
   const fail = (s, why) => reply(s, { error: SAY[why], code: CODE[why] || 'down' });
   if (request.method !== 'GET') return fail(405, 'site');
   if (!env.TAVILY_API_KEY || !(env.ZAI_API_KEY || env.GEMINI_API_KEY)) return fail(503, 'off');

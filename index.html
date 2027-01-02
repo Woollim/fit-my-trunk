@@ -11,7 +11,7 @@
 <main>
 <section class="top" id="top">
   <div id="wash" aria-hidden="true"></div>
-  <div class="bar"><b id="brand">내차에실릴까</b><details id="ai" hidden><summary>무료 AI</summary><div></div></details></div>
+  <div class="bar"><b id="brand">내차에실릴까</b><button type="button" id="share" hidden>공유</button><button type="button" id="again" hidden>처음부터</button><details id="ai" hidden><summary>무료 AI</summary><div></div></details></div>
   <div class="words">
     <h1>
       <span class="say">
@@ -24,6 +24,7 @@
       <span class="verdict" id="verdict"><span>실릴까요?</span></span>
     </h1>
     <p id="live" class="sr" role="status"></p>
+    <div id="shared" role="status"></div>
     <div id="tell" tabindex="-1">
       <p class="gap" id="gap" hidden></p>
       <p class="how" id="how">차 자료를 불러오고 있어요.</p>
@@ -85,7 +86,7 @@
 <dialog id="sheet" tabindex="-1" aria-labelledby="sheetTitle">
 <form id="form" autocomplete="off" novalidate>
   <div class="head"><label for="q" id="sheetTitle">차량 선택</label><button type="button" id="close" aria-label="닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
-  <div class="ask-row" id="askRow"><textarea id="q" rows="1" maxlength="1000" enterkeyhint="search" placeholder="제조사, 차종, 연식 검색"></textarea><button type="button" id="carClear" aria-label="검색 지우기" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button><button type="submit" class="primary" id="go" disabled>찾기</button></div>
+  <div class="ask-row" id="askRow"><textarea id="q" rows="1" maxlength="1000" enterkeyhint="search" placeholder="제조사, 모델, 연식 검색"></textarea><button type="button" id="carClear" aria-label="검색 지우기" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button><button type="submit" class="primary" id="go" disabled>찾기</button></div>
   <p class="hint" id="qHint">차와 가구를 함께 적어도 돼요. 예: 쏘렌토에 말름 6칸</p>
   <div id="qMsg" role="status"></div>
   <div id="carBox" hidden><nav id="carTrail" aria-label="차량 선택 단계"></nav><h2 id="carListTitle" tabindex="-1"></h2><div id="carList" class="list"></div><div id="carAdd" hidden></div></div>

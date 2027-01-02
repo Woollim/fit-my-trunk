@@ -114,8 +114,19 @@ function findFurn(words, furniture) { // 별칭의 낱말이 순서와 띄어쓰
   if (words.some((w, i) => i >= from && i <= to && !FILL.test(w) && !(used[i] ? T[i].every((t, k) => fine(t) || k === T[i].length - 1 && k > 0) : T[i].every(fine)))) return null;
   return [hit[0], words.filter((w, i) => used[i])];
 }
+// "가로 120 세로 60 높이 72"나 "120 60 72"처럼 적은 크기를 120x60x72 꼴로 바꾼다
+const LEN = '(\\d{1,4}(?:\\.\\d+)?)\\s*(cm|mm|센치|센티)?', SIDE = { w: '가로|폭|너비', d: '세로|깊이', h: '높이' };
+function sized(line) {
+  const long = /길이/.test(line) && !/가로/.test(line), side = long ? { ...SIDE, w: '길이', d: /세로|깊이/.test(line) ? SIDE.d : '폭|너비' } : SIDE; // "길이 120 폭 60"이면 긴 쪽이 가로다
+  const at = Object.values(side).map(n => line.match(new RegExp(`(?:${n})(?:은|는|이|가)?\\s*:?\\s*${LEN}(?![\\d.])`))), join = (v, u) => ` ${v.join('x')}${u.includes('mm') ? 'mm' : u.some(Boolean) ? 'cm' : ''} `;
+  if (at.every(Boolean)) { const first = at.reduce((a, b) => b.index < a.index ? b : a); return at.reduce((s, m) => s.replace(m[0], m === first ? '\0' : ' '), line).replace('\0', join(at.map(m => m[1]), at.map(m => m[2]))); }
+  const word = '(\\d{2,4}(?:\\.\\d+)?)(cm|mm|센치|센티)?', m = line.match(new RegExp(`(?:^|\\s)${word}\\s+${word}\\s+${word}(?=\\s|$)`)); if (!m) return line;
+  const v = [m[1], m[3], m[5]], near = line.slice(0, m.index).match(/\d\s*$/) || /^\s+\d/.test(line.slice(m.index + m[0].length)); // 수가 넷 이상 이어지면 무엇이 크기인지 알 수 없다
+  return near || v.some(x => /^20(?:0[1-9]|1[1-9]|2\d)$/.test(x)) ? line : line.replace(m[0], join(v, [m[2], m[4], m[6]]));
+}
 function split(q, cars, furniture) {
-  let words = low(q).replace(/(\d),(?=\d{3})/g, '$1').replace(/[,?!+/]/g, ' ').split(/\s+/).filter(Boolean); const out = { cars: [], furn: null, dims: null, rest: '' };
+  const spell = s => g.CarPicker ? CarPicker.spell(s) : s;
+  let words = sized(low(spell(q)).replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/[,?!+/]/g, ' ')).split(/\s+/).filter(Boolean); const out = { cars: [], furn: null, dims: null, rest: '' };
   const best = (list, names) => { let hit = [], len = 0; for (const o of list) for (const n of names(o)) { const r = spot(words, n), l = flat(n).length; if (!r) continue; if (l > len) { hit = [o]; len = l; hit.at = r; } else if (l === len && !hit.includes(o)) hit.push(o); } return hit; };
   // 가로x세로x높이를 그대로 적은 경우. 단위가 없으면 400이 넘는 수가 있을 때 mm로 본다
   const line = words.join(' '), m = line.match(/(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)\s*(mm|cm)?/);

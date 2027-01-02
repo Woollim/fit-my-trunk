@@ -2,12 +2,13 @@
 // 단위 m, 좌표는 carform.js와 같다. 제조사 도면이나 외부 3D 모델은 쓰지 않았고 로고와 상표도 넣지 않는다.
 (function (g) {
   // 사진: Wikimedia Commons "0 Hyundai Santa Fe (CM)", 0, 1, 2(부분 변경 전). Benespit, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+  // 제원(영어 위키백과 Hyundai Santa Fe, CM): 전장 4,675, 축거 2,700, 전고 1,725mm. 전고는 지붕 레일까지로 보여 지붕 높이는 1.68로 두었다(확인 못 함). 앞뒤 내민 길이도 확인하지 못해 사진 어림이다. 타이어는 235/60R18로 보았다.
   // 카메라를 역산하지 않고 눈으로 견줘 잡은 모양이다. 차체 곡선은 크기와 바퀴 자리가 거의 같은 싼타페 DM 것에서 허리선과 보닛만 고쳤다.
   g.CarShapes['hyundai-santafe-cm'] = {
-    length: 4.69,
+    length: 4.675,
     height: 1.68,
-    axle: [1.0166, 3.7506],
-    tyre: .3788,
+    axle: [1.02, 3.72],
+    tyre: .37,
     archR: 0.4324,
     arch: [.0226, .0495],
     beltY: 1.19,

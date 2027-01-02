@@ -1,0 +1,37 @@
+{
+  "id": "mercedes-cls-c257",
+  "maker": "벤츠",
+  "model": "CLS",
+  "generation": "C257 (2018~2023)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "cls"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/cls/2018/coupe/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 320,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/cls/2018/coupe/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1140,
+      "tol": 50,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/cls/2018/coupe/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/cls/2018/coupe/mediciones-propias"
+    }
+  }
+}

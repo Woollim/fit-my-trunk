@@ -11,7 +11,8 @@ test('쓰는 치수가 모두 자료에 있으면 추정이 아니다', () => {
   const v = car(FULL); assert.deepEqual(Basis.of(v, 'up', list(v)), { none: false, level: 'known', axes: [] });
 });
 test('추정치가 결과를 가르는 방향만 이름을 댄다', () => {
-  const { openingHeight, ...rest } = FULL, v = car(rest); assert.deepEqual(Basis.of(v, 'up', list(v)), { none: false, level: 'some', axes: ['높이'] });
+  const { openingHeight, ...rest } = FULL, v = car({ ...rest, ceilingHeight: d(700) }); // 천장이 넉넉해 추정한 입구 높이가 결과를 가른다
+  assert.deepEqual(Basis.of(v, 'up', list(v)), { none: false, level: 'some', axes: ['높이'] });
 });
 test('접은 길이만 모르면 접었을 때만 길이가 추정이다', () => {
   const v = car(FULL); assert.ok(Basis.of(v, 'folded', list(v, 'folded')).axes.includes('길이')); assert.ok(!Basis.of(v, 'up', list(v)).axes.length);

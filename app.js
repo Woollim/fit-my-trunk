@@ -1,5 +1,6 @@
 {
 const SERVICE = '내차에실릴까';
+document.getElementById('fonts').media = 'all'; // 글꼴 목록을 기다리느라 첫 글이 늦지 않게, 처음에는 인쇄용으로 적어 두고 여기서 켠다
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const cm = v => (Math.round(v) / 10).toLocaleString('ko', { maximumFractionDigits: 1 });
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('fit.' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('fit.' + k, JSON.stringify(v)); } catch (e) {} } };
@@ -8,7 +9,7 @@ const STATUS = { ok: '들어가요', tight: '빠듯해요', no: '안 들어가�
 const MAYBE = { ok: '들어갈 듯해요', tight: '빠듯할 듯해요', no: '안 들어갈 듯해요', each: '하나씩은 들어갈 듯해요' };
 const WORD = { ok: '가능', tight: '빠듯', no: '안돼요', unknown: '확인 필요', each: '개별 가능', nofold: '2열 접기 불가' }, WORD2 = { ok: '가능할 듯', tight: '빠듯할 듯', no: '어려울 듯', each: '개별 가능할 듯' };
 const RANK = { ok: 0, tight: 1, each: 2, unknown: 3, no: 4, nofold: 5 }; // each: 분해한 부품이 하나씩은 들어가지만 한꺼번에 실리는지는 모름
-let cars = [], furniture = [], db = null, view = null, forms = null, playing = 0;
+let cars = [], furniture = [], db = null, view = null, scene3 = null, staging = 0, forms = null, playing = 0;
 const SAMPLE = { car: 'kia-sorento-mq4', item: 'ikea-malm-chest-6' }; // 예시 버튼을 누르면 넣는 차와 가구
 let st = { v: 2, car: '', parts: [], part: 0, upright: false, soft: 0, mode: '', opt: '', furn: null, form: 'whole', apart: null };
 // form: whole 조립한 그대로, apart 분해한 부품. apart.parts가 분해한 부품이고 part가 -1이면 포갠 덩어리를 본다
@@ -31,16 +32,10 @@ const save = () => { if (chosen() && st.parts.every(filled)) store.set('state2',
 let last = null; // 지난번에 본 차와 가구. 처음에는 비워 두고, 누르면 이어서 본다
 
 // ---- 판정
-let timer = 0, runEpoch = 0;
-function run(now) { clearTimeout(timer); save(); const epoch = ++runEpoch; timer = setTimeout(() => compute(epoch), now ? 0 : 180); }
+let timer = 0;
+function run(now) { clearTimeout(timer); save(); timer = setTimeout(compute, now ? 0 : 180); }
 const filled = p => p.w > 0 && p.d > 0 && p.h > 0;
-async function compute(epoch) {
-  // 모델을 받는 사이 다른 차나 가구를 선택하면 먼저 시작한 계산은 버린다.
-  if (view && CarShapeLoader.needs(st.car)) {
-    forms = null; blank(); $('formWrap').hidden = $('seatWrap').hidden = $('scene').hidden = true; say('wait', '차를 불러오고 있어요.', '', '');
-    await CarShapeLoader.load(st.car);
-    if (epoch !== runEpoch) return;
-  }
+function compute() {
   pend(); barUI(); if (hunt) { huntUI(); return; } $('choose').hidden = true;
   if (!chosen()) { forms = null; ask(); return; }
   const v = vehicle(), modes = ['up', 'folded'];
@@ -116,7 +111,7 @@ function act(list) { // 그대로인 단추는 다시 만들지 않고, 다시 �
   const box = $('do'), html = list.filter(Boolean).slice(0, 4).map(([t, a]) => `<button type="button" data-a="${a}">${t}</button>`).join(''); if (html === acts && box.firstChild) return;
   const on = box.contains(document.activeElement) && document.activeElement.dataset.a; box.innerHTML = acts = html; if (on) ([...box.children].find(b => b.dataset.a === on) || box.firstChild || $('seatBtn')).focus();
 }
-function blank() { keep(); asking = reshoot = null; steps = []; stop(); for (const id of ['warns', 'fix', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts', 'basis']) $(id).innerHTML = ''; $('basis').hidden = $('play').hidden = $('measure').hidden = $('cuts').hidden = $('cutsWrap').hidden = $('clearance').hidden = $('more').hidden = true; if (view) { view.mark([], []); view.low(0); } }
+function blank() { keep(); staging = 0; asking = reshoot = null; steps = []; stop(); for (const id of ['warns', 'fix', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts', 'basis']) $(id).innerHTML = ''; $('basis').hidden = $('play').hidden = $('measure').hidden = $('cuts').hidden = $('cutsWrap').hidden = $('clearance').hidden = $('more').hidden = true; if (view) { view.mark([], []); view.low(0); } }
 function slot(id, name, sub) { $(id + 'Name').textContent = name; const s = $(id === 'car' ? 'carGen' : 'furnSize'); s.textContent = sub || ''; s.hidden = !sub; }
 function ask() { // 차나 가구를 아직 고르지 않은 화면. 예시를 내 결과처럼 보이지 않는다
   blank(); $('formWrap').hidden = $('seatWrap').hidden = true;
@@ -125,8 +120,23 @@ function ask() { // 차나 가구를 아직 고르지 않은 화면. 예시를 �
   bare();
 }
 function bare() { // 가구 없이 고른 차만 보여 준다. 차도 고르지 않았으면 그림을 두지 않는다
-  $('scene').hidden = !st.car; if (!view || !st.car) return;
-  paintUI(); press2('iso'); const v = vehicle(); view.camera('iso'); view.show(v, Fit.space(v, 'folded', 0), null, null); view.time(0);
+  $('scene').hidden = !st.car; if (!st.car) return;
+  onStage(() => { paintUI(); press2('iso'); const v = vehicle(); view.camera('iso'); view.show(v, Fit.space(v, 'folded', 0), null, null); view.time(0); });
+}
+// ---- 3D 준비. 판정과 글은 3D를 기다리지 않는다. 3D 코드, 차체 파일, 차 모형은 답을 먼저 보여 준 뒤에 마련하고 그동안 그림 자리에 알린다
+const pause = () => new Promise(f => setTimeout(f, 0)), painted = () => new Promise(f => { const t = setTimeout(f, 200); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); f(); })); }); // painted: 지금까지 바꾼 글이 화면에 나온 뒤. 가려진 탭에서는 그리지 않으므로 0.2초만 기다린다
+function load3d() { // index.html에 data-3d로 적은 파일을 순서대로 불러와 3D 화면을 만든다. 한 번만 한다
+  return scene3 = scene3 || Promise.all([...document.querySelectorAll('script[data-3d]')].map(q => new Promise((ok, no) => { const e = document.createElement('script'); e.async = false; e.onload = ok; e.onerror = no; e.src = q.getAttribute('src'); document.head.appendChild(e); }))).then(pause).then(() => { view = window.View($('view')); }).catch(() => { view = null; }).then(() => {
+    if (view) { view.onturn = () => press2(); return; }
+    document.body.classList.add('flat'); $('scene').classList.remove('wait'); $('view').innerHTML = '<p>이 브라우저에서는 3D 그림을 볼 수 없어요. 결과는 그대로 맞습니다.</p>';
+  });
+}
+let shown = ''; // 3D에 올라 있는 차
+const staged = () => !!view && shown === st.car && !CarShapeLoader.needs(st.car) && !$('scene').classList.contains('wait');
+function onStage(f) { // 3D를 그리는 일 f를 맡는다. 준비돼 있으면 바로 하고, 아니면 글을 먼저 보인 뒤에 한다. 그사이 화면이 바뀌면(blank) 버린다
+  if (staged()) return f(); if (document.body.classList.contains('flat')) return;
+  const id = staging = {}, car = st.car, box = $('scene'); box.classList.add('wait');
+  painted().then(() => Promise.all([load3d(), CarShapeLoader.load(car)])).then(pause).then(() => { if (staging !== id || !view) return; shown = car; f(); view.ready(() => { if (staging !== id) return; staging = 0; box.classList.remove('wait'); }); });
 }
 // 보는 각도와 차 색. 색은 지금 차에 나온 것만 보여 준다
 const press2 = c => { for (const x of $('cams').children) x.setAttribute('aria-pressed', x.dataset.c === c); };
@@ -146,7 +156,7 @@ const DO = { size: '크기 직접 넣기', other: '쓰던 AI에 물어보기', a
 const SLOW = '조금 더 걸리고 있어요. 화면을 켜 두세요.';
 function huntUI() {
   const h = hunt, name = h.q || '붙여 넣은 상품 주소', back = st.parts.length ? '보던 결과로 돌아가기' : '그만두기'; blank(); $('formWrap').hidden = $('seatWrap').hidden = true; slot('furn', name.length > 40 ? name.slice(0, 40) + '…' : name, ''); $('furnBtn').setAttribute('aria-label', `가구 이름 고치기, 지금은 ${name}`); $('choose').hidden = h.s !== 'pick';
-  if (h.s === 'wait') { say('wait', '찾고 있어요.', '', h.slow ? SLOW : `1분쯤 걸려요. 화면을 켜 두세요.${st.car ? '' : ' 그동안 내 차를 골라 주세요.'}`); act([[back, 'quit']]); }
+  if (h.s === 'wait') { say('wait', '찾고 있어요.', '', h.slow ? SLOW : h.deal ? '판매 글을 읽고 있어요.' : `1분쯤 걸려요. 화면을 켜 두세요.${st.car ? '' : ' 그동안 내 차를 골라 주세요.'}`); act([[back, 'quit']]); }
   if (h.s === 'pick') {
     say('pick', h.list.length > 1 ? '어느 거예요?' : '이거예요?', '', '맞는 제품을 눌러 주세요.'); act([[back, 'quit']]);
     $('choose').innerHTML = h.list.map((f, i) => `<button type="button" data-i="${i}"><b>${esc([f.brand, plain(f.name)].filter(Boolean).join(' '))}</b><small>${f.parts.map(p => [p.w, p.d, p.h].map(cm).join('×')).slice(0, 2).join(', ')}cm${f.model ? ', ' + esc(f.model) : ''}</small></button>`).join('') + `<button type="button" data-i="-1"><b>여기 없어요</b><small>${h.found ? '이름을 더 자세히 적을게요' : '새로 조사할게요'}</small></button>`;
@@ -176,7 +186,7 @@ async function seek(h) {
 // 문장 속 가구 칸을 글 적는 칸으로 바꾼다
 function editFurn(on, text, msg) {
   const has = st.parts.length > 0 || !!hunt; $('furnEdit').hidden = !on && has; $('furnBtn').hidden = on || !has; $('furnHelp').hidden = !on; $('furnSlot').classList.toggle('on', on || !has);
-  $('furnMsg').textContent = on && msg || '상품 주소나 크기(80x48x123)도 돼요.'; $('furnDims').hidden = on && st.parts.length > 0 && !hunt; $('furnFix').hidden = !st.parts.length || !!hunt; $('furnKeep').hidden = !has; if (!on) return;
+  $('furnMsg').textContent = on && msg || '당근, 중고나라, 번개장터 링크나 크기(80x48x123)도 돼요.'; $('furnDims').hidden = on && st.parts.length > 0 && !hunt; $('furnFix').hidden = !st.parts.length || !!hunt; $('furnKeep').hidden = !has; if (!on) return;
   if (text !== undefined) $('furnQ').value = text; $('furnQ').focus(); if (text && !msg) $('furnQ').select();
 }
 let undo = null; // 크기를 직접 넣기 전에 보던 차와 가구. 다 채우기 전에는 돌아갈 수 있다
@@ -197,7 +207,7 @@ function draw(reset) {
   if (!st.mode) st.mode = (v.bed && RANK[a] <= 1) || RANK[a] < RANK[b] || (a === b && RANK[a] <= 1) || fixed ? 'up' : 'folded';
   if (fixed && st.mode !== 'up') { st.mode = 'up'; st.opt = ''; }
   const now = overall(st.mode), other = st.mode === 'up' ? 'folded' : 'up', there = overall(other), off = st.form === 'apart', bad = RANK[now] > 2;
-  blank(); if (view && !calm && !$('scene').hidden) view.blend(900); const after = (f, ms) => view && view.busy ? view.after(f) : setTimeout(f, ms); // 무거운 일은 움직임이 끝난 뒤에 한다
+  blank(); if (staged() && !calm && !$('scene').hidden) view.blend(900); const after = (f, ms) => view && view.busy ? view.after(f) : setTimeout(f, ms); // 무거운 일은 움직임이 끝난 뒤에 한다
   $('seatWrap').hidden = false; $('seatBtn').disabled = fixed; $('seatWrap').firstElementChild.innerHTML = v.bed ? '뒷문을&nbsp;' : '뒷좌석을&nbsp;'; $('seatName').textContent = v.bed ? (st.mode === 'up' ? '닫고' : '열고') : st.mode === 'up' ? (now === 'ok' ? '안 접어도' : '세우면') : bad && RANK[there] > 2 ? '접어도' : '접으면';
   $('seatBtn').setAttribute('aria-label', `${v.bed ? '뒷문' : '뒷좌석'}을 ${$('seatName').textContent}.${fixed ? '' : ` 누르면 ${v.bed ? st.mode === 'up' ? '연' : '닫은' : st.mode === 'up' ? '접은' : '세운'} 상태로 바뀌어요`}`);
   $('formWrap').hidden = !forms.apart || (!off && now === 'ok' && !st.pickForm); $('formName').textContent = off ? '분해해서' : '조립한 채'; $('formBtn').setAttribute('aria-label', `가구를 ${$('formName').textContent}. 누르면 ${off ? '조립한' : '분해한'} 상태로 바뀌어요`);
@@ -266,16 +276,15 @@ function draw(reset) {
   if (RANK[now] > 1 && RANK[there] <= 2 && RANK[there] < RANK[now]) { const c2 = { text: `${v.bed ? other === 'up' ? '뒷문을 닫고' : '뒷문을 열고' : other === 'up' ? '뒷좌석을 세우면' : '뒷좌석을 접으면'} ${Basis.of(v, other, Fit.details(v, other, (pile && forms[st.form][other].stack || forms[st.form][other].items[Math.max(0, st.part)]).options[0], up).list).level === 'guess' && MAYBE[there] || STATUS[there]}.`, seat: other, tone: there }; steps = ok ? steps : [...steps, c2]; }
   $('cuts').className = steps.length === 2 ? 'two' : steps.length > 3 ? 'many' : ''; $('cuts').scrollLeft = 0; $('cuts').setAttribute('aria-label', ok ? '싣는 순서' : '안 들어가는 이유와 다른 방법');
   $('cuts').innerHTML = steps.map((c, i) => `<li><button type="button" data-i="${i}"${c.tone ? ` class="to-${c.tone}"` : ''}><span class="pic"><canvas width="1" height="1" aria-hidden="true"></canvas></span><span class="t">${ok ? `<span class="n">${i + 1}</span>` : ''}${c.text}</span></button></li>`).join(''); $('cuts').hidden = $('cutsWrap').hidden = false; $('cutsTitle').firstChild.textContent = ok ? '적재 과정' : '다른 적재 방법';
-  step = ok ? plan.done - 1 : Math.max(0, steps.findIndex(c => c.o === o)); press(); $('play').hidden = !ok || !view; if (view) view.low(ok ? 56 : 0); if (ok) tellStep();
-  if (view) {
-    paintUI(light); view.camera(cam); press2(cam); place(o, st.mode); view.mark([], []); view.marks(true); view.time(ok ? plan.done : 0);
-    const mine = steps; // 접어 둔 적재 과정의 미리보기는 펼칠 때만 그린다.
+  step = ok ? plan.done - 1 : Math.max(0, steps.findIndex(c => c.o === o)); press();
+  const mine = steps; onStage(() => { // 접어 둔 적재 과정의 미리보기는 펼칠 때만 그린다
+    $('play').hidden = !ok; view.low(ok ? 56 : 0); if (ok) tellStep(); paintUI(light); view.camera(cam); press2(cam); place(o, st.mode); view.mark([], []); view.marks(true); view.time(ok ? plan.done : 0);
     const shoot = () => { const c = [...$('cuts').querySelectorAll('canvas')]; if (mine !== steps || !$('cutsWrap').open || $('cutsWrap').hidden) return; const was = view.look; view.camera(cam); view.marks(false); // 그사이 사용자가 돌려 본 각도는 되돌려 놓는다
       steps.forEach((x, i) => { if (ok) return view.snap(c[i], i + x.pic); if (x.seat) { const k = forms[st.form][x.seat], q = (pile ? k.stack || k.items[0] : k.items[Math.max(0, st.part)]).options[0]; view.camera('iso'); place(q, x.seat); view.snap(c[i], view.plan ? view.plan.done : 0); } else { view.camera(x.cam); place(x.o, st.mode); view.snap(c[i], 0); } });
       if (!ok) { view.camera(cam); place(o, st.mode); } view.look = was; view.marks(ok ? view.at >= plan.done : true); if (!calm) for (const x of c) x.animate({ opacity: [0, 1] }, 250); };
     reshoot = () => { if (!$('cutsWrap').open || $('cutsWrap').hidden) return; if (playing) later = reshoot; else if (view.busy) view.after(shoot); else shoot(); };
     if ($('cutsWrap').open) after(reshoot, 30);
-  }
+  });
 
   // 물어볼 만한 것들
   const hideFail = m => !ok && (m.id === 'height' || m.id === 'length') && m !== fix;
@@ -350,7 +359,7 @@ function stop() { cancelAnimationFrame(playing); clearTimeout(nap); playing = 0;
 let nap = 0;
 function halt() { cancelAnimationFrame(playing); clearTimeout(nap); playing = 0; if (view) view.marks(view.at >= view.plan.done); tellStep(); if (later) { const f = later; later = null; f(); } } // 멈춘 자리에 그대로 둔다
 function go(i, chain, u = 0) {
-  if (!view || !view.plan) { step = i; press(); return; } stop(); film = { i, u, chain, hold: 0 }; let t0 = 0;
+  if (!view || staging || !view.plan) { step = i; press(); return; } stop(); film = { i, u, chain, hold: 0 }; let t0 = 0;
   const enter = k => { step = k; press(); view.marks(false); const c = $('cuts'), li = c.children[k]; if (li && c.scrollWidth > c.clientWidth) c.scrollTo({ left: li.offsetLeft - (c.clientWidth - li.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); };
   enter(i);
   if (calm) { // 움직임 줄이기: 단계의 끝 모습만 차례로 보여 준다
@@ -417,7 +426,7 @@ const plain = s => s.replace(/\s+[\d.]+(×[\d.]+)+$/, ''); // 이름 끝의 크�
 const furnName = () => { const f = st.furn; return f ? [f.brand, f.name].filter(Boolean).join(' ') : '직접 넣은 가구'; };
 function furnUI() {
   const f = st.furn || {}, size = st.parts.map(p => (p.name && st.parts.length > 1 ? p.name + ' ' : '') + [p.w, p.d, p.h].map(cm).join('×')).join(', ') + 'cm';
-  const src = f.edited ? '치수를 직접 고침' : { official: '제조사나 판매 페이지에서 확인', auto: f.photo ? 'AI가 제품 사진에서 읽은 값' : 'AI가 찾은 값' }[f.source] || '직접 넣은 치수';
+  const src = f.edited ? '치수를 직접 고침' : f.market ? `${esc(f.market)} 글에 적힌 크기` : { official: '제조사나 판매 페이지에서 확인', auto: f.photo ? 'AI가 제품 사진에서 읽은 값' : 'AI가 찾은 값' }[f.source] || '직접 넣은 치수';
   const on = st.parts.length > 0, big = st.parts[0]; $('mine').hidden = !on; if (hunt) return; if ($('furnHelp').hidden) editFurn(false); if (!on) return;
   slot('furn', plain(f.name || '직접 넣은 가구'), st.parts.length > 1 ? `${[big.w, big.d, big.h].map(cm).join('×')}cm 외 ${st.parts.length - 1}개` : filled(big) ? [f.brand, size].filter(Boolean).join(', ') : '치수 입력 전');
   $('furnBtn').setAttribute('aria-label', `가구 이름 고치기, 지금은 ${furnName()}, ${size}`); $('mineName').textContent = furnName();
@@ -537,12 +546,26 @@ function keepFurniture(item) { // AI가 찾은 가구를 이 기기와 계정에
   if (db) db.doc('furniture/' + f.id).set({ json: JSON.stringify(f) }).catch(() => {});
 }
 const ready = () => { $('go').disabled = false; $('go').textContent = '찾기'; }, busy = () => { $('go').disabled = true; $('go').textContent = '찾는 중'; };
-// text: 적은 글, k: 글을 적은 칸(car, furn), skip: 저장된 가구 가운데 없다고 해서 새로 조사할 때
-async function lookup(text, k, skip) {
-  const full = text.trim(), urls = Connect.links(full), q = urls.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked, tell = (b, t) => { if (k === 'furn') editFurn(true, full, `${b} ${t}`.trim()); else { box.innerHTML = `<p><b>${esc(b)}</b> ${esc(t)}</p>`; $('q').focus(); } }; if (cars.length) ready();
+const noRead = new Set(); // 읽어 봐도 가구를 알 수 없던 판매 글. 이름을 더 적어 다시 찾으면 적은 이름으로 찾는다
+// 중고 거래 글의 주소를 넣었을 때. 글의 제목과 크기를 알아내 lookup에 넘긴다
+async function readDeal(deal, url, q, full) {
+  const h = hunt = { s: 'wait', q: deal.site + ' 글', full, deal: true, list: [], job: { q, url }, paste: Finder.furnPaste(q || '아래 주소의 제품', [url]), prompt: '' }, me = asked; editFurn(false); run(true);
+  let o = { title: deal.title, size: null }, why = `${deal.site} 글은 사이트에서 읽을 수 없어요.`;
+  if (deal.read && Connect.on(h.job)) try { o = JSON.parse(await Finder.ask('', undefined, { url: deal.read })).listing || o; } catch (e) { why = e.code === 'wait' ? e.message : `${deal.site} 글을 읽지 못했어요.`; }
+  if (hunt !== h || me !== asked) return;
+  if (!o.size && Market.vague(o.title)) { noRead.add(url); return lose(h, 'none', o.title ? `글 제목이 "${o.title}"뿐이고 크기를 찾지 못했어요. 판매자에게 모델명이나 크기를 물어봐 주세요.` : why + ' 글의 제목이나 크기를 적어 주세요.'); }
+  hunt = null; lookup(full, 'furn', false, { ...o, site: deal.site });
+}
+// text: 적은 글, k: 글을 적은 칸(car, furn), skip: 저장된 가구 가운데 없다고 해서 새로 조사할 때, seen: 중고 거래 글에서 읽은 { title, size, site }
+async function lookup(text, k, skip, seen) {
+  const full = text.trim(), links = Connect.links(full), urls = links.filter(u => !Market.of(u)), q = links.reduce((s, u) => s.replace(u, ' '), full).trim(), box = $('qMsg'), me = ++asked, tell = (b, t) => { if (k === 'furn') editFurn(true, full, `${b} ${t}`.trim()); else { box.innerHTML = `<p><b>${esc(b)}</b> ${esc(t)}</p>`; $('q').focus(); } }; if (cars.length) ready();
   if (!full) return tell(k === 'car' ? '차 이름을 적어 주세요.' : '가구 이름을 적어 주세요.', k === 'car' ? '예: 쏘렌토' : '');
   if (!cars.length) return tell('차 자료를 아직 불러오지 못했어요.', '잠시 뒤에도 그대로면 새로고침해 주세요.');
-  const r = Finder.split(q, cars, furniture), need = { car: !r.cars.length && !!(r.rest || both(r.name) || (k === 'car' && !r.furn && r.name)) && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && (urls.length > 0 || (!!(r.rest || r.name) && (k === 'furn' || !r.cars.length || both(q)))) };
+  let r = Finder.split(q, cars, furniture); const url = links.find(u => Market.of(u)), deal = url && !seen && !skip && !r.furn && !r.dims && Market.of(url);
+  if (deal && !noRead.has(url) && (deal.read || deal.title || !Market.clean(r.name))) { if (r.cars.length === 1) pickCar(r.cars[0].id, true); panel(); return readDeal(deal, url, q, full); }
+  if (url) k = 'furn'; // 차를 적는 칸에 넣어도 판매 글은 가구다
+  if (seen) { const f = Finder.split(seen.title + (seen.size ? ` ${seen.size.join('x')}mm` : ''), [], furniture), car = !r.cars.length && /\S에$/.test(q) ? q : ''; r = { ...f, cars: r.cars, rest: car, name: [car, f.name].filter(Boolean).join(' ') }; }
+  const need = { car: !r.cars.length && !!(r.rest || both(r.name) || (k === 'car' && !r.furn && r.name)) && !(r.dims && !r.rest.replace(/[\dx.\s]|mm|cm/g, '')), furn: !r.furn && !r.dims && (urls.length > 0 || (!!(r.rest || r.name) && (k === 'furn' || !r.cars.length || both(q)))) };
   if (need.car && need.furn && !both(r.name)) need[k === 'car' ? 'furn' : 'car'] = false; // 둘 다 모르는 이름이고 "무엇에 무엇" 꼴이 아니면 글을 적은 칸의 것으로 본다
   if (skip) need.car = false;
   if (r.dims && r.dims.some(x => x < 10 || x > 4000)) return tell('가구 크기를 다시 봐 주세요.', '한 변은 1cm에서 400cm 사이여야 해요. 예: 80x48x123');
@@ -558,7 +581,7 @@ async function lookup(text, k, skip) {
   const arrive = () => { if (hold || me !== asked || box.querySelector('.ask,.wait,.fail,.old')) return; $('q').value = ''; panel(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); if (!st.car && !(hunt && hunt.s === 'pick')) panel('car', true); else if (!st.parts.length && !hunt) editFurn(true, ''); };
   const useCars = list => { if (list.length === 1) { pickCar(list[0].id, true); arrive(); return; } const e = line('<p><b>어느 세대인가요?</b></p>' + list.map((c, i) => `<button type="button" data-i="${i}">${esc(label(c))} ${esc(years(c.generation))}</button>`).join(''), 'ask'); e.dataset.k = 'car'; e.onclick = ev => { const b = ev.target.closest('[data-i]'); if (!b) return; pickCar(list[+b.dataset.i].id, true); e.remove(); arrive(); }; panel('car', true); };
   if (r.furn) setFurniture(r.furn);
-  if (r.dims) setFurniture({ name: need.car ? '직접 넣은 가구' : r.rest.replace(/[\d.]+x[\d.]+x[\d.]+\s*(mm|cm)?/, '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: [{ name: '', w: r.dims[0], d: r.dims[1], h: r.dims[2] }] });
+  if (r.dims) setFurniture({ ...(seen && { market: seen.site }), name: seen ? seen.title.replace(/[\d.]+\s*[x×*]\s*[\d.]+(\s*[x×*]\s*[\d.]+)?\s*(mm|cm)?/gi, '').trim().slice(0, 40) || '직접 넣은 가구' : need.car ? '직접 넣은 가구' : r.rest.replace(/[\d.]+x[\d.]+x[\d.]+\s*(mm|cm)?/, '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: [{ name: '', w: r.dims[0], d: r.dims[1], h: r.dims[2] }] });
   if (need.furn) {
     hunt = { s: 'pick', q: tail, full: [tail, ...urls].filter(Boolean).join(' '), list: near, job: { q: tail, url: urls[0] }, paste: Finder.furnPaste(tail || '아래 주소의 제품', urls), prompt: Finder.askPrompt(tail || '아래 주소의 제품', { furn: true }, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : '') };
     editFurn(false); if (near.length) run(true); else seek(hunt);
@@ -709,8 +732,6 @@ function resume(prev) { // 저장한 차와 가구를 되살린다. 그사이 �
   if (st.apart) st.apart.parts = st.apart.parts.filter(filled); if (st.form === 'apart' && !(st.apart && st.apart.parts.length)) st.form = 'whole'; if (!(st.part >= 0 && list()[st.part])) st.part = 0;
 }
 async function start(old) {
-  try { view = View($('view')); } catch (e) { view = null; }
-  if (!view) { document.body.classList.add('flat'); $('view').innerHTML = '<p>이 브라우저에서는 3D 그림을 볼 수 없어요. 결과는 그대로 맞습니다.</p>'; } else view.onturn = () => press2();
   try { [cars, furniture] = await Promise.all(['vehicles', 'furniture'].map(n => fetch('data/' + n + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }))); } catch (e) { say('', '', '차 자료를 불러오지 못했어요.', '인터넷 연결을 확인하고 다시 불러와 주세요.'); act([['다시 불러오기', 'retry']]); return; }
   for (const id of ['go', 'carBtn', 'furnGo']) $(id).disabled = false;
   cars = CarYears.apply(cars);
@@ -720,7 +741,7 @@ async function start(old) {
   const good = p => p && p.v === 2 && !p.demo && Array.isArray(p.parts) && (p.parts.length || p.car) ? p : null, prev = good(store.get('state2', null));
   if (good(old)) resume(old); else if (prev && prev.parts.length && prev.parts.every(filled) && cars.some(c => c.id === prev.car)) last = prev; // 열 때는 늘 아무것도 고르지 않은 화면이다
   if (held()) history.replaceState(null, ''); // 판을 연 채 새로고침한 경우
-  if (!openLink()) { fillForm(); carUI(); run(true); } openDb().catch(() => {});
+  if (!openLink()) { fillForm(); carUI(); run(true); } if (!(navigator.connection && navigator.connection.saveData)) (window.requestIdleCallback || (f => setTimeout(f, 800)))(() => load3d(), { timeout: 3000 }); /* 차를 고르는 동안 3D 코드를 미리 받는다 */ openDb().catch(() => {});
 }
 const hot = window.claude && claude.hot; if (hot && hot.snapshot) hot.snapshot(() => st);
 hot && hot.ready ? hot.ready(start) : start(hot && hot.data);

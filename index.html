@@ -19,8 +19,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="claude:search" content="차와 가구 이름을 적으면 정확한 모델의 치수를 찾아 트렁크에 실리는지 알려 주는 3D 적재 시뮬레이터. 2열을 세웠을 때와 접었을 때를 나눠 판정하고, 넣는 방향과 가장 빠듯한 곳을 보여 준다. 목록에 없는 차와 가구는 AI가 웹에서 찾는다. 문장 속 흰 칸에 차와 가구를 넣으면 화면 색이 초록, 노랑, 빨강으로 바뀌며 답하고, 트렁크를 연 흰 차에 가구가 실린 3D 그림이 나온다. 트렁크 테트리스, 짐 싣기 계산기.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asta+Sans:wght@500;700&family=Hahmlet:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asta+Sans:wght@500;700&family=Hahmlet:wght@600;800&display=swap" media="print" id="fonts">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" href="data/vehicles.json" as="fetch" crossorigin><link rel="preload" href="data/furniture.json" as="fetch" crossorigin>
 </head><body data-s="">
 <main>
 <section class="top" id="top">
@@ -34,7 +35,7 @@
         <span id="formWrap" hidden><button type="button" class="slot flip" id="formBtn"><b id="formName"></b><svg class="ar" viewBox="0 0 10 14" aria-hidden="true"><path d="M1.5 5L5 1.5 8.5 5M1.5 9L5 12.5 8.5 9"/></svg></button></span>
         <span id="seatWrap" hidden><i>뒷좌석을&nbsp;</i><button type="button" class="slot flip" id="seatBtn"><b id="seatName"></b><svg class="ar" viewBox="0 0 10 14" aria-hidden="true"><path d="M1.5 5L5 1.5 8.5 5M1.5 9L5 12.5 8.5 9"/></svg></button></span>
       </span>
-      <span id="furnHelp" hidden><span id="furnMsg" role="status">상품 주소나 크기(80x48x123)도 돼요.</span><button type="button" id="furnDims">크기 직접 넣기</button><button type="button" id="furnFix" hidden>지금 가구의 크기와 부품 고치기</button><button type="button" id="furnKeep" hidden>그대로 두기</button><a class="privacy" href="privacy.html" target="_blank" rel="noopener">개인정보 안내</a></span>
+      <span id="furnHelp" hidden><span id="furnMsg" role="status">당근, 중고나라, 번개장터 링크나 크기(80x48x123)도 돼요.</span><button type="button" id="furnDims">크기 직접 넣기</button><button type="button" id="furnFix" hidden>지금 가구의 크기와 부품 고치기</button><button type="button" id="furnKeep" hidden>그대로 두기</button><a class="privacy" href="privacy.html" target="_blank" rel="noopener">개인정보 안내</a></span>
       <span class="verdict" id="verdict"><span>실릴까요?</span></span>
     </h1>
     <p id="live" class="sr" role="status"></p>
@@ -132,6 +133,8 @@
 </form>
 </dialog>
 <noscript><p class="nojs">자바스크립트를 켜야 계산할 수 있어요.</p></noscript>
-<script src="vendor/three-r128.min.js"></script>
-<script src="carmodel.js"></script><script src="fit.js"></script><script src="clearance.js"></script><script src="basis.js"></script><script src="shape.js"></script><script src="furnmodel.js"></script><script src="carform.js"></script><script src="carshapes.js"></script><script src="carshell.js"></script><script src="carbed.js"></script><script src="carbody.js"></script><script src="loadplan.js"></script><script src="view.js"></script><script src="carpaints.js"></script><script src="carcolors.js"></script><script src="caryears.js"></script><script src="carsales.js"></script><script src="carpicker.js"></script><script src="finder.js"></script><script src="connect.js"></script><script src="free.js"></script><script src="app.js"></script>
+<script src="market.js"></script>
+<script src="carmodel.js"></script><script src="fit.js"></script><script src="clearance.js"></script><script src="basis.js"></script><script src="shape.js"></script><script src="carshapes.js"></script><script src="loadplan.js"></script><script src="carpaints.js"></script><script src="carcolors.js"></script><script src="caryears.js"></script><script src="carsales.js"></script><script src="carpicker.js"></script><script src="finder.js"></script><script src="connect.js"></script><script src="free.js"></script><script src="app.js"></script>
+<!-- 3D에만 쓰는 파일. 브라우저가 바로 읽지 않고, 첫 화면이 뜬 뒤 app.js의 load3d가 적힌 순서대로 불러온다 -->
+<script type="text/plain" data-3d src="vendor/three-r128.min.js"></script><script type="text/plain" data-3d src="furnmodel.js"></script><script type="text/plain" data-3d src="carform.js"></script><script type="text/plain" data-3d src="carshell.js"></script><script type="text/plain" data-3d src="carbed.js"></script><script type="text/plain" data-3d src="carbody.js"></script><script type="text/plain" data-3d src="view.js"></script>
 </body></html>

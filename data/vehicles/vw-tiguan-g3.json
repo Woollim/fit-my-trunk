@@ -45,6 +45,12 @@
       "source": "measured",
       "url": "https://willthisfitmycar.com/cars/"
     },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6411-vw-tiguan-15-etsi-opf-elegance-dsg/vw-tiguan-15-etsi-opf-elegance-dsg.pdf"
+    },
     "sillAboveGround": {
       "value": 740,
       "tol": 15,

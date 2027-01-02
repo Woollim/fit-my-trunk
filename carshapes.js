@@ -50,7 +50,11 @@
     'porsche-cayenne-g3',
     'porsche-taycan',
     'mercedes-g-class-w465',
-
+    'bmw-x7-g07',
+    'mercedes-s-class-w222',
+    'mini-cooper-f56',
+    'mini-cooper-g4',
+    'polestar-4',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

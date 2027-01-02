@@ -2,13 +2,35 @@
 
 목록에 없는 가구와 차를 사이트가 직접 조사한다. 설치나 로그인이 없어 휴대폰과 PC에서 똑같이 된다. 아래 순서는 가구이고, 차는 [따로](#없는-차-찾기) 적었다.
 
-1. `free.js`가 가구 이름이나 제품 주소를 `/api/find`로 보낸다.
-2. `api/find.mjs`가 [Tavily](https://docs.tavily.com/documentation/api-credits)로 웹을 찾고, [Gemini](https://aistudio.google.com/docs/pricing) 무료 모델(`gemini-3.5-flash-lite`)에 찾은 글을 줘 모델, 치수, 분해 부품을 고르게 한다. Gemini가 막히거나 늦으면 [Z.ai의 무료 GLM](https://docs.z.ai/guides/overview/pricing)(`glm-4.7-flash`)으로 넘어간다.
+1. `free.js`가 가구 이름이나 제품 주소를 `/api/find`로 보낸다. 누가 찾은 적이 있거나 이케아, 일룸, LG전자의 공식 페이지가 있으면 [웹 검색 없이 답한다](#검색-횟수를-아끼는-순서).
+2. 없으면 `api/find.mjs`가 [TinyFish](https://docs.tinyfish.ai)나 [Tavily](https://docs.tavily.com/documentation/api-credits)로 웹을 찾고, [Gemini](https://aistudio.google.com/docs/pricing) 무료 모델(`gemini-3.5-flash-lite`)에 찾은 글을 줘 모델, 치수, 분해 부품을 고르게 한다. Gemini가 막히거나 늦으면 [Z.ai의 무료 GLM](https://docs.z.ai/guides/overview/pricing)(`glm-4.7-flash`)으로 넘어간다.
 3. 찾은 페이지의 제품 사진 주소를 사진을 볼 수 있는 `glm-4.6v-flash`나 Gemini에 줘 3D로 그릴 생김새를 적게 한다. 사진을 못 읽으면 화면이 이름으로 짐작한다.
 4. 치수와 모델명은 그 페이지에 실제로 적힌 것만 쓴다. 단위를 맞춰 보고, 세 변이 가까이 적혀 있어야 하며, 포장 크기는 뺀다. 분해 정보는 페이지에 적혀 있지 않으면 추정으로 표시한다. 못 찾으면 쓰던 AI에 물어보는 칸을 보여 준다.
 5. 글에 치수가 없으면 [상세 사진](#치수가-사진에만-있을-때)을 읽는다.
 
 "분해 부품 찾기"를 누르면 조립 설명서를 한 번 더 찾는다.
+
+## 검색 횟수를 아끼는 순서
+
+완전히 무제한인 무료 검색은 없어서, 횟수가 정해진 것을 뒤로 미룬다. 앞에서 답이 나오면 뒤는 부르지 않는다.
+
+1. **저장해 둔 답**(`api/_shelf.mjs`): 누가 찾은 답을 한 달 동안 [Vercel Runtime Cache](https://vercel.com/docs/runtime-cache)에 둔다. 낱말의 순서나 띄어쓰기 수가 달라도 같은 말로 본다. 새로 배포해도 남고, 무료 요금제는 한 달에 읽기 100만 번, 쓰기 20만 번이다. 넘으면 요금 없이 쉰다. 못 찾은 것은 저장하지 않는다. 답의 형식이나 찾는 법을 크게 고치거나 틀린 답을 한꺼번에 지우려면 `EDITION`을 올린다.
+2. **제조사 공식 사이트**(`api/_maker.mjs`): 이케아, 일룸, LG전자(모델명을 적었을 때)의 페이지를 우리 서버가 바로 연다. 횟수 제한이 없고, AI가 막혀도 표에 적힌 크기로 답한다. 이케아는 검색 화면을 막아 두어 사이트맵의 주소를 모은 `api/_ikea.mjs`를 쓴다. 몇 달에 한 번 `node tools/ikea-index.js`로 다시 만든다.
+3. **TinyFish**(`api/_tiny.mjs`, 키가 있을 때): 카드 없이 [검색은 시간당 500번, 페이지 읽기는 하루 1,000쪽](https://www.tinyfish.ai/pricing)이다. 한 번 찾을 때 5쪽을 열어 하루 200번쯤 찾는다.
+4. **Tavily**: 앞에서 못 찾았거나 막혔을 때만 쓴다. 한 달 1,000번이다.
+
+- 공식 사이트는 2027-01-02에 robots.txt를 보고 막지 않는 쪽만 연다. 시디즈는 연달아 여니 거절해서 넣지 않았다. 데스커는 치수를 사진에만 적어 넣지 않았다. 일룸도 "상세페이지 참조"라고만 적은 제품이 많아, 그런 것은 웹 검색으로 넘어간다.
+- 배포된 서버에서 세 사이트가 열리는지, 답이 저장되는지, TinyFish가 국내 가구를 얼마나 찾는지는 아직 확인하지 못했다. 저장이 안 되면 Vercel 기록에 `shelf none`이 남는다.
+
+쓰지 않기로 한 곳(2027-01-02):
+
+| 후보 | 까닭 |
+|---|---|
+| 네이버 검색(API HUB) | 2026년 9월에 바뀐 약관이 [검색 결과를 AI에 넣는 것을 금지한다](https://www.digitaltoday.co.kr/en/view/100547/naver-tightens-access-to-cafe-posts-and-search-api-data). 약관 원문은 열지 못해 기사로 확인했다 |
+| 카카오(다음) 검색 | 카카오가 [검색 결과를 AI로 보내는 것을 허용하지 않는다고 답했다](https://devtalk.kakao.com/t/daum-ai/152584) |
+| 구글 검색 | 검색 API는 새로 가입할 수 없고, 지금 쓰는 Gemini 모델의 구글 검색은 [무료 요금제에서 안 된다](https://aistudio.google.com/docs/pricing) |
+| [Exa](https://exa.ai/pricing) | 한 달 10달러어치가 무료지만 [약관](https://exa.ai/assets/Exa_Labs_Terms_of_Service.pdf)이 받은 정보의 저장을 막는다 |
+| [Keenable](https://keenable.ai/terms) | 한 달 10만 번이 무료지만 약관이 따로 허락받지 않은 상업적 이용과 결과 전달을 막는다 |
 
 ## 치수가 사진에만 있을 때
 
@@ -25,7 +47,7 @@
 
 `/api/find?car=차 이름`이 차와 세대를 정하고 트렁크 치수를 찾는다. 거르는 코드는 `api/_car.mjs`다.
 
-- 먼저 한국어로 찾고, 확인된 치수가 4개보다 적으면 AI가 알려 준 영문 이름으로 해외 시험 기관의 실측을 한 번 더 찾는다. Tavily를 한 번에 1번이나 2번 쓴다.
+- 먼저 한국어로 찾고, 확인된 치수가 4개보다 적으면 AI가 알려 준 영문 이름으로 해외 시험 기관의 실측을 한 번 더 찾는다. 웹 검색을 한 번에 1번이나 2번 쓴다.
 - AI가 옮긴 문구가 페이지에 글자 그대로 있고, 문구 속 이름(폭, 깊이, 높이)과 숫자가 항목에 맞고, 제목이나 바로 앞 글에 그 차 이름이 있는 값만 쓴다. 차 바깥 치수, 최댓값, 연식이 다른 글, RiDC는 버린다.
 - 못 찾은 치수는 차급 평균으로 채우고 추정치로 표시한다. 하나도 못 찾으면 차급 평균으로 추가하거나, 깃허브에 추가를 요청하거나(`.github/ISSUE_TEMPLATE/vehicle.md`), 쓰던 AI에 물어볼 수 있다. 깃허브 요청은 이용자의 깃허브 계정으로 직접 올린다.
 - 새 차는 가구와 같은 방법으로 PR을 올린다. 세대의 연식을 모르거나, 저장소에 같은 세대가 있거나, 블로그에서만 찾은 값이면 올리지 않는다.
@@ -56,10 +78,11 @@
 1. [Z.ai](https://z.ai/manage-apikey/apikey-list)에 가입해 API 키를 만든다. 충전(Top up)하지 않는다. Coding Plan용 키가 아니라 일반 키여야 한다.
 2. [Google AI Studio](https://aistudio.google.com/apikey)에서 새 프로젝트로 API 키를 만든다. 결제(Billing)는 연결하지 않는다.
 3. [Tavily](https://app.tavily.com)에 가입해 API 키를 만든다. Pay as you go는 켜지 않는다.
-4. Vercel의 웹사이트 프로젝트(`fit-my-trunk`) > Settings > Environment Variables에 `ZAI_API_KEY`, `GEMINI_API_KEY`, `TAVILY_API_KEY`를 **Production만** 골라 넣는다. Gemini가 먼저다. GLM을 먼저 쓰려면 `FREE_AI`에 `glm`을 넣는다.
-5. 다시 배포한다. 키가 없는 배포에서는 이 기능이 보이지 않는다.
+4. [TinyFish](https://www.tinyfish.ai)에 가입해 API 키를 만든다. 카드를 넣거나 Builder로 바꾸지 않는다. Tavily와 둘 중 하나만 있어도 된다.
+5. Vercel의 웹사이트 프로젝트(`fit-my-trunk`) > Settings > Environment Variables에 `ZAI_API_KEY`, `GEMINI_API_KEY`, `TAVILY_API_KEY`, `TINYFISH_API_KEY`를 **Production만** 골라 넣는다. Gemini가 먼저다. GLM을 먼저 쓰려면 `FREE_AI`에 `glm`을 넣는다.
+6. 다시 배포한다. 키가 없는 배포에서는 이 기능이 보이지 않는다.
 
-키를 대화나 저장소에 적지 않는다. 끄려면 `TAVILY_API_KEY`를 지우고 다시 배포한다.
+키를 대화나 저장소에 적지 않는다. 끄려면 `TAVILY_API_KEY`와 `TINYFISH_API_KEY`를 지우고 다시 배포한다.
 
 ## 새 가구를 PR로 올리기
 
@@ -80,7 +103,8 @@
 - Gemini 무료는 하루 500번 안팎이다. Google이 수치를 공개하지 않아 [다른 사람이 자기 계정에서 읽은 값](https://www.aifreeapi.com/en/posts/google-gemini-api-free-tier)이다.
 - 코드는 무료 GLM 모델 두 개만 부른다. 이름이 비슷한 `GLM-4.7-FlashX`, `GLM-4.6V-FlashX`, `GLM-5.3-Flash`는 유료다.
 - 한 달치를 날짜에 맞춰 나눠 쓰는 장치는 2027-01-02부터 꺼 두었다. 그래서 몰아 쓰면 다음 달 1일 오전 9시(한국 시간)까지 찾기가 멈춘다. 다시 켜려면 환경 변수 `FIND_PACE`에 `1`을 넣고 다시 배포한다. 켜면 월초에는 적게 열리고 날마다 32번쯤 더 풀린다.
-- 찾은 답은 하루 동안 저장해 같은 이름에 다시 쓴다. 못 찾은 것은 저장하지 않는다.
+- 찾은 답은 [한 달 동안 저장해](#검색-횟수를-아끼는-순서) 같은 이름에 다시 쓴다.
+- TinyFish의 하루치를 다 쓰면 다음 날 오전 9시(한국 시간)까지 Tavily로 찾는다. 둘 다 바닥나도 저장해 둔 답과 공식 사이트로는 계속 찾는다.
 - 한국에서 우리 사이트로 부른 요청만 받는다. 작정하고 흉내 내면 뚫릴 수 있지만, 그래도 한도까지만 쓰이고 멈춘다.
 - 한 사람이 찾는 횟수는 2027-01-02부터 제한하지 않는다(저장소 주인의 결정). 한 사람이 한 달치를 다 쓸 수도 있다. 다시 켜려면 환경 변수 `FIND_LIMIT`에 10분 동안 찾을 수 있는 횟수(예: `10`)를 넣고 다시 배포한다. 더 확실하게 막으려면 Vercel Firewall에서 `/api/find`를 IP마다 10분(600초)에 10번으로 제한(Rate Limit)한다.
 - 사용자가 보내는 것은 차나 가구 이름, 제품 주소, 크기뿐이고 AI에 보내는 요청문은 서버가 정한다. 다른 용도의 AI로 쓸 수 없다.
@@ -102,6 +126,7 @@ Tavily 대신 [Exa](https://exa.ai/pricing)도 매달 10달러어치를 주지�
 
 ## 이용 조건
 
+- [TinyFish 약관](https://www.tinyfish.ai/terms)은 만 18세 이상만 쓰게 하고, 보낸 글을 자기 AI를 고치는 데 쓸 수 있다고 한다. 받은 결과의 권리는 우리에게 준다고 하지만, 쓰는 범위를 "자기 업무 목적"이라고만 적어 공개 사이트에서 써도 되는지는 분명하지 않다. [Tavily 약관](https://tavily.com/terms)도 같은 말을 쓴다.
 - [Z.ai 약관](https://docs.z.ai/legal-agreement/terms-of-use)(2026-12-05)은 API를 자기 서비스에 넣어 쓰는 것을 허용하고, API로 보낸 이용자의 글을 모델 학습에 쓰지 않는다고 한다. 남용 방지와 문제 해결은 예외다.
 - [개인정보 처리 문서](https://docs.z.ai/legal-agreement/privacy-policy)는 API로 보낸 글을 보관하지 않고 주로 싱가포르에서 처리한다고 하지만, 약관은 서비스 제공, 남용 탐지, 법 준수에 필요한 만큼 보관할 수 있다고 한다. 개인 개발자에게 똑같이 적용되는지는 적혀 있지 않다.
 - [Gemini 무료](https://ai.google.dev/gemini-api/terms)는 보낸 글을 Google이 제품 개선에 쓰고 사람이 볼 수 있다. 유럽 경제 지역, 영국, 스위스 사용자에게는 제공할 수 없어 한국에서만 연다. 18세 미만을 대상으로 할 수 없다.

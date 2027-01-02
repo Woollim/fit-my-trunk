@@ -1,9 +1,12 @@
-// 무료 AI로 가구와 차 조사하기(/api/find). Tavily로 웹을 찾고 Z.ai의 GLM이나 Google의 Gemini 무료 모델이 찾은 글과 제품 사진에서 치수, 분해 부품, 생김새를 골라낸다.
+// 무료 AI로 가구와 차 조사하기(/api/find). 한 번 찾은 답(_shelf.mjs)과 제조사 공식 사이트(_maker.mjs)를 먼저 보고, 없으면 TinyFish(_tiny.mjs)나 Tavily로 웹을 찾고 Z.ai의 GLM이나 Google의 Gemini 무료 모델이 찾은 글과 제품 사진에서 치수, 분해 부품, 생김새를 골라낸다.
 // 키는 이 서버에만 있다. 누구나 부를 수 있으므로 정해진 일만 하고, 무료 한도를 넘으면 멈춘다. 설정은 docs/free-ai.md
 import '../shape.js';
 import { pack, packCar, furniture } from './save.mjs';
 import * as Car from './_car.mjs';
 import { listing } from './_market.mjs';
+import { direct } from './_maker.mjs';
+import * as Tiny from './_tiny.mjs';
+import { shelf, keep, recall, keyOf } from './_shelf.mjs';
 const { Shape, CarPicker, Market } = globalThis;
 const TEXT = 'glm-4.7-flash', LOOK = 'glm-4.6v-flash', GEM = 'gemini-3.5-flash-lite', SEARCH = 'https://api.tavily.com', GLM = 'https://api.z.ai/api/paas/v4/chat/completions', GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${GEM}:generateContent`; // 모두 무료 모델이다. 단, Gemini는 결제를 연결한 Google 프로젝트의 키를 넣으면 요금이 나온다. 이름이 비슷한 FlashX와 GLM-5.3-Flash는 유료다
 const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', car: '차 이름을 2자에서 60자 사이로 적어 주세요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', market: '판매 글을 읽지 못했어요.', many: '잠시 뒤에 다시 찾아 주세요. 짧은 시간에 너무 많이 찾았어요.', out: '이번 달에 무료로 찾을 수 있는 양을 다 썼어요. 다음 달 1일 오전 9시부터 다시 찾을 수 있어요.', today: '오늘 몫으로 나눠 둔 검색량을 다 썼어요. 오전 9시가 지나면 다시 찾을 수 있어요.', busy: '무료 AI가 붐벼요. 조금 뒤에 다시 찾아 주세요.', broken: '무료 AI가 답을 끝내지 못했어요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
@@ -13,7 +16,7 @@ const stop = (status, why) => Object.assign(new Error(why), { status, why });
 
 // 한 사람이 10분에 찾는 횟수의 제한. 지금은 꺼 두었고, 환경 변수 FIND_LIMIT에 횟수를 넣으면 켜진다. 서버 하나가 기억하는 만큼만 세므로 거칠다
 const WINDOW = 600000, hits = new Map(), memo = { at: 0, over: '', rest: 0, wait: 0, pause: 4000 };
-export const reset = (pause = 4000) => { hits.clear(); Object.assign(memo, { at: 0, over: '', rest: 0, wait: 0, pause }); };
+export const reset = (pause = 4000) => { hits.clear(); Tiny.reset(); Object.assign(memo, { at: 0, over: '', rest: 0, wait: 0, pause }); };
 function limited(ip, now, max) {
   if (!(max > 0)) return false;
   if (hits.size > 5000) hits.clear();
@@ -34,7 +37,6 @@ async function call(url, key, body, ms, get = fetch) {
 export const paced = (used, limit, now) => { const d = new Date(now), days = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); return used < Math.min(limit - 5, limit * d.getUTCDate() / days + limit * 0.05); };
 // 더 찾아도 되면 빈 글, 아니면 멈출 까닭(out 이번 달 한도, today 오늘 몫)
 async function budget(auth, now, get, pace) {
-  if (now < memo.rest) throw stop(503, 'busy');
   if (now - memo.at < 120000) return memo.over;
   memo.at = now;
   try { const a = (await call(SEARCH + '/usage', auth, null, 5000, get)).account || {}; const used = a.plan_usage || 0, max = a.plan_limit; memo.over = !(max > 0) ? '' : used >= max - 5 ? 'out' : pace && !paced(used, max, now) ? 'today' : ''; } catch (e) {} // 확인이 안 되면 직전에 안 값을 쓴다. 마지막은 Tavily의 월 한도가 막는다
@@ -274,12 +276,24 @@ const page = (x, max) => ({ url: x.url, title: String(x.title || '').slice(0, 20
 // 찾는 말이 제목이나 주소에 모두 있는 페이지인가. 브랜드는 "이케아"와 "ikea"처럼 다르게 적혀도 봐준다
 const headOf = p => p.title.normalize('NFC') + ' ' + slug(p.url), hostOf = p => new URL(p.url).hostname;
 export const about = (q, p) => { const t = headOf(p).replace(/(\d)\s?[x×*]\s?(?=\d)/gi, '$1 '), own = flat(t + hostOf(p)), rest = String(q || '').split(/\s+/).filter(w => !(SAME[flat(w)] && own.includes(SAME[flat(w)]))).join(' '); return !!rest && named(rest, t); };
+// AI 없이 고를 때는 찾는 말이 제목에 모두 있어야 한다
+const covers = (q, p) => { const t = flat(counts(headOf(p))); return String(counts(q)).split(/[\s,()/]+|(?<=\d)[x×*](?=\d)/).map(flat).filter(w => w && !SAME[w] && !/^(?:ikea|iloom|lg|엘지|lg전자)$/.test(w)).every(w => t.includes(w)); };
 // 검색 요금은 결과 수와 상관없어 넉넉히 받고, 찾는 제품의 페이지와 세 변이 적힌 페이지를 앞세워 여섯 개만 AI에 준다
 const best = (q, pages) => pages.map(p => [p, (about(q, p) ? 2 : 0) + (triples(unboxed(all(p))).length ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]);
-async function search(query, link, auth, get, more, abroad, q) {
-  const r = link ? await call(SEARCH + '/extract', auth, { urls: [link], format: 'markdown', include_images: true }, 25000, get)
-    : await call(SEARCH + '/search', auth, { query, search_depth: more ? 'advanced' : 'basic', max_results: q ? 12 : 6, include_raw_content: 'markdown', include_images: !abroad, ...(!abroad && { country: 'south korea' }) }, 25000, get);
-  const got = (r.results || []).filter(x => /^https:\/\//.test(x.url || '')).slice(0, q ? 12 : 6).map(x => page(x, link ? 15000 : 6000)); return q ? best(q, got) : got;
+const tavily = env => ({ Authorization: 'Bearer ' + env.TAVILY_API_KEY });
+// 무료 한도가 큰 TinyFish를 먼저 쓴다. 키가 없거나 막혔거나 찾은 것이 없으면 Tavily로 찾는다. more(말을 바꾼 두 번째 검색)는 다른 곳의 결과를 보도록 Tavily가 먼저다
+async function search(query, link, env, now, get, more, abroad, q) {
+  const tiny = Tiny.ready(env, now), ways = [tiny && 'tiny', env.TAVILY_API_KEY && 'tavily'].filter(Boolean); if (more) ways.reverse(); let bad, got = [];
+  for (const way of ways) try {
+    const r = way === 'tiny' ? await (link ? Tiny.open([link], env, now, get) : Tiny.search(query, { abroad, first: q && (x => about(q, { url: x.url, title: x.title })) }, env, now, get)) : await web(query, link, env, now, get, more, abroad, q);
+    got = (r.results || []).filter(x => /^https:\/\//.test(x.url || '')).slice(0, q ? 12 : 6).map(x => page(x, link ? 15000 : 6000)).filter(p => p.text || p.shots.length); if (got.length) break;
+  } catch (e) { bad = e; }
+  if (!got.length && bad) throw bad; if (!ways.length) throw stop(503, 'busy'); return q ? best(q, got) : got;
+}
+async function web(query, link, env, now, get, more, abroad, q) {
+  const over = await budget(tavily(env), now, get, env.FIND_PACE === '1'); if (over) throw stop(503, over);
+  return link ? call(SEARCH + '/extract', tavily(env), { urls: [link], format: 'markdown', include_images: true }, 25000, get)
+    : call(SEARCH + '/search', tavily(env), { query, search_depth: more ? 'advanced' : 'basic', max_results: q ? 12 : 6, include_raw_content: 'markdown', include_images: !abroad, ...(!abroad && { country: 'south korea' }) }, 25000, get);
 }
 // 제품 사진은 AI가 주소로 직접 읽는다. 우리 서버는 모르는 주소에 접속하지 않는다
 async function shapes(items, pages, env, get, until, only) {
@@ -330,9 +344,10 @@ export async function fromShots(q, pages, env, get, until, only, tried) {
   return items.length ? { items, ai: a.ai } : null;
 }
 export async function find({ q, link, size, only }, env, now = Date.now(), get = fetch) {
-  const auth = { Authorization: 'Bearer ' + env.TAVILY_API_KEY }, until = Date.now() + 105000; // 화면은 115초, 서버는 120초까지 기다린다
-  const over = await budget(auth, now, get, env.FIND_PACE === '1'); if (over) throw stop(503, over);
-  let pages = await search(q + (size ? ' 조립 설명서 분해 부품 크기' : ' 제품 크기 가로 세로 높이 조립'), link, auth, get, false, false, size ? '' : q);
+  const until = Date.now() + 105000; // 화면은 115초, 서버는 120초까지 기다린다
+  const own = await direct(q, link, get), sure = own.length && await official({ q, link, size, only, pages: own }, env, now, get, until); if (sure) return sure;
+  if (now < memo.rest) throw stop(503, 'busy');
+  let pages = await search(q + (size ? ' 조립 설명서 분해 부품 크기' : ' 제품 크기 가로 세로 높이 조립'), link, env, now, get, false, false, size ? '' : q);
   if (size) { if (!pages.length) return { apart: null }; const o = await read(apartPrompt(q, size, pages), env, get, now, until, only); return { apart: apartOf(o.apart, size, pages), ai: o.ai }; }
   const none = (error, ai, seen) => ({ furniture: { items: [], error }, ai, ...(seen && { seen }) });
   if (!pages.length) return none(link ? '제품 페이지를 읽지 못했어요. 제품명과 품번을 적어 주세요.' : '제품 자료를 찾지 못했어요. 브랜드와 품번을 함께 적어 주세요.');
@@ -349,7 +364,7 @@ export async function find({ q, link, size, only }, env, now = Date.now(), get =
   // AI가 아무것도 고르지 못했으면 제목이 찾는 제품인 페이지를 깊게 읽는다
   const picked = said.slice(0, 3).map(x => (pageOf(x && x.url, pages) || {}).url).filter(Boolean), deep = !items.length && !link ? [...new Set(picked.length ? picked : pages.filter(p => about(q, p)).map(p => p.url))].slice(0, 2) : [];
   if (deep.length) try {
-    const more = await call(SEARCH + '/extract', auth, { urls: deep, format: 'markdown', extract_depth: 'advanced', include_images: true }, Math.min(25000, Math.max(1000, until - Date.now() - 20000)), get);
+    const ms = Math.min(25000, Math.max(1000, until - Date.now() - 20000)), more = Tiny.ready(env, now) ? await Tiny.open(deep, env, now, get, ms) : await call(SEARCH + '/extract', tavily(env), { urls: deep, format: 'markdown', extract_depth: 'advanced', include_images: true }, ms, get);
     for (const x of more.results || []) { const p = pageOf(x.url, pages); if (p) { p.text = excerpt(x.raw_content, 15000) + '\n' + p.text; const more = shotsOf(x); p.shots = [...more, ...p.shots.filter(s => !more.some(m => m.url === s.url))]; } }
     items = fits(grounded(o.items, pages));
     // 새로 읽은 글로도 맞지 않으면 처음 답이 짐작이었을 수 있다. 그 글만 보여 주고 한 번 다시 묻는다
@@ -360,7 +375,7 @@ export async function find({ q, link, size, only }, env, now = Date.now(), get =
   await shoot(true); // 크기를 적은 사진이 보이면 검색을 한 번 더 쓰기 전에 읽는다
   // 첫 검색에 치수가 적힌 글이 없었으면 말을 바꿔 한 번 더 찾는다
   if (!items.length && !link && until - Date.now() > 40000) try {
-    const more = (await search(q + ' 사이즈 W D H mm 상세 스펙', '', auth, get, true, false, q)).filter(p => !pages.some(x => same(x.url) === same(p.url)));
+    const more = (await search(q + ' 사이즈 W D H mm 상세 스펙', '', env, now, get, true, false, q)).filter(p => !pages.some(x => same(x.url) === same(p.url)));
     if (more.length) {
       const b = await read(findPrompt(q, more), env, get, now, until - 5000, only), got = fits(grounded(b.items, more)), wide = got.length ? got : fits(grounded(b.items, more, true));
       if (wide.length) { items = wide; o = b; } pages = [...more, ...pages]; if (wide.length || only) said = Array.isArray(b.items) ? b.items : [];
@@ -369,22 +384,39 @@ export async function find({ q, link, size, only }, env, now = Date.now(), get =
   await shoot(false);
   const seen = only && { pages: pages.map(p => [p.url, p.text.length, p.photos.length, p.shots.length]), said: JSON.stringify(said).slice(0, 1500), note: String(o.error || '').slice(0, 200), near: said.slice(0, 2).map(x => { const p = x && pageOf(x.url, pages); return p ? (all(p).match(/[^\n]{0,24}\d\s?(?:mm|cm|㎜|㎝)[^\n]{0,12}/gi) || []).slice(0, 12).join(' ¶ ').slice(0, 500) : ''; }) }; // 비교할 때만, 왜 걸러졌는지 본다
   if (!items.length) return none((!said.length && String(o.error || '').slice(0, 200)) || '자료에서 치수를 확인하지 못했어요. 브랜드와 품번을 함께 적어 주세요.', o.ai, seen);
+  return done(items, pages, { q, link, only, ai: o.ai, seen }, env, now, get, until);
+}
+// 저장소에 있는 가구면 저장된 기록으로 바꾸고, 새 가구에는 생김새와 PR로 올릴 서명을 붙인다
+async function done(items, pages, { q, link, only, ai, seen }, env, now, get, until) {
   const fresh = items.filter((it, i) => { const k = known(it); if (k) items[i] = { ...k, existing: true }; return !k; });
   items.splice(0, items.length, ...items.filter((it, i) => !it.existing || items.findIndex(x => x.id === it.id) === i));
-  if (fresh.length) await shapes(fresh, pages, env, get, until, only);
-  if (!link) for (const it of fresh) { try { const save = pack(it, all(pageOf(it.url, pages)), q, o.ai, env, now); if (save) it.save = save; } catch (e) { console.error('pack', String(e && e.message).slice(0, 100)); } } // 화면이 이 가구를 고르면 그대로 /api/save로 보낸다. 이용자가 준 주소는 꾸민 페이지일 수 있어 올리지 않는다
-  return { furniture: { items, error: '' }, ai: o.ai, ...(seen && { seen }) };
+  if (fresh.length && ai) await shapes(fresh, pages, env, get, until, only);
+  if (!link && ai) for (const it of fresh) { try { const save = pack(it, all(pageOf(it.url, pages)), q, ai, env, now); if (save) it.save = save; } catch (e) { console.error('pack', String(e && e.message).slice(0, 100)); } } // 화면이 이 가구를 고르면 그대로 /api/save로 보낸다. 이용자가 준 주소는 꾸민 페이지일 수 있어 올리지 않는다
+  return { furniture: { items, error: '' }, ai, ...(seen && { seen }) };
+}
+
+// 제조사 페이지로 답한다. AI가 막혔거나 답을 못 고르면 표에 적힌 크기를 그대로 쓴다. 찾는 제품이 아니면 null을 줘 웹 검색으로 넘긴다
+async function official({ q, link, size, only, pages }, env, now, get, until) {
+  const rest = now < memo.rest, fits = xs => link ? xs : xs.filter(x => asked(q, x));
+  if (size) {
+    const own = pages.filter(p => p.packs && p.size && ['w', 'd', 'h'].every((k, i) => Math.abs(p.size[k] - size[i]) <= 10)); if (!own.length || rest) return null;
+    try { const o = await read(apartPrompt(q, size, own), env, get, now, until - 50000, only), a = apartOf(o.apart, size, own); return a && a.parts.length ? { apart: a, ai: o.ai } : null; } catch (e) { return null; }
+  }
+  let items = [], ai;
+  if (!rest) try { const o = await read(findPrompt(q || '자료에 있는 제품', pages), env, get, now, until - 50000, only); if (!link && Array.isArray(o.items) && !o.items.length) return null; items = fits(grounded(o.items, pages)); ai = o.ai; } catch (e) { console.error('official', String((e && (e.why || e.message)) || '').slice(0, 80)); }
+  if (!items.length) { ai = undefined; items = fits(grounded(pages.filter(p => p.size && (link || covers(q, p))).map((p, i) => ({ id: '', name: p.title.replace(/^(?:일룸|LG)\s+/, ''), brand: p.brand, model: p.model, aliases: [], url: p.url, keepUpright: false, parts: [{ name: '본체', ...p.size }], apart: null })), pages)); }
+  return items.length ? done(items, pages, { q, link, only, ai }, env, now, get, until) : null;
 }
 
 // 차 한 대의 트렁크 치수. 먼저 한국어로 찾고, 모자라면 AI가 알려 준 영문 이름으로 해외 시험 기관의 실측을 한 번 더 찾는다
 export async function findCar(q, env, now = Date.now(), get = fetch, only) {
-  const auth = { Authorization: 'Bearer ' + env.TAVILY_API_KEY }, until = Date.now() + 105000, count = c => c ? Object.keys(c.dims).length : 0;
-  const over = await budget(auth, now, get, env.FIND_PACE === '1'); if (over) throw stop(503, over);
+  const until = Date.now() + 105000, count = c => c ? Object.keys(c.dims).length : 0;
+  if (now < memo.rest) throw stop(503, 'busy');
   const usable = ps => ps.filter(p => !/(^|\.)ridc\.org\.uk$/i.test(new URL(p.url).hostname)); // RiDC는 약관으로 복제를 금지한다
-  let pages = usable(await search(q + ' 트렁크 크기 실측 폭 길이 높이 cm', '', auth, get)), o = pages.length ? await read(Car.prompt(q, pages), env, get, now, until - 5000, only) : {}, car = Car.grounded(o, pages, q, pageOf);
+  let pages = usable(await search(q + ' 트렁크 크기 실측 폭 길이 높이 cm', '', env, now, get)), o = pages.length ? await read(Car.prompt(q, pages), env, get, now, until - 5000, only) : {}, car = Car.grounded(o, pages, q, pageOf);
   const en = o.model && Car.latin({ maker: o.maker, model: o.model, aliases: Array.isArray(o.aliases) ? o.aliases : [] }), from = CarPicker.range(o.generation);
   if (count(car) < 4 && until - Date.now() > 40000) try {
-    const more = usable(await search(`${en ? [en.maker, en.model, from && from[0]].filter(Boolean).join(' ') : q} boot trunk dimensions maletero medidas width depth height cm`, '', auth, get, false, true)).filter(p => !pages.some(x => same(x.url) === same(p.url)));
+    const more = usable(await search(`${en ? [en.maker, en.model, from && from[0]].filter(Boolean).join(' ') : q} boot trunk dimensions maletero medidas width depth height cm`, '', env, now, get, false, true)).filter(p => !pages.some(x => same(x.url) === same(p.url)));
     if (more.length) {
       const b = await read(Car.prompt(q, more), env, get, now, until - 5000, only), seen = [...pages, ...more], next = Car.grounded(b, more, q, pageOf, seen); if (!car) car = Car.grounded(o, pages, q, pageOf, seen); pages = seen;
       if (!car) { car = next; o = b; } else if (next && CarPicker.twin([next], car)) car.dims = Object.fromEntries(Object.entries({ ...next.dims, ...car.dims })); // 같은 세대로 읽은 것만 합친다
@@ -397,12 +429,12 @@ export async function findCar(q, env, now = Date.now(), get = fetch, only) {
 
 const ours = (h, url) => h('sec-fetch-site') ? h('sec-fetch-site') === 'same-origin' : h('referer').startsWith(url.origin + '/'); // 예전 사파리는 sec-fetch-site를 보내지 않는다
 // 빈 값과 자리만 만들어 둔 임시 글자(PASTE_KEY_HERE)는 키가 없는 것으로 본다
-export const keys = env => Object.fromEntries(['ZAI_API_KEY', 'GEMINI_API_KEY', 'TAVILY_API_KEY', 'FREE_AI'].map(k => [k, String(env[k] || '').trim()]).filter(([, v]) => /^(?!PASTE_)\S+$/i.test(v)));
-export async function handle(request, given = process.env, get = fetch, now = Date.now()) {
+export const keys = env => Object.fromEntries(['ZAI_API_KEY', 'GEMINI_API_KEY', 'TAVILY_API_KEY', 'TINYFISH_API_KEY', 'FREE_AI'].map(k => [k, String(env[k] || '').trim()]).filter(([, v]) => /^(?!PASTE_)\S+$/i.test(v)));
+export async function handle(request, given = process.env, get = fetch, now = Date.now(), box = shelf()) {
   const env = { ...keys(given), ...Object.fromEntries(['FIND_PACE', 'GITHUB_APP_ID', 'GITHUB_INSTALLATION_ID', 'GITHUB_PRIVATE_KEY'].map(k => [k, given[k]])) };
   const fail = (s, why) => reply(s, { error: SAY[why], code: CODE[why] || 'down' });
   if (request.method !== 'GET') return fail(405, 'site');
-  if (!env.TAVILY_API_KEY || !(env.ZAI_API_KEY || env.GEMINI_API_KEY)) return fail(503, 'off');
+  if (!(env.TAVILY_API_KEY || env.TINYFISH_API_KEY) || !(env.ZAI_API_KEY || env.GEMINI_API_KEY)) return fail(503, 'off');
   const h = k => request.headers.get(k) || '', url = new URL(request.url), get1 = k => url.searchParams.get(k) || '';
   if (!ours(h, url)) return fail(403, 'site'); // 다른 사이트가 우리 한도를 쓰지 못하게 한다
   if (h('x-vercel-ip-country') !== 'KR') return fail(403, 'where'); // 한국만 대상이다. 적은 무료 한도를 아낀다
@@ -413,6 +445,10 @@ export async function handle(request, given = process.env, get = fetch, now = Da
   if (link) { try { const u = new URL(link); if (link.length > 500 || u.protocol !== 'https:' || u.username || u.port || !/\.[a-z]{2,}$/i.test(u.hostname)) throw 0; } catch (e) { return fail(400, 'link'); } }
   if (limited(h('x-real-ip') || 'x', now, Number(given.FIND_LIMIT))) return fail(429, 'many');
   const deal = link && !size && Market.of(link); if (deal) { const o = deal.read && await listing(deal.site, deal.read, get, triples, unboxed); return o ? reply(200, { listing: o }, true) : fail(deal.read ? 502 : 400, 'market'); } // 중고 거래 글은 AI에 보내지 않고 제목과 크기만 읽는다
-  try { if (car) { const o = await findCar(car, env, now, get, only); return reply(200, o, !!(o.car && Object.keys(o.car.dims).length)); } const o = await find({ q, link: size ? '' : link, size, only }, env, now, get); return reply(200, o, !!(o.apart || (o.furniture && o.furniture.items.length))); } catch (e) { return fail(e.status || 502, e.why || (e.name === 'TimeoutError' ? 'slow' : 'fail')); }
+  const key = only ? '' : keyOf({ q, car, link: size ? '' : link, dims }), old = key && await recall(box, key, now, id => furniture.find(f => f.id === id)); if (old) return reply(200, old, true); // 누가 찾은 것이면 검색도 AI도 쓰지 않는다
+  try {
+    const o = car ? await findCar(car, env, now, get, only) : await find({ q, link: size ? '' : link, size, only }, env, now, get), ok = !!(car ? o.car && Object.keys(o.car.dims).length : o.apart || (o.furniture && o.furniture.items.length));
+    if (ok && key) await keep(box, key, o, now); return reply(200, o, ok);
+  } catch (e) { return fail(e.status || 502, e.why || (e.name === 'TimeoutError' ? 'slow' : 'fail')); }
 }
 export default { fetch: request => handle(request) };

@@ -19,7 +19,8 @@ for (const f of ['index.html', 'privacy.html', ...files, ...share, ...models, 'd
 fs.writeFileSync(path.join(out, 'data/vehicles.json'), text);
 // 무료 AI는 Tavily 키와 AI 키 하나 이상이 등록된 배포에서만 켠다. 키 값은 사이트에 넣지 않는다
 const has = k => /^(?!PASTE_)\S+$/i.test((process.env[k] || '').trim()); // 자리만 만들어 둔 임시 글자(PASTE_KEY_HERE)는 키가 아니다. api/find.mjs의 keys와 같은 규칙
-const free = has('TAVILY_API_KEY') ? [has('ZAI_API_KEY') && 'glm', has('GEMINI_API_KEY') && 'gemini'].filter(Boolean).join(' ') : ''; // 글이 가는 회사를 화면에 알린다
+const ais = [has('ZAI_API_KEY') && 'glm', has('GEMINI_API_KEY') && 'gemini'].filter(Boolean), webs = [has('TAVILY_API_KEY') && 'tavily', has('TINYFISH_API_KEY') && 'tinyfish'].filter(Boolean);
+const free = ais.length && webs.length ? [...ais, ...webs].join(' ') : ''; // 글이 가는 회사를 화면에 알린다
 const log = has('POSTHOG_KEY'); // 이용 기록도 키가 등록된 배포에서만 켠다(api/log.mjs)
 const meta = [free && '<meta name="free-ai" content="' + free + '">', log && '<meta name="log" content="on">'].filter(Boolean);
 if (meta.length) fs.writeFileSync(path.join(out, 'index.html'), html.replace('<meta name="description"', meta.join('\n') + '\n<meta name="description"'));

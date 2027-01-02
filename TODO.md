@@ -11,6 +11,8 @@
 ## 저장소 주인이 할 일
 
 - [ ] Vercel의 웹사이트와 연결 서버 프로젝트에 `GITHUB_PRIVATE_KEY` 넣기. 새 가구를 PR로 올리는 기능이 이 키를 기다린다([방법](docs/free-ai.md#새-가구를-pr로-올리기)).
+- [ ] Vercel의 웹사이트 프로젝트에 `TINYFISH_API_KEY` 넣기. 카드 없이 만들고, 넣으면 AI 찾기가 Tavily(한 달 1,000번)보다 이것을 먼저 쓴다([방법](docs/free-ai.md#켜기)).
+- [ ] 배포한 뒤 한국에서 이케아, 일룸, LG전자 제품과 그 밖의 가구를 찾아 공식 사이트 바로 찾기, 답 저장, TinyFish가 되는지 보기
 - [ ] GitHub App의 설명과 로고 저장에 필요한 본인 확인
 - [ ] 저장소의 [보안 설정](https://github.com/Woollim/fit-my-trunk/settings/security_analysis)에서 비공개 취약점 신고, 비밀 값 검사(Secret scanning), 올리기 전 차단(Push protection) 켜기
 - [ ] 연결 서버를 누구나 쓰게 열지 정하기. 지금은 잠겨 있다.

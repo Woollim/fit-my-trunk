@@ -140,7 +140,7 @@ test('빈 값과 임시 글자는 키로 보지 않는다', async () => {
   for (const e of [{ ...env, TAVILY_API_KEY: P }, { ...env, ZAI_API_KEY: P, GEMINI_API_KEY: P }]) { const n = net(), r = await run(n, req(), e); assert.equal(r.status, 503); assert.equal(n.seen.length, 0); }
   const n = net(); await run(n, req(), { ...env, GEMINI_API_KEY: P }); assert.ok(n.seen.every(x => !x.url.includes('google')));
   const build = e => execFileSync(process.execPath, [path.join(__dirname, '../build-site.js')], { env: { PATH: process.env.PATH, ...e }, cwd: path.join(__dirname, '..') }).toString();
-  assert.match(build({ ZAI_API_KEY: 'z', GEMINI_API_KEY: P, TAVILY_API_KEY: 't' }), /켬\(glm\)/); assert.match(build({ ZAI_API_KEY: P, GEMINI_API_KEY: P, TAVILY_API_KEY: P }), /무료 AI 끔/);
+  assert.match(build({ ZAI_API_KEY: 'z', GEMINI_API_KEY: P, TAVILY_API_KEY: 't' }), /켬\(glm tavily\)/); assert.match(build({ ZAI_API_KEY: P, GEMINI_API_KEY: P, TAVILY_API_KEY: P }), /무료 AI 끔/);
 });
 test('자료 번호와 덧붙인 모델명을 알아듣고, 없는 품번은 버린다', async () => {
   assert.equal((await items({ url: '1' }))[0].url, U); assert.equal((await items({ url: 1 })).length, 1); assert.equal((await items({ url: '9' })).length, 0);

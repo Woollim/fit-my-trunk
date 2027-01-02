@@ -6,17 +6,18 @@ import * as Car from './_car.mjs';
 import { listing } from './_market.mjs';
 const { Shape, CarPicker, Market } = globalThis;
 const TEXT = 'glm-4.7-flash', LOOK = 'glm-4.6v-flash', GEM = 'gemini-3.5-flash-lite', SEARCH = 'https://api.tavily.com', GLM = 'https://api.z.ai/api/paas/v4/chat/completions', GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${GEM}:generateContent`; // 모두 무료 모델이다. 단, Gemini는 결제를 연결한 Google 프로젝트의 키를 넣으면 요금이 나온다. 이름이 비슷한 FlashX와 GLM-5.3-Flash는 유료다
-const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', car: '차 이름을 2자에서 60자 사이로 적어 주세요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', market: '판매 글을 읽지 못했어요.', many: '잠시 뒤에 다시 찾아 주세요. 한 사람이 10분에 10번까지 찾을 수 있어요.', out: '무료로 조사할 수 있는 양을 다 썼어요. 내일 다시 찾아 주세요.', busy: '무료 AI가 붐벼요. 조금 뒤에 다시 찾아 주세요.', broken: '무료 AI가 답을 끝내지 못했어요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
+const SAY = { off: '무료 AI가 아직 켜져 있지 않아요.', car: '차 이름을 2자에서 60자 사이로 적어 주세요.', where: '무료 AI는 한국에서만 쓸 수 있어요.', site: '이 브라우저에서는 무료 AI를 쓸 수 없어요.', bad: '가구 이름을 2자에서 120자 사이로 적어 주세요.', link: '이 제품 주소는 읽을 수 없어요.', market: '판매 글을 읽지 못했어요.', many: '잠시 뒤에 다시 찾아 주세요. 짧은 시간에 너무 많이 찾았어요.', out: '무료로 조사할 수 있는 양을 다 썼어요. 내일 다시 찾아 주세요.', busy: '무료 AI가 붐벼요. 조금 뒤에 다시 찾아 주세요.', broken: '무료 AI가 답을 끝내지 못했어요.', slow: '무료 AI가 붐벼 답이 늦어요. 조금 뒤에 다시 찾아 주세요.', fail: '무료 AI가 답을 끝내지 못했어요.' };
 const CODE = { many: 'wait', out: 'limit', bad: 'none', car: 'none', link: 'none', market: 'none' }; // 화면이 문구와 버튼을 가르는 데 쓴다. 나머지는 모두 down
 const reply = (status, body, cache) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', Vary: 'x-vercel-ip-country, sec-fetch-site', 'Cache-Control': cache ? 'public, max-age=0, s-maxage=86400' : 'no-store' } });
 const stop = (status, why) => Object.assign(new Error(why), { status, why });
 
-// 서버 하나가 기억하는 만큼만 세는 거친 제한이다. 확실한 제한은 Vercel 방화벽 규칙이 맡는다
+// 한 사람이 10분에 찾는 횟수의 제한. 지금은 꺼 두었고, 환경 변수 FIND_LIMIT에 횟수를 넣으면 켜진다. 서버 하나가 기억하는 만큼만 세므로 거칠다
 const WINDOW = 600000, hits = new Map(), memo = { at: 0, ok: true, rest: 0, wait: 0, pause: 4000 };
 export const reset = (pause = 4000) => { hits.clear(); Object.assign(memo, { at: 0, ok: true, rest: 0, wait: 0, pause }); };
-function limited(ip, now) {
+function limited(ip, now, max) {
+  if (!(max > 0)) return false;
   if (hits.size > 5000) hits.clear();
-  const list = (hits.get(ip) || []).filter(t => now - t < WINDOW); if (list.length >= 10) return true;
+  const list = (hits.get(ip) || []).filter(t => now - t < WINDOW); if (list.length >= max) return true;
   hits.set(ip, [...list, now]); return false;
 }
 async function call(url, key, body, ms, get = fetch) {
@@ -409,7 +410,7 @@ export async function handle(request, given = process.env, get = fetch, now = Da
   if (car && (car.length < 2 || car.length > 60 || q || link || dims || !['', 'glm', 'gemini'].includes(only) || (only && !order(env, only).length))) return fail(400, 'car');
   if (!car && (q.length > 120 || (!link && q.length < 2) || (size && !(q.length > 1 && /^\d{2,4}x\d{2,4}x\d{2,4}$/.test(dims))) || (only && !order(env, only).length) || !['', 'glm', 'gemini'].includes(only))) return fail(400, 'bad');
   if (link) { try { const u = new URL(link); if (link.length > 500 || u.protocol !== 'https:' || u.username || u.port || !/\.[a-z]{2,}$/i.test(u.hostname)) throw 0; } catch (e) { return fail(400, 'link'); } }
-  if (limited(h('x-real-ip') || 'x', now)) return fail(429, 'many');
+  if (limited(h('x-real-ip') || 'x', now, Number(given.FIND_LIMIT))) return fail(429, 'many');
   const deal = link && !size && Market.of(link); if (deal) { const o = deal.read && await listing(deal.site, deal.read, get, triples, unboxed); return o ? reply(200, { listing: o }, true) : fail(deal.read ? 502 : 400, 'market'); } // 중고 거래 글은 AI에 보내지 않고 제목과 크기만 읽는다
   try { if (car) { const o = await findCar(car, env, now, get, only); return reply(200, o, !!(o.car && Object.keys(o.car.dims).length)); } const o = await find({ q, link: size ? '' : link, size, only }, env, now, get); return reply(200, o, !!(o.apart || (o.furniture && o.furniture.items.length))); } catch (e) { return fail(e.status || 502, e.why || (e.name === 'TimeoutError' ? 'slow' : 'fail')); }
 }

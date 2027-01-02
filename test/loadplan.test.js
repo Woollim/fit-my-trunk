@@ -13,7 +13,7 @@ function dig(v, mode, o, plan) {
 }
 test('움직임이 판정이 찾은 길의 처음부터 끝까지를 지나고 차 안쪽을 파고들지 않는다', () => {
   let n = 0, deep = 0;
-  for (const c of ['kia-sorento-mq4', 'hyundai-avante-cn7', 'kia-morning-ja', 'tesla-model-3-2024', 'hyundai-grand-starex-van', 'bmw-5series-g60']) for (const f of ['ikea-malm-chest-4', 'ikea-lack-side-55', 'ikea-lack-tv-160', 'ikea-kallax-2x4']) for (const mode of ['up', 'folded']) {
+  for (const c of ['kia-sorento-mq4', 'hyundai-avante-cn7', 'kia-morning-ja', 'tesla-model-3-2024', 'hyundai-grand-starex-van', 'bmw-5series-g60', 'bmw-5series-g30', 'bmw-x3-g45']) for (const f of ['ikea-malm-chest-4', 'ikea-lack-side-55', 'ikea-lack-tv-160', 'ikea-kallax-2x4']) for (const mode of ['up', 'folded']) {
     const v = car(c); for (const o of Fit.judge(v, size(f), mode, {}).options) {
       if (!o.pose) continue; n++; const plan = LoadPlan.make(o, { seat: mode === 'folded' }), name = [c, f, mode, o.axes.join('')].join(' '), move = plan.steps.filter(s => s.i1 !== undefined), end = o.pose.path[o.pose.path.length - 1];
       assert.equal(move[0].i0, 0, name); assert.equal(move[move.length - 1].i1, plan.path.length - 1, name); assert.ok(o.pose.path.every(q => plan.path.includes(q)), name); move.forEach((s, i) => { if (i) assert.equal(s.i0, move[i - 1].i1, name); });

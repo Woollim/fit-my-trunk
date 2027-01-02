@@ -16,10 +16,13 @@ function badUrl(u) {
   if (typeof u !== 'string') return '주소 형식이 아님';
   let x; try { x = new URL(u); } catch (e) { return '주소 형식이 아님'; }
   if (x.protocol !== 'https:' || /[\s<>"'`|\\]/.test(u) || x.username || u.length > 500) return 'https 주소가 아님';
-  if (PRIVATE.test(x.hostname)) return '중고 거래 글 주소는 넣지 않음';
+  if (PRIVATE.test(x.hostname.replace(/\.$/, ''))) return '중고 거래 글 주소는 넣지 않음'; // 끝에 점을 붙여도 같은 사이트다
   return '';
 }
-const badText = (s, max) => typeof s !== 'string' || s.length > max || /[<>`|\\\[\]@#*\n\r]/.test(s);
+const badText = (s, max) => typeof s !== 'string' || s.length > max || /[<>`|\\\[\]@#*\n\r]|:\/\/|www\./i.test(s); // 이름 칸에 주소를 적으면 PR에서 링크가 된다
+// 이메일, 개인 전화번호, 로그인 표가 든 주소
+const PERSONAL = /[\w.+-]+(?:@|%40)[\w-]+\.[a-z]|(?<![\d.])(?:\(?0\d{1,3}\)?|\+?82[\s-]?\d{1,2})[\s.)-]{1,3}\d{3,4}[\s.-]{1,3}\d{4}(?!\d)|(?<!\d)01\d{8,9}(?!\d)|[?&](?:token|session|sid|user|userid|member|email|key|auth)[\w-]*=/i;
+const personal = o => PERSONAL.test(typeof o === 'string' ? o : JSON.stringify(o));
 
 // others: 같은 종류의 다른 기록들. 같은 id는 수정으로 보고 중복에서 뺀다.
 function check(kind, o, others) {
@@ -40,7 +43,7 @@ function check(kind, o, others) {
       if (d.source === 'official' && !d.url) e.push(k + ' 출처 주소');
     }
     for (const k in o.body || {}) { const why = o.body[k] && o.body[k].url !== undefined ? badUrl(o.body[k].url) : ''; if (why) e.push(`body.${k} ${why}`); }
-    if (o.look !== undefined) { if (!o.look || typeof o.look !== 'object' || Array.isArray(o.look)) e.push('look'); else for (const k in o.look) { const l = LOOK[k], v = o.look[k]; if (!l || !(typeof l[0] === 'number' ? typeof v === 'number' && v >= l[0] && v <= l[1] : l.includes(v))) e.push('look.' + k); } }
+    if (o.look !== undefined) { if (!o.look || typeof o.look !== 'object' || Array.isArray(o.look)) e.push('look'); else for (const k in o.look) { const l = Object.prototype.hasOwnProperty.call(LOOK, k) && LOOK[k], v = o.look[k]; if (!l || !(typeof l[0] === 'number' ? typeof v === 'number' && v >= l[0] && v <= l[1] : l.includes(v))) e.push('look.' + k); } }
     const v = k => dims[k] && dims[k].value;
     if (v('lengthFolded') < v('lengthUp') + 200) e.push('lengthFolded가 lengthUp보다 200mm 이상 길지 않음');
     if (v('openingHeight') > v('ceilingHeight') + 60) e.push('openingHeight가 ceilingHeight보다 큼 (RiDC 값이면 턱 높이를 뺐는지 확인)');
@@ -80,5 +83,5 @@ function find(list, q) {
 }
 // 증적 표에 적는 부품 크기. 같은 부품이 여럿이면 개수를 붙인다
 const sizeOf = p => `${p.w}×${p.d}×${p.h}` + (p.count > 1 ? ` ×${p.count}` : '');
-g.Items = { sizeOf, check, badUrl, find, nameKey, publishable };
+g.Items = { personal, sizeOf, check, badUrl, find, nameKey, publishable };
 })(typeof window === 'undefined' ? globalThis : window);

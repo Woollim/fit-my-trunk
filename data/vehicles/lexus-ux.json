@@ -1,0 +1,37 @@
+{
+  "id": "lexus-ux",
+  "maker": "렉서스",
+  "model": "UX",
+  "generation": "2018~",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "ux250h"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 950,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/ux/2019/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 560,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/ux/2019/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 755,
+      "tol": 35,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/ux/2019/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 800,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/lexus/ux/2019/mediciones-propias/detalle"
+    }
+  }
+}

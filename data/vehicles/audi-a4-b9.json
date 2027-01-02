@@ -1,0 +1,35 @@
+{
+  "id": "audi-a4-b9",
+  "maker": "아우디",
+  "model": "A4",
+  "generation": "B9 (2015~2025)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/a4/2016/4-puertas/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 500,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/a4/2016/4-puertas/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1080,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/a4/2016/4-puertas/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 680,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/a4/2016/4-puertas/mediciones-propias"
+    }
+  }
+}

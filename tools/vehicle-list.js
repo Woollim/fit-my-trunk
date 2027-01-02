@@ -1,8 +1,8 @@
 // 국내 차종과 지원 여부를 판매량순 표로 만든다: node tools/vehicle-list.js → docs/vehicles.md
-// 지원하는 차는 data/vehicles와 caryears.js에서 읽고, 판매량과 아직 없는 차는 vehicle-list.txt에서 읽는다.
+// 지원하는 차는 data/vehicles와 caryears.js에서 읽고, 판매량은 carsales.js, 아직 없는 차는 vehicle-list.txt에서 읽는다.
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
-require('../carmodel.js'); require('../items.js'); require('../caryears.js'); require('../carpicker.js');
-const DOMESTIC = ['현대', '기아', '제네시스', 'KGM', '쉐보레', '르노코리아'], SAME = { ES300h: 'ES', '그랜드 스타렉스 밴': '그랜드 스타렉스' };
+require('../carmodel.js'); require('../items.js'); require('../caryears.js'); require('../carpicker.js'); require('../carsales.js');
+const DOMESTIC = ['현대', '기아', '제네시스', 'KGM', '쉐보레', '르노코리아'], { SAME } = CarSales;
 const TOTAL = Object.keys(CarModel.DIMS).length, start = g => (CarPicker.range(g) || [0])[0];
 
 function parse(text) {
@@ -11,7 +11,7 @@ function parse(text) {
   return out;
 }
 function build(records, text) {
-  const list = parse(text), sales = new Map(list['판매']), past = new Map(list['지난 판매'].map(r => [r[0], r])), pickup = new Set(list['픽업'].map(r => r[0]));
+  const list = parse(text), sales = new Map([...CarSales.now].map(([k, r]) => [k, r[1]])), past = CarSales.peak, pickup = new Set(list['픽업'].map(r => r[0]));
   const rows = CarYears.apply(Items.publishable(records)).map(c => {
     const n = Object.values(c.dims).filter(d => d.source !== 'estimated').length;
     return { maker: c.maker, model: SAME[c.model] || c.model, name: c.generation || '', ok: true, n };
@@ -54,7 +54,7 @@ function page(t) {
 - **픽업**: 짐칸이 밖에 있어 지금 방식으로는 계산할 수 없다.
 - 순서는 모델의 판매량을 따르고, 같은 모델 안에서는 최신 세대가 먼저다. 지난 세대까지 나눈 판매량 자료는 찾지 못했다.
 - 2010년 이후에 나온 차를 중심으로 적었다. 화물차와 버스는 뺐다. 빠진 차가 있을 수 있다.
-- 수입차와 아직 없는 차의 연식은 대부분 생산 기간이라 국내 판매 기간과 다를 수 있다.
+- 지원하는 수입차의 연식은 대부분 국내 판매 기간이다. 아직 없는 차의 연식은 대부분 생산 기간이라 국내와 다를 수 있다.
 
 ## 2026년에 팔린 차
 
@@ -70,7 +70,7 @@ ${body(t.now, (g, i, j) => j ? ['', ''] : [i + 1, comma(g.sold)])}
 
 | 판매 (해) | 제조사 | 모델 | 세대 (연식) | 지원 | 트렁크 치수 |
 | --- | --- | --- | --- | --- | --- |
-${body(t.old, (g, i, j) => [j || !g.past ? '' : `${g.past[1]} (${g.past[2]})[${{ 가: 2, 나: 3, 다: 4 }[g.past[3]]}]`])}
+${body(t.old, (g, i, j) => [j || !g.past ? '' : `${comma(g.past[1])} (${g.past[2]})[${{ 가: 2, 나: 3, 다: 4 }[g.past[3]]}]`])}
 
 ## 그 밖의 수입차
 

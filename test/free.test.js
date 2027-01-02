@@ -87,14 +87,15 @@ test('무료 GLM이 막히면 다른 무료 모델로 바꾸고, 유료 모델�
   const bad = net({ glm: json({ error: { code: '1211' } }, 400) }); assert.equal((await run(bad)).status, 502); assert.equal(models(bad).length, 1);
   const f = JSON.parse(a.seen.find(x => x.url.includes('z.ai')).body); assert.equal(typeof f.messages[0].content, 'string'); assert.equal(f.response_format.type, 'json_object');
 });
-test('키를 둘 다 넣으면 GLM부터 부르고 막히면 Gemini로 넘어간다', async () => {
+test('키를 둘 다 넣으면 Gemini부터, FREE_AI가 glm이면 GLM부터 부르고 막히면 서로 넘어간다', async () => {
   const both = { ...env, GEMINI_API_KEY: 'g-key' }, { order } = await import('../api/find.mjs'), T = 'glm-4.7-flash', L = 'glm-4.6v-flash', G = 'gemini-3.5-flash-lite';
-  assert.deepEqual(order(env), [T, L, T]); assert.deepEqual(order(both), [T, G, L]); assert.deepEqual(order({ ...both, FREE_AI: 'gemini' }), [G, T, L]); assert.deepEqual(order({ GEMINI_API_KEY: 'x' }), [G, G]);
-  assert.deepEqual(order(both, 'glm'), [T, L, T]); assert.deepEqual(order(both, 'gemini'), [G, G]); assert.deepEqual(order(both, '', true), [L, G]); assert.deepEqual(order(env, 'gemini'), []);
+  assert.deepEqual(order(env), [T, L, T]); assert.deepEqual(order(both), [G, T, L]); assert.deepEqual(order({ ...both, FREE_AI: 'glm' }), [T, G, L]); assert.deepEqual(order({ GEMINI_API_KEY: 'x' }), [G, G]);
+  assert.deepEqual(order(both, 'glm'), [T, L, T]); assert.deepEqual(order(both, 'gemini'), [G, G]); assert.deepEqual(order(both, '', true), [G, L]); assert.deepEqual(order(env, 'gemini'), []);
   const mix = busy => { const n = net(); return { seen: n.seen, get: async (u, o) => { if (!u.includes('google')) return u.includes('z.ai') && busy ? (n.seen.push({ url: u, ...o }), json({}, busy)) : n.get(u, o);
     n.seen.push({ url: u, ...o }); return json({ candidates: [{ content: { parts: [{ text: JSON.stringify(o.body.includes('file_uri') ? { shapes: [{ i: 0, shape: look }] } : { items: [item], error: '' }) }] } }] }); } }; };
-  const a = mix(0), ra = await run(a, req(), both); assert.equal(ra.body.ai, T); assert.ok(!a.seen.some(x => x.url.includes('google')));
-  for (const s of [429, 401, 500]) { const b = mix(s), rb = await run(b, req(), both); assert.equal(rb.status, 200, s); assert.equal(rb.body.ai, G); assert.equal(rb.body.furniture.items[0].shape.source, 'photo'); assert.ok(b.seen.every(x => !x.url.includes('-key'))); }
+  const d = mix(0), rd = await run(d, req(), both); assert.equal(rd.body.ai, G); assert.ok(!d.seen.some(x => x.url.includes('z.ai')));
+  const first = { ...both, FREE_AI: 'glm' }, a = mix(0), ra = await run(a, req(), first); assert.equal(ra.body.ai, T); assert.ok(!a.seen.some(x => x.url.includes('google')));
+  for (const s of [429, 401, 500]) { const b = mix(s), rb = await run(b, req(), first); assert.equal(rb.status, 200, s); assert.equal(rb.body.ai, G); assert.equal(rb.body.furniture.items[0].shape.source, 'photo'); assert.ok(b.seen.every(x => !x.url.includes('-key'))); }
   const c = mix(0), rc = await run(c, req('ai=gemini&q=' + encodeURIComponent('한샘 샘책장')), both); assert.equal(rc.body.ai, G); assert.ok(!c.seen.some(x => x.url.includes('z.ai')));
   assert.equal((await run(net(), req('ai=gemini&q=abc'))).status, 400); assert.equal((await run(net(), req('ai=gpt&q=abc'), both)).status, 400);
 });
@@ -126,6 +127,19 @@ test('고른 자료에 세 변이 없으면 다른 자료를 보고, 그래도 �
   const n = net({ items: [{ ...item, url: '1' }], pages: [thin] }), get = (u, o) => u.endsWith('/extract') ? (n.seen.push({ url: u, ...o }), json({ results: [{ url: U, raw_content: '폭80 cm\n깊이30 cm\n높이199 cm' }] })) : n.get(u, o);
   const b = await run({ get }); assert.deepEqual(b.body.furniture.items[0].parts, item.parts); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes('advanced')));
   let asked = 0; const again = (u, o) => u.includes('z.ai') && !o.body.includes('image_url') && !asked++ ? said({ items: [{ ...item, url: '1', ...size(800, 310, 1990) }] }) : get(u, o), c = await run({ get: again }); assert.deepEqual(c.body.furniture.items[0].parts, item.parts); assert.equal(asked, 2); // 처음 짐작이 틀리면 깊게 읽은 글로 다시 묻는다
+});
+test('저장소에 있는 가구는 페이지에 치수가 다 없어도 저장된 기록으로 답한다', async () => {
+  const desk = { id: 'x', name: '미케 책상 105x50', brand: 'IKEA', model: 'MICKE', url: '1', ...size(1050, 500, 750) }, pages = [{ ...page, title: 'MICKE 미케 책상', content: '105x50 cm', raw_content: '' }];
+  const n = net({ items: [desk], pages }), [o] = (await run(n)).body.furniture.items; assert.equal(o.id, 'ikea-micke-desk-105'); assert.equal(o.existing, true); assert.ok(!n.seen.some(x => x.url.endsWith('/extract')));
+  for (const bad of [size(1400, 500, 750), { brand: '데스커' }, { name: '책상', model: 'XQ-77' }, { parts: [null] }, { parts: 'x' }]) assert.equal((await run(net({ items: [{ ...desk, ...bad }], pages }))).body.furniture.items.length, 0, JSON.stringify(bad));
+});
+test('칸 수나 품번이 찾는 말과 다르면 버리고, 못 찾으면 말을 바꿔 한 번 더 찾는다', async () => {
+  const { asked } = await import('../api/find.mjs');
+  for (const [q, model, ok] of [['데임플러스 3단 800', '데임플러스 6단 800', 0], ['데스커 DSAD112M', 'DSAD112D', 0], ['데스커 DSAD112', 'DSAD112M', 1], ['데스커 DSAD112M-WH', 'DSAD112M', 1], ['책상 NB-100', 'NB-1000', 0], ['말름 서랍장', 'MALM 6칸', 1], ['말름 6단 서랍장', 'MALM 6 drawers', 1], ['이케아 미케 105', 'MICKE 803.542.76', 1]]) assert.equal(asked(q, { model, name: '' }), !!ok, q + ' / ' + model);
+  const thin = { ...page, content: 'SB-100 80x199 cm', raw_content: '' }, n = net({ items: [{ ...item, url: '1' }] }), get = (u, o) => u.endsWith('/extract') ? json({ results: [] }) : u.endsWith('/search') && !o.body.includes('advanced') ? (n.seen.push({ url: u, ...o }), json({ results: [thin] })) : n.get(u, o);
+  const same = await run({ get }); assert.equal(same.body.furniture.items.length, 0); // 같은 페이지만 또 나오면 다시 묻지 않는다
+  const n2 = net({ items: [{ ...item, url: '1' }], pages: [{ ...page, url: 'https://shop.example.com/3' }] }), two = await run({ get: (u, o) => u.endsWith('/extract') ? json({ results: [] }) : u.endsWith('/search') && !o.body.includes('advanced') ? json({ results: [thin] }) : n2.get(u, o) });
+  assert.equal(two.body.furniture.items[0].url, 'https://shop.example.com/3');
 });
 test('제품 주소를 주면 그 페이지만 읽는다', async () => { const n = net(); assert.equal((await run(n, req('url=' + encodeURIComponent(U)))).status, 200); assert.ok(n.seen.some(x => x.url.endsWith('/extract') && x.body.includes(U))); });
 test('긴 페이지는 치수가 적힌 둘레를 남기고, 괴롭히는 글에도 금방 끝난다', async () => {

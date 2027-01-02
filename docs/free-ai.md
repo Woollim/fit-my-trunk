@@ -3,7 +3,7 @@
 목록에 없는 가구를 사이트가 직접 조사한다. 설치나 로그인이 없어 휴대폰과 PC에서 똑같이 된다. 차의 치수는 찾지 않는다.
 
 1. `free.js`가 가구 이름이나 제품 주소를 `/api/find`로 보낸다.
-2. `api/find.mjs`가 [Tavily](https://docs.tavily.com/documentation/api-credits)로 웹을 찾고, [Z.ai의 무료 GLM](https://docs.z.ai/guides/overview/pricing)(`glm-4.7-flash`)에 찾은 글을 줘 모델, 치수, 분해 부품을 고르게 한다. Gemini 키도 넣으면 GLM이 막히거나 늦을 때 [Gemini](https://aistudio.google.com/docs/pricing) 무료 모델(`gemini-3.5-flash-lite`)로 넘어간다.
+2. `api/find.mjs`가 [Tavily](https://docs.tavily.com/documentation/api-credits)로 웹을 찾고, [Gemini](https://aistudio.google.com/docs/pricing) 무료 모델(`gemini-3.5-flash-lite`)에 찾은 글을 줘 모델, 치수, 분해 부품을 고르게 한다. Gemini가 막히거나 늦으면 [Z.ai의 무료 GLM](https://docs.z.ai/guides/overview/pricing)(`glm-4.7-flash`)으로 넘어간다.
 3. 찾은 페이지의 제품 사진 주소를 사진을 볼 수 있는 `glm-4.6v-flash`나 Gemini에 줘 3D로 그릴 생김새를 적게 한다. 사진을 못 읽으면 화면이 이름으로 짐작한다.
 4. 치수와 모델명은 그 페이지에 실제로 적힌 것만 쓴다. 단위를 맞춰 보고, 세 변이 가까이 적혀 있어야 하며, 포장 크기는 뺀다. 분해 정보는 페이지에 적혀 있지 않으면 추정으로 표시한다. 못 찾으면 쓰던 AI에 물어보는 칸을 보여 준다.
 
@@ -16,7 +16,7 @@
 1. [Z.ai](https://z.ai/manage-apikey/apikey-list)에 가입해 API 키를 만든다. 충전(Top up)하지 않는다. Coding Plan용 키가 아니라 일반 키여야 한다.
 2. [Google AI Studio](https://aistudio.google.com/apikey)에서 새 프로젝트로 API 키를 만든다. 결제(Billing)는 연결하지 않는다.
 3. [Tavily](https://app.tavily.com)에 가입해 API 키를 만든다. Pay as you go는 켜지 않는다.
-4. Vercel의 웹사이트 프로젝트(`fit-my-trunk`) > Settings > Environment Variables에 `ZAI_API_KEY`, `GEMINI_API_KEY`, `TAVILY_API_KEY`를 **Production만** 골라 넣는다. Gemini를 먼저 쓰려면 `FREE_AI`에 `gemini`를 넣는다. 없으면 GLM이 먼저다.
+4. Vercel의 웹사이트 프로젝트(`fit-my-trunk`) > Settings > Environment Variables에 `ZAI_API_KEY`, `GEMINI_API_KEY`, `TAVILY_API_KEY`를 **Production만** 골라 넣는다. Gemini가 먼저다. GLM을 먼저 쓰려면 `FREE_AI`에 `glm`을 넣는다.
 5. 같은 프로젝트의 Firewall에 규칙을 하나 더한다. Request Path가 `/api/find`이면 IP마다 10분(600초)에 10번으로 제한(Rate Limit)한다.
 6. 다시 배포한다. 키가 없는 배포에서는 이 기능이 보이지 않는다.
 
@@ -36,7 +36,7 @@
 
 2027-01-02에 확인한 값이다.
 
-- Tavily 무료는 한 달 1,000번이고 한 번 조사할 때 1번을 쓴다. 치수를 확인하지 못해 페이지를 깊게 읽으면 1번이나 2번을 더 쓴다. 하루 33번 정도이고, 먼저 바닥나는 쪽이다.
+- Tavily 무료는 한 달 1,000번이고 한 번 조사할 때 1번을 쓴다. 치수를 확인하지 못해 페이지를 깊게 읽고 말을 바꿔 다시 찾으면 3번이나 4번을 더 쓴다. 하루 33번 정도이고, 먼저 바닥나는 쪽이다.
 - 무료 GLM의 한도는 공개돼 있지 않고 로그인한 뒤 Z.ai 콘솔에서만 보인다. 한꺼번에 받는 요청이 적고 붐비면 거절할 때가 있다([오류 1302와 1305](https://docs.z.ai/api-reference/api-code)). 그래서 막히면 다른 무료 모델로 넘어간다. AI 키가 하나뿐이면 잠깐 쉬고 한 번 더 부른다.
 - Gemini 무료는 하루 500번 안팎이다. Google이 수치를 공개하지 않아 [다른 사람이 자기 계정에서 읽은 값](https://www.aifreeapi.com/en/posts/google-gemini-api-free-tier)이다.
 - 코드는 무료 GLM 모델 두 개만 부른다. 이름이 비슷한 `GLM-4.7-FlashX`, `GLM-4.6V-FlashX`, `GLM-5.3-Flash`는 유료다.
@@ -48,7 +48,7 @@
 
 ## 고른 이유
 
-2027-01-02에 GLM을 기본으로 하고 Gemini를 함께 두기로 했다. 어느 쪽이 나은지는 같은 가구로 비교해 정한다. `/api/find`에 `ai=glm`이나 `ai=gemini`를 붙이면 그 회사 것만 쓰고, 답의 `ai`에 쓴 모델이 적힌다. 웹 검색은 GLM의 것이 한 번에 0.01달러라 Tavily를 그대로 쓴다.
+2027-01-02에 가구 10개로 비교해 Gemini를 먼저 부르고, 막히면 GLM을 부르기로 했다. 맞게 찾은 것은 Gemini 7개, GLM 3개였고 평균 시간은 4초와 31초였다. 나머지는 모두 "확인하지 못했어요"였고 틀린 치수는 없었다. 저장소에 있던 5개는 Gemini가 모두, 없던 5개는 둘 다 2개씩 찾았다. `/api/find`에 `ai=glm`이나 `ai=gemini`를 붙이면 그 회사 것만 쓰고, 답의 `ai`에 쓴 모델이 적힌다. 웹 검색은 GLM의 것이 한 번에 0.01달러라 Tavily를 그대로 쓴다.
 
 | 후보 | 웹 검색 | 사진 보기 | 카드 | 판단 |
 |---|---|---|---|---|

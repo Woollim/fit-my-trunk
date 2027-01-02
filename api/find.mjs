@@ -146,6 +146,13 @@ export function grounded(items, pages, wide) {
   }
 }
 
+// 찾는 말에 적힌 칸 수나 품번과 어긋나는 가구는 다른 제품이다. "3단"을 찾았는데 6단을, DSAD112M을 찾았는데 DSAD112D를 답하는 일이 있었다
+export function asked(q, item) {
+  const text = counts([item.model, item.name].join(' ')), n = s => s.match(/\d{1,2}칸/g) || [], want = n(counts(q)), got = n(text);
+  const codes = s => (String(s).match(/(?<![a-z\d])[a-z]{2,}-?\d{2,}[a-z\d-]*/gi) || []).map(flat), c = codes(String(q).replace(/(\d[a-z]*)-[a-z]{1,3}(?![a-z\d])/gi, '$1')), has = codes(text);
+  return !(want.length && got.length && !want.some(x => got.includes(x))) && !(c.length && has.length && !c.some(x => has.some(y => y.startsWith(x) && !/^\d/.test(y.slice(x.length)))));
+}
+
 // 조사해 보니 이미 저장소에 있는 가구면 저장된 기록을 쓴다. 브랜드와 이름이 맞고 크기가 1cm 안에서 같아야 같은 가구다
 const plainWord = b => b.length < 2 || PLAIN.test(b) || COUNT.test(b) || /테이블$|책상$|책장$|의자$|체어$|가림판|^tv$|장식장|선반/.test(b), SAME = { 이케아: 'ikea', 데스커: 'desker', 한샘: 'hanssem', 일룸: 'iloom', 시디즈: 'sidiz' }, maker = b => SAME[flat(b)] || flat(b);
 export function known(item, list = furniture) {
@@ -208,7 +215,7 @@ ${Shape.RULES}
 // 부를 무료 모델의 순서. 등록한 키에 맞춰 정하고, 앞의 것이 막히면 다음 것으로 넘어간다. only를 주면 그 회사 것만 쓴다(비교용)
 export function order(env, only = '', photo = false) {
   const glm = env.ZAI_API_KEY && only !== 'gemini' ? (photo ? [LOOK] : [TEXT, LOOK]) : [], gem = env.GEMINI_API_KEY && only !== 'glm' ? [GEM] : [];
-  const list = env.FREE_AI === 'gemini' || !glm.length ? [...gem, ...glm] : [glm[0], ...gem, ...glm.slice(1)];
+  const list = env.FREE_AI !== 'glm' || !glm.length ? [...gem, ...glm] : [glm[0], ...gem, ...glm.slice(1)];
   return !photo && list.length < 3 && list[0] ? [...list, list[0]] : list; // 회사가 하나뿐이면 잠깐 쉬고 처음 것을 한 번 더 부른다
 }
 function request(model, parts, env, max) {
@@ -242,9 +249,9 @@ async function read(prompt, env, get, now, until, only) {
 // GLM이 읽는 형식은 jpg와 png다
 const photo = x => { const u = typeof x === 'string' ? x : (x && x.url) || ''; try { const p = new URL(u); return p.protocol === 'https:' && /\.(jpe?g|png)$/i.test(p.pathname) && u.length < 600 && !/logo|icon|banner|sprite|badge|btn|button|blank|loading/i.test(p.pathname) ? u : null; } catch (e) { return null; } };
 const page = (x, max) => ({ url: x.url, title: String(x.title || '').slice(0, 200), text: excerpt((x.content ? x.content + '\n' : '') + (x.raw_content || ''), max), photos: (Array.isArray(x.images) ? x.images : []).map(photo).filter(Boolean).slice(0, 3) });
-async function search(query, link, auth, get) {
+async function search(query, link, auth, get, more) {
   const r = link ? await call(SEARCH + '/extract', auth, { urls: [link], format: 'markdown', include_images: true }, 25000, get)
-    : await call(SEARCH + '/search', auth, { query, search_depth: 'basic', max_results: 6, include_raw_content: 'markdown', include_images: true, country: 'south korea' }, 25000, get);
+    : await call(SEARCH + '/search', auth, { query, search_depth: more ? 'advanced' : 'basic', max_results: 6, include_raw_content: 'markdown', include_images: true, country: 'south korea' }, 25000, get);
   return (r.results || []).filter(x => /^https:\/\//.test(x.url || '')).slice(0, 6).map(x => page(x, link ? 15000 : 6000));
 }
 // 제품 사진은 AI가 주소로 직접 읽는다. 우리 서버는 모르는 주소에 접속하지 않는다
@@ -263,23 +270,34 @@ async function shapes(items, pages, env, get, until, only) {
 export async function find({ q, link, size, only }, env, now = Date.now(), get = fetch) {
   const auth = { Authorization: 'Bearer ' + env.TAVILY_API_KEY }, until = Date.now() + 105000; // 화면은 115초, 서버는 120초까지 기다린다
   if (!await budget(auth, now, get)) throw stop(503, 'out');
-  const pages = await search(q + (size ? ' 조립 설명서 분해 부품 크기' : ' 제품 크기 가로 세로 높이 조립'), link, auth, get);
+  let pages = await search(q + (size ? ' 조립 설명서 분해 부품 크기' : ' 제품 크기 가로 세로 높이 조립'), link, auth, get);
   if (size) { if (!pages.length) return { apart: null }; const o = await read(apartPrompt(q, size, pages), env, get, now, until, only); return { apart: apartOf(o.apart, size, pages), ai: o.ai }; }
   const none = (error, ai, seen) => ({ furniture: { items: [], error }, ai, ...(seen && { seen }) });
   if (!pages.length) return none(link ? '제품 페이지를 읽지 못했어요. 제품명과 품번을 적어 주세요.' : '제품 자료를 찾지 못했어요. 브랜드와 품번을 함께 적어 주세요.');
-  let o = await read(findPrompt(q || '자료에 있는 제품', pages), env, get, now, until, only); let items = grounded(o.items, pages);
+  let o = await read(findPrompt(q || '자료에 있는 제품', pages), env, get, now, until, only); const fits = xs => link ? xs : xs.filter(x => asked(q, x)); let items = fits(grounded(o.items, pages));
   // 접힌 칸에 든 치수는 보통 검색 글에 빠진다. AI가 고른 페이지만 한 번 더 깊게 읽어 확인한다
-  let said = Array.isArray(o.items) ? o.items : []; const deep = !items.length && !link ? [...new Set(said.slice(0, 3).map(x => (pageOf(x && x.url, pages) || {}).url).filter(Boolean))].slice(0, 2) : [];
+  let said = Array.isArray(o.items) ? o.items : [];
+  // 저장소에 있는 가구는 이미 확인된 치수다. 브랜드, 이름, 크기가 맞으면 페이지에서 다시 확인하지 않고 저장된 기록을 쓴다
+  if (!items.length) items = said.slice(0, 1).filter(x => x && Array.isArray(x.parts) && x.parts.length === 1 && x.parts[0] && sizeOf(x.parts[0]).every(v => v > 0)).map(x => ({ ...x, parts: [{ w: num(x.parts[0].w), d: num(x.parts[0].d), h: num(x.parts[0].h) }] })).filter(x => known(x) && (link || asked(q, x)));
+  const deep = !items.length && !link ? [...new Set(said.slice(0, 3).map(x => (pageOf(x && x.url, pages) || {}).url).filter(Boolean))].slice(0, 2) : [];
   if (deep.length) try {
     const more = await call(SEARCH + '/extract', auth, { urls: deep, format: 'markdown', extract_depth: 'advanced' }, Math.min(25000, Math.max(1000, until - Date.now() - 20000)), get);
     for (const x of more.results || []) { const p = pageOf(x.url, pages); if (p) p.text = excerpt(x.raw_content, 15000) + '\n' + p.text; }
-    items = grounded(o.items, pages);
+    items = fits(grounded(o.items, pages));
     // 새로 읽은 글로도 맞지 않으면 처음 답이 짐작이었을 수 있다. 그 글만 보여 주고 한 번 다시 묻는다
     const again = pages.filter(p => deep.includes(p.url) && (more.results || []).some(x => same(x.url) === same(p.url) && x.raw_content));
-    if (!items.length && again.length && until - Date.now() > 20000) { const b = await read(findPrompt(q, again), env, get, now, until - 5000, only); items = grounded(b.items, again); if (items.length) { o = b; said = b.items; } }
+    if (!items.length && again.length && until - Date.now() > 20000) { const b = await read(findPrompt(q, again), env, get, now, until - 5000, only); items = fits(grounded(b.items, again)); if (items.length) { o = b; said = b.items; } }
   } catch (e) { console.error('deep', String((e && (e.why || e.message)) || '').slice(0, 80)); }
-  if (!items.length) items = grounded(o.items, pages, true);
-  const seen = only && { pages: pages.map(p => [p.url, p.text.length, p.photos.length]), said: JSON.stringify(o.items || '').slice(0, 1500), note: String(o.error || '').slice(0, 200), near: said.slice(0, 2).map(x => { const p = x && pageOf(x.url, pages); return p ? (all(p).match(/[^\n]{0,24}\d\s?(?:mm|cm|㎜|㎝)[^\n]{0,12}/gi) || []).slice(0, 12).join(' ¶ ').slice(0, 500) : ''; }) }; // 비교할 때만, 왜 걸러졌는지 본다
+  if (!items.length) items = fits(grounded(o.items, pages, true));
+  // 첫 검색에 치수가 적힌 글이 없었으면 말을 바꿔 한 번 더 찾는다
+  if (!items.length && !link && until - Date.now() > 40000) try {
+    const more = (await search(q + ' 사이즈 W D H mm 상세 스펙', '', auth, get, true)).filter(p => !pages.some(x => same(x.url) === same(p.url)));
+    if (more.length) {
+      const b = await read(findPrompt(q, more), env, get, now, until - 5000, only), got = fits(grounded(b.items, more)), wide = got.length ? got : fits(grounded(b.items, more, true));
+      if (wide.length) { items = wide; o = b; } if (wide.length || only) { pages = [...more, ...pages]; said = Array.isArray(b.items) ? b.items : []; }
+    }
+  } catch (e) { console.error('again', String((e && (e.why || e.message)) || '').slice(0, 80)); }
+  const seen = only && { pages: pages.map(p => [p.url, p.text.length, p.photos.length]), said: JSON.stringify(said).slice(0, 1500), note: String(o.error || '').slice(0, 200), near: said.slice(0, 2).map(x => { const p = x && pageOf(x.url, pages); return p ? (all(p).match(/[^\n]{0,24}\d\s?(?:mm|cm|㎜|㎝)[^\n]{0,12}/gi) || []).slice(0, 12).join(' ¶ ').slice(0, 500) : ''; }) }; // 비교할 때만, 왜 걸러졌는지 본다
   if (!items.length) return none((!said.length && String(o.error || '').slice(0, 200)) || '자료에서 치수를 확인하지 못했어요. 브랜드와 품번을 함께 적어 주세요.', o.ai, seen);
   const fresh = items.filter((it, i) => { const k = known(it); if (k) items[i] = { ...k, existing: true }; return !k; });
   items.splice(0, items.length, ...items.filter((it, i) => !it.existing || items.findIndex(x => x.id === it.id) === i));

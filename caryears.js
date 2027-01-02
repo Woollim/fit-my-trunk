@@ -81,6 +81,7 @@ hyundai-grandeur-tg|현대|그랜저|TG|2005~2011|sedan|trim|ko:현대_그랜저
 hyundai-grandeur-hg|현대|그랜저|HG|2011~2016|sedan|trim|ko:현대_그랜저|grandeur
 hyundai-santafe-cm|현대|싼타페|CM|2005~2012|suv|full|ko:현대_싼타페|santa fe
 hyundai-tucson-jm|현대|투싼|1세대|2004~2009|suv|full|ko:현대_투싼|tucson
+hyundai-tucson-nx5|현대|투싼|5세대 (NX5)|2026~|suv|full|https://www.top-rider.com/article/view/trd202610130001|tucson
 hyundai-tucson-ix|현대|투싼|투싼 ix|2009~2015|suv|full|ko:현대_투싼|tucson,투싼 ix,투싼ix
 hyundai-palisade-lx3|현대|팰리세이드|2세대 (LX3)|2024~|suv|full|ko:현대_팰리세이드|palisade
 hyundai-i30-fd|현대|i30|1세대|2007~2011|hatch|full|ko:현대_i30|
@@ -131,6 +132,7 @@ chevrolet-cruze-g2|쉐보레|크루즈|올 뉴 크루즈|2017~2018|sedan|trim|ko
 chevrolet-orlando|쉐보레|올란도||2011~2018|suv|full|ko:쉐보레_올란도|orlando
 renault-sm5-g2|르노코리아|SM5|2세대|2005~2010|sedan|trim|ko:르노삼성_SM5|
 renault-sm5-g3|르노코리아|SM5|3세대|2010~2020|sedan|trim|ko:르노삼성_SM5|
+renault-filante|르노코리아|필랑트||2026~|suv|full|https://www.asiae.co.kr/en/article/2026011316362130267|filante
 kgm-korando-c200|KGM|코란도|코란도 C|2010~2019|suv|full|en:SsangYong_Korando|korando,쌍용,코란도C,코란도 C
 kgm-rexton-g1|KGM|렉스턴|렉스턴·렉스턴 W|2001~2017|suv|full|ko:쌍용_렉스턴|rexton,쌍용,렉스턴 W
 kgm-korando-turismo|KGM|코란도 투리스모||2013~2019|van|full|ko:KG모빌리티|쌍용

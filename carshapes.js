@@ -103,6 +103,11 @@
     'audi-q8',
     'bmw-i4-g26',
     'jeep-wrangler-jl',
+    'landrover-range-rover-velar',
+    'bmw-2series-g42',
+    'bmw-8series-g16',
+    'mercedes-gla-h247',
+    'mercedes-gla-x156',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

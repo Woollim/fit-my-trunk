@@ -35,7 +35,7 @@ function compute() {
   const a = st.apart && st.apart.parts; if (a && a.length && a.every(filled)) forms.apart = each(m => Fit.judgeParts(v, a, m, { upright: st.upright, estimated: st.apart.source === 'estimated' }));
   if (!st.pickForm) { const w = best('whole'), k = forms.apart ? best('apart') : 'nofold', to = w !== 'ok' && RANK[k] < RANK[w] ? 'apart' : 'whole'; if (to !== st.form) { st.form = to; st.part = 0; st.pickPart = false; } }
   if (!forms[st.form]) st.form = 'whole';
-  draw(true); fillForm(); intro();
+  draw(true); fillForm();
 }
 const best = f => ['up', 'folded'].map(m => forms[f][m].status).sort((a, b) => RANK[a] - RANK[b])[0];
 const overall = m => forms[st.form][m].status;
@@ -70,7 +70,7 @@ function keep() { // 글과 색을 지우기 전에 지금 모습을 붙잡아 �
   if (calm || past) return; const w = document.querySelector('.words'), top = $('top'), css = getComputedStyle(document.body), old = w.cloneNode(true), a = top.getBoundingClientRect();
   for (const k of ['--stage', '--on-stage', '--btn', '--on-btn', '--t-verdict']) old.style.setProperty(k, css.getPropertyValue(k)); old.classList.remove('go'); old.classList.add('gone'); old.inert = true; old.setAttribute('aria-hidden', 'true'); old.style.top = w.offsetTop + 'px';
   past = { old, s: document.body.dataset.s, color: css.getPropertyValue('--stage'), h: a.height, scene: $('scene').hidden ? null : $('scene').getBoundingClientRect().top - a.top, text: ['verdict', 'gap', 'how'].map(i => $(i).textContent) };
-  if (!$('cuts').hidden) { const q = past.cuts = $('cuts').cloneNode(true), c = $('cuts').querySelectorAll('canvas'), x = $('cuts').scrollLeft; q.classList.add('gone'); q.inert = true; q.setAttribute('aria-hidden', 'true'); q.style.setProperty('--stage', past.color); q.style.setProperty('--on-stage', css.getPropertyValue('--on-stage')); past.x = x; q.querySelectorAll('canvas').forEach((e, i) => { e.width = c[i].width; e.height = c[i].height; e.getContext('2d').drawImage(c[i], 0, 0); }); }
+  if (!$('cuts').hidden && $('cutsWrap').open) { const q = past.cuts = $('cuts').cloneNode(true), c = $('cuts').querySelectorAll('canvas'), x = $('cuts').scrollLeft; q.classList.add('gone'); q.inert = true; q.setAttribute('aria-hidden', 'true'); q.style.setProperty('--stage', past.color); q.style.setProperty('--on-stage', css.getPropertyValue('--on-stage')); past.x = x; q.querySelectorAll('canvas').forEach((e, i) => { e.width = c[i].width; e.height = c[i].height; e.getContext('2d').drawImage(c[i], 0, 0); }); }
   queueMicrotask(pass);
 }
 function pass() { // 새 화면이 다 채워진 다음, 누른 자리에서 번지는 동그라미 안쪽부터 새 글과 색을 보이고 아래 그림은 미끄러져 내려오게 한다
@@ -91,6 +91,7 @@ $('wash').onanimationend = () => { $('top').style.background = ''; for (const e 
 function say(status, word, gap, how) {
   keep(); document.body.dataset.s = status;
   $('verdict').innerHTML = (ICON[status] ? `<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[status]}</svg>` : '') + `<span>${word || '실릴까요?'}</span>`;
+  $('clearance').hidden = true; $('clearance').replaceChildren();
   $('gap').textContent = gap || ''; $('gap').hidden = !gap; $('how').textContent = how || ''; $('how').hidden = !how;
   const t = `${status ? word : ''} ${gap || how || ''}`.trim(); if ($('live').textContent !== t) $('live').textContent = t; // 화면 낭독기가 판정부터 읽는다
 }
@@ -99,7 +100,7 @@ function act(list) { // 그대로인 단추는 다시 만들지 않고, 다시 �
   const box = $('do'), html = list.filter(Boolean).slice(0, 4).map(([t, a]) => `<button type="button" data-a="${a}">${t}</button>`).join(''); if (html === acts && box.firstChild) return;
   const on = box.contains(document.activeElement) && document.activeElement.dataset.a; box.innerHTML = acts = html; if (on) ([...box.children].find(b => b.dataset.a === on) || box.firstChild || $('seatBtn')).focus();
 }
-function blank() { keep(); asking = reshoot = null; steps = []; stop(); for (const id of ['warns', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts']) $(id).innerHTML = ''; $('play').hidden = $('measure').hidden = $('cuts').hidden = $('more').hidden = true; if (view) { view.mark([], []); view.low(0); } }
+function blank() { keep(); asking = reshoot = null; steps = []; stop(); for (const id of ['warns', 'do', 'partPick', 'gaps', 'ways', 'waySum', 'about', 'cuts']) $(id).innerHTML = ''; $('play').hidden = $('measure').hidden = $('cuts').hidden = $('cutsWrap').hidden = $('resultNotes').hidden = $('clearance').hidden = $('more').hidden = true; if (view) { view.mark([], []); view.low(0); } }
 function slot(id, name, sub) { $(id + 'Name').textContent = name; const s = $(id === 'car' ? 'carGen' : 'furnSize'); s.textContent = sub || ''; s.hidden = !sub; }
 function ask() { // 차나 가구를 아직 고르지 않은 화면. 예시를 내 결과처럼 보이지 않는다
   blank(); $('formWrap').hidden = $('seatWrap').hidden = true;
@@ -165,25 +166,7 @@ function editFurn(on, text, msg) {
 let undo = null; // 크기를 직접 넣기 전에 보던 차와 가구. 다 채우기 전에는 돌아갈 수 있다
 function sizeFurn(name) { const was = chosen() && st.parts.every(filled) ? structuredClone(st) : undo; setFurniture({ name: name.replace(/https:\S+/g, '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: [{ name: '', w: 0, d: 0, h: 0 }] }); undo = was; panel('furn', true); $('inW').focus(); }
 
-// 가장 빠듯한 곳을 3D에 긋는다. 남으면 남는 틈을, 모자라면 차와 가구의 길이를 나란히 보여 준다
-function measured(m, v, sp, o) {
-  const p = o.pose, end = p ? p.path[p.path.length - 1] : null, flat = !p || (!p.yaw && !p.roll), g = m.gap, line = [], tags = [], n = x => `${cm(x)}cm`, thing = st.form === 'apart' ? '부품' : '가구', lack = (name, have, need) => Math.abs(have - need - g) < 2 ? `${name} ${n(have)}, ${thing} ${n(need)}` : `${name} ${n(-g)} 모자람`; // 기울이거나 등받이 때문에 단순한 뺄셈과 다르면 모자란 길이만 적는다
-  const side = { openW: [0, sp.sill, sp.openW], floorW: [sp.L0 / 2, 4, sp.floorW], passW: [sp.L0, sp.step + 4, sp.passW] }[m.id], cx = -o.l / 2 - 260;
-  if (side) { const [x, y, W] = side, w = W - g;
-    if (g >= 0) { if (flat && g >= 10) for (const k of [-1, 1]) line.push([[x, y, k * W / 2], [x, y, k * w / 2]]); tags.push({ text: g < 10 ? '양쪽 합쳐 1cm도 안 남음' : `양쪽 합쳐 ${n(g)} 남음`, p: [x, y, 0], dy: 18 }); }
-    else { if (!p) { const X = cx - o.l / 2, Y = sp.sill + 10; line.push([[X, Y, -o.w / 2], [X, Y, o.w / 2]]); tags.push({ text: `${thing} ${n(w)}`, p: [X, Y, 0], dy: 10 }); } const top = m.id === 'openW' ? sp.sill + sp.oh : y; line.push([[m.id === 'openW' ? sp.rake : x, top, -W / 2], [m.id === 'openW' ? sp.rake : x, top, W / 2]]); tags.push({ text: `${m.id === 'openW' ? '입구' : m.id === 'floorW' ? '바닥' : '통로'} ${n(W)}`, p: [m.id === 'openW' ? sp.rake : x, top, 0], dy: -40 }); }
-  } else if (m.id === 'length') {
-    const y = sp.folded ? sp.step + 6 : 6, z = Math.min(sp.floorW / 2 - 20, o.w / 2 + 60);
-    if (g < 0) line.push([[0, y, z], [sp.L, y, z]]); else if (end && g < 390 && g >= 10 && Math.abs(end.a) < .03) line.push([[sp.L - g, y, 0], [sp.L, y, 0]]);
-    tags.push({ text: g < 0 ? lack('안쪽 길이', sp.L, o.l) : g < 10 ? '앞으로 1cm도 안 남음' : `앞으로 ${n(g)} 남음`, p: [g < 0 ? sp.L / 2 : sp.L - g / 2, y, g < 0 ? z : 0], dy: g < 0 ? 12 : 40 });
-  } else { // 높이
-    const inside = m.id === 'height', x = inside ? (sp.folded ? sp.L0 : sp.L0 * .6) : sp.rake, lo = inside ? (sp.folded ? sp.step : 0) : sp.sill, hi = inside ? (sp.folded ? sp.step + sp.passH : sp.H) : sp.sill + sp.oh, z = inside ? 0 : sp.openW / 2 - 40;
-    if (g < 0) line.push([[x, lo, z], [x, hi, z]]); else if (g >= 10 && end && Math.abs(end.a) < .03 && end.z + o.h / 2 < hi) line.push([[x, hi - g, z], [x, hi, z]]);
-    tags.push({ text: g < 0 ? lack(inside ? '넣는 동안 높이' : '입구 높이', hi - lo, o.h) : g < 10 ? '위로 1cm도 안 남음' : `위로 ${n(g)} 남음`, p: [x, g < 0 ? lo : hi, z], dy: g < 0 ? 12 : -42 });
-  }
-  return [line, tags];
-}
-let step = 0, steps = [], introduced = false;
+let step = 0, steps = [];
 const KEY = { openW: 'openingWidth', floorW: 'floorWidth', passW: 'passWidth', openH: 'openingHeight', height: 'ceilingHeight', length: 'lengthUp' };
 const keyOf = id => st.mode === 'folded' ? { height: 'passHeight', length: 'lengthFolded' }[id] || KEY[id] : KEY[id];
 const spot = m => m.id === 'height' ? '넣는 동안 높이' : short(m.label), amount = g => g < 0 ? `${cm(-g)}cm 모자라요` : g < 10 ? '1cm도 안 남아요' : `${cm(g)}cm 남아요`;
@@ -205,29 +188,36 @@ function draw(reset) {
   $('formWrap').hidden = !forms.apart || (!off && now === 'ok' && !st.pickForm); $('formName').textContent = off ? '분해해서' : '조립한 채'; $('formBtn').setAttribute('aria-label', `가구를 ${$('formName').textContent}. 누르면 ${off ? '조립한' : '분해한'} 상태로 바뀌어요`);
   const { r, o, f } = current(), many = list().length > 1, pile = st.part < 0, up = st.upright && !pile, R = reading(v, o, up), { d, ok, wide, fix, blocked, show, vague } = R, sp = Fit.space(v, st.mode, 0);
 
-  // 결과 한 문장, 가장 빠듯한 곳, 넣는 법
-  const who = pile ? '부품을 모두 포갠 묶음으로 계산했어요. ' : many || off ? `${partName(st.part)} 기준이에요. ` : '', way = `${lay(o)}${turn(o)} ${cm(o.l)}cm 쪽이 앞뒤로 가게 넣어요.`;
-  const how = who + (ok ? (o.k ? '치수 오차가 유리할 때만 들어가요. ' : r.status === 'tight' ? '적힌 치수로는 들어가지만 오차를 생각하면 여유가 없어요. ' : vague ? '' : '여기가 가장 빠듯해요. ') + way
-    : r.reason === 'opening' ? st.upright && !pile ? '눕히면 안 되는 물건이라 세워서만 계산했어요. 세운 채로는 트렁크 입구를 지나가지 못해요.' : '어느 방향으로 돌려도 트렁크 입구를 지나가지 못해요.' : show.group === 'opening' ? '이 방향으로는 입구를 지나가지 못해요.' : show.id === 'length' ? '입구는 지나지만 차 안보다 길어요.' : '입구는 지나지만 안쪽 자리가 모자라요.')
-    + (off && f.status === 'each' ? ' 한꺼번에 다 실리는지는 확인하지 못했어요.' : '') + (fixed && now !== 'ok' ? v.foldType === 'ski' ? ' 이 차는 뒷좌석이 접히지 않고 가운데 작은 구멍만 열려요.' : ' 이 차는 뒷좌석이 접히지 않아요.' : '');
-  const odd = (many || pile) && r.status !== now ? `${josa(partName(st.part), '은는')} ` : ''; // 고른 부품의 결과가 전체와 다르면 누구 이야기인지 밝힌다
-  say(now, STATUS[now] + '.', vague ? '여러 곳이 함께 빠듯해요.' : `${odd}${josa(spot(show))} ${amount(show.gap)}.`, how);
+  // 선택한 적재 자세가 실제로 들어가는 경우에만 세 방향의 최종 여유를 보여 준다.
+  const outcome = o.status === 'fail' && RANK[now] <= 2 ? 'unknown' : now === 'each' || (many && !off && RANK[now] <= 1) ? 'each' : RANK[now] > 1 ? now : o.status === 'tight' ? 'tight' : now;
+  const word = { ok: '가능', tight: '빠듯', no: '안돼요', unknown: '확인 필요', each: '개별 가능', nofold: '2열 접기 불가' }[outcome];
+  const clearance = RANK[outcome] <= 2 && ok ? Clearance.final(Fit.space(v, st.mode, o.k || 0), o) : null;
+  say(outcome, word, '', '');
+  if (clearance) {
+    const fmt = mm => mm < 1 ? '0' : cm(Math.floor(mm));
+    const scope = (many || off) ? partName(st.part) + ' · ' : '';
+    const qualifier = o.k ? '오차가 유리할 때' : '좌우 가운데 배치';
+    const cells = [['왼쪽', clearance.left], ['오른쪽', clearance.right], ['위', clearance.top]];
+    $('clearance').innerHTML = `<div class="clearance-head"><b>남는 공간</b><span>${esc(scope + qualifier)}</span></div><dl>${cells.map(([name, value]) => `<div><dt>${name}</dt><dd>${fmt(value)}<small>cm</small></dd></div>`).join('')}</dl>`;
+    $('clearance').hidden = false;
+    $('live').textContent = word + ', ' + scope + qualifier + ', ' + cells.map(([name, value]) => name + ' ' + fmt(value) + 'cm').join(', ');
+  }
 
   // 결과를 바꿀 수 있는 것만 짧게 알린다
-  const warn = [], act1 = []; let est = '';
+  const warn = []; let est = ''; if (outcome === 'each') warn.push('각 물건을 따로 실을 수 있는지 확인했어요. 함께 실리는지는 확인하지 못했어요.'); if (o.k) warn.push('입력된 치수 그대로는 실리는지 확인되지 않았어요. 치수 오차가 유리할 때만 가능해요.');
   if (trust(rec()) !== '실측') { est = d.list.map(m => keyOf(m.id)).find(k => v.dims[k].source === 'estimated') || ''; if (est) warn.push(`<b>이 차는 치수 ${trust(rec()) === '추정' ? '대부분이' : '일부가'} 추정이에요.</b> 싣기 전에 재 보세요.`); }
   if (v.foldType === 'trim' && st.mode === 'folded') warn.push('트림이나 옵션에 따라 뒷좌석이 안 접힐 수 있어요.');
   if (off && st.apart.source === 'estimated') warn.push('분해할 수 있는지는 짐작이에요. 먼저 확인하세요.');
   if (off && list().some(p => p.source === 'estimated')) warn.push('부품 치수에 추정이 있어요. 재 보세요.');
   if (off && packed()) warn.push('<b>새 제품 상자 크기로 계산했어요.</b> 완전히 분해되는지 먼저 확인하세요.');
-  const tell = k => { $('warns').innerHTML = warn.map(t => `<p>${t}</p>`).join(''); const m = k && [`${short(CarModel.DIMS[k][0])} 재서 넣기`, 'measure:' + k];
+  const tell = k => { $('warns').innerHTML = warn.map(t => `<p>${t}</p>`).join(''); $('resultNotes').hidden = !warn.length; const m = k && [`${short(CarModel.DIMS[k][0])} 재서 넣기`, 'measure:' + k];
     act(now === 'ok' ? [m] : [RANK[there] < RANK[now] && RANK[there] <= 2 && [st.mode === 'up' ? '뒷좌석을 접어서 보기' : '뒷좌석을 세워서 보기', 'seat'], m, !off && RANK[now] > 1 && [forms.apart ? '분해해서 보기' : '분해할 수 있는지 보기', 'apart'], bad && ['다른 차로 보기', 'car']]); };
   tell(est);
   if (r.status !== 'ok') { // 재 볼 치수는 다시 계산해 찾느라 조금 걸려서 결과를 먼저 보여 준 뒤에 넣는다
     const c = rec(), p = list()[st.part], size = pile ? f.box : [p.w, p.d, p.h], mine = asking = {};
     after(() => {
       if (mine !== asking) return; const a = $('top').getBoundingClientRect(), y = $('scene').getBoundingClientRect().top - a.top, k = Fit.deciding(v, (n, value) => CarModel.complete(c, { ...own[c.id], [n]: { value, tol: 5, source: 'user' } }), size, st.mode, { upright: up, soft: off ? 0 : st.soft })[0]; if (!k) return;
-      const x = v.dims[k]; if (est) warn.shift(); warn.unshift(`<b>${short(CarModel.DIMS[k][0])} ${cm(x.value)}cm는 ${x.source === 'estimated' ? '추정이에요' : `오차가 ±${cm(x.tol)}cm예요`}.</b> ${show.id === 'height' && k !== keyOf('height') ? `${josa(spot(show), '은는')} 이 값에 따라 달라져요. 재 보면 확실해요.` : '이 값에 따라 결과가 바뀔 수 있어요.'}`); if ($('measure').hidden) { tell(k); if (!calm) { $('warns').firstChild.animate({ opacity: [0, 1] }, 300); move(a.height, y); } }
+      const x = v.dims[k]; if (est) { const i = warn.findIndex(t => t.startsWith('<b>이 차는 치수')); if (i >= 0) warn.splice(i, 1); } warn.unshift(`<b>${short(CarModel.DIMS[k][0])} ${cm(x.value)}cm는 ${x.source === 'estimated' ? '추정이에요' : `오차가 ±${cm(x.tol)}cm예요`}.</b> ${show.id === 'height' && k !== keyOf('height') ? `${josa(spot(show), '은는')} 이 값에 따라 달라져요. 재 보면 확실해요.` : '이 값에 따라 결과가 바뀔 수 있어요.'}`); if ($('measure').hidden) { tell(k); if (!calm) { $('warns').firstChild.animate({ opacity: [0, 1] }, 300); move(a.height, y); } }
     }, 60);
   }
   if (many || f.stack) $('partPick').innerHTML = (f.stack ? [-1] : []).concat(f.items.map((x, i) => i)).map(i => { const p = i < 0 ? { w: f.box[0], d: f.box[1], h: f.box[2] } : list()[i]; return `<button type="button" data-p="${i}" aria-pressed="${i === st.part}">${i < 0 || !off ? '' : `<i style="background:${COLORS[i % 12]}"></i>`}<span>${esc(partName(i))}${i >= 0 && p.count > 1 ? ' ×' + p.count : ''}<small>${[p.w, p.d, p.h].map(cm).join('×') + 'cm, '}${STATUS[(i < 0 ? f.stack : f.items[i]).status]}</small></span></button>`; }).join('');
@@ -242,16 +232,16 @@ function draw(reset) {
   const plan = plot(o, st.mode).plan; steps = ok ? loading(o, off, plan) : blocks(v, r, o, up);
   if (RANK[now] > 1 && RANK[there] <= 2 && RANK[there] < RANK[now]) { const c2 = { text: `뒷좌석을 ${other === 'up' ? '세우면' : '접으면'} ${STATUS[there]}.`, seat: other, tone: there }; steps = ok ? steps : [...steps, c2]; }
   $('cuts').className = steps.length === 2 ? 'two' : steps.length > 3 ? 'many' : ''; $('cuts').scrollLeft = 0; $('cuts').setAttribute('aria-label', ok ? '싣는 순서' : '안 들어가는 이유와 다른 방법');
-  $('cuts').innerHTML = steps.map((c, i) => `<li><button type="button" data-i="${i}"${c.tone ? ` class="to-${c.tone}"` : ''}><span class="pic"><canvas width="1" height="1" aria-hidden="true"></canvas></span><span class="t">${ok ? `<span class="n">${i + 1}</span>` : ''}${c.text}</span></button></li>`).join(''); $('cuts').hidden = false;
+  $('cuts').innerHTML = steps.map((c, i) => `<li><button type="button" data-i="${i}"${c.tone ? ` class="to-${c.tone}"` : ''}><span class="pic"><canvas width="1" height="1" aria-hidden="true"></canvas></span><span class="t">${ok ? `<span class="n">${i + 1}</span>` : ''}${c.text}</span></button></li>`).join(''); $('cuts').hidden = $('cutsWrap').hidden = false; $('cutsTitle').firstChild.textContent = ok ? '적재 과정' : '다른 적재 방법';
   step = ok ? plan.done - 1 : Math.max(0, steps.findIndex(c => c.o === o)); press(); $('play').hidden = !ok || !view; if (view) view.low(ok ? 56 : 0); if (ok) tellStep();
   if (view) {
-    paintUI(light); view.camera(cam); press2(cam); place(o, st.mode); view.mark(...(vague ? [[], []] : measured(show, v, sp, o))); view.marks(true); view.time(ok ? plan.done : 0);
-    const mine = steps; let drawn = false; after(() => { // 답을 먼저 보여 준 뒤 같은 장면을 작은 그림으로 뽑는다
-      if (mine !== steps || playing) { if (mine === steps) later = shoot; return; } shoot(); }, 30);
-    const shoot = () => { const c = [...$('cuts').querySelectorAll('canvas')]; if (mine !== steps) return; drawn = true; const was = view.look; view.camera(cam); view.marks(false); // 그사이 사용자가 돌려 본 각도는 되돌려 놓는다
+    paintUI(light); view.camera(cam); press2(cam); place(o, st.mode); view.mark([], []); view.marks(true); view.time(ok ? plan.done : 0);
+    const mine = steps; // 접어 둔 적재 과정의 미리보기는 펼칠 때만 그린다.
+    const shoot = () => { const c = [...$('cuts').querySelectorAll('canvas')]; if (mine !== steps || !$('cutsWrap').open || $('cutsWrap').hidden) return; const was = view.look; view.camera(cam); view.marks(false); // 그사이 사용자가 돌려 본 각도는 되돌려 놓는다
       steps.forEach((x, i) => { if (ok) return view.snap(c[i], i + x.pic); if (x.seat) { const k = forms[st.form][x.seat], q = (pile ? k.stack || k.items[0] : k.items[Math.max(0, st.part)]).options[0]; view.camera('iso'); place(q, x.seat); view.snap(c[i], view.plan ? view.plan.done : 0); } else { view.camera(x.cam); place(x.o, st.mode); view.snap(c[i], 0); } });
       if (!ok) { view.camera(cam); place(o, st.mode); } view.look = was; view.marks(ok ? view.at >= plan.done : true); if (!calm) for (const x of c) x.animate({ opacity: [0, 1] }, 250); };
-    reshoot = () => { if (view.busy) { if (drawn) { drawn = false; view.after(shoot); } } else if (playing) later = reshoot; else shoot(); }; // 아직 뽑기 전이면 뽑을 때 새 색으로 나온다
+    reshoot = () => { if (!$('cutsWrap').open || $('cutsWrap').hidden) return; if (playing) later = reshoot; else if (view.busy) view.after(shoot); else shoot(); };
+    if ($('cutsWrap').open) after(reshoot, 30);
   }
 
   // 물어볼 만한 것들
@@ -343,10 +333,7 @@ function go(i, chain, u = 0) {
   };
   playing = requestAnimationFrame(tick); view.time(i + u); tellStep();
 }
-function intro() { // 처음 한 번만 모든 단계를 차례로 보여 준다
-  if (introduced || !view || !view.plan || !steps.length || !steps[0].sec) return; const mine = steps; if (calm) { introduced = true; return; }
-  const first = () => { if (view.busy) return setTimeout(first, 60); if (mine !== steps || playing || introduced) return; introduced = true; go(0, true); }; setTimeout(first, 60); // 순서 그림을 먼저 뽑는다
-}
+$('cutsWrap').ontoggle = () => { if ($('cutsWrap').open && reshoot) reshoot(); };
 $('playBtn').onclick = () => { if (playing) return halt(); const more = film && !(film.i === steps.length - 1 && film.u === 1); if (!more) return go(0, true); if (film.u < 1) go(film.i, true, film.u); else go(film.i + 1, true); };
 $('prev').onclick = () => go(film ? Math.max(0, film.i - (film.u > .3 && playing && !calm ? 0 : 1)) : steps.length - 1);
 $('next').onclick = () => go(film ? Math.min(steps.length - 1, film.i + 1) : 0);
@@ -417,11 +404,12 @@ function carUI() {
   $('dimReset').hidden = !own[c.id];
 }
 // 입력 판. 칸을 누르면 열리고, 차와 가구가 같은 입력 칸을 쓴다
-let kind = 'car';
+let kind = 'car', carMaker = null, carModel = null;
 function panel(k, open) { // car: 차 고르기, furn: 가구의 크기와 부품 고치기. 가구 이름은 문장 속 칸에 적는다
   const s = $('sheet'), car = k === 'car'; if (!k || !open) { if (s.open) s.close(); return; }
   if (!s.open && !$('qMsg').querySelector('.ask,.wait,.old,.fail')) $('qMsg').innerHTML = '';
-  kind = k; $('sheetTitle').textContent = car ? '어떤 차예요?' : hunt ? '쓰던 AI에 물어보기' : '가구 크기와 부품'; $('askRow').hidden = $('qHint').hidden = $('carBox').hidden = !car; $('furnBox').hidden = car || !!hunt; if (car) listCars(); else $('dimBox').open = true;
+  if (car && (!s.open || kind !== 'car')) carMaker = carModel = null;
+  kind = k; $('sheetTitle').textContent = car ? '차량 선택' : hunt ? '쓰던 AI에 물어보기' : '가구 크기와 부품'; $('askRow').hidden = $('qHint').hidden = $('carBox').hidden = !car; $('furnBox').hidden = car || !!hunt; if (car) listCars(); else $('dimBox').open = true;
   const b = $(k + 'Btn').getBoundingClientRect(), y = Math.max(12, Math.min(b.bottom + 10, innerHeight - 420)); s.style.setProperty('--x', Math.max(12, Math.min(b.left, innerWidth - 544)) + 'px'); s.style.setProperty('--y', y + 'px');
   if (!s.open) { s.showModal(); if (car && matchMedia('(pointer:fine)').matches) $('q').focus(); else s.focus(); } pend(); // 휴대폰에서는 자판이 목록을 가리지 않게 둔다
 }
@@ -439,9 +427,28 @@ const norm = s => s.toLowerCase().replace(/[\s·\-()]/g, '');
 const among = (q, names) => { const all = norm(names.filter(Boolean).join('|')); return q.trim().split(/\s+/).every(w => all.includes(norm(w))); };
 const both = q => /\S에\s+\S/.test(q); // "쏘렌토에 말름 6칸"처럼 둘을 함께 적었는지
 const itemNames = f => [f.brand, /^ikea$/i.test(f.brand) && '이케아', f.name, f.model, ...(f.aliases || [])];
+const carArrow = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>';
+const carYears = c => c.generation ? years(c.generation) + (/\b(?:19|20)\d{2}\b/.test(c.generation) ? '' : ' · 연식 정보 없음') : '세대·연식 정보 없음';
+function carOption(c, search) {
+  const name = search ? [c.maker, c.model].filter(Boolean).join(' ') : c.model;
+  return `<button type="button" data-id="${esc(c.id)}"${c.id === st.car ? ' aria-current="true"' : ''}><span><b>${esc(name)}</b><small>${esc(carYears(c))}</small></span><small class="car-trust">${{ 실측: '잰 치수' }[trust(c)] || trust(c)}</small></button>`;
+}
 function listCars() {
-  const q = $('q').value, hit = cars.filter(c => among(q, [c.maker, c.model, c.generation, ...(c.aliases || [])]));
-  $('carList').innerHTML = hit.map(c => `<button type="button" data-id="${esc(c.id)}"${c.id === st.car ? ' aria-current="true"' : ''}><span>${esc(label(c))} ${esc(years(c.generation))}</span><small>${{ 실측: '잰 치수' }[trust(c)] || trust(c)}</small></button>`).join('') || (both(q) ? '<p>찾기를 누르면 차와 가구를 함께 찾아요.</p>' : '<p>목록에 없는 차예요.</p>');
+  const q = $('q').value, rawSearch = q.trim(), search = !!rawSearch, hit = cars.filter(c => CarPicker.matches(c, q));
+  const trail = $('carTrail'), title = $('carListTitle'), box = $('carList');
+  $('carClear').hidden = !q; trail.hidden = search;
+  box.classList.toggle('car-branches', !search && carModel === null);
+  if (search) { title.textContent = `검색 결과 ${hit.length}대`; box.innerHTML = hit.map(c => carOption(c, true)).join('') || (both(q) ? '<p>찾기를 누르면 차와 가구를 함께 찾아요.</p>' : '<p>목록에 없는 차예요.</p>'); }
+  else {
+    const current = carMaker === null ? 0 : carModel === null ? 1 : 2;
+    const stages = [carMaker ?? '제조사', carModel ?? '차종', '연식·세대'];
+    trail.innerHTML = stages.map((t, i) => i < current ? `<button type="button" data-step="${i}" aria-label="${i === 0 ? '제조사' : '차종'} 다시 선택">${esc(t)}</button>` : `<span${i === current ? ' aria-current="step"' : ''}>${esc(t)}</span>`).join(carArrow);
+    title.textContent = ['제조사 선택', '차종 선택', '연식·세대 선택'][current];
+    const branch = (t, key) => `<button type="button" data-${key}="${esc(t)}"><span>${esc(t)}</span>${carArrow}</button>`;
+    if (current === 0) box.innerHTML = CarPicker.makers(cars).map(m => branch(m, 'maker')).join('');
+    else if (current === 1) box.innerHTML = CarPicker.models(cars, carMaker).map(n => branch(n, 'model')).join('');
+    else box.innerHTML = CarPicker.generations(cars, carMaker, carModel).map(c => carOption(c, false)).join('');
+  }
   const raw = q.trim(); $('carAdd').hidden = raw.length < 2 || both(q);
   if (raw.length >= 2) $('carAdd').innerHTML = `<p>${hit.length ? '찾는 차가 위에 없나요?' : '웹에서 치수를 찾아 바로 추가할 수 있어요.'} ${window.claude && claude.use ? `내 Claude 사용량을 쓰고 1~2분 걸릴 수 있습니다.</p><button type="button" class="primary" id="carFind">‘${esc(raw)}’ 찾아서 추가</button><button type="button" id="carOther">다른 AI로 찾기</button>` : '쓰던 AI에 물어보고 답을 붙여 넣으면 추가됩니다.</p><button type="button" class="primary" id="carOther">쓰던 AI로 찾기</button>'}<label class="full">차급 평균으로 추가<select id="carType"><option value="">차급 고르기</option>${Object.entries(CarModel.BODY).map(([k, b]) => `<option value="${k}">${b.label}</option>`).join('')}</select></label><div id="carMsg" role="status"></div>`;
 }
@@ -525,9 +532,13 @@ async function exportJson(o, kind) {
 
 // ---- 이벤트
 $('brand').textContent = SERVICE;
-$('form').addEventListener('submit', e => { e.preventDefault(); if (kind === 'car') lookup($('q').value, 'car'); });
-$('q').oninput = () => { listCars(); if (cars.length && $('go').disabled) ready(); }; // 찾는 동안 글을 고치면 새로 찾을 수 있다
-$('q').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); lookup($('q').value, 'car'); } };
+function submitCarSearch() {
+  const q = $('q').value.trim(); if (q && !both(q)) { const hit = cars.filter(c => CarPicker.matches(c, q)); if (hit.length === 1) return pickCar(hit[0].id); if (hit.length > 1) { listCars(); $('carListTitle').focus(); return; } }
+  lookup(q, 'car');
+}
+$('form').addEventListener('submit', e => { e.preventDefault(); if (kind === 'car') submitCarSearch(); });
+$('q').oninput = () => { if (!$('q').value.trim()) carMaker = carModel = null; listCars(); if (cars.length && $('go').disabled) ready(); }; // 찾는 동안 글을 고치면 새로 찾을 수 있다
+$('q').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submitCarSearch(); } };
 $('carBtn').onclick = () => panel('car', true); $('furnBtn').onclick = () => editFurn(true, hunt ? hunt.full : plain(furnName()).replace(/^직접 넣은 가구$/, ''));
 $('furnForm').addEventListener('submit', e => { e.preventDefault(); $('furnQ').blur(); lookup($('furnQ').value, 'furn'); }); // 먼저 blur해 휴대폰 자판을 내린다
 $('furnQ').onfocus = () => { $('furnHelp').hidden = false; };
@@ -558,7 +569,15 @@ $('do').onclick = e => {
 const measureTo = (k, text) => { const x = Math.round(parseFloat(text) * 10), d = CarModel.DIMS[k], id = rec().id; if (!(x >= d[1] && x <= d[2])) return false; own[id] = { ...own[id], [k]: { value: x, tol: 5, source: 'user' } }; store.set('own', own); carUI(); run(true); return true; };
 $('measure').addEventListener('submit', e => { e.preventDefault(); const k = $('measure').dataset.k, d = CarModel.DIMS[k]; if (measureTo(k, $('mIn').value)) $('tell').focus({ preventScroll: true }); else $('mErr').textContent = `${cm(d[1])}cm에서 ${cm(d[2])}cm 사이로 적어 주세요.`; });
 $('cuts').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const i = +b.dataset.i, c = steps[i]; if (c.seat) return flip(); if (c.o) { if (i !== step) { st.opt = c.o.axes.join(''); save(); draw(); $('cuts').querySelectorAll('button')[step].focus({ preventScroll: true }); } } else go(i); const y = $('view').getBoundingClientRect(); if (y.top < 0) $('view').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); };
-$('carList').onclick = e => { const b = e.target.closest('[data-id]'); if (b) pickCar(b.dataset.id); };
+$('carList').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.id) return pickCar(b.dataset.id);
+  if (b.dataset.maker !== undefined) { carMaker = b.dataset.maker; carModel = null; }
+  if (b.dataset.model !== undefined) carModel = b.dataset.model;
+  listCars(); $('carListTitle').focus();
+};
+$('carTrail').onclick = e => { const b = e.target.closest('[data-step]'); if (!b) return; if (b.dataset.step === '0') carMaker = null; carModel = null; listCars(); $('carListTitle').focus(); };
+$('carClear').onclick = () => { $('q').value = ''; carMaker = carModel = null; listCars(); $('q').focus(); };
 $('carAdd').addEventListener('click', e => { const q = $('q').value.trim(); if (e.target.id === 'carFind') find(e.target, $('carMsg'), Finder.carPrompt(q), carDone); if (e.target.id === 'carOther') manual($('carMsg'), Finder.carPrompt(q), carDone); });
 $('carAdd').addEventListener('change', e => { if (e.target.id === 'carType' && e.target.value) addCar({ rec: { id: 'car-' + Date.now().toString(36), maker: '', model: $('q').value.trim().slice(0, 40), generation: '', bodyType: e.target.value, foldType: 'full', aliases: [], origin: 'user', dims: {} } }); });
 for (const [id, k] of [['inW', 'w'], ['inD', 'd'], ['inH', 'h']]) $(id).oninput = e => { if (st.part < 0) return; list()[st.part][k] = Math.round(parseFloat(e.target.value) * 10) || 0; edited(k); };

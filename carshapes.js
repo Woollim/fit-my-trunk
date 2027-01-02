@@ -129,10 +129,10 @@
     'peugeot-5008-g2',
     'mercedes-eqs-suv-x296',
     'mercedes-eqe-v295',
-    'ford-explorer-g6',
+
     'bmw-xm-g09',
     'hyundai-i30-pd',
-    'hyundai-i30-fd',
+
     'hyundai-i40-saloon',
     'hyundai-i40-wagon',
     'hyundai-ioniq-ae',
@@ -144,7 +144,7 @@
     'volvo-v40',
     'vw-arteon',
     'vw-jetta-g6',
-    'vw-t-roc-g1',
+
     'mercedes-b-class-w247',
     'mercedes-eqc-n293',
     'maserati-levante',

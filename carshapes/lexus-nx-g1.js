@@ -1,9 +1,9 @@
 // 차종별 차체 모양 값. 공개 사진을 눈으로 견줘 잡은 화면용 값이고 판정에는 쓰지 않는다.
 // 단위 m, 좌표는 carform.js와 같다. 제조사 도면이나 외부 3D 모델은 쓰지 않았고 로고와 상표도 넣지 않는다.
 (function (g) {
-  // 사진: Wikimedia Commons "LEXUS NX 200 China (23)", "LEXUS NX 200 China (3)". Dinkun Chen. 모두 CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). 사진 점수 도구의 정답 그림이 없어 눈으로 견줘 잡은 모양이다. NX 2세대(AZ20)의 곡선을 제원(전장 4.63, 전고 1.645, 축거 2.66)에 맞게 옮긴 뒤 램프와 그릴, 범퍼를 다시 썼다
+  // 사진: Wikimedia Commons "LEXUS NX 200 China (23)", "LEXUS NX 200 China (3)". Dinkun Chen. 모두 CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). 사진 점수 도구의 정답 그림이 없어 눈으로 견줘 잡은 모양이다. NX 2세대(AZ20)의 곡선을 제원(전장 4.64, 전고 1.645, 축거 2.66. 영어 위키백과 제원 칸과 같음을 확인. 곡선은 전장 4.63으로 옮겨 앞끝이 1cm 짧다)에 맞게 옮긴 뒤 램프와 그릴, 범퍼를 다시 썼다. 뒤 내민 길이(.975)와 바퀴 중심 높이(tyre)는 확인한 자료가 없는 어림값이다
   g.CarShapes['lexus-nx-g1'] = {
-    length: 4.63,
+    length: 4.64,
     height: 1.645,
     axle: [.975, 3.635],
     tyre: .3439,

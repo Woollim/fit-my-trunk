@@ -24,6 +24,7 @@
     'toyota-rav4', 'mini-countryman-f60', 'vw-id-4', 'byd-atto-3',
     'byd-dolphin', 'byd-seal', 'byd-sealion-7', 'tesla-model-x-2015',
     'hyundai-grand-starex-van', 'toyota-prius-xw60', 'polestar-2', 'kia-stinger',
+    'kia-tasman-tk', 'kgm-musso-q300', 'kgm-musso-q300-long', 'kgm-musso-ev', 'kgm-rexton-sports', 'kgm-rexton-sports-khan', 'chevrolet-colorado-g2', 'chevrolet-colorado-g3',
     'kia-morning-ta', 'kia-sorento-xm', 'chevrolet-spark-g1', 'kia-k5-g1', 'kia-sportage-sl',
     'bmw-3series-f30', 'vw-golf-g6', 'vw-golf-g7', 'hyundai-nexo-nh2', 'lexus-nx-g1',
     'kia-soul-ps', 'kia-soul-booster', 'mercedes-e-class-w212', 'mercedes-e-class-w214', 'chevrolet-cruze-g1',

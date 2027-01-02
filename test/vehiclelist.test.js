@@ -13,3 +13,7 @@ test('없는 차로 적어 둔 차가 등록되면 지원으로 바뀐다', () =
   const nx5 = { id: 'hyundai-tucson-nx5', maker: '현대', model: '투싼', generation: 'NX5 (2026~)', bodyType: 'suv', foldType: 'full', dims: {} }, rest = records.filter(r => r.id !== nx5.id);
   assert.deepEqual(build([...rest, nx5], text).rows.filter(r => r.model === '투싼' && /2026/.test(r.name)).map(r => r.ok), [true]);
 });
+test('국내 판매 기간으로 바뀐 차를 생산 연식 때문에 "없음"으로 한 번 더 적지 않는다', () => {
+  const ex30 = { id: 'volvo-ex30', maker: '볼보', model: 'EX30', generation: '2023~', bodyType: 'suv', foldType: 'full', dims: {} };
+  assert.deepEqual(build([...records.filter(r => r.id !== ex30.id), ex30], text).rows.filter(r => r.model === 'EX30').map(r => r.ok), [true]);
+});

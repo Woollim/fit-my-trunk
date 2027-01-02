@@ -19,7 +19,7 @@
     'mercedes-glc-x254', 'mercedes-c-class-w206', 'bmw-x3-g01', 'bmw-x5-g05',
     'vw-golf-g8', 'vw-tiguan-g2', 'mercedes-glb', 'bmw-x1-u11',
     'bmw-5series-g30', 'hyundai-casper-ev', 'vw-tiguan-g3', 'volvo-xc60',
-    'volvo-xc90-g2', 'volvo-xc40', 'audi-a6-c8', 'audi-q5-fy',
+    'volvo-xc90-g2', 'volvo-xc40', 'audi-a6-c8', 'audi-q5-fy', 'bmw-x5-f15', 'audi-a6-c7', 'audi-a6-c9', 'mercedes-gle-v167', 'mercedes-gle-w166',
     'lexus-es300h-xz10', 'lexus-nx-az20', 'hyundai-i30-gd', 'toyota-camry-xv70',
     'toyota-rav4', 'mini-countryman-f60', 'vw-id-4', 'byd-atto-3',
     'byd-dolphin', 'byd-seal', 'byd-sealion-7', 'tesla-model-x-2015',

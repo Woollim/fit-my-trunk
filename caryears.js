@@ -138,7 +138,7 @@ bmw-3series-e90|BMW|3시리즈|E90|2004~2012|sedan|trim|en:BMW_3_Series|
 bmw-3series-f30|BMW|3시리즈|F30|2012~2019|sedan|trim|en:BMW_3_Series|
 bmw-5series-e60|BMW|5시리즈|E60|2003~2010|sedan|trim|en:BMW_5_Series|
 bmw-5series-f10|BMW|5시리즈|F10|2010~2017|sedan|trim|en:BMW_5_Series|
-bmw-x3-f25|BMW|X3|F25|2011~2017|suv|full|en:BMW_X3|
+bmw-x3-f25|BMW|X3|F25|2010~2017|suv|full|https://de.wikipedia.org/wiki/BMW_F25|
 bmw-x3-g45|BMW|X3|G45|2024~|suv|full|en:BMW_X3|
 bmw-x5-e70|BMW|X5|E70|2006~2013|suv|full|en:BMW_X5|
 bmw-x5-f15|BMW|X5|F15|2013~2018|suv|full|en:BMW_X5|

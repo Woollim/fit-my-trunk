@@ -51,7 +51,7 @@ test('도구 목록과 안내문', () => use(ENV, async (call, client) => {
 }));
 
 test('찾기와 판정', () => use(ENV, async call => {
-  assert.equal(JSON.parse((await call('find_item', { kind: 'vehicles', query: '테슬라 모델3' })).text).items[0].id, 'tesla-model-3-2024');
+  assert.ok(JSON.parse((await call('find_item', { kind: 'vehicles', query: '테슬라 모델3' })).text).items.some(x => x.id === 'tesla-model-3-2024')); // 같은 모델의 다른 세대도 함께 나온다
   assert.ok(!/"value"|"dims"/.test((await call('find_item', { kind: 'vehicles', query: '테슬라 모델3' })).text));
   assert.equal((await vercel.fetch(new Request('https://w.test/api/mcp', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } }))).status < 500, true);
   assert.match((await call('find_item', { kind: 'vehicles', query: '없는차' })).text, /목록에 없어요/);

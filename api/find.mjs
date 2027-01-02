@@ -52,11 +52,11 @@ const same = u => { try { const x = new URL(u); return x.hostname.replace(/^www\
 const pageOf = (u, pages) => /^\D{0,5}\d{1,2}\D{0,2}$/.test(String(u).trim()) ? pages[String(u).match(/\d+/)[0] - 1] : same(u) && pages.find(p => same(p.url) === same(u)); // AI는 자료 번호로 답한다. 긴 주소를 옮겨 적다 틀리는 일이 없다
 const num = v => Number(String(v === undefined || v === null ? '' : v).replace(/,/g, '').replace(/\s*mm$/i, '')), UNIT = { mm: 1, '㎜': 1, cm: 10, '㎝': 10, 센티: 10, 센치: 10, m: 1000 };
 const sizeOf = p => p && [num(p.w), num(p.d), num(p.h)];
-const GLUE = /^(?:[\s|x×*,·:：()\[\]/~-]|가로|세로|너비|폭|깊이|높이|길이|width|depth|height|[wdhl])*$/i; // 한 제품의 세 변 사이에 오는 글자
+const GLUE = /^(?:[\s|x×✕*,·:：()\[\]/~-]|가로|세로|너비|폭|깊이|높이|길이|width|depth|height|[wdhl])*$/i; // 한 제품의 세 변 사이에 오는 글자
 // 글에서 한 제품의 세 변으로 읽히는 곳만 찾는다. 세 변은 "1200x600x740"처럼 곱하기로 이어졌거나, "폭, 깊이, 높이"처럼 서로 다른 이름이 붙어 있어야 한다
 // 옵션 목록("800/600/400/300")이나 여러 제품의 수가 섞인 곳에서 우연히 같은 수가 모이는 일을 막는다
 const LABEL = '가로|너비|폭|넓이|세로|깊이|높이|길이|지름|직경|width|depth|height|length|diameter|[wdhl](?![a-z])', KIND = { 가로: 'w', 너비: 'w', 폭: 'w', 넓이: 'w', width: 'w', w: 'w', 세로: 'd', 깊이: 'd', depth: 'd', d: 'd', 높이: 'h', height: 'h', h: 'h', 길이: 'l', length: 'l', l: 'l', 지름: 'r', 직경: 'r', diameter: 'r' };
-const PART = /(?:좌석|좌판|시트|팔걸이|등받이|서랍|내부|내경|안쪽|포장|패키지|박스)[\s:：]{0,2}$/i, BEFORE = new RegExp(`(?<![a-z])(${LABEL})[\\s:：|(]{0,4}(?:mm|cm|㎜|㎝)?[\\s:：|)]{0,4}$`, 'i'), AFTER = new RegExp(`^\\s?(?:mm|cm|㎜|㎝)?(?:\\s?\\((${LABEL})\\)|([wdh])(?![a-z]?\\s?:?\\d|[a-z]))`, 'i');
+const PART = /(?:좌석|좌판|시트|팔걸이|등받이|서랍|내부|내경|안쪽|포장|패키지|박스|다리|상판|매트리스|선반|쿠션)의?[\s:：]{0,2}$/i, BEFORE = new RegExp(`(?<![a-z])(${LABEL})[\\s:：|(]{0,4}(?:mm|cm|㎜|㎝)?[\\s:：|)]{0,4}$`, 'i'), AFTER = new RegExp(`^\\s?(?:mm|cm|㎜|㎝)?(?:\\s?\\((${LABEL})\\)|([wdh])(?![a-z]?\\s?:?\\d|[a-z]))`, 'i');
 const HEAD = new RegExp(`(?:(?<![a-z])(?:${LABEL})[\\s|/x×*,·()]{0,6}){3}(?:\\(?(?:mm|cm|㎜|㎝)\\)?)?[^\\d\\n]{0,12}[\\s|:-]{0,30}$`, 'i');
 function triples(text) {
   const n = [], out = [];
@@ -67,17 +67,27 @@ function triples(text) {
   n.forEach((x, i) => {
     const pre = text.slice(Math.max(i ? n[i - 1].end : 0, x.at - 20), x.at), b = pre.match(BEFORE), a = text.slice(x.end, x.end + 12).match(AFTER);
     x.gap = i ? text.slice(n[i - 1].full, x.at) : ''; x.kind = b && !PART.test(pre.slice(0, b.index)) ? KIND[b[1].toLowerCase()] : a ? KIND[(a[1] || a[2]).toLowerCase()] : ''; x.start = b ? x.at - b[0].length : x.at;
-    x.times = i > 0 && x.gap.length < 16 && /[x×*]/i.test(x.gap) && GLUE.test(x.gap.replace(/mm|cm|㎜|㎝/gi, '')); x.near = i > 0 && x.gap.length < 30 && GLUE.test(x.gap.replace(/mm|cm|㎜|㎝/gi, ''));
+    x.times = i > 0 && x.gap.length < 16 && /[x×✕*]/i.test(x.gap) && GLUE.test(x.gap.replace(/mm|cm|㎜|㎝/gi, '')); x.near = i > 0 && x.gap.length < 30 && GLUE.test(x.gap.replace(/mm|cm|㎜|㎝/gi, ''));
   });
   const add = (xs, start) => { const last = xs[xs.length - 1]; out.push({ xs, a: start, b: Math.max(last.full, last.end) }); };
   for (let i = 0; i < n.length; i++) {
     const [p, q, r, s] = n.slice(i, i + 4);
     if (r && q.times && r.times && !p.times && !(s && s.times)) add([p, q, r], p.start); // 1200x600x740
-    if (r && ((q.comma && r.comma) || (p.unit && q.unit && r.unit && q.near && r.near))) add([p, q, r], p.start); // 1,200mm 600mm 740mm
-    const head = r && q.near && r.near && text.slice(Math.max(0, p.at - 80), p.at).match(HEAD); if (head && !(s && s.times)) add([p, q, r], p.at - head[0].length); // 표의 제목 줄 아래
+    if (r && ((q.comma && r.comma) || (p.unit && q.unit && r.unit && q.near && r.near)) && !p.kind && !(s && (s.near || s.comma)) && !/\//.test(q.gap + r.gap) && !/(?:선택|옵션|종류)[^\d\n]{0,12}$/.test(text.slice(Math.max(0, p.at - 20), p.at))) add([p, q, r], p.start); // 1,200mm 600mm 740mm
+    const head = r && q.near && r.near && !/\|/.test(q.gap + r.gap) && text.slice(Math.max(0, p.at - 80), p.at).match(HEAD); if (head && !(s && s.times)) add([p, q, r], p.at - head[0].length); // 표의 제목 줄 아래
     const got = [], kinds = new Set(); // 폭 120 깊이 60 높이 74
-    for (let j = i; j < n.length && n[j].at - p.at < 200; j++) { const x = n[j]; if (!x.kind) { if (j === i) break; continue; } if (kinds.has(x.kind)) break; kinds.add(x.kind); got.push(x); if (x.kind === 'r') got.push(x); if (got.length >= 3) { add(got.slice(0, 3), p.start); break; } }
+    for (let j = i; j < n.length && n[j].at - p.at < 200; j++) { const x = n[j]; if (!x.kind) { if (j === i || /[a-z]-?$/i.test(text.slice(x.at - 2, x.at))) break; continue; } if (kinds.has(x.kind)) break; kinds.add(x.kind); got.push(x); if (x.kind === 'r') got.push(x); if (got.length >= 3) { add(got.slice(0, 3), p.start); break; } }
   }
+  // 표는 제목 줄의 칸 순서대로 읽는다
+  const rows = []; let at = 0; for (const line of text.split('\n')) { if (line.includes('|')) { let c = at; rows.push({ at, line, cells: line.split('|').map(t => { const o = { t: t.trim(), a: c }; c += t.length + 1; return o; }) }); } at += line.length + 1; }
+  rows.forEach((h, i) => {
+    const cols = {}; h.cells.forEach((c, j) => { const k = c.t.match(new RegExp(`^(${LABEL})\\s?(?:\\((mm|cm|㎜|㎝)\\))?$`, 'i')); if (k && !(KIND[k[1].toLowerCase()] in cols)) cols[KIND[k[1].toLowerCase()]] = [j, k[2]]; });
+    const want = Object.values(cols).slice(0, 3); if (want.length < 3) return;
+    for (const row of rows.slice(i + 1, i + 12)) {
+      const xs = want.map(([j, u]) => { const c = row.cells[j], v = c && c.t.match(/^(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s?(mm|cm|㎜|㎝)?$/i), unit = v && (v[2] || u); return v && { v: Number(v[1].replace(/,/g, '')), unit: unit && UNIT[unit.toLowerCase()] }; });
+      if (xs.every(Boolean)) out.push({ xs, a: row.at, b: row.at + row.line.length });
+    }
+  });
   return out;
 }
 // 세 변이 적힌 원문. PR의 증적으로 쓴다. 단위가 없는 수는 세 변에 같은 단위를 대 보고, 가구로 보기에 너무 큰 cm면 mm로 본다

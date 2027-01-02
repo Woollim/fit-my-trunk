@@ -23,10 +23,11 @@ function matches(c, q) {
 const unique = a => [...new Set(a)];
 const models = (cars, m) => unique(cars.filter(c => maker(c) === m).map(c => c.model));
 const generations = (cars, m, n) => cars.filter(c => maker(c) === m && c.model === n).sort((a, b) => (range(b.generation)?.[0] || 0) - (range(a.generation)?.[0] || 0) || String(a.generation).localeCompare(String(b.generation), 'ko', { numeric: true }));
-// 같은 차가 목록에 있으면 그 기록. 세대 이름은 적는 사람마다 달라 시작 연도로 견주고, 연식을 모르면 같은 차로 본다
+// 같은 차가 목록에 있으면 그 기록. 세대 이름은 적는 사람마다 달라 시작 연도로 견주고, 연식을 모르면 같은 차로 본다.
+// 수입차는 국내 연식으로 보여 주므로 생산을 시작한 해(CarYears)와도 견준다
 function twin(cars, c) {
   const name = s => norm(spell(s)), r = range(c.generation);
-  return cars.find(x => norm(x.maker) === norm(c.maker) && [x.model, ...String(x.model).split('·')].some(n => name(n) === name(c.model)) && (() => { const t = range(x.generation); return r && t ? Math.abs(r[0] - t[0]) <= 1 : true; })());
+  return cars.find(x => norm(x.maker) === norm(c.maker) && [x.model, ...String(x.model).split('·')].some(n => name(n) === name(c.model)) && (() => { const t = range(x.generation), made = g.CarYears?.years.get(x.id)?.made; return r && t ? [t[0], made].some(y => Math.abs(r[0] - y) <= 1) : true; })());
 }
 g.CarPicker = { twin, spell, maker, range, matches, makers: cars => unique(cars.map(maker)), models, generations };
 })(globalThis);

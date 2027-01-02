@@ -16,8 +16,8 @@
 | `car_pick` | 차를 고를 때 | `car` id, `name`, `origin` 이 기기에서 더한 차, `trust` 치수의 근거 |
 | `car_miss` | 차를 검색했는데 목록에 없을 때(1.5초 멈추면) | `q` 적은 말 |
 | `car_find` | 없는 차를 웹에서 찾은 뒤 | `q`, `result` found·nodims·none·limit·wait·down |
-| `furn_pick` | 가구가 정해질 때 | `item` id, `name`, `source` 저장된 가구(official, measured)·auto·user, `market` 중고 거래 사이트, `size` 가로x세로x높이(mm) |
-| `furn_miss` | 가구를 못 찾았을 때 | `q` 적은 말, `code` none·limit·wait·down, `link` 넣은 주소의 도메인 |
+| `furn_pick` | 가구가 정해질 때 | `item` id, `name`, `source` 저장된 가구(official, measured)·auto·user, `market` 중고 거래 사이트, `size` 가로x세로x높이(mm). 판매 글의 크기로 정했으면 `name`을 비운다 |
+| `furn_miss` | 가구를 못 찾았을 때 | `q` 적은 말, `code` none·limit·wait·down, `link` 넣은 주소의 도메인, `market` 중고 거래 사이트. 판매 글의 제목으로 찾았으면 `q`를 비운다 |
 | `result` | 판정이 나올 때 | `car`, `item`, `size`, `status`, `seat` 뒷좌석, `form` 조립·분해, `basis` 추정 정도 |
 | `measure` | 차 치수를 직접 재서 넣을 때 | `car`, `dim` 치수 이름, `value`(mm) |
 | `click` | 단추를 누를 때 | `name` 단추의 id |
@@ -28,7 +28,7 @@
 - IP 주소와 위치. 서버가 넘기지 않고 PostHog의 위치 추정도 끈다(`$geoip_disable`).
 - 쿠키와 오래 남는 방문자 번호. 번호는 방문마다 새로 만들고 저장하지 않는다. 그래서 방문 횟수는 세지만 같은 사람인지는 모른다. PostHog에 사람별 기록도 만들지 않는다(`$process_person_profile: false`).
 - 주소(URL), 이메일, 전화번호, 주민등록번호, 긴 숫자. 적은 글에서 지우고 60자로 자른다. 도로명이나 동·호수가 보이면 글을 통째로 버린다(`LogRules.clean`).
-- 단추에 적힌 글, 중고 거래 글의 주소와 내용, 화면 녹화.
+- 단추에 적힌 글, 중고 거래 글의 주소와 제목을 비롯한 내용, 화면 녹화. 어느 사이트의 글이었는지만 남긴다.
 - 브라우저가 "추적 안 함"(Do Not Track, Global Privacy Control)을 알리면 아무것도 보내지 않는다.
 
 이벤트나 속성을 더하려면 `logrules.js`의 `EVENTS`에 넣고 `privacy.html`의 "이용 기록"과 이 표를 함께 고친다.

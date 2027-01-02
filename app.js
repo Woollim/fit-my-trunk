@@ -167,7 +167,8 @@ function huntUI() {
   bare();
 }
 function leave() { hunt = null; furnUI(); fillForm(); run(true); } // 찾기를 그만둔다. 늦게 온 답은 버린다
-function lose(h, code, msg) { let link; try { link = new URL(h.job.url).hostname; } catch (e) {} log('furn_miss', { q: h.q, code, link }); Object.assign(h, { s: 'lost', code, msg }); run(true); }
+// 판매 글에서 온 이름은 판매자가 쓴 제목이라 기록에 남기지 않는다
+function lose(h, code, msg) { let link; try { link = new URL(h.job.url).hostname; } catch (e) {} log('furn_miss', { q: h.deal || h.sold ? undefined : h.q, market: h.sold, code, link }); Object.assign(h, { s: 'lost', code, msg }); run(true); }
 function answer(h, text) { // AI나 이용자가 붙여 넣은 답. 읽을 수 없으면 오류를 던진다
   const a = Finder.toAnswer(text, { furn: true }, cars);
   if (a.items.length > 1) { Object.assign(h, { s: 'pick', list: a.items, found: true }); run(true); }
@@ -397,7 +398,7 @@ function fillForm() {
 }
 const savedApart = store.get('apart', {}); // AI가 찾은 분해 정보 {가구 id: apart}
 function setFurniture(f) {
-  hunt = undo = null; editFurn(false); if (f.parts.every(filled)) log('furn_pick', { item: f.id, name: [f.brand, f.name].filter(Boolean).join(' '), source: f.source || 'repo', market: f.market, size: sizes(f.parts) });
+  hunt = undo = null; editFurn(false); if (f.parts.every(filled)) log('furn_pick', { item: f.id, name: f.market ? undefined : [f.brand, f.name].filter(Boolean).join(' '), source: f.source || 'repo', market: f.market, size: sizes(f.parts) });
   const own = savedApart[f.id], a = f.apart && f.apart.source !== 'estimated' && f.apart.parts.length ? f.apart : own || f.apart; $('apartMsg').innerHTML = '';
   Object.assign(st, { parts: f.parts.map(p => ({ ...p })), part: 0, upright: !!f.keepUpright, soft: 0, pick: false, opt: '', form: 'whole', pickForm: false, pickPart: false, apart: a ? JSON.parse(JSON.stringify(a)) : null, furn: { ...f, parts: undefined, apart: undefined } }); forms = null; fillForm(); run(true);
 }
@@ -592,7 +593,7 @@ async function lookup(text, k, skip, seen) {
   if (r.furn) setFurniture(r.furn);
   if (r.dims) setFurniture({ ...(seen && { market: seen.site }), name: seen ? seen.title.replace(/[\d.]+\s*[x×*]\s*[\d.]+(\s*[x×*]\s*[\d.]+)?\s*(mm|cm)?/gi, '').trim().slice(0, 40) || '직접 넣은 가구' : need.car ? '직접 넣은 가구' : r.rest.replace(/[\d.]+x[\d.]+x[\d.]+\s*(mm|cm)?/, '').trim().slice(0, 40) || '직접 넣은 가구', source: 'user', parts: [{ name: '', w: r.dims[0], d: r.dims[1], h: r.dims[2] }] });
   if (need.furn) {
-    hunt = { s: 'pick', q: tail, full: [tail, ...urls].filter(Boolean).join(' '), list: near, job: { q: tail, url: urls[0] }, paste: Finder.furnPaste(tail || '아래 주소의 제품', urls), prompt: Finder.askPrompt(tail || '아래 주소의 제품', { furn: true }, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : '') };
+    hunt = { s: 'pick', q: tail, ...(seen && { sold: seen.site }), full: [tail, ...urls].filter(Boolean).join(' '), list: near, job: { q: tail, url: urls[0] }, paste: Finder.furnPaste(tail || '아래 주소의 제품', urls), prompt: Finder.askPrompt(tail || '아래 주소의 제품', { furn: true }, cars) + (urls.length ? '\n\n가구의 제품 페이지: ' + urls.join(' ') : '') };
     editFurn(false); if (near.length) run(true); else seek(hunt);
   }
   if (r.cars.length) useCars(r.cars);

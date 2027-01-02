@@ -6,8 +6,8 @@ const EVENTS = { // 속성마다 값의 종류. id 기록의 id, word 정해진 
   car_pick: { car: 'id', name: 'text', origin: 'word', trust: 'word' },           // 차를 고름. origin 이 기기에서 더한 차(auto, user, average), trust 치수의 근거(known, some, guess, mine)
   car_miss: { q: 'text' },                                                        // 차를 검색했는데 목록에 없음
   car_find: { q: 'text', result: 'word' },                                        // 없는 차를 웹에서 찾음. result found, nodims, none, limit, wait, down
-  furn_pick: { item: 'id', name: 'text', source: 'word', market: 'text', size: 'size' }, // 가구를 정함. source official·measured 저장된 가구, auto AI가 찾음, user 직접 넣음
-  furn_miss: { q: 'text', code: 'word', link: 'host' },                           // 가구를 못 찾음. code none, limit, wait, down
+  furn_pick: { item: 'id', name: 'text', source: 'word', market: 'text', size: 'size' }, // 가구를 정함. 판매 글의 크기로 정했으면 name을 비운다. source official·measured 저장된 가구, auto AI가 찾음, user 직접 넣음
+  furn_miss: { q: 'text', code: 'word', link: 'host', market: 'text' },           // 가구를 못 찾음. code none, limit, wait, down. 판매 글에서 온 이름은 q를 비운다
   result: { car: 'id', item: 'id', size: 'size', status: 'word', seat: 'word', form: 'word', basis: 'word' }, // 판정이 나옴
   measure: { car: 'id', dim: 'word', value: 'num' },                              // 차 치수를 직접 재서 넣음(mm)
   click: { name: 'word' },                                                        // 단추를 누름. 단추의 id만 남기고 글은 남기지 않는다

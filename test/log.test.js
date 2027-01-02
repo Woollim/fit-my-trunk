@@ -81,3 +81,13 @@ test('index.html이 규칙과 보내는 코드를 app.js보다 먼저 부르고,
   assert.ok(at('logrules.js') > 0 && at('logrules.js') < at('log.js') && at('log.js') < at('app.js'));
   const p = fs.readFileSync(path.join(__dirname, '../privacy.html'), 'utf8'); assert.match(p, /이용 기록/); assert.match(p, /PostHog/); assert.doesNotMatch(p, /방문 분석 도구도 쓰지 않아요/);
 });
+test('중고 거래 글의 제목은 남기지 않는다', () => {
+  // app.js를 화면 없이 돌릴 수 없어, 가구를 정하는 곳과 못 찾은 곳의 기록을 떼어 내 돌려 본다
+  const src = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8'), pick = src.match(/log\('furn_pick', (\{.*?\})\);/)[1], miss = src.match(/log\('furn_miss', (\{.*?\})\);/)[1];
+  const picked = f => R.event('furn_pick', new Function('f', 'sizes', 'return ' + pick)(f, () => '800x400x1200')), missed = h => R.event('furn_miss', new Function('h', 'code', 'link', 'return ' + miss)(h, 'none', undefined));
+  assert.deepEqual(picked({ market: '당근', name: '이사 가서 급처합니다 원목 책장', source: 'user' }), { source: 'user', market: '당근', size: '800x400x1200' });
+  assert.equal(picked({ name: '직접 넣은 가구', source: 'user' }).name, '직접 넣은 가구'); assert.equal(picked({ id: 'ikea-billy', brand: 'IKEA', name: '빌리', source: 'official' }).name, 'IKEA 빌리');
+  assert.deepEqual(missed({ q: '급처 원목 책장', sold: '번개장터' }), { code: 'none', market: '번개장터' }); assert.deepEqual(missed({ q: '당근 글', deal: true }), { code: 'none' });
+  assert.deepEqual(missed({ q: '한샘 샘책장' }), { q: '한샘 샘책장', code: 'none' });
+  assert.match(src, /\.\.\.\(seen && \{ sold: seen\.site \}\)/); // 판매 글에서 시작한 찾기라는 표시
+});

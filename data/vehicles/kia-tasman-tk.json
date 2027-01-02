@@ -1,0 +1,31 @@
+{
+  "id": "kia-tasman-tk",
+  "maker": "기아",
+  "model": "타스만",
+  "generation": "TK (2025~)",
+  "bodyType": "pickup",
+  "foldType": "full",
+  "aliases": [
+    "tasman"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1186,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.kia.co.nz/assets/Uploads/Kia-Tasman-Brochure-24-March.pdf"
+    },
+    "ceilingHeight": {
+      "value": 540,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.kia.co.nz/assets/Uploads/Kia-Tasman-Brochure-24-March.pdf"
+    },
+    "lengthUp": {
+      "value": 1512,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.kia.co.nz/assets/Uploads/Kia-Tasman-Brochure-24-March.pdf"
+    }
+  }
+}

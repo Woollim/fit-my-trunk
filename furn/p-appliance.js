@@ -1,7 +1,7 @@
 // 제품 전용 모형: 스탠바이미, 미니건조기, 의류 관리기, 창문형 에어컨. 제품 목록과 알아보는 이름은 shapes/p-appliance.js에 있다.
 // models의 함수는 (k, s, W, H, D)를 받는다. k는 조각을 모으는 통(furnmodel.js의 kit), s는 빈 곳까지 채운 생김새, W, H, D는 바깥 가로, 높이, 세로(mm).
 // 좌표는 x 가로, y 위, z 앞이고 원점은 상자 가운데다. 통이 모든 꼭짓점을 바깥 치수 안으로 누르므로 판정한 크기를 넘지 않는다. 로고와 상표는 그리지 않는다.
-// 제조사 사진을 열어 보지 못하고 알려진 생김새대로 만들었다. 치수 비율은 그림용이고 판정에 쓰지 않는다.
+// 스탠바이미 1·2세대, 스탠바이미 Go, 스타일러는 LG전자 제품 페이지의 사진을 보고 맞췄다. 건조기와 창문형 에어컨은 사진을 보지 못해 알려진 생김새대로 만들었다. 모양 값은 판정에 쓰지 않는다.
 (function (g) {
 const { clamp, lerp, shade } = g.FurnModel.lib, PI = Math.PI;
 // 기록에 색이 없으면 종류의 기본색이 들어온다. 그때는 그 제품의 가장 흔한 색(base)을 쓴다
@@ -12,35 +12,35 @@ const lathe = (k, finish, color, pts, cx, cz, seg = 48) => { const T = g.THREE, 
 const ring = (k, finish, color, cx, cy, cz, r, tube) => { const q = new g.THREE.TorusGeometry(r, tube, 10, 56); q.translate(cx, cy, cz); k.add(finish, color, q); };
 const DARK = '#25272a';
 
-// 스탠바이미: 둥근 받침, 뒤쪽에 선 가는 기둥, 기둥 위에서 앞으로 나온 팔, 그 끝의 돌아가는 화면. gen 2는 화면을 떼어 내는 2세대
+// 스탠바이미: 얇고 둥근 받침, 뒤쪽 가장자리에 선 둥근 기둥, 기둥에서 앞으로 나온 팔, 그 끝의 돌아가는 화면. 온통 따뜻한 흰색이다
+// 1세대는 기둥이 팔 위로 조금 솟고 팔이 은색 봉이다. 2세대(gen 2)는 받침이 작고 기둥이 가늘며 팔이 몸통과 같은 색이고 화면이 얇다
 function stanby(k, s, W, H, D, gen) {
-  const x = W / 2, y = H / 2, z = D / 2, y0 = -y, body = tone(s, '#f3f1ec'), two = gen === 2;
-  const R = Math.min(D / 2 - 1, W * .42), cz = -z + R + 1, bh = clamp(H * .03, 20, two ? 32 : 40);
-  // 받침: 숨은 바퀴 다섯 개 위에 얹힌 원반
-  for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * PI + .3, px = Math.cos(a) * R * .74, pz = cz + Math.sin(a) * R * .74; k.disc('plastic', DARK, px, y0 + 7, pz, 7, 12, 'x', 12); }
-  lathe(k, 'plastic', body, [[R * .8, y0 + 9], [R - 5, y0 + 10], [R, y0 + 15], [R, y0 + bh - 9], [R - 3, y0 + bh - 3], [R - 12, y0 + bh], [0, y0 + bh]], 0, cz, 64);
-  lathe(k, 'plastic', shade(body, .9), [[R * .8, y0 + 9], [0, y0 + 9]], 0, cz, 32);
+  const x = W / 2, y = H / 2, z = D / 2, y0 = -y, two = gen === 2, body = tone(s, two ? '#ece6df' : '#e8e1d4');
+  const R = two ? Math.min(D * .4, W * .34) : Math.min(D / 2 - 1, W * .42), cz = -z + R + 1, bh = clamp(H * .028, 20, two ? 40 : 34);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * PI + .3; k.disc('plastic', DARK, Math.cos(a) * R * .74, y0 + 6, cz + Math.sin(a) * R * .74, 6, 12, 'x', 12); } // 숨은 바퀴
+  lathe(k, 'plastic', body, [[R * .86, y0 + 7], [R - 4, y0 + 8], [R, y0 + 13], [R, y0 + bh - 8], [R - 3, y0 + bh - 2.5], [R - 11, y0 + bh], [0, y0 + bh]], 0, cz, 64);
+  lathe(k, 'plastic', shade(body, .88), [[R * .86, y0 + 7], [0, y0 + 7]], 0, cz, 32);
   k.disc('dark', DARK, 0, y0 + bh * .55, cz - R + 1.5, 5, 4, 'z', 12); // 전원 꽂는 곳
-  // 화면. 가로로 놓은 16:9, 위쪽 끝이 전체 높이
-  const sw = W, sh = Math.min(sw * .588, H * .5), st = clamp(D * .06, 14, two ? 19 : 27), yc = y - sh / 2, pw = two ? 34 : 46, pd = two ? 26 : 32, pz = cz - R * .62;
-  const sz = Math.min(z - st / 2 - 1, pz + pd / 2 + clamp(R * .55, 40, 130) + st / 2), zb = sz - st / 2, zf = sz + st / 2, bz = two ? 5 : 9;
+  // 화면. 가로로 놓은 16:9, 위쪽 끝이 전체 높이, 앞면이 전체 세로의 끝
+  const sw = W, sh = Math.min(sw * .585, H * .5), st = clamp(D * .06, 14, two ? 18 : 26), yc = y - sh / 2, pr = two ? 13 : 19, pz = cz - R + pr + (two ? R * .3 : 12);
+  const zf = z - 1, zb = zf - st, sz = (zf + zb) / 2, bz = two ? 7 : 10;
   k.box('plastic', body, -x, x, yc - sh / 2, y, zb, zf, { r: two ? 6 : 9, seg: 2 });
-  k.box('screen', '#0b0d11', -x + bz, x - bz, yc - sh / 2 + bz, y - bz, zf - 2, zf + .8, { r: two ? 3 : 1 });
-  k.disc('plastic', shade(body, .8), x * .72, yc - sh / 2 + .5, sz, 4, 3, 'y', 10); // 전원 단추
+  k.box('screen', '#0b0d11', -x + bz, x - bz, yc - sh / 2 + bz, y - bz, zf - 2, zf + .8, { r: 1 });
   // 기둥과 팔
-  k.disc('plastic', shade(body, .93), 0, y0 + bh + 2, pz, pw * .78, 6, 'y', 28);
-  k.box('plastic', body, -pw / 2, pw / 2, y0 + bh - 2, yc + (two ? 18 : 30), pz - pd / 2, pz + pd / 2, { r: two ? pd / 2.1 : 11, seg: 3 });
-  const hub = Math.min(sh * .2, two ? 52 : 70), ah = two ? 20 : 27;
-  k.box('plastic', body, -(two ? 24 : 32), two ? 24 : 32, yc - ah, yc + ah, pz, zb - 4, { r: 10, seg: 2 });
-  k.disc('plastic', shade(body, .95), 0, yc, zb - 8, hub, 16, 'z', 40); k.disc('plastic', shade(body, .85), 0, yc, zb - 1.5, hub + 5, 3, 'z', 40);
-  k.box('plastic', shade(body, .82), -pw / 2 + 8, pw / 2 - 8, lerp(y0 + bh, yc, .3), lerp(y0 + bh, yc, .3) + 44, pz - pd / 2 - 5, pz - pd / 2 + 2, { r: 3 }); // 선을 거는 고리
-  if (two) { // 2세대: 평평한 뒷면에 화면을 끼우는 판, 접는 받침대, 위쪽의 손잡이 끈 자리
-    const dw = sw * .2, dh = sh * .3; k.box('plastic', shade(body, .9), -dw, dw, yc - dh, yc + dh, zb - 5, zb + 1, { r: 10, seg: 2 });
-    k.box('plastic', shade(body, .86), -sw * .16, sw * .16, yc - sh * .42, yc - sh * .42 + 12, zb - 4, zb + 1, { r: 3 });
-    for (const e of [-1, 1]) { k.box('plastic', shade(body, .86), e * sw * .16 - 6, e * sw * .16 + 6, yc - sh * .42, yc - dh, zb - 4, zb + 1, { r: 3 }); k.box('fabric', '#b9b2a4', e * sw * .3 - 16, e * sw * .3 + 16, y - 26, y - 2, zb - 3, zb + 1, { r: 2 }); }
-  } else { // 1세대: 천 느낌의 도톰한 뒷면과 소리 구멍
-    k.pad('fabric', '#d6cdbd', -x + 22, x - 22, yc - sh / 2 + 20, y - 20, zb - 7, zb + 2, 16, .04);
-    for (const e of [-1, 1]) for (let i = 0; i < 6; i++) k.box('dark', '#8e8779', e * x * .62 - 26, e * x * .62 + 26, yc - sh * .36 + i * 7, yc - sh * .36 + i * 7 + 2.5, zb - 7.6, zb - 6, { r: .5 });
+  const ay = yc - (two ? 0 : sh * .12), ptop = two ? ay : Math.min(y - pr - 2, ay + 70);
+  k.disc('plastic', shade(body, .95), 0, y0 + bh + 2, pz, pr * 1.5, 5, 'y', 28);
+  k.rod('plastic', body, [0, y0 + bh - 2, pz], [0, ptop, pz], pr, pr, 24); k.ball('plastic', body, 0, ptop, pz, pr);
+  if (two) { // 몸통 색의 굵은 팔이 기둥 뒤로 조금 나오고, 화면 뒤의 둥근 판에 붙는다
+    k.rod('plastic', body, [0, ay, pz - pr - 14], [0, ay, zb - 6], pr + 1, pr + 1, 20); k.ball('plastic', body, 0, ay, pz - pr - 14, pr + 1);
+    k.disc('plastic', shade(body, .96), 0, ay, zb - 5, Math.min(sh * .16, 46), 10, 'z', 36);
+    for (let i = 0; i < 12; i++) k.box('dark', shade(body, .6), -x + 1, -x + 2.6, yc + sh * .1 + i * 6, yc + sh * .1 + i * 6 + 2.4, zb + 3, zf - 4, { r: .3 }); // 옆의 소리 구멍
+    for (let i = 0; i < 3; i++) k.box('dark', shade(body, .55), -x + 1, -x + 2.6, yc - sh * .3 + i * 22, yc - sh * .3 + i * 22 + 12, sz - 3, sz + 3, { r: 1 }); // 단자와 단추
+    const dw = sw * .3; k.box('plastic', shade(body, .97), -dw, dw, yc - sh * .4, yc + sh * .4, zb - 3, zb + 1, { r: 8, seg: 2 }); // 떼어 내 세울 때 쓰는 뒤판
+  } else { // 은색 봉 팔과 화면 뒤의 둥근 돌림판, 천 느낌의 도톰한 뒷면
+    k.rod('metal', '#b4b8bc', [0, ay, pz], [0, ay, zb - 6], 11, 11, 20); k.disc('metal', '#a9adb1', 0, ay, pz + pr + 3, 14, 8, 'z', 20);
+    k.disc('plastic', shade(body, .95), 0, ay, zb - 8, Math.min(sh * .2, 66), 12, 'z', 40);
+    k.pad('fabric', shade(body, .9), -x + 20, x - 20, yc - sh / 2 + 18, y - 18, zb - 6, zb + 2, 16, .04);
+    k.box('plastic', shade(body, .8), -9, 9, lerp(y0 + bh, ay, .3), lerp(y0 + bh, ay, .3) + 40, pz - pr - 4, pz - pr + 3, { r: 3 }); // 선을 거는 고리
   }
 }
 
@@ -115,50 +115,46 @@ function windowAc(k, s, W, H, D, v) {
 g.FurnModel.family({ models: {
   'lg-stanbyme'(k, s, W, H, D) { stanby(k, s, W, H, D, 1); },
   'lg-stanbyme-2'(k, s, W, H, D) { stanby(k, s, W, H, D, 2); },
-  // 스탠바이미 Go: 화면이 든 단단한 가방을 닫은 모습. 얇은 변이 세로(앞뒤)면 손잡이를 위로 세우고, 높이면 뚜껑을 위로 눕힌다
+  // 스탠바이미 Go: 모서리가 둥근 밝은 베이지 가방을 닫은 모습. 손잡이 쪽 옆면에 갈색 손잡이와 양쪽 걸쇠, 단자가 있고 반대쪽에 경첩이 있다
+  // 얇은 변이 세로(앞뒤)면 손잡이를 위로 세우고, 높이면 뚜껑을 위로 눕혀 손잡이가 앞을 본다
   'lg-stanbyme-go'(k, s, W, H, D) {
-    const up = D <= H, A = up ? H : D, Tk = up ? D : H, x = W / 2, a = A / 2, t = Tk / 2, col = tone(s, '#d8d3c2'), dk = shade(col, .78), metal = '#85898e';
-    const B = (f, c, x0, x1, a0, a1, t0, t1, o) => up ? k.box(f, c, x0, x1, a0, a1, t0, t1, o) : k.box(f, c, x0, x1, t0, t1, a0, a1, o), P = (px, pa, pt) => up ? [px, pa, pt] : [px, pt, pa];
-    const hh = clamp(A * .065, 14, 30), top = a - hh, seam = t * .12, e = Math.min(4, Tk * .05), r = Math.min(24, Tk * .28);
-    B('plastic', col, -x + 3, x - 3, -a + 3, top, -t + e, seam - 1.5, { r, seg: 3 }); B('plastic', col, -x + 3, x - 3, -a + 3, top, seam + 1.5, t - e, { r, seg: 3 });
-    B('dark', '#303234', -x + 7, x - 7, -a + 7, top - 4, seam - 3, seam + 3, { r: 2 });
-    // 모서리 보호대와 앞뒤 면의 도드라진 줄
-    const c = Math.min(W * .1, A * .16, 70);
-    for (const sx of [-1, 1]) for (const sa of [-1, 1]) B('plastic', dk, sx < 0 ? -x : x - c, sx < 0 ? -x + c : x, sa < 0 ? -a : top - c + 3, sa < 0 ? -a + c : top + 3, -t, t, { r: Math.min(16, c * .3), seg: 2 });
-    const n = clamp(Math.round((top + a) / 70), 3, 7);
-    for (const f of [-1, 1]) { B('plastic', shade(col, .95), -x + c + 10, x - c - 10, -a + c * .6, top - c * .6, f < 0 ? -t + e - 1.5 : t - e - .5, f < 0 ? -t + e + .5 : t - e + 1.5, { r: 8 });
-      for (let i = 0; i < n; i++) { const m = lerp(-a + c * .6 + 22, top - c * .6 - 22, i / (n - 1)); B('plastic', shade(col, .9), -x + c + 26, x - c - 26, m - 7, m + 7, f < 0 ? -t : t - e, f < 0 ? -t + e : t, { r: 2.5 }); } }
-    // 잠금쇠(위와 양옆), 경첩(아래), 손잡이
-    for (const px of [-x * .56, x * .56]) { B('metal', metal, px - 24, px + 24, top - 5, top + 5, seam - 17, seam + 17, { r: 3 }); B('plastic', DARK, px - 15, px + 15, top + 2, top + 8, seam - 7, seam + 7, { r: 2 }); B('metal', metal, px - 26, px + 26, -a, -a + 6, seam - 13, seam + 13, { r: 2 }); }
-    for (const sx of [-1, 1]) B('metal', metal, sx < 0 ? -x : x - 6, sx < 0 ? -x + 6 : x, -22, 22, seam - 16, seam + 16, { r: 3 });
-    const hw = Math.min(W * .13, 95), hr = Math.min(8, hh * .3);
-    for (const px of [-hw, hw]) { B('plastic', DARK, px - 15, px + 15, top - 2, top + 6, -Math.min(t - e, 17), Math.min(t - e, 17), { r: 3 }); k.rod('plastic', DARK, P(px, top, 0), P(px, a - hr, 0), hr); k.ball('plastic', DARK, ...P(px, a - hr, 0), hr); }
-    k.rod('plastic', '#3a3c40', P(-hw, a - hr, 0), P(hw, a - hr, 0), hr); k.rod('plastic', '#4a4d52', P(-hw * .62, a - hr, 0), P(hw * .62, a - hr, 0), Math.min(hr + 2.5, hh * .45));
-    B('plastic', dk, x - 5, x - .5, -a * .62, -a * .62 + 60, -t * .5, seam - 6, { r: 2 }); // 전원과 단자 덮개
+    const up = D <= H, A = up ? H : D, Tk = up ? D : H, x = W / 2, a = A / 2, t = Tk / 2, col = tone(s, '#dcd1c6'), edge = shade(col, .93), metal = '#9a9da1';
+    const B = (f, c, x0, x1, a0, a1, t0, t1, o) => up ? k.box(f, c, x0, x1, a0, a1, t0, t1, o) : k.box(f, c, x0, x1, t0, t1, a0, a1, o);
+    const ft = Math.min(5, Tk * .05), seam = t * .3, r = Math.min(30, Tk * .3), top = a - 3, b0 = -t + ft;
+    B('plastic', col, -x, x, -a + 2, top, b0, seam - 1.5, { r, seg: 3 }); B('plastic', col, -x, x, -a + 2, top, seam + 1.5, t, { r, seg: 3 });
+    B('dark', '#2b2c2e', -x + 5, x - 5, -a + 6, top - 4, seam - 3, seam + 3, { r: 2 });
+    // 바닥의 고무 발
+    for (const px of [-1, 1]) for (const pa of [-1, 1]) B('plastic', '#3a3a3b', px * (x - 70) - 22, px * (x - 70) + 22, pa * (a - 60) - 9, pa * (a - 60) + 9, -t, b0 + 2, { r: 4 });
+    // 손잡이 쪽 옆면: 갈색 손잡이, 양쪽 걸쇠, 작은 단자
+    const hm = (b0 + seam) / 2, hw = W * .19, hh = Math.min((seam - b0) * .3, 16);
+    B('plastic', edge, -hw - 14, hw + 14, top - 2, top + 1.2, hm - hh - 7, hm + hh + 7, { r: 6, seg: 2 });
+    B('leather', '#8b6a5c', -hw, hw, top - 1, a, hm - hh, hm + hh, { r: Math.min(hh, 12), seg: 3 });
+    for (const e of [-1, 1]) { B('plastic', edge, e * (x - 52) - 24, e * (x - 52) + 24, top - 3, a - .5, b0 + 6, t - 6, { r: 4, seg: 2 }); B('metal', metal, e * (x - 52) - 15, e * (x - 52) + 15, top, a, seam - 9, seam + 9, { r: 2 });
+      B('metal', metal, e * x * .62 - 20, e * x * .62 + 20, -a, -a + 5, seam - 12, seam + 12, { r: 2 }); } // 반대쪽 경첩
+    B('dark', '#232425', hw + 38, hw + 58, top, top + 1.6, hm - 5, hm + 5, { r: 4 }); k.disc('dark', '#232425', ...(up ? [hw + 84, top + .8, hm] : [hw + 84, hm, top + .8]), 4, 1.6, up ? 'y' : 'z', 12);
   },
   'minix-dryer'(k, s, W, H, D) { dryer(k, s, W, H, D, 'minix'); },
   'winix-dryer'(k, s, W, H, D) { dryer(k, s, W, H, D, 'winix'); },
   'winia-dryer'(k, s, W, H, D) { dryer(k, s, W, H, D, 'winia'); },
-  // 스타일러: 앞면 전체가 거울이나 유리인 키 큰 장. 손잡이가 없고 문 가운데쯤에 터치 단추가 한 줄 있다
+  // 스타일러: 손잡이 없는 밋밋한 통문의 키 큰 장. 문 왼쪽에 세로로 긴 검은 유리 띠가 있고 그 가운데쯤에 터치 단추가 세로로 놓인다. 받침은 검고 옆면은 밝은 회색
   'lg-styler'(k, s, W, H, D) {
-    const x = W / 2, y = H / 2, z = D / 2, given = tone(s, null), side = given ? shade(given, .93) : '#2e2a29', door = given ? ['screen', given] : ['screen', '#3b3533'], ft = clamp(H * .018, 16, 38), dt = Math.min(24, D * .05), zf = z - dt - 1.5, zb = -z + 9, top = y - 3;
-    k.box('paint', side, -x, x, -y + ft, top, zb, zf, { r: 6, seg: 2, plain: true });
-    k.box('dark', '#1c1b1b', -x + 12, x - 12, -y + 5, -y + ft + 3, zb + 30, zf - 26, { r: 2 });
-    for (const p of [-1, 1]) for (const q of [zb + 40, zf - 40]) k.disc('plastic', DARK, p * (x - 42), -y + ft / 2, q, 17, ft, 'y', 16);
-    // 문: 몸통보다 살짝 작고 바닥에서 떠 있다
-    k.box('dark', '#171616', -x + 4, x - 4, -y + ft + 6, top - 2, zf - 1, zf + 2, { r: 1 });
-    k.box(door[0], door[1], -x + 1.5, x - 1.5, -y + ft + 5, y - 1, zf + 1.5, z, { r: 3.5, seg: 2 });
-    k.box('dark', '#121212', x - 2.5, x - .3, -H * .09, H * .09, zf + 6, z - 6, { r: 1 }); // 문 옆의 잡는 홈
-    // 터치 단추 한 줄과 작은 표시
-    const cy = -y + H * .6, step = Math.min(30, W * .075), lit = given && parseInt(given.slice(1, 3), 16) > 150 ? '#6c7278' : '#d9dee2';
-    for (let i = -3; i <= 3; i++) { k.disc('screen', lit, i * step, cy, z - .5, i === 3 ? 6 : 4.5, 1, 'z', 14); k.disc(door[0], door[1], i * step, cy, z - .3, i === 3 ? 4.8 : 3.4, 1, 'z', 14); if (Math.abs(i) < 3) k.box('screen', lit, i * step - 3.5, i * step + 3.5, cy + 15, cy + 16.6, z - 1, z, { r: .3 }); }
-    k.box('screen', lit, -step * .8, step * .8, cy + 34, cy + 36, z - 1, z, { r: .4 });
+    const x = W / 2, y = H / 2, z = D / 2, panel = tone(s, '#ece4d5'), side = '#dfe1e3', ft = clamp(H * .016, 14, 34), dt = Math.min(24, D * .045), zf = z - dt - 1.5, zb = -z + 9, top = y - 3, sw = clamp(W * .1, 34, 64), d0 = -y + ft + 5;
+    k.box('paint', side, -x, x, -y + ft, top, zb, zf, { r: 5, seg: 2, plain: true });
+    k.box('plastic', '#1b1b1c', -x + 3, x - 3, -y + 3, -y + ft + 3, zb + 24, z - 14, { r: 2 }); // 검은 받침
+    for (const p of [-1, 1]) for (const q of [zb + 40, zf - 40]) k.disc('plastic', DARK, p * (x - 42), -y + 2.5, q, 15, 5, 'y', 16);
+    // 문: 검은 틀 위에 왼쪽 유리 띠와 넓은 색 판
+    k.box('plastic', '#1a1a1b', -x + 1, x - 1, d0, y - 1, zf + 1.5, z - 2, { r: 2.5 });
+    k.box('screen', '#121314', -x + 1.5, -x + sw, d0 + 1, y - 2, z - 3, z, { r: 2 });
+    k.box('screen', panel, -x + sw + 2, x - 1.5, d0 + 1, y - 2, z - 3, z, { r: 2 });
+    const cx = -x + sw / 2 + .75, cy = -y + H * .64, step = Math.min(24, H * .013), ir = Math.min(4.5, sw * .12);
+    for (let i = 0; i < 6; i++) { k.disc('screen', '#aeb4ba', cx, cy - i * step, z - .4, ir, 1, 'z', 12); k.disc('screen', '#121314', cx, cy - i * step, z - .25, ir * .7, 1, 'z', 12); }
+    k.box('screen', '#aeb4ba', cx - ir * 1.6, cx + ir * 1.6, cy + step * 1.1, cy + step * 1.1 + 1.6, z - 1, z, { r: .3 });
     // 위의 김 빠지는 곳, 뒤의 덮개와 숨구멍, 전선
     k.box('dark', '#232222', -x + 34, x - 34, top - 2, y, zb + 26, zb + 84, { r: 3 });
-    for (let i = 0; i < 5; i++) k.box('paint', shade(side, 1.5), -x + 44, x - 44, y - .6, y, zb + 34 + i * 9, zb + 38 + i * 9, { r: .3, plain: true });
-    k.box('paint', shade(side, given ? .9 : 1.45), -x + 24, x - 24, -y + ft + H * .2, top - 50, zb - 6, zb + 2, { r: 5, plain: true });
-    k.box('paint', shade(side, given ? .84 : 1.7), -x + 24, x - 24, -y + ft + 24, -y + ft + H * .19, zb - 8, zb + 2, { r: 5, plain: true });
-    for (let i = 0; i < 9; i++) k.box('dark', '#141414', -x * .6, x * .6, -y + ft + 50 + i * 13, -y + ft + 55 + i * 13, zb - 9, zb - 7.4, { r: .4 });
+    for (let i = 0; i < 5; i++) k.box('paint', side, -x + 44, x - 44, y - .6, y, zb + 34 + i * 9, zb + 38 + i * 9, { r: .3, plain: true });
+    k.box('paint', shade(side, .93), -x + 24, x - 24, -y + ft + H * .2, top - 50, zb - 6, zb + 2, { r: 5, plain: true });
+    k.box('paint', shade(side, .87), -x + 24, x - 24, -y + ft + 24, -y + ft + H * .19, zb - 8, zb + 2, { r: 5, plain: true });
+    for (let i = 0; i < 9; i++) k.box('dark', '#3a3b3d', -x * .6, x * .6, -y + ft + 50 + i * 13, -y + ft + 55 + i * 13, zb - 9, zb - 7.4, { r: .4 });
     k.rod('plastic', DARK, [x * .6, -y + ft + H * .24, zb - 8], [x * .6, -y + ft + H * .24, zb + 2], 6);
   },
   'samsung-window-ac'(k, s, W, H, D) { windowAc(k, s, W, H, D, 'samsung'); },

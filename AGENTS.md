@@ -73,7 +73,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 브라우저 파일은 대부분 즉시 실행 함수 안에 있고 이름 하나(`Fit`, `CarModel`, `Finder` 등)만 전역에 내놓는다. 공용 파일은 Node에서 `require`하거나 `import`해도 같은 전역 이름으로 쓴다.
 
 **화면(`js/app/`과 최상위)**
-- `index.html`, `style.css`: 뼈대와 모양. 색과 글꼴은 `style.css` 맨 위의 변수다. 화면 전체가 "쏘렌토에 말름 6칸 서랍장, 뒷좌석을 접으면 들어가요." 같은 한 문장이고, 흰 칸이 입력, 색면이 답이다. `body`의 `data-s`가 판정이며 색을 정한다. `data-guess`가 붙으면 치수가 통째로 추정치라 색 대신 회색 빗금을 쓴다. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`에 있다.
+- `index.html`, `style.css`: 뼈대와 모양. 색과 글꼴은 `style.css` 맨 위의 변수다. 큰 글씨(`--display`)는 Hahmlet, 숫자와 나머지(`--text`)는 Wanted Sans다. 화면 전체가 "쏘렌토에 말름 6칸 서랍장, 뒷좌석을 접으면 들어가요." 같은 한 문장이고, 흰 칸이 입력, 색면이 답이다. `body`의 `data-s`가 판정이며 색을 정한다. `data-guess`가 붙으면 치수가 통째로 추정치라 색 대신 회색 빗금을 쓴다. 서비스 이름은 `app.js`의 `SERVICE`와 `index.html`의 `<title>`, `#brand`에 있다.
 - `privacy.html`: 개인정보 안내. 무료 AI가 쓰는 회사, 서버와 브라우저에 남기는 것, 바깥에서 받는 파일을 바꾸면 함께 고친다. 찾는 칸 아래와 입력판, 화면 맨 아래에서 연다.
 - `app.js`: 상태와 화면 전체. `st`가 고른 차, 가구, 뒷좌석이고 `run` → `compute`(판정) → `draw`(그리기) 순서로 돈다. `hunt`는 가구를 조사하는 중의 상태, `basis`는 치수마다 "출처 있음"과 "추정치" 이름표를 정하고, `load3d`는 3D 코드 불러오기, `onStage`는 답을 먼저 보인 뒤 3D를 그리는 자리, `keep`과 `pass`는 판정이 바뀔 때의 전환, `go`는 싣는 순서 재생이다. 공유 주소는 `#car=…&item=…`이나 `#car=…&size=…` 꼴이고 `sharelink.js`가 만들고 읽는다. 브라우저에 남기는 값은 `localStorage`의 `fit.`으로 시작하는 이름이다.
 - `basis.js`: 판정에 쓴 차 치수가 추정치인지 화면용으로 가른다. 결과를 가르는 폭, 높이, 길이가 모두 추정치면 `guess`(회색 빗금 화면과 "가능할 듯"), 일부면 `some`("일부 추정")이다. 판정을 바꾸지 않는다.
@@ -133,7 +133,7 @@ Vercel 프로젝트가 둘이다. 웹사이트(최상위, `api/` 포함)와 연�
 ## 고칠 때 자주 놓치는 것
 
 - 브라우저 파일을 새로 만들면 `index.html`에 `<script>`를 넣어야 화면과 배포에 들어간다. 먼저 쓰이는 파일을 앞에 둔다. `THREE`를 쓰거나 3D에서만 부르는 파일은 `<script type="text/plain" data-3d src="…">`로 적어 첫 화면을 늦추지 않는다. 차종별 차체 파일은 예외로 `carshapes.js`의 목록에 추가하면 된다. 가구 묶음을 새로 만들면 `shapes/`의 파일은 `shape.js` 뒤에, `furn/`의 파일은 `data-3d`로 `furnmodel.js` 뒤에 넣고, `shape.js`와 `furnmodel.js` 맨 끝의 `require` 목록에도 넣는다.
-- 사이트는 글꼴(Google Fonts)을 빼면 자기 서버에만 접속한다. 외부 주소를 부르려면 `vercel.json`의 Content-Security-Policy도 바꿔야 하는데, 되도록 `api/`를 거친다.
+- 사이트는 큰 글씨 글꼴(Google Fonts의 Hahmlet)을 빼면 자기 서버에만 접속한다. 숫자와 본문 글꼴(Wanted Sans)은 `vendor/wanted-sans/`에 쪼개 둔 파일을 쓴다. 외부 주소를 부르려면 `vercel.json`의 Content-Security-Policy도 바꿔야 하는데, 되도록 `api/`를 거친다.
 - 차 치수나 입구 기울기(`rake`)를 바꾸면 사진에 맞춘 차체와 어긋날 수 있다. `test/carform.test.js`가 가구가 차체 안에 놓이는지 본다.
 - AI가 준 글과 이용자가 적은 글은 화면에 넣기 전에 `esc`를 거친다.
 - 이용 기록에는 `logrules.js`에 적힌 속성만 남는다. 이용자가 적은 글은 `text` 종류로만 받고, IP, 주소(URL) 전체, 단추에 적힌 글은 남기지 않는다.

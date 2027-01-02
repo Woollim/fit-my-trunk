@@ -103,7 +103,6 @@
     'vw-id-5',
     'bmw-x2-u10',
     'audi-q8',
-    'bmw-x2-f39',
     'bmw-i4-g26',
     'jeep-wrangler-jl',
     'landrover-range-rover-velar',

@@ -1,0 +1,31 @@
+{
+  "id": "mercedes-eqs-v297",
+  "maker": "벤츠",
+  "model": "EQS",
+  "generation": "V297 (2021~)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "eqs"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 890,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqs/2022/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1030,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqs/2022/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 780,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/eqs/2022/estandar/mediciones-propias"
+    }
+  }
+}

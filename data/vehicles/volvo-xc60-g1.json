@@ -1,0 +1,29 @@
+{
+  "id": "volvo-xc60-g1",
+  "maker": "볼보",
+  "model": "XC60",
+  "generation": "1세대 (2008~2017)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/xc60/2013/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/xc60/2013/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/volvo/xc60/2013/mediciones-propias/detalle"
+    }
+  }
+}

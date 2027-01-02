@@ -1,0 +1,37 @@
+{
+  "id": "mercedes-cls-c218",
+  "maker": "벤츠",
+  "model": "CLS",
+  "generation": "C218 (2010~2018)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "cls"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-cls/2011/coupe/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 360,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-cls/2011/coupe/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1140,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-cls/2011/coupe/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 660,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/clase-cls/2011/coupe/mediciones-propias"
+    }
+  }
+}

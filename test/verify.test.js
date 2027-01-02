@@ -3,7 +3,7 @@ const { toText, hasQuote, isPublic, trim, collect, get, robotsAllow } = require(
 const { build } = require('../verify/collect.js');
 const { decide, canMerge, comment, plain } = require('../verify/report.js');
 
-const { CRITERIA } = require('../check-pr.js');
+const { CRITERIA } = require('../scripts/check-pr.js');
 const URL_ = 'https://ridc.org.uk/x', L = { openingWidth: '입구 폭', openingHeight: '입구 높이' };
 const dim = value => ({ value, tol: 20, source: 'measured', url: URL_ });
 const record = { id: 'testcar-one-a1', maker: '시험차', model: '원', generation: 'A1', bodyType: 'suv', foldType: 'full', aliases: [], dims: { openingWidth: dim(1000), openingHeight: dim(700) } };

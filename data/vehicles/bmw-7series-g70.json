@@ -1,0 +1,26 @@
+{
+  "id": "bmw-7series-g70",
+  "maker": "BMW",
+  "model": "7시리즈",
+  "generation": "G70 (2022~)",
+  "bodyType": "sedan",
+  "foldType": "ski",
+  "aliases": [
+    "7 series",
+    "g70"
+  ],
+  "dims": {
+    "sillAboveFloor": {
+      "value": 170,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6354-bmw-740d-xdrive-steptronic-sport/bmw-740d-xdrive-steptronic-sport.pdf"
+    },
+    "sillAboveGround": {
+      "value": 730,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6354-bmw-740d-xdrive-steptronic-sport/bmw-740d-xdrive-steptronic-sport.pdf"
+    }
+  }
+}

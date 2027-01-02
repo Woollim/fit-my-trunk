@@ -1,0 +1,25 @@
+{
+  "id": "chevrolet-colorado-g2",
+  "maker": "쉐보레",
+  "model": "콜로라도",
+  "generation": "2세대 (2019~2024)",
+  "bodyType": "pickup",
+  "foldType": "full",
+  "aliases": [
+    "colorado"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1128,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.truecar.com/chevrolet/colorado/2021/lt-crew-cab-short-box-4wd/specs/"
+    },
+    "lengthUp": {
+      "value": 1567,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.truecar.com/chevrolet/colorado/2021/lt-crew-cab-short-box-4wd/specs/"
+    }
+  }
+}

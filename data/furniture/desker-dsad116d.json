@@ -1,0 +1,31 @@
+{
+  "id": "desker-dsad116d",
+  "name": "컴퓨터 책상 1600×700",
+  "brand": "데스커",
+  "model": "DSAD116D",
+  "aliases": [
+    "dsad116d",
+    "데스커 1600 컴퓨터 책상"
+  ],
+  "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000017802963",
+  "source": "official",
+  "keepUpright": false,
+  "detachable": false,
+  "parts": [
+    {
+      "name": "",
+      "w": 1600,
+      "d": 700,
+      "h": 720
+    }
+  ],
+  "shape": {
+    "type": "desk",
+    "legs": "metal",
+    "color": "#f1efea",
+    "finish": "paint",
+    "legColor": "#e8e8e6",
+    "legFinish": "paint",
+    "source": "estimated"
+  }
+}

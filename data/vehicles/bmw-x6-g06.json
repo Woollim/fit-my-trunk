@@ -1,0 +1,31 @@
+{
+  "id": "bmw-x6-g06",
+  "maker": "BMW",
+  "model": "X6",
+  "generation": "G06 (2019~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "x6"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1000,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x6/2020/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 990,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x6/2020/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 870,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/x6/2020/mediciones-propias/detalle"
+    }
+  }
+}

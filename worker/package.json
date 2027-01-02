@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node ../build-data.js",
-    "test": "node ../build-data.js && node --test test/worker.test.js",
-    "dev": "node ../build-data.js && node dev.js"
+    "build": "node ../scripts/build-data.js",
+    "test": "node ../scripts/build-data.js && node --test test/worker.test.js",
+    "dev": "node ../scripts/build-data.js && node dev.js"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.6.0",

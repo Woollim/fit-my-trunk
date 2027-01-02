@@ -26,6 +26,30 @@
       "tol": 15,
       "source": "measured",
       "url": "https://www.km77.com/coches/hyundai/ioniq-9/2025/estandar/mediciones-propias"
+    },
+    "openingWidth": {
+      "value": 830,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6536-hyundai-ioniq-9-techniq/hyundai-ioniq-9-techniq.pdf"
+    },
+    "openingHeight": {
+      "value": 680,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6536-hyundai-ioniq-9-techniq/hyundai-ioniq-9-techniq.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 10,
+      "tol": 10,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6536-hyundai-ioniq-9-techniq/hyundai-ioniq-9-techniq.pdf"
+    },
+    "sillAboveGround": {
+      "value": 800,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6536-hyundai-ioniq-9-techniq/hyundai-ioniq-9-techniq.pdf"
     }
   },
   "body": {

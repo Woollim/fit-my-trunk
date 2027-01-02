@@ -1,0 +1,31 @@
+{
+  "id": "maserati-levante",
+  "maker": "마세라티",
+  "model": "르반떼",
+  "generation": "2016~2024",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "levante"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 910,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/maserati/levante/2016/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 990,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/maserati/levante/2016/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/maserati/levante/2016/estandar/mediciones-propias"
+    }
+  }
+}

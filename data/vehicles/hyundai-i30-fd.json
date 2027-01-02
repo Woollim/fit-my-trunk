@@ -1,0 +1,29 @@
+{
+  "id": "hyundai-i30-fd",
+  "maker": "현대",
+  "model": "i30",
+  "generation": "1세대 (2007~2011)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 1040,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/i30/2010/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 770,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/i30/2010/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 660,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/i30/2010/mediciones-propias"
+    }
+  }
+}

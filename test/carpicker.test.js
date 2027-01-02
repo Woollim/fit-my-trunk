@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-require('../carpicker.js');
+require('../js/cars/carpicker.js');
 const C = globalThis.CarPicker;
 const cars = [
   { id: 'mq4', maker: '기아', model: '쏘렌토', generation: 'MQ4 (2020~)', aliases: ['sorento'] },

@@ -1,0 +1,35 @@
+{
+  "id": "kia-ev4",
+  "maker": "기아",
+  "model": "EV4",
+  "generation": "세단 (2025~)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 950,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/ev4/2025/4-puertas/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 470,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/ev4/2025/4-puertas/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1070,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/ev4/2025/4-puertas/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/kia/ev4/2025/4-puertas/mediciones-propias/detalle"
+    }
+  }
+}

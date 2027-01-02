@@ -24,6 +24,36 @@
       "tol": 15,
       "source": "measured",
       "url": "https://myride.tistory.com/601"
+    },
+    "openingWidth": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/kona/2018/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/kona/2018/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 680,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/kona/2018/estandar/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1500,
+      "tol": 120,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/kona/2018/estandar/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/hyundai/kona/2018/estandar/mediciones-propias/detalle"
     }
   },
   "body": {

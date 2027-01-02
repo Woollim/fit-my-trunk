@@ -1,0 +1,32 @@
+{
+  "id": "jaguar-f-pace",
+  "maker": "재규어",
+  "model": "F-페이스",
+  "generation": "2016~2025",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "f-pace",
+    "f페이스"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jaguar/f-pace/2016/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jaguar/f-pace/2016/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 760,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/jaguar/f-pace/2016/estandar/mediciones-propias"
+    }
+  }
+}

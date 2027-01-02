@@ -1,0 +1,31 @@
+{
+  "id": "bmw-ix2-u10",
+  "maker": "BMW",
+  "model": "iX2",
+  "generation": "U10 (2023~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "ix2"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1020,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix2/2024/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 900,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix2/2024/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 790,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/ix2/2024/mediciones-propias/detalle"
+    }
+  }
+}

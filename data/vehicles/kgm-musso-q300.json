@@ -1,0 +1,25 @@
+{
+  "id": "kgm-musso-q300",
+  "maker": "KGM",
+  "model": "무쏘",
+  "generation": "Q300 스탠다드 데크 (2026~)",
+  "bodyType": "pickup",
+  "foldType": "full",
+  "aliases": [
+    "musso"
+  ],
+  "dims": {
+    "ceilingHeight": {
+      "value": 570,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.carsguide.com.au/car-news/the-korean-ute-youve-been-waiting-for-2026-kgm-musso-fully-detailed-as-the-diesel-powered"
+    },
+    "lengthUp": {
+      "value": 1300,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.carsguide.com.au/car-news/the-korean-ute-youve-been-waiting-for-2026-kgm-musso-fully-detailed-as-the-diesel-powered"
+    }
+  }
+}

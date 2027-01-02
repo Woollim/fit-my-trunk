@@ -32,10 +32,28 @@
       "url": "https://kofferraum-check.de/eautos/kofferraum-test-hyundai-inster/"
     },
     "sillAboveFloor": {
-      "value": 70,
-      "tol": 15,
+      "value": 280,
+      "tol": 30,
       "source": "measured",
-      "url": "https://kofferraum-check.de/eautos/kofferraum-test-hyundai-inster/"
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6496-hyundai-inster-42-kwh-select/hyundai-inster-42-kwh-select.pdf"
+    },
+    "openingWidth": {
+      "value": 810,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6496-hyundai-inster-42-kwh-select/hyundai-inster-42-kwh-select.pdf"
+    },
+    "openingHeight": {
+      "value": 610,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6496-hyundai-inster-42-kwh-select/hyundai-inster-42-kwh-select.pdf"
+    },
+    "lengthFolded": {
+      "value": 1320,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6496-hyundai-inster-42-kwh-select/hyundai-inster-42-kwh-select.pdf"
     }
   },
   "body": {

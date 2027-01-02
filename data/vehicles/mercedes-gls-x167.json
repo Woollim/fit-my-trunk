@@ -1,0 +1,19 @@
+{
+  "id": "mercedes-gls-x167",
+  "maker": "벤츠",
+  "model": "GLS",
+  "generation": "X167 (2019~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "gls"
+  ],
+  "dims": {
+    "sillAboveGround": {
+      "value": 830,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6408-mercedes-benz-gls-450-d-amg-line-advanced-plus-4matic-9g-tronic/mercedes-benz-gls-450-d-amg-line-advanced-plus-4matic-9g-tronic.pdf"
+    }
+  }
+}

@@ -1,26 +1,36 @@
 name: 배포
 # main에 합친 것을 모아 release로 옮긴다. Vercel은 release만 배포한다(docs/deploy.md).
-# 급할 때는 Actions의 "배포"에서 Run workflow를 누른다.
+# 합친 뒤 검사가 통과하면 바로 옮기고 30분 동안 자리를 지킨다. 그사이 합친 것은 30분이 지난 뒤 한 번에 나간다.
+# 예약 실행(cron)은 GitHub이 붐빌 때 늦거나 빠져서 쓰지 않는다. 급할 때는 Actions의 "배포"에서 Run workflow를 누른다.
 on:
-  schedule:
-    - cron: '17 * * * *' # 한 시간마다. 정각은 GitHub이 붐벼 늦어지기 쉽다
+  workflow_run:
+    workflows: [검사]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
   checks: read
-concurrency:
-  group: release
 jobs:
   release:
     name: 검사를 통과한 main 배포하기
-    if: github.ref == 'refs/heads/main'
+    # 포크의 main에서 온 PR 검사도 branches에 걸리므로 푸시 검사만 받는다
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' || github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    # 위 조건에서 걸러진 실행이 기다리는 배포를 밀어내지 않게 작업에 건다. 기다리는 것은 가장 나중 것 하나만 남고, 손으로 누른 것은 기다리지 않는다
+    concurrency:
+      group: release-${{ github.event_name }}
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
       - name: 검사를 통과한 가장 최근 커밋을 release로 옮기기
+        id: move
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/release.sh
+      - name: 다음 배포까지 30분 기다리기
+        if: steps.move.outputs.moved == 'true' && github.event_name != 'workflow_dispatch'
+        run: sleep 1800

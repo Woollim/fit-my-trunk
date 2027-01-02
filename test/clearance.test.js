@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-require('../fit.js'); require('../clearance.js');
+require('../js/core/fit.js'); require('../js/app/clearance.js');
 const fixture = {
   floor: [[0, 2000, 0, 0]],
   ceil: [[0, 2000, 800, 800]],
@@ -21,4 +21,8 @@ test('기울어진 최종 자세는 높이 투영을 고려한다', () => {
 test('계산에 실패한 자세나 폭이 부족하면 여유를 표시하지 않는다', () => {
   assert.equal(Clearance.final(fixture, {pose:null}), null);
   assert.equal(Clearance.final(fixture, option(1001,300,300,500,150)), null);
+});
+test('작은 짐이 천장이 시작되기 전에 놓이면 입구 윗변까지 잰다', () => {
+  const sp = {...fixture, ceil: [[280, 2000, 800, 800]], sill: 20, oh: 700};
+  assert.equal(Clearance.final(sp, option(300,200,200,110,100)).top, 520);
 });

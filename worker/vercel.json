@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": { "**": false, "release": true } },
+  "git": { "deploymentEnabled": { "**": false, "main": true } },
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "node ../build-data.js",
+  "buildCommand": "node ../scripts/build-data.js",
   "outputDirectory": "public",
   "functions": { "api/mcp.js": { "maxDuration": 60 } },
   "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }]

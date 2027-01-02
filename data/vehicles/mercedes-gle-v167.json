@@ -1,0 +1,62 @@
+{
+  "id": "mercedes-gle-v167",
+  "maker": "벤츠",
+  "model": "GLE",
+  "generation": "V167 (2018~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "gle"
+  ],
+  "note": "3열을 접거나 3열이 없는 상태예요.",
+  "dims": {
+    "openingWidth": {
+      "value": 940,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gle/2019/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gle/2019/mediciones-propias/detalle"
+    },
+    "floorWidth": {
+      "value": 1110,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gle/2019/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 800,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gle/2019/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 1020,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gle/2019/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 2025,
+      "tol": 125,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gle/2019/mediciones-propias/detalle"
+    },
+    "stepHeight": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gle/2019/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 790,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gle/2019/mediciones-propias/detalle"
+    }
+  }
+}

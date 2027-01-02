@@ -1,0 +1,56 @@
+{
+  "id": "mercedes-gla-h247",
+  "maker": "벤츠",
+  "model": "GLA",
+  "generation": "H247 (2019~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "gla"
+  ],
+  "note": "트렁크 바닥판을 내린 상태예요.",
+  "dims": {
+    "openingWidth": {
+      "value": 880,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gla/2020/estandar/estandar/gla-180-7g-dct/mediciones-propias/detalle"
+    },
+    "sillAboveFloor": {
+      "value": 80,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gla/2020/estandar/estandar/gla-180-7g-dct/mediciones-propias/detalle"
+    },
+    "floorWidth": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gla/2020/estandar/estandar/gla-180-7g-dct/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 810,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gla/2020/estandar/estandar/gla-180-7g-dct/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gla/2020/estandar/estandar/gla-180-7g-dct/mediciones-propias/detalle"
+    },
+    "lengthFolded": {
+      "value": 1605,
+      "tol": 125,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gla/2020/estandar/estandar/gla-180-7g-dct/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 660,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/mercedes/gla/2020/estandar/estandar/gla-180-7g-dct/mediciones-propias/detalle"
+    }
+  }
+}

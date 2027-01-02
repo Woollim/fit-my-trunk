@@ -1,0 +1,29 @@
+{
+  "id": "peugeot-2008-g1",
+  "maker": "푸조",
+  "model": "2008",
+  "generation": "1세대 (2013~2019)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 940,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/peugeot/2008/2013/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 790,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/peugeot/2008/2013/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 630,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/peugeot/2008/2013/estandar/mediciones-propias/detalle"
+    }
+  }
+}

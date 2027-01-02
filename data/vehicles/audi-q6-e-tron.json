@@ -1,0 +1,31 @@
+{
+  "id": "audi-q6-e-tron",
+  "maker": "아우디",
+  "model": "Q6 e-tron",
+  "generation": "2023~",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "q6 이트론"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1050,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q6/2024/estandar/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 910,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q6/2024/estandar/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 740,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/q6/2024/estandar/mediciones-propias"
+    }
+  }
+}

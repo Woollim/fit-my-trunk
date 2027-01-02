@@ -1,0 +1,34 @@
+{
+  "id": "nissan-xtrail-t32",
+  "maker": "닛산",
+  "model": "엑스트레일",
+  "generation": "T32 (2019~2020)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "x-trail",
+    "xtrail",
+    "엑스트레일 3세대"
+  ],
+  "note": "2열을 앞뒤로 밀 수 있어 길이가 달라져요.",
+  "dims": {
+    "floorWidth": {
+      "value": 1060,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/nissan/x-trail/2014/estandar/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 980,
+      "tol": 100,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/nissan/x-trail/2014/estandar/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 750,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/nissan/x-trail/2014/estandar/mediciones-propias/detalle"
+    }
+  }
+}

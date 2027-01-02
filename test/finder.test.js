@@ -1,7 +1,7 @@
 // 적은 글에서 목록의 차와 가구를 찾는 규칙. 다른 제품으로 잘못 잡는 것을 특히 본다
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
-const ctx = { CarModel: require('../carmodel.js') }; ctx.window = ctx; vm.runInNewContext(read('finder.js'), ctx);
+const ctx = { CarModel: require('../js/core/carmodel.js') }; ctx.window = ctx; vm.runInNewContext(read('js/app/finder.js'), ctx);
 const cars = JSON.parse(read('data/vehicles.json')), furniture = JSON.parse(read('data/furniture.json'));
 const find = (q, list = furniture) => { const r = ctx.Finder.split(q, cars, list); return r.furn && r.furn.id; };
 

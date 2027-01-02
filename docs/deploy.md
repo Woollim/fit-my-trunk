@@ -2,9 +2,9 @@
 
 Vercel의 GitHub 연결을 쓴다. 비밀값은 무료 AI를 켤 때만 등록한다([free-ai.md](free-ai.md)).
 
-- `main`에 합친 것을 한 시간마다 모아 `release` 브랜치로 옮기고, Vercel은 `release`만 배포한다([배포 주기](#배포-주기)).
+- `main`에 합쳐지면 사이트를 새로 배포한다.
 - 다른 브랜치는 배포하지 않는다. 환경은 Production 하나만 쓰고 미리보기 주소는 만들지 않는다. 환경 변수도 Production에만 넣는다.
-- 빌드는 `node build-data.js && node build-site.js`이고, 결과는 `dist/`다. 데이터 검사가 실패하면 배포하지 않고 이전 사이트를 둔다.
+- 빌드는 `node scripts/build-data.js && node scripts/build-site.js`이고, 결과는 `dist/`다. 데이터 검사가 실패하면 배포하지 않고 이전 사이트를 둔다.
 
 ## 처음 연결하기
 
@@ -15,25 +15,26 @@ Vercel의 GitHub 연결을 쓴다. 비밀값은 무료 AI를 켤 때만 등록�
 3. 팀 설정의 Deployment Protection에서 새 프로젝트의 기본값을 **All Deployments**, **Vercel Authentication**으로 둔다.
 4. [새 프로젝트](https://vercel.com/new)에서 이 저장소를 고르고 그대로 Deploy를 누른다. 빌드 설정은 `vercel.json`이 정한다.
 5. 로그인하지 않은 브라우저 창으로 `프로젝트이름.vercel.app`을 열어 Vercel 로그인 화면이 나오는지 확인한다. 사이트가 바로 보이면 프로젝트의 Settings > Deployment Protection에서 다시 All Deployments로 바꾼다.
-6. Settings > Environments > Production > Branch Tracking을 `release`로 바꾸고, GitHub의 Actions > 배포 > Run workflow로 `release`를 만든다.
 
 ## 하루 배포 횟수
 
 무료 요금제는 계정 전체에서 [하루 100번](https://vercel.com/docs/limits)까지 배포한다. 푸시 한 번에 웹사이트와 연결 서버가 각각 한 번씩 쓴다. 넘으면 커밋 상태에 `Deployment rate limited`가 뜨고, `main`에 합친 것도 하루 뒤에야 배포할 수 있다.
 
-그래서 합칠 때마다 배포하지 않고 모아서 배포한다. 한 시간마다 배포하면 하루에 많아야 48번이다.
+취소한 배포도 횟수에 들어간다. [Ignored Build Step으로 건너뛴 것도 센다](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step).
+
+그래서 `vercel.json`과 `worker/vercel.json`의 `git.deploymentEnabled`에서 `main`만 켰다. 제한에 걸려 빠진 배포는 제한이 풀린 뒤 Vercel의 Deployments에서 다시 하거나, 다음에 `main`에 합칠 때 함께 나간다.
 
 ## 배포 주기
 
-- `.github/workflows/release.yml`이 한 시간마다 `.github/release.sh`를 돌린다. `main`에서 검사를 통과한 가장 최근 커밋으로 `release`를 옮기고, 새로 배포할 것이 없으면 아무것도 하지 않는다.
-- 급하면 GitHub의 Actions > 배포 > Run workflow를 누른다.
-- 주기를 바꾸려면 `release.yml`의 `cron`을 고친다.
+`.github/workflows/release.yml`이 `main`에서 검사를 통과한 가장 최근 커밋으로 `release` 브랜치를 옮긴다. 한 번 옮기면 30분을 기다리므로, 그사이 합친 것은 모여서 한 번에 나간다. 온종일 배포해도 두 프로젝트를 합쳐 하루 96번이다.
+
+- **지금은 준비 단계다.** Vercel은 아직 `main`을 배포한다. 두 프로젝트의 설정을 바꾼 뒤 `git.deploymentEnabled`를 `release`만 켜면 전환이 끝난다.
+- 전환하려면 Vercel의 `fit-my-trunk`와 `fit-my-trunk-mcp`에서 Settings > Environments > Production > Branch Tracking을 `release`로 바꾼다. 바꾸지 않고 `vercel.json`만 고치면 실제 사이트가 더는 바뀌지 않는다.
+- 합친 것이 없거나 문서와 시험만 바뀌었으면 옮기지 않는다.
+- 급하면 GitHub의 Actions > 배포 > Run workflow를 누른다. 기다리지 않고 바로 옮기며, 그만큼 배포 횟수를 더 쓴다.
 - `release`에는 직접 푸시하거나 PR을 내지 않는다. `main`에 없는 커밋이 있으면 배포가 멈춘다.
-- `vercel.json`과 `worker/vercel.json`의 `git.deploymentEnabled`는 `release`만 켠다.
-- Vercel의 웹사이트(`fit-my-trunk`)와 연결 서버(`fit-my-trunk-mcp`) 프로젝트 모두 Settings > Environments > Production > Branch Tracking이 `release`여야 한다. `main`으로 두면 실제 사이트가 바뀌지 않는다.
 - 봇 자동 합치기(`AUTO_MERGE`)로 합친 커밋에는 검사가 돌지 않아 바로 배포되지 않는다. 사람이 다음 PR을 합칠 때 함께 나간다.
-- GitHub은 공개 저장소에 60일 동안 활동이 없으면 예약 실행을 끈다. 그때는 Actions에서 다시 켠다.
-- 제한에 걸려 빠진 배포는 제한이 풀린 뒤 Vercel의 Deployments에서 다시 하거나, 다음 배포 때 함께 나간다.
+- 횟수 제한에 걸린 배포는 다시 시도되지 않는다. 다음 배포에 함께 나가거나, Vercel의 Deployments에서 다시 한다.
 
 ## 공개하기
 
@@ -41,7 +42,7 @@ Vercel의 GitHub 연결을 쓴다. 비밀값은 무료 AI를 켤 때만 등록�
 
 - 저장소도 함께 공개한다. 사이트 아래쪽의 신고 링크가 저장소의 이슈로 이어져, 저장소가 비공개면 열리지 않는다.
 - 연결 서버 프로젝트(`fit-my-trunk-mcp`)는 따로 잠겨 있다. 함께 바꾸지 않는다.
-- RiDC 값은 저장소에서 뺐고, 다시 들어와도 `items.js`의 `publishable`이 사이트에서 뺀다.
+- RiDC 값은 저장소에서 뺐고, 다시 들어와도 `js/core/items.js`의 `publishable`이 사이트에서 뺀다.
 
 ## 비공개 저장소의 제한
 

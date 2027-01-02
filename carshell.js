@@ -91,7 +91,7 @@ function build(T, v, sp, opt, S, LIP) {
   }
   // 도장 색과 질감. c는 '#rrggbb'이거나 { hex, metal 금속 입자, pearl 펄, matte 무광, flake 입자 세기(0~1) }. pearl을 적지 않으면 색 이름에 "펄"이 있는지로 정한다
   function setPaint(c) { const o = typeof c === 'object' && c ? c : { hex: c || '#f2f3f4' }, metal = !!o.metal, matte = !!o.matte, pearl = o.pearl === undefined ? !metal && /펄/.test(o.name || '') : !!o.pearl, fl = o.flake === undefined ? (metal ? .55 : pearl ? .3 : 0) : clamp(+o.flake || 0, 0, 1);
-    for (const m of painted) { m.color.set(o.hex).convertSRGBToLinear(); m.metalness = metal ? .55 : pearl ? .18 : 0; m.roughness = matte ? .62 : metal ? .34 : pearl ? .36 : .46; m.clearcoat = matte ? 0 : 1; m.envMapIntensity = matte ? .8 : 1.1; if (m.userData.flake) m.userData.flake.value = fl * (matte ? .10 : .16); } return true; }
+    for (const m of painted) { m.color.set(o.hex).convertSRGBToLinear(); m.metalness = metal ? .55 : pearl ? .18 : 0; m.roughness = matte ? .62 : metal ? .34 : pearl ? .36 : .46; m.clearcoat = matte ? 0 : 1; m.envMapIntensity = matte ? .8 : 1.1; if (m.userData.flake) m.userData.flake.value = fl * (matte ? .06 : .09); } return true; }
   for (const m of dispose) if (m.color && !painted.includes(m)) m.color.convertSRGBToLinear(); // 화면에서 보이는 색을 그대로 적기 위해
   setPaint(opt && opt.paint); setCut(null);
   return { root, gate, plan: p, surf: { zAt: (x, y) => F.zAt(x + E, y), yT: x => F.yT(x + E), belt: F.belt, well: F.zAt(S.axle[0], R + S.archR + .03) - .325 }, setCut, setPaint, M, clip, openGate(t) { gate.rotation.z = -(p.sedan ? 1.18 : 1.42) * t; }, dispose() { dispose.forEach(d => d.dispose()); root.traverse(o => o.geometry && o.geometry.dispose()); } };

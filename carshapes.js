@@ -79,6 +79,11 @@
     'honda-cr-v-g4',
     'honda-cr-v-g5',
     'honda-cr-v-g6',
+    'bmw-i7-g70',
+    'bmw-2series-active-tourer-u06',
+    'bmw-2series-active-tourer-f45',
+    'bmw-ix3-na5',
+    'audi-a5-sportback-g2',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

@@ -73,6 +73,13 @@
     'bmw-ix-i20',
     'landrover-range-rover-sport-g3',
     'tesla-model-s-2012',
+    'hyundai-i30-pd',
+    'hyundai-i30-fd',
+    'hyundai-i40-saloon',
+    'hyundai-i40-wagon',
+    'hyundai-ioniq-ae',
+    'ford-kuga-g2',
+    'jaguar-e-pace',
   ]);
   const known = new Set(ids), pending = new Map(), failed = new Set();
   const shapes = g.CarShapes = Object.create(null);

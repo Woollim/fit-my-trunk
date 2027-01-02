@@ -1,0 +1,29 @@
+{
+  "id": "audi-a7-g1",
+  "maker": "아우디",
+  "model": "A7",
+  "generation": "1세대 (2010~2018)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [],
+  "dims": {
+    "floorWidth": {
+      "value": 980,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/a7/2011/sportback/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1130,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/a7/2011/sportback/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 640,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/audi/a7/2011/sportback/mediciones-propias"
+    }
+  }
+}

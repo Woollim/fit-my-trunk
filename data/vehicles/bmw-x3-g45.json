@@ -25,11 +25,35 @@
       "source": "measured",
       "url": "https://www.km77.com/coches/bmw/x3/2025/estandar/mediciones-propias/detalle"
     },
-    "lengthFolded": {
-      "value": 1735,
-      "tol": 175,
+    "openingWidth": {
+      "value": 1055,
+      "tol": 20,
       "source": "measured",
-      "url": "https://kofferraum-check.de/kofferraum-check/kofferraum-test-bmw-x3-g45-2024-bis/"
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6538-bmw-x3-20d-m-sportpaket-xdrive-steptronic/bmw-x3-20d-m-sportpaket-xdrive-steptronic.pdf"
+    },
+    "openingHeight": {
+      "value": 620,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6538-bmw-x3-20d-m-sportpaket-xdrive-steptronic/bmw-x3-20d-m-sportpaket-xdrive-steptronic.pdf"
+    },
+    "sillAboveFloor": {
+      "value": 0,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6538-bmw-x3-20d-m-sportpaket-xdrive-steptronic/bmw-x3-20d-m-sportpaket-xdrive-steptronic.pdf"
+    },
+    "ceilingHeight": {
+      "value": 830,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6538-bmw-x3-20d-m-sportpaket-xdrive-steptronic/bmw-x3-20d-m-sportpaket-xdrive-steptronic.pdf"
+    },
+    "lengthFolded": {
+      "value": 1750,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://assets.adac.de/image/upload/Autodatenbank/Autotest/at6538-bmw-x3-20d-m-sportpaket-xdrive-steptronic/bmw-x3-20d-m-sportpaket-xdrive-steptronic.pdf"
     }
   }
 }

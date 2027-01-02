@@ -1,0 +1,31 @@
+{
+  "id": "vw-golf-g6",
+  "maker": "폭스바겐",
+  "model": "골프",
+  "generation": "6세대 (2008~2012)",
+  "bodyType": "hatch",
+  "foldType": "full",
+  "aliases": [
+    "golf"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1006,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.angurten.de/is/innenraum/174-Golf+VI"
+    },
+    "lengthUp": {
+      "value": 828,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.angurten.de/is/innenraum/174-Golf+VI"
+    },
+    "lengthFolded": {
+      "value": 1581,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.angurten.de/is/innenraum/174-Golf+VI"
+    }
+  }
+}

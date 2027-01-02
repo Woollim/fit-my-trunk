@@ -1,0 +1,38 @@
+{
+  "id": "bmw-2series-g42",
+  "maker": "BMW",
+  "model": "2시리즈",
+  "generation": "G42 쿠페 (2021~)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "2 series",
+    "g42"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 970,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-2/2022/mediciones-propias/detalle"
+    },
+    "ceilingHeight": {
+      "value": 500,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-2/2022/mediciones-propias/detalle"
+    },
+    "lengthUp": {
+      "value": 870,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-2/2022/mediciones-propias/detalle"
+    },
+    "sillAboveGround": {
+      "value": 630,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-2/2022/mediciones-propias/detalle"
+    }
+  }
+}

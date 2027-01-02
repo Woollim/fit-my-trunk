@@ -38,7 +38,7 @@
     wheel: { rim: .272, width: .2261, face: .9134, spokes: 10, twin: .2 },
     mirror: [3.0083, 1.2791, .9584, 1.163, .863],
     cowl: 1.0971,
-    plate: { rear: .86, front: .47 },
+    plate: { rear: .92, front: .47 },
     rails: [.88, 2.6394, .5796, .03],
     grille: { main: 'mesh', pitch: .05, low: 'hbar' }, headlamp: { unit: 'led', count: 3 }, taillamp: { optic: 'plain' },
     lampGlow: .5,

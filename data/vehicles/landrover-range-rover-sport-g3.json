@@ -1,0 +1,37 @@
+{
+  "id": "landrover-range-rover-sport-g3",
+  "maker": "랜드로버",
+  "model": "레인지로버 스포츠",
+  "generation": "3세대 (2022~)",
+  "bodyType": "suv",
+  "foldType": "full",
+  "aliases": [
+    "range rover sport"
+  ],
+  "dims": {
+    "floorWidth": {
+      "value": 1103,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Range-Rover-Sport-WLTP-Insert-1L4612300000WGBEN01P.pdf"
+    },
+    "ceilingHeight": {
+      "value": 844,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Range-Rover-Sport-WLTP-Insert-1L4612300000WGBEN01P.pdf"
+    },
+    "lengthUp": {
+      "value": 970,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Range-Rover-Sport-WLTP-Insert-1L4612300000WGBEN01P.pdf"
+    },
+    "lengthFolded": {
+      "value": 1827,
+      "tol": 20,
+      "source": "official",
+      "url": "https://www.landrover.co.uk/content/dam/lrdx/pdfs/uk/wltp-pdfs/Range-Rover-Sport-WLTP-Insert-1L4612300000WGBEN01P.pdf"
+    }
+  }
+}

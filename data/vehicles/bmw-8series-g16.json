@@ -1,0 +1,39 @@
+{
+  "id": "bmw-8series-g16",
+  "maker": "BMW",
+  "model": "8시리즈",
+  "generation": "G16 그란쿠페 (2019~)",
+  "bodyType": "sedan",
+  "foldType": "trim",
+  "aliases": [
+    "8 series",
+    "g16"
+  ],
+  "note": "그란쿠페를 잰 값이에요. 쿠페와 컨버터블은 달라요.",
+  "dims": {
+    "floorWidth": {
+      "value": 810,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-8/2020/gran-coupe/mediciones-propias"
+    },
+    "ceilingHeight": {
+      "value": 440,
+      "tol": 20,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-8/2020/gran-coupe/mediciones-propias"
+    },
+    "lengthUp": {
+      "value": 1090,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-8/2020/gran-coupe/mediciones-propias"
+    },
+    "sillAboveGround": {
+      "value": 700,
+      "tol": 15,
+      "source": "measured",
+      "url": "https://www.km77.com/coches/bmw/serie-8/2020/gran-coupe/mediciones-propias"
+    }
+  }
+}

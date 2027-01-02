@@ -112,14 +112,18 @@ function named(model, text) {
   return m.length > 1 && key.some(b => !COUNT.test(b)) && (t.includes(m) || (codes.length ? codes.concat(key.filter(b => COUNT.test(b))).every(has) : key.every(has)));
 }
 const slug = u => { try { return decodeURIComponent(new URL(u).pathname).replace(/[/_-]+/g, ' '); } catch (e) { return ''; } }; // 주소에만 적힌 모델명도 있다
-export function grounded(items, pages) {
+// wide: AI가 고른 자료에 세 변이 다 적혀 있지 않을 때, 제목이나 주소에 같은 모델이 적힌 다른 자료에서도 찾는다
+export function grounded(items, pages, wide) {
   return (Array.isArray(items) ? items : []).slice(0, 5).flatMap(o => {
-    const p = o && pageOf(o.url, pages); if (!p || !Array.isArray(o.parts) || !o.parts.length || o.parts.length > 8) return [];
+    const first = o && pageOf(o.url, pages); for (const p of first ? [first, ...(wide ? pages.filter(x => x !== first) : [])] : []) { const r = on(p, o, p !== first); if (r.length) return r; } return [];
+  });
+  function on(p, o, other) {
+    if (!Array.isArray(o.parts) || !o.parts.length || o.parts.length > 8) return [];
     const text = all(p), sizes = unboxed(text), quotes = o.parts.map(x => { const s = sizeOf(x); return Math.max(...(s || [0])) >= 150 && together(s, sizes, 400); }); if (!quotes.every(Boolean)) return [];
-    if (!named(o.model, text + ' ' + slug(p.url))) return [];
+    if (!named(o.model, (other ? p.title.normalize('NFC') : text) + ' ' + slug(p.url)) || (other && /\d칸/.test(counts(o.model)) && !/\d칸/.test(counts(p.title + ' ' + slug(p.url))))) return [];
     const parts = o.parts.map(x => { const [w, d, h] = sizeOf(x); return { name: x.name, w, d, h }; }), apart = parts.length === 1 ? apartOf(o.apart, sizeOf(parts[0]), pages) : null;
     return [{ id: o.id, name: o.name, brand: o.brand, model: o.model, aliases: o.aliases, url: p.url, keepUpright: o.keepUpright === true, parts, quote: [...new Set(quotes)].join(' / '), ...(apart && { apart }) }];
-  });
+  }
 }
 
 // 조사해 보니 이미 저장소에 있는 가구면 저장된 기록을 쓴다. 브랜드와 이름이 맞고 크기가 1cm 안에서 같아야 같은 가구다
@@ -243,9 +247,17 @@ export async function find({ q, link, size, only }, env, now = Date.now(), get =
   if (size) { if (!pages.length) return { apart: null }; const o = await read(apartPrompt(q, size, pages), env, get, now, until, only); return { apart: apartOf(o.apart, size, pages), ai: o.ai }; }
   const none = (error, ai, seen) => ({ furniture: { items: [], error }, ai, ...(seen && { seen }) });
   if (!pages.length) return none(link ? '제품 페이지를 읽지 못했어요. 제품명과 품번을 적어 주세요.' : '제품 자료를 찾지 못했어요. 브랜드와 품번을 함께 적어 주세요.');
-  const o = await read(findPrompt(q || '자료에 있는 제품', pages), env, get, now, until, only), items = grounded(o.items, pages);
-  const seen = only && { pages: pages.map(p => [p.url, p.text.length, p.photos.length]), said: JSON.stringify(o.items || '').slice(0, 1500), note: String(o.error || '').slice(0, 200), near: (o.items || []).slice(0, 2).map(x => { const p = x && pageOf(x.url, pages); return p ? (all(p).match(/[^\n]{0,24}\d\s?(?:mm|cm|㎜|㎝)[^\n]{0,12}/gi) || []).slice(0, 12).join(' ¶ ').slice(0, 500) : ''; }) }; // 비교할 때만, 왜 걸러졌는지 본다
-  if (!items.length) return none((!(o.items || []).length && String(o.error || '').slice(0, 200)) || '자료에서 치수를 확인하지 못했어요. 브랜드와 품번을 함께 적어 주세요.', o.ai, seen);
+  const o = await read(findPrompt(q || '자료에 있는 제품', pages), env, get, now, until, only); let items = grounded(o.items, pages);
+  // 접힌 칸에 든 치수는 보통 검색 글에 빠진다. AI가 고른 페이지만 한 번 더 깊게 읽어 확인한다
+  const said = Array.isArray(o.items) ? o.items : [], deep = !items.length && !link ? [...new Set(said.slice(0, 3).map(x => (pageOf(x && x.url, pages) || {}).url).filter(Boolean))].slice(0, 2) : [];
+  if (deep.length) try {
+    const more = await call(SEARCH + '/extract', auth, { urls: deep, format: 'markdown', extract_depth: 'advanced' }, Math.min(25000, Math.max(1000, until - Date.now() - 20000)), get);
+    for (const x of more.results || []) { const p = pageOf(x.url, pages); if (p) p.text = excerpt(x.raw_content, 15000) + '\n' + p.text; }
+    items = grounded(o.items, pages);
+  } catch (e) {}
+  if (!items.length) items = grounded(o.items, pages, true);
+  const seen = only && { pages: pages.map(p => [p.url, p.text.length, p.photos.length]), said: JSON.stringify(o.items || '').slice(0, 1500), note: String(o.error || '').slice(0, 200), near: said.slice(0, 2).map(x => { const p = x && pageOf(x.url, pages); return p ? (all(p).match(/[^\n]{0,24}\d\s?(?:mm|cm|㎜|㎝)[^\n]{0,12}/gi) || []).slice(0, 12).join(' ¶ ').slice(0, 500) : ''; }) }; // 비교할 때만, 왜 걸러졌는지 본다
+  if (!items.length) return none((!said.length && String(o.error || '').slice(0, 200)) || '자료에서 치수를 확인하지 못했어요. 브랜드와 품번을 함께 적어 주세요.', o.ai, seen);
   const fresh = items.filter((it, i) => { const k = known(it); if (k) items[i] = { ...k, existing: true }; return !k; });
   items.splice(0, items.length, ...items.filter((it, i) => !it.existing || items.findIndex(x => x.id === it.id) === i));
   if (fresh.length) await shapes(fresh, pages, env, get, until, only);
